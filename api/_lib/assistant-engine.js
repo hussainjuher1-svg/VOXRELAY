@@ -10,9 +10,47 @@ export function redactPii(text) {
     .replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[REDACTED_ID]');
 }
 
+export function sanitizeHistory(history, mode = null) {
+  if (!Array.isArray(history)) return [];
+  return history
+    .filter((m) => m && m.role === 'user' && typeof m.text === 'string' && m.text.trim())
+    .filter((m) => (mode ? m.mode === mode : true))
+    .slice(-CONTEXT_HISTORY_LIMIT)
+    .map((m) => ({ role: 'user', text: redactPii(m.text).slice(0, 300) }));
+}
+
+export function selectPriorSubstantiveMessage(history = []) {
+  const userMessages = Array.isArray(history) ? history : [];
+  for (let i = userMessages.length - 1; i >= 0; i -= 1) {
+    const m = userMessages[i];
+    if (!m || m.role !== 'user' || typeof m.text !== 'string') continue;
+    const text = redactPii(m.text).trim();
+    if (text && !GREETING_RE.test(text)) return text;
+  }
+  return null;
+}
+
+export function resolveConversationQuery(sanitized, history = []) {
+  const correction = sanitized.match(CORRECTION_RE);
+  if (correction && correction[1]?.trim()) {
+    return { query: correction[1].trim(), kind: 'correction' };
+  }
+  if (PURE_CUE_RE.test(sanitized)) {
+    const priorTopic = selectPriorSubstantiveMessage(history);
+    if (priorTopic) {
+      return { query: `${priorTopic} ${sanitized}`, kind: 'cue', priorTopic };
+    }
+    return { query: sanitized, kind: 'standalone' };
+  }
+  return { query: sanitized, kind: 'standalone' };
+}
+
 const LIVE_INTERPRET_RE = /\b(translate|interpret|transcribe|record\s+session|patient\s+said|doctor\s+said|diagnose|prescribe|legal\s+advice|medical\s+advice|verdict|lawsuit)\b/i;
 const HUMAN_ESCALATE_RE = /\b(human|person|agent|staff|coordinator|escalate|ticket|support\s+team|talk\s+to\s+someone|بشر|دعم|تذكرة)\b/i;
 const GREETING_RE = /^(hi|hello|hey|yo|bro|mate|friend|good\s+(morning|afternoon|evening)|greetings|salam|assalamu\s+alaikum|hola|thanks|thank\s+you|ok|okay|cool|test|مرحبا|أهلا|السلام\s+عليكم|شكرا|হ্যালো|হাই|ধন্যবাদ)[\s!.,?]*$/i;
+const CORRECTION_RE = /^(?:no|nope|nah)\b[\s,!.?]*(?:i\s+)?(?:meant|said|asked)\b[\s:,-]*(.+)$/i;
+const PURE_CUE_RE = /^(?:please\s+)?(?:can\s+you\s+)?give\s+me\s+(?:an?\s+)?examples?\b[\s!.,?]*$/i;
+const CONTEXT_HISTORY_LIMIT = 4;
 const IDENTITY_RE = /^(what\s+is\s+(your|ur)\s+name|who\s+are\s+you|what\s+are\s+you|what\s+can\s+you\s+do|about\s+you|introduce\s+yourself|ما\s+اسمك|من\s+أنت|তোমার\s+নাম\s+কি|তুমি\s+কে)[\s!.,?]*$/i;
 
 const DOMAIN_RESEARCH_BRIEFS = [
@@ -74,7 +112,7 @@ export function buildWorkspaceSnapshot({ db, userId }) {
   return { assignments, terms, openTickets };
 }
 
-export async function runAssistantStream({ mode = 'ask', question, locale = 'en', db, userId, role = null, emit }) {
+export async function runAssistantStream({ mode = 'ask', question, locale = 'en', history = [], db, userId, role = null, emit }) {
   const sanitized = redactPii(question).trim();
   const lang = locale === 'ar' ? 'ar' : locale === 'bn' ? 'bn' : 'en';
 
@@ -214,8 +252,10 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
     return;
   }
 
-  // Ask mode: grounded KB + workspace records
-  const kbScored = searchKnowledgeBaseWithScores(sanitized, lang, 2);
+  // Ask mode: grounded KB (with conversation-resolved retrieval) + workspace records
+  const contextualHistory = sanitizeHistory(history, mode);
+  const resolved = resolveConversationQuery(sanitized, contextualHistory);
+  const kbScored = searchKnowledgeBaseWithScores(resolved.query, lang, 2);
   const kbMatches = kbScored.map((s) => s.entry);
   const topScore = kbScored[0]?.score ?? 0;
   const weakMatch = kbMatches.length > 0 && topScore < KB_STRONG_MATCH_THRESHOLD;

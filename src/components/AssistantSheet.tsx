@@ -247,6 +247,10 @@ export function AssistantDock({
       const runMode = overrideMode || mode;
       const userId = `u-${Date.now()}`;
       const assistantId = `a-${Date.now()}`;
+      const priorUserHistory = messages
+        .filter((m) => m.role === 'user' && m.text && m.mode === runMode)
+        .slice(-4)
+        .map((m) => ({ role: m.role, text: m.text.slice(0, 500), mode: m.mode }));
 
       setMessages((prev) => [
         ...prev,
@@ -278,6 +282,7 @@ export function AssistantDock({
             question: q,
             mode: runMode,
             locale,
+            history: priorUserHistory,
             route: pathname,
           }),
         });
@@ -393,7 +398,7 @@ export function AssistantDock({
         }
       }
     },
-    [isAr, locale, mode, pathname, session, sessionUserId, streaming]
+    [isAr, locale, messages, mode, pathname, session, sessionUserId, streaming]
   );
 
   useEffect(() => {
