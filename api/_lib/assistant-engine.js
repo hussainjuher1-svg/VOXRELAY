@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { matchTopic } from './assistant.js';
 import { can } from './authz.js';
-import { KB_STRONG_MATCH_THRESHOLD, searchKnowledgeBase, searchKnowledgeBaseWithScores } from './kb.js';
+import { KNOWLEDGE_BASE, KB_STRONG_MATCH_THRESHOLD, searchKnowledgeBase, searchKnowledgeBaseWithScores } from './kb.js';
 
 export function redactPii(text) {
   return String(text || '')
@@ -49,7 +49,11 @@ const LIVE_INTERPRET_RE = /\b(translate|interpret|transcribe|record\s+session|pa
 const HUMAN_ESCALATE_RE = /\b(human|person|agent|staff|coordinator|escalate|ticket|support\s+team|talk\s+to\s+someone|بشر|دعم|تذكرة)\b/i;
 const GREETING_RE = /^(hi|hello|hey|yo|bro|mate|friend|good\s+(morning|afternoon|evening)|greetings|salam|assalamu\s+alaikum|hola|thanks|thank\s+you|ok|okay|cool|test|مرحبا|أهلا|السلام\s+عليكم|شكرا|হ্যালো|হাই|ধন্যবাদ)[\s!.,?]*$/i;
 const CORRECTION_RE = /^(?:no|nope|nah)\b[\s,!.?]*(?:i\s+)?(?:meant|said|asked)\b[\s:,-]*(.+)$/i;
-const PURE_CUE_RE = /^(?:please\s+)?(?:can\s+you\s+)?give\s+me\s+(?:an?\s+)?examples?\b[\s!.,?]*$/i;
+const PURE_CUE_RE = /^(?:please\s+)?(?:can\s+you\s+)?give\s+me\s+(?:an?\s+)?examples?\b[\s!.,?]*$|^(?:একটি\s+)?উদাহরণ(?:\s+দাও)?[\s!.,?]*$|^(?:اعطني\s+)?مثال[\s!.,?]*$/i;
+const PRODUCT_SUBJECT_RE = /\bvoxrel(?:ay|ly)\b|\bvox\b/i;
+const PRODUCT_DATA_INTENT_RE = /\b(data|privacy|record|recording|recordings|store|stored|storage|identity|identities|never|track|tracks|tracking)\b/i;
+const PRODUCT_IDENTITY_INTENT_RE = /^(?:what|whats|what's)\s+(?:is|does|can|are)\b|^tell\s+me\s+about\s+(?:the\s+)?(?:product|platform)|^who\s+(?:makes|built)/i;
+const PRODUCT_BOUNDARIES_ENTRY_ID = 'KB-01';
 const CONTEXT_HISTORY_LIMIT = 4;
 const IDENTITY_RE = /^(what\s+is\s+(your|ur)\s+name|who\s+are\s+you|what\s+are\s+you|what\s+can\s+you\s+do|about\s+you|introduce\s+yourself|ما\s+اسمك|من\s+أنت|তোমার\s+নাম\s+কি|তুমি\s+কে)[\s!.,?]*$/i;
 
@@ -255,10 +259,24 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
   // Ask mode: grounded KB (with conversation-resolved retrieval) + workspace records
   const contextualHistory = sanitizeHistory(history, mode);
   const resolved = resolveConversationQuery(sanitized, contextualHistory);
-  const kbScored = searchKnowledgeBaseWithScores(resolved.query, lang, 2);
+  let kbScored = searchKnowledgeBaseWithScores(resolved.query, lang, 4);
+  const productRouted =
+    PRODUCT_SUBJECT_RE.test(sanitized) &&
+    (PRODUCT_DATA_INTENT_RE.test(sanitized) || PRODUCT_IDENTITY_INTENT_RE.test(sanitized));
+  if (productRouted) {
+    const boundariesEntry = KNOWLEDGE_BASE.find((entry) => entry.id === PRODUCT_BOUNDARIES_ENTRY_ID);
+    if (boundariesEntry) {
+      kbScored = [
+        { entry: boundariesEntry, score: KB_STRONG_MATCH_THRESHOLD },
+        ...kbScored.filter((s) => s.entry.id !== PRODUCT_BOUNDARIES_ENTRY_ID),
+      ];
+    }
+  }
   const kbMatches = kbScored.map((s) => s.entry);
   const topScore = kbScored[0]?.score ?? 0;
-  const weakMatch = kbMatches.length > 0 && topScore < KB_STRONG_MATCH_THRESHOLD;
+  const weakMatch = !productRouted && kbMatches.length > 0 && topScore < KB_STRONG_MATCH_THRESHOLD;
+  const strongEntries = kbScored.filter((s) => s.score >= KB_STRONG_MATCH_THRESHOLD).map((s) => s.entry);
+  const multiTopic = strongEntries.length >= 2 && !productRouted;
   let snapshot = null;
   let workspaceReadFailed = Boolean(userId && !db);
   if (!workspaceReadFailed) {
@@ -272,8 +290,10 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
   if (kbMatches.length === 0) {
     const ungrounded =
       lang === 'ar'
-        ? 'لم أجد إجابة موثقة لهذا السؤال في قاعدة معرفة VOXRELAY. يمكنك تصعيد السؤال إلى الدعم البشري أدناه.'
-        : "I couldn't find a verified answer for that in the VOXRELAY knowledge base. You can escalate this directly to human support below.";
+        ? 'لم أجد إجابة موثقة لهذا السؤال في قاعدة معرفة VOXRELAY. يمكنك إعادة الصياغة بمصطلح أكثر تحديدًا، أو استخدام وضع **البحوث** للتحضير لموضوع جلسة، أو تصعيد السؤال إلى الدعم البشري أدناه.'
+        : lang === 'bn'
+          ? "আমি VOXRELAY জ্ঞানভাণ্ডারে এর জন্য কোনো নির্ভরয়োগ্য উত্তর খুঁজে পাইনি। আপনি আরও নির্দিষ্ট শব্দ দিয়ে আবার জিজ্ঞাসা করতে পারেন, কোনো নির্দিষ্ট বিষয়ের প্রস্তুতির জন্য **Research** মোড ব্যবহার করতে পারেন, অথবা নিচে মানব সহায়তায় পাঠাতে পারেন।"
+          : "I couldn't find a verified answer for that in the VOXRELAY knowledge base. You can rephrase with a more specific term, switch to **Research** mode for pre-session prep on a named interpreting topic, or escalate to human support below.";
     emit({ type: 'delta', text: ungrounded });
     emit({ type: 'citations', items: [] });
     emit({ type: 'offer_ticket', reason: 'ungrounded' });
@@ -281,11 +301,14 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
   }
 
   const top = kbMatches[0];
-  const topTitle = top.title[lang] || top.title.en;
-  const topBullets = (top.bullets?.[lang] || top.bullets?.en || [top.summary[lang] || top.summary.en])
-    .slice(0, 4)
-    .map((b) => `- ${b}`)
-    .join('\n');
+  const renderEntry = (entry) => {
+    const title = entry.title[lang] || entry.title.en;
+    const bullets = (entry.bullets?.[lang] || entry.bullets?.en || [entry.summary[lang] || entry.summary.en])
+      .slice(0, 4)
+      .map((b) => `- ${b}`)
+      .join('\n');
+    return `### ${title} [${entry.id}]\n${bullets}`;
+  };
 
   let workspaceNote = '';
   if (userId) {
@@ -312,7 +335,10 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
         : '\n\n- **Note:** this is the closest related topic in the VOXRELAY knowledge base — if it does not answer your question, you can escalate to human support below.'
     : '';
 
-  const structuredFallback = `### ${topTitle} [${top.id}]\n${topBullets}` + workspaceNote + weakMatchNote;
+  const structuredFallback =
+    (multiTopic ? strongEntries.slice(0, 2).map(renderEntry).join('\n\n') : renderEntry(top)) +
+    workspaceNote +
+    weakMatchNote;
 
   const answerText = structuredFallback;
 

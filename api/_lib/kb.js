@@ -127,7 +127,7 @@ export const KNOWLEDGE_BASE = [
         'يُحفظ كل تعديل في السياسة برقم إصدار وسجل تدقيق.',
       ],
     },
-    keywords: ['t0', 't1', 't2', 't3', 'operational', 'policy', 'human', 'tier', 'tiers', 'rbac', 'role', 'admin', 'coordinator', 'سياسة', 'بشري', 'صلاحيات'],
+    keywords: ['t0', 't1', 't2', 't3', 't0-t3', 'operational', 'policy', 'human', 'tier', 'tiers', 'rbac', 'role', 'admin', 'coordinator', 'سياسة', 'بشري', 'صلاحيات'],
   },
   {
     id: 'KB-06',
@@ -254,25 +254,49 @@ const BILINGUAL_TOKEN_MAP = new Map([
 
 export const KB_STRONG_MATCH_THRESHOLD = 8;
 
+function tokenizeForMatch(text) {
+  return String(text || '')
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}\p{M}.-]+/u)
+    .filter((t) => t.length >= 2);
+}
+
+function tokenVariants(token) {
+  if (
+    token.length >= 4 &&
+    !/\d/.test(token) &&
+    token.endsWith('s') &&
+    !token.endsWith('ss')
+  ) {
+    return [token, token.slice(0, -1)];
+  }
+  return [token];
+}
+
 export function searchKnowledgeBaseWithScores(query, locale = 'en', limit = 4) {
   const q = String(query || '').toLowerCase().trim();
   if (!q) return KNOWLEDGE_BASE.slice(0, limit).map((entry) => ({ entry, score: 0 }));
-  const tokens = q
-    .split(/[^\p{L}\p{N}\p{M}.-]+/u)
-    .filter((t) => t.length >= 2 && !STOP_WORDS.has(t))
+  const tokens = tokenizeForMatch(q)
+    .filter((t) => !STOP_WORDS.has(t))
     .map((t) => BILINGUAL_TOKEN_MAP.get(t) || t);
   if (tokens.length === 0) return [];
+  const fullQueryEligible = tokens.length >= 2;
   const scored = KNOWLEDGE_BASE.map((entry) => {
     const title = (entry.title[locale] || entry.title.en).toLowerCase();
     const summary = (entry.summary[locale] || entry.summary.en).toLowerCase();
-    const kw = entry.keywords.join(' ').toLowerCase();
+    const titleTokens = new Set(tokenizeForMatch(title).flatMap(tokenVariants));
+    const summaryTokens = new Set(tokenizeForMatch(summary).flatMap(tokenVariants));
+    const kwTokens = new Set(
+      tokenizeForMatch(entry.keywords.join(' ')).flatMap(tokenVariants)
+    );
     let score = 0;
-    if (title.includes(q)) score += 10;
-    if (summary.includes(q)) score += 6;
+    if (fullQueryEligible && title.includes(q)) score += 10;
+    if (fullQueryEligible && summary.includes(q)) score += 6;
     for (const token of tokens) {
-      if (title.includes(token)) score += 4;
-      if (kw.includes(token)) score += 3;
-      if (summary.includes(token)) score += 2;
+      const variants = tokenVariants(token);
+      if (variants.some((v) => titleTokens.has(v))) score += 4;
+      if (variants.some((v) => kwTokens.has(v))) score += 3;
+      if (variants.some((v) => summaryTokens.has(v))) score += 2;
     }
     return { entry, score };
   })
