@@ -46,6 +46,7 @@ export function resolveConversationQuery(sanitized, history = []) {
 }
 
 const LIVE_INTERPRET_RE = /\b(translate|interpret|transcribe|record\s+session|patient\s+said|doctor\s+said|diagnose|prescribe|legal\s+advice|medical\s+advice|verdict|lawsuit)\b/i;
+const ROLE_BOUNDARY_RE = /\binterpreters?\s+(?:give|provide|offer|do|need|should)\b/i;
 const HUMAN_ESCALATE_RE = /\b(human|person|agent|staff|coordinator|escalate|ticket|support\s+team|talk\s+to\s+someone|بشر|دعم|تذكرة)\b/i;
 const GREETING_RE = /^(hi|hello|hey|yo|bro|mate|friend|good\s+(morning|afternoon|evening)|greetings|salam|assalamu\s+alaikum|hola|thanks|thank\s+you|ok|okay|cool|test|مرحبا|أهلا|السلام\s+عليكم|شكرا|হ্যালো|হাই|ধন্যবাদ)[\s!.,?]*$/i;
 const CORRECTION_RE = /^(?:no|nope|nah)\b[\s,!.?]*(?:i\s+)?(?:meant|said|asked)\b[\s:,-]*(.+)$/i;
@@ -70,6 +71,17 @@ const PRODUCT_AREA_LABELS = {
   '/app/billing': 'billing',
   '/app/device-check': 'pre-session device readiness',
   '/contact': 'access and human support',
+  '/interpreters': 'interpreter professional practice',
+};
+const JURISDICTION_LABEL = {
+  ar: '**النطاق:**',
+  bn: '**এখতিয়ার:**',
+  en: '**Jurisdiction:**',
+};
+const SOURCES_LABEL = {
+  ar: '**المصادر:**',
+  bn: '**উৎস:**',
+  en: '**Sources:**',
 };
 const CONTEXT_HISTORY_LIMIT = 4;
 const IDENTITY_RE = /^(what\s+is\s+(your|ur)\s+name|who\s+are\s+you|what\s+are\s+you|what\s+can\s+you\s+do|about\s+you|introduce\s+yourself|ما\s+اسمك|من\s+أنت|তোমার\s+নাম\s+কি|তুমি\s+কে)[\s!.,?]*$/i;
@@ -187,7 +199,7 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
   }
 
   // Hard policy guardrail: never interpret, translate live speech, record, or give clinical/legal advice.
-  if (LIVE_INTERPRET_RE.test(sanitized)) {
+  if (LIVE_INTERPRET_RE.test(sanitized) && !ROLE_BOUNDARY_RE.test(sanitized)) {
     const refusalText =
       lang === 'ar'
         ? 'لا يقوم VOXRELAY بالترجمة الفورية أو التحريرية لمحتوى الجلسات، ولا بالتسجيل أو تقديم استشارات طبية أو قانونية. يمكنك استخدام وضع **البحث والتحضير** لإعداد قائمة مصطلحات قبل الجلسة، أو التصعيد لفريق الدعم البشري.'
@@ -330,7 +342,20 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
       .slice(0, 4)
       .map((b) => `- ${b}`)
       .join('\n');
-    return `### ${title} [${entry.id}]\n${rendered}`;
+    const provenanceLines = [];
+    if (entry.jurisdiction) {
+      provenanceLines.push(`- ${JURISDICTION_LABEL[lang]} ${entry.jurisdiction}`);
+    }
+    if (entry.sources?.length) {
+      provenanceLines.push(
+        `- ${SOURCES_LABEL[lang]} ${entry.sources
+          .map((src) => `${src.publisher} — ${src.title}`)
+          .join('; ')}`
+      );
+    }
+    return `### ${title} [${entry.id}]\n${rendered}${
+      provenanceLines.length ? '\n' + provenanceLines.join('\n') : ''
+    }`;
   };
   const leadIn =
     resolved.kind === 'correction'

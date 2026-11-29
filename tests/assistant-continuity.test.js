@@ -132,12 +132,22 @@ describe('assistant continuity behavior', () => {
     expect(citations[0]?.id).toBe('KB-07');
   });
 
-  it('answers a content follow-up only from its own evidence and marks weak matches honestly', async () => {
-    const { text } = await collect({
+  it('grounds a content follow-up in its own word when genuine coverage exists', async () => {
+    const { text, citations } = await collect({
       question: 'What about remote?',
       history: [{ role: 'user', text: 'How do I assign an interpreter to a medical session?', mode: 'ask' }],
     });
-    expect(text).toContain('closest related topic');
+    expect(citations[0]?.id).toBe('KB-09');
+    expect(text).not.toContain('closest related topic');
+  });
+
+  it('does not answer a follow-up whose new word has no knowledge-base coverage', async () => {
+    const { text, citations } = await collect({
+      question: 'What about certification?',
+      history: [{ role: 'user', text: 'How do I assign an interpreter to a medical session?', mode: 'ask' }],
+    });
+    expect(text).toContain("couldn't find a verified answer");
+    expect(citations).toEqual([]);
   });
 
   it('keeps a bare greeting a greeting even with prior context', async () => {

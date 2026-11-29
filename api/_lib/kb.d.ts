@@ -15,6 +15,13 @@ export interface KbEntry {
     ar: string[];
   };
   keywords: string[];
+  jurisdiction?: string;
+  sources?: {
+    title: string;
+    publisher: string;
+    url: string;
+    note?: string;
+  }[];
 }
 
 export const KB_STRONG_MATCH_THRESHOLD: number;

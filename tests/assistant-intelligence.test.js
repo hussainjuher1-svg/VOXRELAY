@@ -16,14 +16,17 @@ describe('whole-token retrieval precision', () => {
     expect(text).toContain("couldn't find a verified answer");
   });
 
-  it('marks single-word mention-level matches as weak, not confident', async () => {
+  it('answers a single-word query strongly only when that word is a genuine keyword', async () => {
     const { text } = await ask('remote');
-    expect(text).toContain('closest related topic');
+    expect(text).toContain('[KB-09]');
+    expect(text).toContain('Sources:');
+    expect(text).not.toContain('closest related topic');
   });
 
   it('does not let one-token queries earn the full-query substring bonus', () => {
     const top = searchKnowledgeBaseWithScores('remote', 'en', 1)[0];
-    expect(top.score).toBeLessThan(KB_STRONG_MATCH_THRESHOLD);
+    expect(top.entry.id).toBe('KB-09');
+    expect(top.score).toBeGreaterThanOrEqual(KB_STRONG_MATCH_THRESHOLD);
   });
 
   it('keeps genuine multi-word phrases strong', () => {

@@ -209,6 +209,138 @@ export const KNOWLEDGE_BASE = [
     },
     keywords: ['access', 'request', 'invite', 'login', 'account', 'support', 'ticket', 'contact', 'help', 'دعم', 'وصول', 'دعوة', 'حساب'],
   },
+  {
+    id: 'KB-09',
+    category: 'interpreting-practice',
+    href: '/interpreters',
+    title: {
+      en: 'Interpreting modes: consecutive, simultaneous, sight & remote',
+      ar: 'أنماط الترجمة الشفهية وأوجه استخدامها',
+    },
+    summary: {
+      en: 'Consecutive interpreting renders a speaker’s segment after they pause; simultaneous renders in real time from a booth; sight translation reads a written text aloud; remote interpreting delivers these modes over video or audio platforms.',
+      ar: 'الترجمة التتابعية تنقل مقاطع المتحدث بعد توقفه، والترجمة الفورية تنقل الخطاب آنًا من خلال كابينات مخصصة، والقراءة الشفوية تنقل نصًا مكتوبًا شفويًا، والترجمة عن بعد تنقل هذه الأنماط عبر منصات الفيديو والصوت.',
+    },
+    bullets: {
+      en: [
+        'Consecutive: the interpreter waits for a pause (often every 5–10 minutes) and renders the segment, usually with written notes.',
+        'Simultaneous: real-time rendering from a sound-insulated booth while the speaker talks; teams alternate roughly every 20–30 minutes to manage concentration.',
+        'Sight translation: reading a written text aloud in another language; whispered interpreting (chuchotage) serves one or two listeners.',
+        'Remote interpreting delivers these modes over video/audio platforms; equipment quality, connection, and turn-taking need extra attention (AIIC distance-interpreting guidance).',
+      ],
+      ar: [
+        'الترجمة التتابعية: ينتظر المترجم توقفًا (غالبًا كل 5–10 دقائق) ثم ينقل المقاطع مع التدوين عادةً.',
+        'الترجمة الفورية: نقل آنيّ من خلال كابينا معزول صوتيًا أثناء حدوث المتحدث، مع تناوب فرق كل 20–30 دقيقة تقريبًا لحفظ التركيز.',
+        'القراءة الشفوية: قراءة نص مكتوب بصوت مرتفع بلغة أخرى، والترجمة الهمسية تخدم مستمع إلى اثنين.',
+        'الترجمة عن بعد تنقل هذه الأنماط عبر منصات الفيديو والصوت، وتحتاج عناية إضافية بالمعدات والاتصال وإدارة الأدوار.',
+      ],
+    },
+    keywords: ['consecutive', 'simultaneous', 'sight', 'translation', 'chuchotage', 'whispered', 'booth', 'note-taking', 'modes', 'mode', 'remote', 'on-site', 'interpreter', 'interpreters', 'interpreting', 'conference', 'تتابعي', 'فورية'],
+    jurisdiction: 'International (conference interpreting sector). Not tied to one jurisdiction’s law.',
+    sources: [
+      { title: 'Conference interpreting: modes and working standards', publisher: 'AIIC — International Association of Conference Interpreters', url: 'https://aiic.org/site/us/interpreting' },
+    ],
+  },
+  {
+    id: 'KB-10',
+    category: 'interpreting-ethics',
+    href: '/interpreters',
+    title: {
+      en: 'Interpreter role, ethics & professional boundaries',
+      ar: 'دور المترجم الشفهي وأخلاقياته وحدوده المهنية',
+    },
+    summary: {
+      en: 'Professional codes share core principles: render messages accurately and completely, keep assignments confidential, stay impartial, and stay within the interpreting role rather than advising or judging.',
+      ar: 'تجمع قواعد المهنة مبادئ مشتركة: نقل الرسالات بدقة وكمال، الحفاظ على سرية المهام، الحياد التام، والالتزام بدور المترجم دون نصائح أو تحكيمات.',
+    },
+    bullets: {
+      en: [
+        'Accuracy: convey the content and spirit of the original message, taking cultural context into account (NCIHC National Code of Ethics, 2004).',
+        'Confidentiality: treat everything learned during an assignment as confidential, subject to legal disclosure requirements.',
+        'Impartiality: do not counsel, advise, or project personal opinions; disclose real or potential conflicts of interest (NAJIT Canon 2).',
+        'Limitations of practice: limit participation to interpreting and translating — giving advice to parties can amount to unauthorized practice of law (NAJIT).',
+      ],
+      ar: [
+        'الدقة: نقل مضمون الرسالة الأصلية وروحها مع مراعاة السياق الثقافي (مفكرية NCIHC الوطنية للأخلاقيات، 2004).',
+        'السرية: معاملة كل ما يُتعلّم أثناء المهمة كمعلومات سرية إلا بمقتضي متطلبات الإفصاح القانونية.',
+        'الحياد: عدم الوصية أو الإفتاء أو إبداء آراء شخصية، مع الإفصاح عن تضارب المصالح الفعلي أو المحتمل (NAJIT المبرز 2).',
+        'حدود الممارسة: الاحتصار في الترجمة الشفهية والتحريرية — قد تعدد نصائح الأطراف ممارسة غير مشروعة للقانون (NAJIT).',
+      ],
+    },
+    keywords: ['ethics', 'ethical', 'code', 'canon', 'accuracy', 'accurate', 'impartiality', 'impartial', 'neutral', 'neutrality', 'confidentiality', 'confidential', 'integrity', 'conflict', 'conflicts', 'advice', 'advise', 'professionalism', 'professional', 'court', 'legal', 'dilemma', 'dilemmas', 'أخلاقيات', 'السرية', 'الحياد', 'الدقة'],
+    jurisdiction: 'General professional principles; the cited written codes are US-based (NCIHC 2004 healthcare, NAJIT legal). Not legal advice.',
+    sources: [
+      { title: 'National Code of Ethics for Interpreters in Health Care (2004)', publisher: 'NCIHC — National Council on Interpreting in Health Care', url: 'https://www.ncihc.org/ncihc-national-code-of-ethics', note: 'Public domain per the document itself.' },
+      { title: 'Code of Ethics and Professional Responsibilities', publisher: 'NAJIT — National Association of Judiciary Interpreters & Translators', url: 'https://najit.org/about/NAJITCodeofEthicsFINAL.pdf' },
+    ],
+  },
+  {
+    id: 'KB-11',
+    category: 'interpreting-practice',
+    href: '/interpreters',
+    title: {
+      en: 'Session preparation & terminology readiness',
+      ar: 'التحضير للجلسات وجاهزية المصطلحات',
+    },
+    summary: {
+      en: 'Prepared interpreters review the subject, documents, and agenda in advance, build a session glossary of recurring names and technical terms, and confirm mode and logistics with the organizer.',
+      ar: 'المترجم المحضّر يراجع الموضوع والمستندات وجدول الأعمال مسبقًا، ويبني مسرد مصطلحات للجلسة، ويؤكد النمط والترتيبات مع المنظم.',
+    },
+    bullets: {
+      en: [
+        'Study the subject matter, agenda, and any documents in advance; anticipate recurring names, figures, and technical terms.',
+        'Build a session-specific glossary — VOXRELAY’s Terminology workspace can store yours.',
+        'Confirm the mode (consecutive/simultaneous/remote), duration, and who supplies materials; for consecutive, expect roughly twice the speaking time (AIIC).',
+        'Disclose qualification limits early; NAJIT’s code requires declining assignments that make compliance with the canons impossible.',
+      ],
+      ar: [
+        'ادرس الموضوع وجدول الأعمال والمستندات مسبقًا، وتوقع الأسماء والأرقام والمصطلحات المتكررة.',
+        'ابن مسردًا خاصًّا بالجلسة — وضع **المصطلحات** في VOXRELAY يمكنه حفظه لك.',
+        'أكد النمط (تتابعي/فوري/عن بعد) والمدة ومن يوفر المواد؛ التتابعية تستغرق حوالي ضعف زمن الخطاب (AIIC).',
+        'افصح مبكرًا عن حدود المؤهلات؛ مفكرية NAJIT تلزم بالاعتذار عن مهام تجعل الالتزام بالمبادئ مستحيلًا.',
+      ],
+    },
+    keywords: ['preparation', 'prepare', 'preparing', 'briefing', 'documents', 'agenda', 'anticipation', 'healthcare', 'medical', 'التحضير', 'إعداد'],
+    jurisdiction: 'General professional practice; product references are VOXRELAY documentation. Not legal or clinical advice.',
+    sources: [
+      { title: 'Code of Ethics and Professional Responsibilities (declining unsuitable assignments)', publisher: 'NAJIT — National Association of Judiciary Interpreters & Translators', url: 'https://najit.org/about/NAJITCodeofEthicsFINAL.pdf' },
+      { title: 'FAQ about interpreting (mode timing and logistics)', publisher: 'AIIC — International Association of Conference Interpreters', url: 'https://aiic.asia/faq/' },
+    ],
+  },
+  {
+    id: 'KB-12',
+    category: 'interpreting-practice',
+    href: '/interpreters',
+    title: {
+      en: 'Clarification, errors & communication difficulties',
+      ar: 'الاستيضاح والأخطاء وصعوبات التواصل',
+    },
+    summary: {
+      en: 'When a message is unclear, professional practice is to ask for clarification or repetition; substantive errors should be corrected promptly, and hearing or terminology limits disclosed to the parties.',
+      ar: 'عندما تكون الرسالة غامضة، فإن الممارسة المهنية تقضي بطلب الاستيضاح أو الإعادة؛ ويجب تصحيح الأخطاء الجوهرية فورًا، وإفصاح حدود السمع أو المصطلحات للأطراف.',
+    },
+    bullets: {
+      en: [
+        'Ask for clarification or repetition when a message is unclear — accuracy takes priority over guessing (NAJIT; NCIHC Standards of Practice, 2005).',
+        'If a substantive error occurs, it is an ethical obligation to admit and correct it promptly for all parties (NCIHC National Code of Ethics, 2004).',
+        'If you cannot hear well or lack specialized terminology knowledge, disclose the impediment to the court or care team (NAJIT).',
+        'Short pauses to verify a term or manage turn-taking are acceptable practice, especially in remote sessions.',
+      ],
+      ar: [
+        'اطلب الاستيضاح أو الإعادة عندما تكون الرسالة غامضة — الدقة أولى من التخمّن (NAJIT؛ معايير NCIHC المهنية، 2005).',
+        'إذا وقع خطأ جوهري، فإن الاعتراف به وتصحيحه فورًا لدى جميع الأطراف ملزم أخلاقيًا (مفكرية NCIHC، 2004).',
+        'إذا ضعُف السمع أو انقصت معرفة المصطلحات التخصصية، افصح عن ذلك للمحكمة أو الفريق الطبي (NAJIT).',
+        'التوقفات القصيرة للتحقق من مصطلح أو إدارة الأدوار ممارسة مقبولة، خاصّة في الجلسات عن بعد.',
+      ],
+    },
+    keywords: ['clarification', 'clarify', 'unclear', 'repetition', 'repeat', 'error', 'errors', 'omission', 'omissions', 'difficulties', 'interruption', 'pause', 'استيضاح'],
+    jurisdiction: 'General professional practice; cited codes are US-based (NCIHC 2004/2005, NAJIT). Not legal or clinical advice.',
+    sources: [
+      { title: 'National Code of Ethics for Interpreters in Health Care (2004)', publisher: 'NCIHC — National Council on Interpreting in Health Care', url: 'https://www.ncihc.org/ncihc-national-code-of-ethics', note: 'Public domain per the document itself.' },
+      { title: 'National Standards of Practice for Interpreters in Health Care (2005)', publisher: 'NCIHC — National Council on Interpreting in Health Care', url: 'https://www.ncihc.org/assets/z2021Images/NCIHC%20National%20Standards%20of%20Practice.pdf', note: 'Public domain per the document itself.' },
+      { title: 'Code of Ethics and Professional Responsibilities', publisher: 'NAJIT — National Association of Judiciary Interpreters & Translators', url: 'https://najit.org/about/NAJITCodeofEthicsFINAL.pdf' },
+    ],
+  },
 ];
 
 const STOP_WORDS = new Set([
@@ -273,6 +405,20 @@ const BILINGUAL_TOKEN_MAP = new Map([
   ['المصطلحات', 'terminology'],
   ['المسرد', 'glossary'],
   ['التذاكر', 'ticket'],
+  ['أخلاقيات', 'ethics'],
+  ['প্রস্তুতি', 'preparation'],
+  ['ভুল', 'error'],
+  ['নৈতিকতা', 'ethics'],
+  ['جلسة', 'session'],
+  ['للجلسة', 'session'],
+  ['أستعد', 'preparation'],
+  ['السرية', 'confidentiality'],
+  ['الحياد', 'impartiality'],
+  ['الدقة', 'accuracy'],
+  ['تتابعي', 'consecutive'],
+  ['التحضير', 'preparation'],
+  ['إعداد', 'preparation'],
+  ['استيضاح', 'clarification'],
 ]);
 
 export const KB_STRONG_MATCH_THRESHOLD = 8;

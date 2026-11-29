@@ -90,19 +90,19 @@ describe('Assistant answer quality (complete-response scenarios)', () => {
     expect(out.text).not.toContain('ملاحظة');
   });
 
-  it('admits insufficient evidence for unsupported questions without citing anything', async () => {
+  it('offers career/certification questions only the closest related topic below the strong threshold', async () => {
     const out = await runTurn({ question: 'How do I become a certified court interpreter?' });
-    expect(out.text).toContain("couldn't find a verified answer");
-    expect(out.text).toContain('Research');
-    expect(out.text).not.toContain('###');
-    expect(out.citations).toEqual([]);
-    expect(out.offeredTicket).toBe(true);
+    expect(out.text).toContain('closest related topic');
+    expect(out.text).toContain('[KB-10]');
+    expect(out.text).toContain('Sources:');
+    expect(out.citations).toEqual(['KB-10']);
+    expect(out.offeredTicket).toBe(false);
   });
 
   it('flags a vague single-word question as a weak match instead of confident trivia', async () => {
     const out = await runTurn({ question: 'session' });
     expect(out.text).toContain('closest related topic');
-    expect(out.citations).toEqual(['KB-02']);
+    expect(out.citations).toEqual(['KB-11']);
   });
 
   it('keeps product identity questions grounded in the boundaries entry with no hedge', async () => {
