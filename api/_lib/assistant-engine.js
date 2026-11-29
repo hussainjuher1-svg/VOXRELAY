@@ -54,6 +54,23 @@ const PRODUCT_SUBJECT_RE = /\bvoxrel(?:ay|ly)\b|\bvox\b/i;
 const PRODUCT_DATA_INTENT_RE = /\b(data|privacy|record|recording|recordings|store|stored|storage|identity|identities|never|track|tracks|tracking)\b/i;
 const PRODUCT_IDENTITY_INTENT_RE = /^(?:what|whats|what's)\s+(?:is|does|can|are)\b|^tell\s+me\s+about\s+(?:the\s+)?(?:product|platform)|^who\s+(?:makes|built)/i;
 const PRODUCT_BOUNDARIES_ENTRY_ID = 'KB-01';
+const COMPARE_RE = /\b(differences?|differ|compare|comparison|versus|vs\.?|similarit(?:y|ies)|in common)\b/i;
+const RELATION_RE = /\b(work together|relates?|related|relationship|connection|connect\w*|interact\w*|combined?|together)\b/i;
+const ANALYTICAL_RE = /\b(why|benefits?|drawbacks?|advantages?|disadvantages?|pros|cons|better|worse)\b/i;
+const STEP_ASK_RE = /\b(steps?|sequence|order of|lifecycle)\b/i;
+const EXAMPLE_ASK_RE = /\bexamples?\b|\binstance\b/i;
+const STEP_SEQUENCE_RE = /\u2192|->|\d\)/;
+const GENERIC_WORD_RE = /^(?:and|the|with|for|your|are|not|how|what|does|did|into|from)$/i;
+const PRODUCT_AREA_LABELS = {
+  '/privacy': "VOXRELAY's product boundaries",
+  '/how-it-works': 'the assignment workflow',
+  '/app/terminology': 'terminology management',
+  '/app/assignments': 'calendar import in Assignments',
+  '/organizations': 'organization policy',
+  '/app/billing': 'billing',
+  '/app/device-check': 'pre-session device readiness',
+  '/contact': 'access and human support',
+};
 const CONTEXT_HISTORY_LIMIT = 4;
 const IDENTITY_RE = /^(what\s+is\s+(your|ur)\s+name|who\s+are\s+you|what\s+are\s+you|what\s+can\s+you\s+do|about\s+you|introduce\s+yourself|ما\s+اسمك|من\s+أنت|তোমার\s+নাম\s+কি|তুমি\s+কে)[\s!.,?]*$/i;
 
@@ -302,13 +319,12 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
 
   const top = kbMatches[0];
   const EXAMPLE_HINT_RE = /\be\.g\.|\bexample\b|مثل|যেমন/i;
-  const renderEntry = (entry, exampleFocus = false) => {
+  const renderEntry = (entry, { exampleFocus = false, stepFocus = false } = {}) => {
     const title = entry.title[lang] || entry.title.en;
     let bullets = entry.bullets?.[lang] || entry.bullets?.en || [entry.summary[lang] || entry.summary.en];
-    if (exampleFocus) {
-      bullets = [...bullets].sort(
-        (a, b) => Number(EXAMPLE_HINT_RE.test(b)) - Number(EXAMPLE_HINT_RE.test(a))
-      );
+    if (exampleFocus || stepFocus) {
+      const focusScore = (b) => Number(exampleFocus && EXAMPLE_HINT_RE.test(b)) * 2 + Number(stepFocus && STEP_SEQUENCE_RE.test(b));
+      bullets = [...bullets].sort((a, b) => focusScore(b) - focusScore(a));
     }
     const rendered = bullets
       .slice(0, 4)
@@ -364,11 +380,94 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
     : '';
 
   const renderedEntries = multiTopic ? strongEntries.slice(0, 2) : [top];
-  const exampleFocus = resolved.kind === 'cue';
+  const exampleFocus = resolved.kind === 'cue' || EXAMPLE_ASK_RE.test(sanitized);
+  const stepFocus = STEP_ASK_RE.test(sanitized);
+  const comparisonAsk = COMPARE_RE.test(sanitized);
+  const relationshipAsk = RELATION_RE.test(sanitized);
+  const analyticalAsk = ANALYTICAL_RE.test(sanitized);
+
+  const fieldWords = (entry) =>
+    new Set(
+      `${entry.title.en} ${entry.keywords.join(' ')}`
+        .toLowerCase()
+        .split(/[^\p{L}\p{N}]+/u)
+        .filter((w) => w.length >= 3 && !GENERIC_WORD_RE.test(w))
+    );
+  const areaLabel = (entry) =>
+    PRODUCT_AREA_LABELS[entry.href] || entry.title[lang] || entry.title.en;
+
+  const t = {
+    relationship:
+      lang === 'ar'
+        ? '\n\n- **\u0627\u0644\u0639\u0644\u0627\u0642\u0629:** \u0642\u0627\u0639\u062f\u0629 \u0627\u0644\u0645\u0639\u0631\u0641\u0629 \u062a\u0648\u062b\u0651\u0642 \u0643\u0644 \u0645\u0648\u0636\u0648\u0639 \u0628\u0634\u0643\u0644 \u0645\u0646\u0641\u0635\u0644 \u0648\u0644\u0627 \u062a\u0635\u0641 \u0643\u064a\u0641 \u064a\u062a\u0641\u0627\u0639\u0644\u0627\u0646 \u0645\u0639\u064b\u0627.'
+        : lang === 'bn'
+          ? '\n\n- **\u09b8\u09ae\u09cd\u09aa\u09b0\u09cd\u0995:** \u099c\u09cd\u099e\u09be\u09a8\u09ad\u09be\u09a3\u09cd\u09a1\u09be\u09b0 \u09aa\u09cd\u09b0\u09a4\u09bf\u099f\u09bf \u09ac\u09bf\u09b7\u09af\u09bc \u0986\u09b2\u09be\u09a6\u09be \u09ad\u09be\u09ac\u09c7 \u09ac\u09b0\u09cd\u09a3\u09a8\u09be \u0995\u09b0\u09c7; \u098f\u09a6\u09c7\u09b0 \u09ae\u09a7\u09cd\u09af\u09c7 \u0995\u09c0\u09ad\u09be\u09ac\u09c7 \u09ae\u09bf\u09a5 \u0995\u09cd\u09b0\u09bf\u09af\u09bc\u09be \u0995\u09b0\u09c7 \u09a4\u09be \u098f\u0996\u09be\u09a8\u09c7 \u09a8\u09c7\u0987\u0964'
+          : '\n\n- **Relationship:** the knowledge base documents each of these topics separately; it does not describe how they interact, so no combined workflow is claimed.',
+    analytical:
+      lang === 'ar'
+        ? '\n\n- **\u0627\u0644\u0646\u0637\u0627\u0642:** \u0647\u0630\u0627 \u064a\u0648\u062b\u0651\u0642 \u0645\u0627 \u064a\u0641\u0639\u0644\u0647 \u0627\u0644\u0645\u0646\u062a\u062c; \u0642\u0627\u0639\u062f\u0629 \u0627\u0644\u0645\u0639\u0631\u0641\u0629 \u0644\u0627 \u062a\u0634\u0631\u062d \u0627\u0644\u0623\u0633\u0628\u0627\u0628 \u0623\u0648 \u062a\u0642\u064a\u0651\u0645 \u0627\u0644\u0641\u0648\u0627\u0626\u062f.'
+        : lang === 'bn'
+          ? '\n\n- **\u09aa\u09b0\u09bf\u09b8\u09cd\u09ac:** \u098f\u099f\u09bf \u09aa\u09cd\u09b0\u09df\u09cb\u099c\u09a8 \u0995\u09c0 \u0995\u09b0\u09c7 \u09a4\u09be \u09ac\u09b0\u09cd\u09a3\u09a8\u09be \u0995\u09b0\u09c7; \u099c\u09cd\u099e\u09be\u09a8\u09ad\u09be\u09a3\u09cd\u09a1\u09be\u09b0 \u098f\u09b0 \u0995\u09be\u09b0\u09a3 \u09ac\u09cd\u09af\u09be\u0996\u09cd\u09af\u09be \u0995\u09b0\u09c7 \u09a8\u09be \u09ac\u09be \u0989\u09aa\u0995\u09be\u09b0\u09bf\u09a4\u09be \u09ae\u09c2\u09b2\u09cd\u09af\u09be\u09df\u09a8 \u0995\u09b0\u09c7 \u09a8\u09be\u0964'
+          : '\n\n- **Scope:** this documents what the product does; the knowledge base does not explain the reasoning behind it or evaluate its benefits.',
+    compareGap:
+      lang === 'ar'
+        ? '\n\n- **\u0641\u062c\u0648\u0629 \u0627\u0644\u0645\u0642\u0627\u0631\u0646\u0629:** \u0642\u0627\u0639\u062f\u0629 \u0627\u0644\u0645\u0639\u0631\u0641\u0629 \u062a\u0648\u062b\u0651\u0642 \u062c\u0627\u0646\u0628\u064b\u0627 \u0648\u0627\u062d\u062f\u064b\u0627 \u0641\u0642\u0637 \u0645\u0646 \u0647\u0630\u0647 \u0627\u0644\u0645\u0642\u0627\u0631\u0646\u0629.'
+        : lang === 'bn'
+          ? '\n\n- **\u09a4\u09c1\u09b2\u09a8\u09be\u09b0 \u09ab\u09be\u0981\u0995:** \u099c\u09cd\u099e\u09be\u09a8\u09ad\u09be\u09a3\u09cd\u09a1\u09be\u09b0 \u098f\u0987 \u09a4\u09c1\u09b2\u09a8\u09be\u09b0 \u098f\u0995\u099f\u09bf \u09a6\u09bf\u0995\u09c7\u09b0 \u09a4\u09a5\u09cd\u09af\u0987 \u09b0\u09be\u0996\u09c7\u0964'
+          : '\n\n- **Comparison gap:** the knowledge base documents only one side of this comparison, so a like-for-like comparison is not possible.',
+    relatedLead:
+      lang === 'ar'
+        ? '\n\n- **\u0645\u0648\u0627\u0636\u064a\u0639 \u0642\u0631\u064a\u0628\u0629:** '
+        : lang === 'bn'
+          ? '\n\n- **\u09a8\u09bf\u0995\u099f\u09ac\u09b0\u09cd\u09a4\u09c0 \u09ac\u09bf\u09b7\u09af\u09bc:** '
+          : '\n\n- **Also related:** ',
+    relatedTail:
+      lang === 'ar'
+        ? ' \u2014 \u0644\u0645 \u062a\u062a\u0623\u0647\u0651\u0644 \u0643\u0625\u062c\u0627\u0628\u0629 \u0645\u0648\u062b\u0651\u0642\u0629 \u0645\u0633\u062a\u0642\u0644\u0651\u0629.'
+        : lang === 'bn'
+          ? ' \u2014 \u098f\u0997\u09c1\u09b2\u09cb \u09b8\u09cd\u09ac\u09be\u09a7\u09c0\u09a8\u09ad\u09be\u09ac\u09c7 \u09a8\u09bf\u09b6\u09cd\u099a\u09bf\u09a4 \u0989\u09a4\u09cd\u09a4\u09b0 \u09b9\u09bf\u09b8\u09c7\u09ac \u09af\u09cb\u0997\u09cd\u09af \u09a8\u09af\u09bc\u0964'
+          : ' \u2014 matched topics that did not independently qualify as answers.',
+    covers: lang === 'ar' ? '\u064a\u063a\u0637\u064a' : lang === 'bn' ? '\u0995\u09ad\u09be\u09b0 \u0995\u09b0\u09c7' : 'covers',
+    joinWhile: lang === 'ar' ? ' \u0628\u064a\u0646\u0645\u0627 ' : lang === 'bn' ? ' \u0985\u09a5\u099a\u09c7 ' : ' while ',
+    sharedLead:
+      lang === 'ar'
+        ? '\n\n- **\u0642\u0648\u0627\u0633\u0645 \u0645\u0634\u062a\u0631\u0643\u0629:** '
+        : lang === 'bn'
+          ? '\n\n- **\u09ae\u09bf\u09b2 \u09a6\u09bf\u0995:** '
+          : '\n\n- **Shared aspects:** ',
+  };
+
+  const notes = [];
+  if (analyticalAsk) notes.push(t.analytical);
+  if ((comparisonAsk || relationshipAsk) && !multiTopic && !weakMatch) notes.push(t.compareGap);
+  if (relationshipAsk && multiTopic) notes.push(t.relationship);
+  if (comparisonAsk && multiTopic && renderedEntries.length === 2) {
+    const [a, b] = renderedEntries;
+    notes.push(
+      `\n\n- **${lang === 'ar' ? '\u0627\u0644\u0645\u0642\u0627\u0631\u0646\u0629' : lang === 'bn' ? '\u09a4\u09c1\u09b2\u09a8\u09be' : 'Comparison'}:** ${a.title[lang] || a.title.en} ${t.covers} ${areaLabel(a)}${t.joinWhile}${b.title[lang] || b.title.en} ${t.covers} ${areaLabel(b)}.`
+    );
+    const wordsB = fieldWords(b);
+    const sharedTerms = [...fieldWords(a)].filter((w) => wordsB.has(w)).slice(0, 3);
+    if (sharedTerms.length > 0) {
+      notes.push(`${t.sharedLead}${sharedTerms.join(', ')}.`);
+    }
+  }
+  const renderedIds = new Set(renderedEntries.map((e) => e.id));
+  const relatedEntries = kbScored
+    .filter((s) => !renderedIds.has(s.entry.id) && s.score >= 3)
+    .slice(0, 2);
+  if (relatedEntries.length > 0 && !weakMatch) {
+    const relatedList = relatedEntries
+      .map((s) => `**${s.entry.title[lang] || s.entry.title.en}** [${s.entry.id}]`)
+      .join(lang === 'ar' ? '\u060c ' : ', ');
+    notes.push(`${t.relatedLead}${relatedList}${t.relatedTail}`);
+  }
+
   const structuredFallback =
     leadIn +
     multiTopicLead +
-    renderedEntries.map((entry) => renderEntry(entry, exampleFocus)).join('\n\n') +
+    renderedEntries.map((entry) => renderEntry(entry, { exampleFocus, stepFocus })).join('\n\n') +
+    notes.join('') +
     workspaceNote +
     weakMatchNote;
 
