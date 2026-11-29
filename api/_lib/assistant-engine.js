@@ -301,14 +301,42 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
   }
 
   const top = kbMatches[0];
-  const renderEntry = (entry) => {
+  const EXAMPLE_HINT_RE = /\be\.g\.|\bexample\b|مثل|যেমন/i;
+  const renderEntry = (entry, exampleFocus = false) => {
     const title = entry.title[lang] || entry.title.en;
-    const bullets = (entry.bullets?.[lang] || entry.bullets?.en || [entry.summary[lang] || entry.summary.en])
+    let bullets = entry.bullets?.[lang] || entry.bullets?.en || [entry.summary[lang] || entry.summary.en];
+    if (exampleFocus) {
+      bullets = [...bullets].sort(
+        (a, b) => Number(EXAMPLE_HINT_RE.test(b)) - Number(EXAMPLE_HINT_RE.test(a))
+      );
+    }
+    const rendered = bullets
       .slice(0, 4)
       .map((b) => `- ${b}`)
       .join('\n');
-    return `### ${title} [${entry.id}]\n${bullets}`;
+    return `### ${title} [${entry.id}]\n${rendered}`;
   };
+  const leadIn =
+    resolved.kind === 'correction'
+      ? lang === 'ar'
+        ? 'حسنًا — هذه إجابة السؤال المصحّح:\n\n'
+        : lang === 'bn'
+          ? 'বুঝেছি — সংশোধিত প্রশ্নের উত্তর:\n\n'
+          : "Got it — answering the corrected question:\n\n"
+      : resolved.kind === 'cue'
+        ? lang === 'ar'
+          ? 'إليك مثالًا من ذلك الموضوع:\n\n'
+          : lang === 'bn'
+            ? 'ওই বিষয় থেকে একটি উদাহরণ:\n\n'
+            : "Here's an example from that topic:\n\n"
+        : '';
+  const multiTopicLead = multiTopic
+    ? lang === 'ar'
+      ? 'سؤالك يغطي مجالين:\n\n'
+      : lang === 'bn'
+        ? 'আপনার প্রশ্ন দুটি বিষয় কভার করে:\n\n'
+        : 'Your question covers two areas:\n\n'
+    : '';
 
   let workspaceNote = '';
   if (userId) {
@@ -335,8 +363,12 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
         : '\n\n- **Note:** this is the closest related topic in the VOXRELAY knowledge base — if it does not answer your question, you can escalate to human support below.'
     : '';
 
+  const renderedEntries = multiTopic ? strongEntries.slice(0, 2) : [top];
+  const exampleFocus = resolved.kind === 'cue';
   const structuredFallback =
-    (multiTopic ? strongEntries.slice(0, 2).map(renderEntry).join('\n\n') : renderEntry(top)) +
+    leadIn +
+    multiTopicLead +
+    renderedEntries.map((entry) => renderEntry(entry, exampleFocus)).join('\n\n') +
     workspaceNote +
     weakMatchNote;
 
@@ -345,7 +377,7 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
   emit({ type: 'delta', text: answerText });
   emit({
     type: 'citations',
-    items: kbMatches.map((m) => ({ id: m.id, title: m.title[lang] || m.title.en, href: m.href })),
+    items: renderedEntries.map((m) => ({ id: m.id, title: m.title[lang] || m.title.en, href: m.href })),
   });
   if (workspaceReadFailed) emit({ type: 'unavailable', reason: 'workspace_read' });
 }

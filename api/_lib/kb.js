@@ -242,6 +242,7 @@ const BILINGUAL_TOKEN_MAP = new Map([
   ['ইম্পোর্ট', 'import'],
   ['টাইমজোন', 'timezone'],
   ['ডিভাইস', 'device'],
+  ['চেক', 'check'],
   ['মাইক্রোফোন', 'microphone'],
   ['হেডফোন', 'audio'],
   ['অডিও', 'audio'],
@@ -250,6 +251,28 @@ const BILINGUAL_TOKEN_MAP = new Map([
   ['টিকিট', 'ticket'],
   ['লগইন', 'login'],
   ['অ্যাকাউন্ট', 'account'],
+  ['الفاتورة', 'billing'],
+  ['الفواتير', 'billing'],
+  ['فواتير', 'billing'],
+  ['الفوترة', 'billing'],
+  ['فوترة', 'billing'],
+  ['الخصوصية', 'privacy'],
+  ['تسجيل', 'recording'],
+  ['التسجيل', 'recording'],
+  ['الترجمة', 'translate'],
+  ['المترجم', 'interpret'],
+  ['المواعيد', 'schedule'],
+  ['الموعد', 'schedule'],
+  ['الجهاز', 'device'],
+  ['الأجهزة', 'device'],
+  ['الميكروفون', 'microphone'],
+  ['الصوت', 'audio'],
+  ['الدعم', 'support'],
+  ['التقويم', 'calendar'],
+  ['الاستيراد', 'import'],
+  ['المصطلحات', 'terminology'],
+  ['المسرد', 'glossary'],
+  ['التذاكر', 'ticket'],
 ]);
 
 export const KB_STRONG_MATCH_THRESHOLD = 8;
@@ -284,8 +307,12 @@ export function searchKnowledgeBaseWithScores(query, locale = 'en', limit = 4) {
   const scored = KNOWLEDGE_BASE.map((entry) => {
     const title = (entry.title[locale] || entry.title.en).toLowerCase();
     const summary = (entry.summary[locale] || entry.summary.en).toLowerCase();
-    const titleTokens = new Set(tokenizeForMatch(title).flatMap(tokenVariants));
-    const summaryTokens = new Set(tokenizeForMatch(summary).flatMap(tokenVariants));
+    const titleTokens = new Set(
+      [...tokenizeForMatch(title), ...tokenizeForMatch(entry.title.en)].flatMap(tokenVariants)
+    );
+    const summaryTokens = new Set(
+      [...tokenizeForMatch(summary), ...tokenizeForMatch(entry.summary.en)].flatMap(tokenVariants)
+    );
     const kwTokens = new Set(
       tokenizeForMatch(entry.keywords.join(' ')).flatMap(tokenVariants)
     );
