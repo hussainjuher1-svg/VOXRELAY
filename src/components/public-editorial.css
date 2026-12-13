@@ -172,22 +172,22 @@
 .public-shell .public-page--workflow .chapter-copy h2 { font-family: var(--vr-font-sans); font-size: clamp(25px, 2.5vw, 34px); font-weight: 600; letter-spacing: -.025em; }
 .public-shell .public-page--organizations .index-cell h3 { font-family: var(--vr-font-sans); font-size: 21px; font-weight: 600; }
 .public-shell .public-page--faq .faq-editorial-question { font-weight: 500; }
-/* Status-only footer: the quieter, four-column reference layout. */
-.public-shell .status-footer { background-color: #f2f0e9; background-image: repeating-linear-gradient(0deg, rgba(80,60,30,.025) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(80,60,30,.025) 0 1px, transparent 1px 4px); }
-.public-shell .status-footer .pub-footer-inner { grid-template-columns: minmax(220px,1.35fr) repeat(3,minmax(0,1fr)); gap: 32px; }
-.public-shell .status-footer .pub-footer-inner > :first-child { grid-column: auto; border: 0; padding: 0 16px 0 0; }
-.public-shell .status-footer .pub-footer-tagline { font: 400 clamp(18px,1.65vw,23px)/1.35 var(--vr-font-sans); color: #243c31; }
-.public-shell .status-footer .pub-footer-heading { font-size: 26px; }
-.public-shell .status-footer .pub-footer-col a { color: #243c31; }
-.public-shell .status-footer .pub-footer-col a:hover { color: #a8371f; }
-.public-shell .status-footer .pub-footer-meta { justify-content: flex-start; }
+/* Consistent four-column footer for the status, privacy, and FAQ pages. */
+.public-shell .editorial-footer { background-color: #f2f0e9; background-image: repeating-linear-gradient(0deg, rgba(80,60,30,.025) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(80,60,30,.025) 0 1px, transparent 1px 4px); }
+.public-shell .editorial-footer .pub-footer-inner { grid-template-columns: minmax(220px,1.35fr) repeat(3,minmax(0,1fr)); gap: 32px; }
+.public-shell .editorial-footer .pub-footer-inner > :first-child { grid-column: auto; border: 0; padding: 0 16px 0 0; }
+.public-shell .editorial-footer .pub-footer-tagline { font: 400 clamp(18px,1.65vw,23px)/1.35 var(--vr-font-sans); color: #243c31; }
+.public-shell .editorial-footer .pub-footer-heading { font-size: 26px; }
+.public-shell .editorial-footer .pub-footer-col a { color: #243c31; }
+.public-shell .editorial-footer .pub-footer-col a:hover { color: #a8371f; }
+.public-shell .editorial-footer .pub-footer-meta { justify-content: flex-start; }
 @container public-page (max-width: 720px) {
-  .public-shell .status-footer .pub-footer-inner { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 32px; }
-  .public-shell .status-footer .pub-footer-inner > :first-child { grid-column: 1 / -1; }
+  .public-shell .editorial-footer .pub-footer-inner { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 32px; }
+  .public-shell .editorial-footer .pub-footer-inner > :first-child { grid-column: 1 / -1; }
 }
 @container public-page (max-width: 480px) {
-  .public-shell .status-footer .pub-footer-inner { grid-template-columns: 1fr; }
-  .public-shell .status-footer .pub-footer-inner > :first-child { grid-column: auto; }
+  .public-shell .editorial-footer .pub-footer-inner { grid-template-columns: 1fr; }
+  .public-shell .editorial-footer .pub-footer-inner > :first-child { grid-column: auto; }
   .public-shell .status-snapshot__body, .public-shell .status-snapshot > p { max-width: 75%; }
   .public-shell .status-snapshot strong { font-size: 24px; }
 }
@@ -206,6 +206,12 @@
 .public-shell .public-page--workflow .chapter-row { align-items: stretch; }
 .public-shell .public-page--workflow .chapter-copy { padding-block: 12px; }
 .public-shell .public-page--workflow .chapter-art { border-radius: 2px; background-image: repeating-linear-gradient(0deg, transparent 0 23px, rgba(33,62,46,.055) 24px); }
+/* An original family of ink drawings for the privacy and FAQ reading pages. */
+.public-shell .trust-art { display: block; width: 100%; height: auto; object-fit: cover; background: #f0e2cf; border-radius: 12px; }
+.public-shell .trust-art--hero { aspect-ratio: 1.65; }
+.public-shell .trust-art--section { width: min(100%, 460px); aspect-ratio: 1.8; margin-top: 28px; }
+.public-shell .trust-art--faq { width: min(100%, 400px); aspect-ratio: 1.8; margin-top: 38px; }
+.public-shell .faq-index__intro:has(.trust-art) .faq-index__note { margin-top: 28px; }
 .public-shell .public-page--privacy .page-header-band { padding-bottom: 0; }
 .public-shell .privacy-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin-top: clamp(50px, 7vw, 96px); border-top: 1px solid #849287; }
 .public-shell .privacy-shortcuts a { display: flex; align-items: baseline; gap: 12px; min-width: 0; padding: 20px 18px 20px 0; color: #233b2e; text-decoration: none; font-size: 14px; font-weight: 600; line-height: 1.4; }

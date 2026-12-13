@@ -500,7 +500,7 @@ export function PrivacyPage() {
             </p>
           </div>
           <div className="hero-illustration-wrap">
-            <PublicArtwork kind="privacy" />
+            <img className="trust-art trust-art--hero" src="/images/privacy-overview-art.webp" alt="" />
           </div>
         </div>
         <nav className="pub-container privacy-shortcuts" aria-label={isAr ? 'الانتقال إلى أقسام الخصوصية' : 'Jump to privacy sections'}>
@@ -534,6 +534,7 @@ export function PrivacyPage() {
                   ? '«أفضل وسيلة لحماية سرية الجلسة الطبية هي ألا يمر صوتها عبر خوادمنا مطلقاً.»'
                   : '“The cleanest safeguard for confidential interpreting is ensuring live session speech never touches our servers.”'}
               </blockquote>
+              <img className="trust-art trust-art--section" src="/images/privacy-platform-art.webp" alt="" loading="lazy" />
             </section>
 
             <section id="ics-hygiene" className="essay-section">
@@ -552,6 +553,7 @@ export function PrivacyPage() {
                   ? 'يقوم المساعد تلقائياً بتنقيح البريد الإلكتروني وأرقام الهواتف والمعرّفات قبل توليد الإجابة الموثقة، ويرفض أي طلب لترجمة محادثات حية أو تقديم استشارة طبية أو قانونية.'
                   : 'Every question sent to /api/assistant passes a regex redaction filter stripping emails, phone numbers, and government ID patterns before response synthesis, and hard-blocks live translation or clinical/legal advice.'}
               </p>
+              <img className="trust-art trust-art--section" src="/images/privacy-ai-art.webp" alt="" loading="lazy" />
             </section>
 
             <section id="export-delete" className="essay-section">
@@ -652,6 +654,7 @@ export function FaqPage({ onOpenAssistant }: { onOpenAssistant?: (q?: string) =>
             <p className="eyebrow">{isAr ? 'الأسئلة الشائعة' : 'Frequently asked questions'}</p>
             <h1 className="page-display">{isAr ? <>قليل من <em>الوضوح</em>.</> : <>A little <em>clarity</em>.</>}</h1>
             <p className="editorial-prose">{isAr ? 'الأساسيات، قبل أن تبدأ.' : 'The essentials, before you get started.'}</p>
+            <img className="trust-art trust-art--faq" src="/images/faq-art.webp" alt="" />
             <div className="faq-index__note" aria-hidden="true"><span>✳</span><small>VOXRELAY<br />FIELD NOTES / 05</small></div>
           </div>
           <div className="faq-index__content">

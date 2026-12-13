@@ -131,7 +131,7 @@ export function PublicShell({
         {children}
       </main>
 
-      <footer className={`pub-footer ${footerStyles.footer}${pathname === '/status' ? ' status-footer' : ''}`}>
+      <footer className={`pub-footer ${footerStyles.footer}${['/status', '/privacy', '/faq'].includes(pathname) ? ' editorial-footer' : ''}`}>
         <div className={`pub-footer-inner ${footerStyles.inner}`}>
           <div className={`pub-footer-brand ${footerStyles.brandCol}`}>
             <Link to="/" className="brand-wordmark-link" aria-label="VoxRelay home">
