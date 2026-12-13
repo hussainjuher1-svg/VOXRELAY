@@ -4,6 +4,7 @@ import privacyTypography from './PrivacyTypography.module.css';
 import { useLocale } from '../context/hooks';
 import landingRedesignHtml from './landing-redesign-body.html?raw';
 import landingWorkspaceSectionsHtml from './landing-workspace-sections.html?raw';
+import './LandingEditorial.css';
 import {
   ChapterFollowupIllustration,
   ChapterPrepareIllustration,
@@ -37,17 +38,6 @@ export function HomePage() {
 }
 
 function LandingRedesign() {
-  useEffect(() => {
-    const id = 'voxrelay-landing-fonts';
-    if (!document.getElementById(id)) {
-      const link = document.createElement('link');
-      link.id = id;
-      link.rel = 'stylesheet';
-      link.href = 'https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap';
-      document.head.appendChild(link);
-    }
-  }, []);
-
   useEffect(() => {
     const root = document.querySelector('.vox-landing-redesign');
     if (!root) return;

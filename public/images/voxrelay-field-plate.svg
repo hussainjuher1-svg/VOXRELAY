@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" fill="none">
+  <g stroke="#26443a" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 30h1156v354H22z" stroke-opacity=".28"/>
+    <path d="M22 50h20M22 30v20m1156-20v20m0-20h-20M22 364v20h20m1136 0h-20m20-20v20" stroke-opacity=".48"/>
+    <path d="M54 322c90-48 141-58 217-39 64 16 93 9 145-21m72-39c63-55 104-77 175-72 80 6 115 56 188 42 73-15 121-74 196-64 45 6 87 28 123 61" stroke-width="1.5" stroke-opacity=".23"/>
+    <path d="M52 342c81-35 145-45 222-27 75 17 111 2 156-25m67-47c68-59 110-88 188-83 81 5 118 58 191 43 70-15 122-72 197-61 43 6 79 21 112 46" stroke-width="1.2" stroke-opacity=".3"/>
+    <path d="M76 361c68-27 124-32 188-19 79 17 125 3 174-27m62-49c70-61 115-93 190-87 78 6 123 60 196 45 66-13 123-66 190-56 37 5 70 17 101 36" stroke-width="1" stroke-opacity=".2"/>
+    <path d="M160 112c35-30 78-36 108-16 23 16 28 46 22 71-4 18-15 32-27 41l7 27 33 11-2 17c-31 13-84 16-124 2l16-25-3-18c-24-15-39-41-39-69 0-17 3-30 9-41Z" stroke-width="2"/>
+    <path d="M169 115c8-26 35-43 62-42 32 0 52 16 63 42m-95 35c8 2 14 2 20 0m-18 25c7 5 14 6 22 3m40-30c-9 2-16 2-22 0m-22 63c11 5 22 5 34 1" stroke-width="1.5"/>
+    <path d="M1040 112c-35-30-78-36-108-16-23 16-28 46-22 71 4 18 15 32 27 41l-7 27-33 11 2 17c31 13 84 16 124 2l-16-25 3-18c24-15 39-41 39-69 0-17-3-30-9-41Z" stroke-width="2"/>
+    <path d="M1031 115c-8-26-35-43-62-42-32 0-52 16-63 42m95 35c-8 2-14 2-20 0m18 25c-7 5-14 6-22 3m-40-30c9 2 16 2 22 0m22 63c-11 5-22 5-34 1" stroke-width="1.5"/>
+    <path d="M340 151c65-42 126-40 187 3m-183 24c58-32 111-28 162 7m167-31c59-44 122-43 189 0m-186 25c55-33 111-31 166 4" stroke-width="2" stroke-opacity=".72"/>
+    <path d="M523 155c31-19 63-19 92 0m-88 20c28-15 55-15 81 0m-74 20c24-12 47-12 68 0" stroke-width="1.6" stroke-dasharray="3 7"/>
+    <path d="M456 223h286m-278-7-8 7 8 7m270-14 8 7-8 7" stroke-width="1.2"/>
+    <path d="M600 70v38m-7-30 7-8 7 8m-7 261v-38m-7 30 7 8 7-8" stroke-width="1.1" stroke-opacity=".55"/>
+    <circle cx="600" cy="177" r="52" stroke-width="1.1" stroke-dasharray="2 7" stroke-opacity=".5"/>
+    <circle cx="600" cy="177" r="5" fill="#a6462d" stroke="none"/>
+    <path d="M90 95h42m-42 7h27m914-7h42m-42 7h25" stroke-width="1" stroke-opacity=".5"/>
+    <path d="M91 286h48m-48 7h29m942-7h-48m48 7h-29" stroke-width="1" stroke-opacity=".5"/>
+    <path d="M1120 83v34m-8-17h16m-8-17 4 10-4 7-4-7 4-10Z" stroke-width="1.2"/>
+  </g>
+  <g fill="#26443a" font-family="'IBM Plex Mono',monospace" font-size="12" letter-spacing="2">
+    <text x="54" y="71">FIELD PLATE · 01</text>
+    <text x="54" y="303">PREPARATION</text>
+    <text x="541" y="259">LANGUAGE PAIR</text>
+    <text x="973" y="303">HUMAN CONTEXT</text>
+    <text x="1115" y="73">N</text>
+    <text x="54" y="347" font-size="9" letter-spacing="1.2">BEFORE THE SESSION</text>
+    <text x="1030" y="347" font-size="9" letter-spacing="1.2">VOXRELAY · FIELD NOTES</text>
+  </g>
+</svg>
