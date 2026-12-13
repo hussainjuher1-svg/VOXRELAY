@@ -14,16 +14,17 @@ function roleLabel(role?: string) {
 
 const PATH_TO_HASH: Record<string, string> = {
   '/app': '#overview',
-  '/app/assignments': '#requests',
-  '/app/requests': '#requests',
+  '/app/assignments': '#assignments',
+  '/app/requests': '#assignments',
   '/app/interpreters': '#interpreters',
+  '/app/availability': '#availability',
   '/app/schedule': '#schedule',
   '/app/team': '#team',
-  '/app/policies': '#policies',
+  '/app/policies': '#rules',
   '/app/billing': '#billing',
   '/app/support': '#support',
   '/app/organization': '#overview',
-  '/app/settings': '#policies',
+  '/app/settings': '#rules',
   '/app/admin': '#team',
 };
 
@@ -92,7 +93,7 @@ export function OrgWorkspacePage() {
   }, [email, role, signOut, navigate, desiredHash]);
 
   return (
-    <div style={{ position: 'fixed', inset: 0, background: '#e2dcca' }}>
+    <div style={{ position: 'fixed', inset: 0, background: '#f4f1ea' }}>
       <iframe
         ref={frameRef}
         src={initialSrc}
