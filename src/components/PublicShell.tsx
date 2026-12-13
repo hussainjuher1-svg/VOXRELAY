@@ -47,15 +47,20 @@ export function PublicShell({
         { to: '/privacy', label: 'Trust' },
       ];
 
+  // Landing redesign is full-page (has its own nav/footer) — render it unwrapped.
+  if (pathname === '/') {
+    return <>{children}</>;
+  }
+
   return (
     <div className="public-shell">
       <a href="#main-content" className="skip-link">
         {isAr ? 'تخطي إلى المحتوى الرئيسي' : 'Skip to main content'}
       </a>
 
-      {pathname !== '/' && <header className="pub-header">
+      <header className="pub-header">
         <div className="pub-header-inner">
-          <Link to="/" className="brand-wordmark-link" aria-label="VOXRELAY">
+          <Link to="/" className="brand-wordmark-link" aria-label="VoxRelay home">
             <BrandWordmark size={28} />
           </Link>
 
@@ -85,10 +90,6 @@ export function PublicShell({
               {user ? (isAr ? 'مساحة العمل' : 'Workspace') : isAr ? 'تسجيل الدخول' : 'Sign in'}
             </Link>
 
-            <Link to={user ? '/app/assignments' : '/login?mode=signup'} className="hdr-start-pill">
-              {user ? (isAr ? 'فتح الجدول' : 'Open schedule') : isAr ? 'ابدأ مجاناً' : 'Start free'}
-            </Link>
-
             <button
               type="button"
               className="mobile-menu-btn"
@@ -115,43 +116,69 @@ export function PublicShell({
               <Link to="/status" className="mobile-nav-item">
                 {isAr ? 'حالة النظام' : 'System status'}
               </Link>
-              <Link to={user ? '/app' : '/login'} className="mobile-nav-item">
-                {user ? (isAr ? 'مساحة العمل' : 'Workspace') : isAr ? 'تسجيل الدخول' : 'Sign in'}
+              <Link to="/contact" className="mobile-nav-item">
+                {isAr ? 'تواصل معنا' : 'Contact'}
               </Link>
-              <Link to={user ? '/app/assignments' : '/login?mode=signup'} className="mobile-nav-cta">
-                {user ? (isAr ? 'فتح الجدول' : 'Open schedule') : isAr ? 'ابدأ مجاناً' : 'Start free'}
+              <Link to={user ? '/app' : '/login'} className="mobile-nav-cta">
+                {user ? (isAr ? 'مساحة العمل' : 'Workspace') : isAr ? 'تسجيل الدخول' : 'Sign in'}
               </Link>
             </nav>
           </div>
         )}
-      </header>}
+      </header>
 
       <main id="main-content" className="pub-main">
         {children}
       </main>
 
-      <footer className="pub-footer">
-        <div className="pub-footer-inner">
-          <Link to="/" className="brand-wordmark-link" aria-label="VOXRELAY">
-            <BrandWordmark size={24} />
-          </Link>
+      <footer className={`pub-footer ${footerStyles.footer}`}>
+        <div className={`pub-footer-inner ${footerStyles.inner}`}>
+          <div className={footerStyles.brandCol}>
+            <Link to="/" className="brand-wordmark-link" aria-label="VoxRelay home">
+              <BrandWordmark size={32} />
+            </Link>
+            <p className={footerStyles.tagline}>
+              {isAr
+                ? 'مكان للتحضير. ومساحة للمحادثة الإنسانية.'
+                : 'A place to prepare. Room for the human conversation.'}
+            </p>
+            <Link to={user ? '/app' : '/login?mode=signup&returnTo=/app'} className={footerStyles.workspaceLink}>
+              {isAr ? 'استكشف مساحة التحضير ↗' : 'Explore the preparation workspace ↗'}
+            </Link>
+          </div>
 
-          <nav className="pub-footer-links" aria-label={isAr ? 'روابط التذييل' : 'Footer'}>
-            <Link to="/how-it-works">{isAr ? 'آلية العمل' : 'How it works'}</Link>
+          <nav className={footerStyles.col} aria-label={isAr ? 'استكشف' : 'Explore'}>
+            <h3 className={footerStyles.colTitle}>{isAr ? 'استكشف' : 'Explore'}</h3>
+            <Link to="/how-it-works">{isAr ? 'كيف يعمل' : 'How it works'}</Link>
             <Link to="/interpreters">{isAr ? 'للمترجمين' : 'For interpreters'}</Link>
             <Link to="/organizations">{isAr ? 'للمؤسسات' : 'For organizations'}</Link>
-            <Link to="/privacy">{isAr ? 'ميثاق الخصوصية' : 'Privacy'}</Link>
-            <Link to="/status">{isAr ? 'حالة النظام' : 'Status'}</Link>
             <Link to="/faq">{isAr ? 'الأسئلة الشائعة' : 'FAQ'}</Link>
-            <Link to="/contact">{isAr ? 'طلب الوصول' : 'Contact'}</Link>
+            <Link to="/contact">{isAr ? 'تواصل معنا' : 'Contact'}</Link>
+          </nav>
+
+          <nav className={footerStyles.col} aria-label={isAr ? 'الحدود والثقة' : 'Boundaries & trust'}>
+            <h3 className={footerStyles.colTitle}>{isAr ? 'الحدود والثقة' : 'Boundaries & trust'}</h3>
+            <Link to="/privacy">{isAr ? 'نظرة على الخصوصية' : 'Privacy overview'}</Link>
+            <Link to="/privacy">{isAr ? 'حدود المنصة' : 'Platform boundaries'}</Link>
+            <Link to="/privacy">{isAr ? 'حدود الذكاء الاصطناعي' : 'AI boundaries'}</Link>
+            <Link to="/status">{isAr ? 'الحالة والقيود' : 'Status & limitations'}</Link>
+          </nav>
+
+          <nav className={footerStyles.col} aria-label={isAr ? 'ابدأ هنا' : 'Start here'}>
+            <h3 className={footerStyles.colTitle}>{isAr ? 'ابدأ هنا' : 'Start here'}</h3>
+            <Link to={user ? '/app' : '/login?returnTo=/app'}>{isAr ? 'استكشف مساحة العمل' : 'Explore the workspace'}</Link>
+            <Link to={user ? '/app' : '/login'}>{isAr ? 'تسجيل الدخول' : 'Sign in'}</Link>
+            <Link to="/login?mode=signup&returnTo=/app">{isAr ? 'أنشئ مساحة عمل' : 'Create your workspace'}</Link>
+            <Link to="/contact">{isAr ? 'طلب وصول' : 'Request access'}</Link>
           </nav>
         </div>
+
         <div className={footerStyles.meta}>
           <span>© {new Date().getUTCFullYear()} VoxRelay</span>
           <nav aria-label={isAr ? 'الخصوصية والدعم' : 'Privacy and support'}>
             <Link to="/privacy">{isAr ? 'ميثاق الخصوصية' : 'Privacy charter'}</Link>
             <a href="/privacy#cookies-sessions">{isAr ? 'ملفات تعريف الارتباط والجلسات' : 'Cookies & sessions'}</a>
-            <Link to="/contact">{isAr ? 'تواصل معنا' : 'Contact support'}</Link>
+            <Link to="/contact">{isAr ? 'تواصل الدعم' : 'Contact support'}</Link>
           </nav>
         </div>
       </footer>

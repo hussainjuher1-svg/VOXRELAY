@@ -1,0 +1,500 @@
+<div style="font-family:'Instrument Sans',sans-serif;color:#191A16;background:#F4F1EA;overflow:hidden" data-canvas-width="1280" data-canvas-height="7000" data-document-role="page" data-label="Full landing page">
+
+<style>
+.vx-hero {
+  --vx-forest: #193e34;
+  --vx-muted: #4d645d;
+  --vx-clay: #a8371f;
+  --vx-gold: #e8b338;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--vx-forest);
+  background: #e7eef0;
+  font-family: "Instrument Sans", Arial, sans-serif;
+}
+.vx-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse at 9% 12%, #c9dfe9 0%, transparent 47%),
+    radial-gradient(ellipse at 88% 23%, #fffef3d9 0%, transparent 49%),
+    radial-gradient(ellipse at 76% 96%, #cbdde4b3 0%, transparent 53%),
+    linear-gradient(128deg, #e0eaf0 0%, #f3f3eb 44%, #dde8eb 72%, #eef1ec 100%);
+}
+.vx-hero__fibers {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  opacity: .19;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+.vx-hero__shell {
+  width: min(1200px, calc(100% - 80px));
+  margin-inline: auto;
+  padding-top: 48px;
+  container-type: inline-size;
+  container-name: hero-shell;
+}
+.vx-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 18px 24px 18px 32px;
+  min-height: 94px;
+  border: 1px solid #ffffffed;
+  border-radius: 999px;
+  background: linear-gradient(150deg, #ffffffde, #f5f7f0d9);
+  box-shadow: inset 0 1px 0 #ffffff, 0 11px 26px #344d5414, 0 2px 4px #344d5408;
+  position: relative;
+  z-index: 40;
+}
+.vx-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  color: var(--vx-forest);
+  text-decoration: none;
+}
+.vx-brand__quotes {
+  font: 400 36px/1 "Instrument Serif", Georgia, serif;
+  letter-spacing: -7px;
+  padding-right: 5px;
+}
+.vx-brand__quotes span:last-child { color: var(--vx-clay); }
+.vx-brand__name {
+  font: 400 36px/1 "Instrument Serif", Georgia, serif;
+  letter-spacing: -1.5px;
+}
+.vx-brand__name em { font-weight: 400; font-style: italic; }
+.vx-nav__menu-btn {
+  display: none;
+  margin-left: auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid rgba(25,62,52,.18);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--vx-forest);
+  font: 500 15px/1 "Instrument Sans", Arial, sans-serif;
+  cursor: pointer;
+}
+.vx-nav__menu-btn:hover { color: var(--vx-clay); border-color: rgba(168,55,31,.35); }
+.vx-nav__links {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.2vw, 34px);
+}
+.vx-nav__links a,
+.vx-nav__links button.vx-nav-trigger {
+  color: var(--vx-forest);
+  font-size: 15px;
+  text-decoration: none;
+  font-family: "Instrument Sans", Arial, sans-serif;
+}
+.vx-nav__links button.vx-nav-trigger {
+  background: none;
+  border: 0;
+  padding: 10px 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.vx-nav__links a:hover,
+.vx-nav__links button.vx-nav-trigger:hover { color: var(--vx-clay); }
+.vx-nav-trigger:focus-visible { outline: 2px solid rgba(168,55,31,.35); outline-offset: 4px; border-radius: 6px; }
+.vx-nav-panel-link:hover { background: #F6F2E8; border-radius: 10px; }
+.vx-nav-panel-link:focus-visible { outline: 2px solid rgba(168,55,31,.35); outline-offset: 2px; border-radius: 10px; }
+.vx-nav__links .vx-nav__signin {
+  padding: 15px 27px;
+  color: #fffef8;
+  background: #193b32;
+  border: 1px solid #193b32;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.vx-nav__links .vx-nav__signin:hover { color: #fffef8; background: #173A2B; }
+.vx-hero__content {
+  max-width: 1120px;
+  margin-inline: auto;
+  padding: 110px 0 114px;
+  text-align: center;
+}
+.vx-hero__eyebrow {
+  margin: 0 0 30px;
+  color: var(--vx-clay);
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+.vx-hero h1 {
+  margin: 0;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: clamp(60px, 7.8vw, 106px);
+  font-weight: 400;
+  line-height: 1.03;
+  letter-spacing: -.045em;
+}
+.vx-hero__line { display: block; }
+.vx-hero__human {
+  position: relative;
+  display: inline-block;
+  color: var(--vx-clay);
+  font-weight: 400;
+  font-style: italic;
+  padding-bottom: .04em;
+}
+.vx-hero__human::after {
+  content: "";
+  position: absolute;
+  left: .02em;
+  right: .01em;
+  bottom: -.015em;
+  height: 5px;
+  border-radius: 60% 55% 25% 25%;
+  background: var(--vx-gold);
+  transform: rotate(-.5deg);
+}
+.vx-word {
+  display: inline-grid;
+  vertical-align: baseline;
+  margin-inline-start: .08em;
+  letter-spacing: -.025em;
+}
+.vx-word > span { grid-area: 1 / 1; align-self: baseline; justify-self: center; }
+.vx-word__measure { visibility: hidden; pointer-events: none; }
+.vx-word__live { opacity: 1; filter: blur(0); transition: opacity 300ms ease, filter 300ms ease; }
+.vx-word__live.is-changing { opacity: 0; filter: blur(9px); }
+.vx-word [lang="ur"], .vx-word [lang="ar"] { font-family: "Amiri", "Noto Naskh Arabic", serif; letter-spacing: normal; }
+.vx-word [lang="hi"] { font-family: "Noto Serif Devanagari", serif; letter-spacing: normal; }
+.vx-hero__description {
+  max-width: 900px;
+  margin: 42px auto 0;
+  color: var(--vx-muted);
+  font-size: clamp(19px, 2vw, 25px);
+  line-height: 1.65;
+  letter-spacing: -.02em;
+}
+.vx-hero__actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 36px;
+}
+.vx-hero__button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 17px 30px;
+  border: 1px solid #72807880;
+  border-radius: 13px;
+  background: #fffef5e6;
+  box-shadow: inset 0 1px 0 #ffffff, 0 3px 7px #34483c08;
+  color: var(--vx-forest);
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 600;
+  text-decoration: none;
+}
+.vx-hero__button--primary {
+  color: #fffdf7;
+  border-color: #963822;
+  background: linear-gradient(#b7472a, #a8371f);
+  box-shadow: inset 0 1px 0 #ffffff30, 0 4px 10px #79382214;
+}
+.vx-hero a:focus-visible, .vx-hero summary:focus-visible { outline: 2px solid var(--vx-clay); outline-offset: 5px; }
+.vx-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@container hero-shell (max-width: 960px) {
+  .vx-nav { padding: 14px 20px; min-height: 72px; flex-wrap: wrap; border-radius: 28px; gap: 12px; }
+  .vx-nav__menu-btn { display: inline-flex; }
+  .vx-nav__links { display: none; width: 100%; order: 3; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 0 4px; border-top: 1px solid rgba(25,26,22,.08); margin-top: 4px; }
+  .vx-nav__links[data-open="true"] { display: flex; }
+  .vx-nav__links .vx-nav-item { width: 100%; }
+  .vx-nav__links button.vx-nav-trigger { width: 100%; justify-content: space-between; padding: 12px 0; font-size: 15px; }
+  .vx-nav__links > a:not(.vx-nav__signin) { display: block; padding: 12px 0; }
+  .vx-nav__links .vx-nav__signin { margin-top: 10px; align-self: flex-start; }
+  .vx-nav-panel { position: static !important; transform: none !important; width: 100% !important; max-width: none !important; margin-top: 4px !important; box-shadow: none !important; border-radius: 12px !important; }
+  .vx-hero__content { padding: 72px 0 76px; }
+}
+@media (max-width: 980px) {
+  .vx-hero__shell { width: min(1200px, calc(100% - 40px)); padding-top: 24px; }
+}
+@media (max-width: 600px) {
+  .vx-hero__shell { width: calc(100% - 28px); }
+  .vx-nav { padding: 14px 18px; }
+  .vx-brand__name { font-size: 31px; }
+  .vx-brand__quotes { font-size: 31px; }
+  .vx-hero__content { padding-top: 70px; }
+  .vx-hero__eyebrow { font-size: 13px; margin-bottom: 24px; }
+  .vx-hero h1 { font-size: clamp(45px, 10vw, 60px); line-height: 1.1; letter-spacing: -.035em; }
+  .vx-hero__description { margin-top: 28px; font-size: 18px; }
+  .vx-hero__actions { flex-direction: column; max-width: 350px; margin-inline: auto; margin-top: 28px; gap: 12px; }
+  .vx-hero__button { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { .vx-word__live { transition: none; } }
+@media (forced-colors: active) {
+  .vx-hero { background: Canvas; color: CanvasText; }
+  .vx-hero::before, .vx-hero__fibers { display: none; }
+  .vx-nav, .vx-hero__button { background: Canvas; color: CanvasText; border: 1px solid CanvasText; box-shadow: none; }
+  .vx-hero__human, .vx-hero__eyebrow, .vx-hero__description, .vx-brand, .vx-nav__links a { color: CanvasText; }
+}
+</style>
+
+<section class="vx-hero" aria-labelledby="vx-heading">
+  <svg class="vx-hero__fibers" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="vx-paper-fibers" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency=".018 .09" numOctaves="3" seed="14" stitchTiles="stitch"/>
+        <feColorMatrix type="saturate" values="0"/>
+        <feDiffuseLighting surfaceScale="1.3" diffuseConstant=".85" lighting-color="#ffffff">
+          <feDistantLight azimuth="225" elevation="55"/>
+        </feDiffuseLighting>
+      </filter>
+    </defs>
+    <rect width="100%" height="100%" filter="url(#vx-paper-fibers)"/>
+  </svg>
+
+  <div class="vx-hero__shell">
+    <header class="vx-nav">
+      <a class="vx-brand" href="/" aria-label="VoxRelay home">
+        <span class="vx-brand__quotes" aria-hidden="true"><span>“</span><span>”</span></span>
+        <span class="vx-brand__name">Vox<em>Relay</em></span>
+      </a>
+
+      <button type="button" class="vx-nav__menu-btn" data-vx-menu-toggle aria-expanded="false" aria-controls="vx-nav-links">Menu</button>
+
+      <nav class="vx-nav__links" id="vx-nav-links" data-vx-nav-links aria-label="Main navigation">
+        <div class="vx-nav-item" data-nav-item style="position:relative">
+          <button type="button" class="vx-nav-trigger" data-nav-trigger aria-expanded="false" aria-haspopup="true">How it works <span aria-hidden="true" style="font-size:11px;color:#586052">▾</span></button>
+          <div class="vx-nav-panel" data-nav-panel role="menu" style="display:none;opacity:0;position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%) translateY(-8px);width:min(340px,calc(100vw - 48px));background:#FFFDF7;border:1px solid rgba(25,26,22,.1);border-radius:18px;box-shadow:0 18px 40px -18px rgba(25,26,22,.28);padding:14px 18px;text-align:left;transition:opacity .24s cubic-bezier(0.22,1,0.36,1),transform .24s cubic-bezier(0.22,1,0.36,1);z-index:60">
+            <a class="vx-nav-panel-link" href="/how-it-works" role="menuitem" style="display:block;padding:12px 6px;text-decoration:none;border-bottom:1px solid rgba(25,26,22,.08)"><span style="display:block;font-size:16px;font-weight:500;color:#1B4332;line-height:1.3">How VoxRelay works</span><span style="display:block;margin-top:4px;font-size:13px;line-height:1.55;color:#586052">Preparation, session focus, and clean close-out.</span></a>
+            <a class="vx-nav-panel-link" href="/login?returnTo=/app/device-check" role="menuitem" style="display:block;padding:12px 6px;text-decoration:none;border-bottom:1px solid rgba(25,26,22,.08)"><span style="display:block;font-size:16px;font-weight:500;color:#1B4332;line-height:1.3">Try a device check</span><span style="display:block;margin-top:4px;font-size:13px;line-height:1.55;color:#586052">Local microphone and speaker checks before a session.</span></a>
+            <a class="vx-nav-panel-link" href="/privacy" role="menuitem" style="display:block;padding:12px 6px;text-decoration:none"><span style="display:block;font-size:16px;font-weight:500;color:#191A16;line-height:1.3">Privacy &amp; boundaries</span><span style="display:block;margin-top:4px;font-size:13px;line-height:1.55;color:#586052">What VoxRelay does and does not do.</span></a>
+          </div>
+        </div>
+        <div class="vx-nav-item" data-nav-item style="position:relative">
+          <button type="button" class="vx-nav-trigger" data-nav-trigger aria-expanded="false" aria-haspopup="true">For interpreters <span aria-hidden="true" style="font-size:11px;color:#586052">▾</span></button>
+          <div class="vx-nav-panel" data-nav-panel role="menu" style="display:none;opacity:0;position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%) translateY(-8px);width:min(360px,calc(100vw - 48px));background:#FFFDF7;border:1px solid rgba(25,26,22,.1);border-radius:18px;box-shadow:0 18px 40px -18px rgba(25,26,22,.28);padding:14px 18px;text-align:left;transition:opacity .24s cubic-bezier(0.22,1,0.36,1),transform .24s cubic-bezier(0.22,1,0.36,1);z-index:60">
+            <a class="vx-nav-panel-link" href="/login?returnTo=/app/device-check" role="menuitem" style="display:block;padding:12px 6px;text-decoration:none;border-bottom:1px solid rgba(25,26,22,.08)"><span style="display:block;font-size:16px;font-weight:500;color:#1B6B5A;line-height:1.3">Try a device check</span><span style="display:block;margin-top:4px;font-size:13px;line-height:1.55;color:#586052">Local microphone and speaker checks. No login.</span></a>
+            <a class="vx-nav-panel-link" href="/login?returnTo=/app/terminology" role="menuitem" style="display:block;padding:12px 6px;text-decoration:none;border-bottom:1px solid rgba(25,26,22,.08)"><span style="display:block;font-size:16px;font-weight:500;color:#1B6B5A;line-height:1.3">Prep &amp; sample glossary</span><span style="display:block;margin-top:4px;font-size:13px;line-height:1.55;color:#586052">Read-only checklists and bilingual examples.</span></a>
+            <a class="vx-nav-panel-link" href="/interpreters" role="menuitem" style="display:block;padding:12px 6px;text-decoration:none;border-bottom:1px solid rgba(25,26,22,.08)"><span style="display:block;font-size:16px;font-weight:500;color:#191A16;line-height:1.3">Your interpreting workspace</span><span style="display:block;margin-top:4px;font-size:13px;line-height:1.55;color:#586052">Discover tools for professional interpreters.</span></a>
+            <a class="vx-nav-panel-link" href="/login?mode=signup&returnTo=/app" role="menuitem" style="display:block;padding:12px 6px;text-decoration:none;border-bottom:1px solid rgba(25,26,22,.08)"><span style="display:block;font-size:16px;font-weight:500;color:#191A16;line-height:1.3">Create your workspace</span><span style="display:block;margin-top:4px;font-size:13px;line-height:1.55;color:#586052">Create an account for your preparation workspace.</span></a>
+            <a class="vx-nav-panel-link" href="/contact" role="menuitem" style="display:block;padding:12px 6px;text-decoration:none"><span style="display:block;font-size:16px;font-weight:500;color:#191A16;line-height:1.3">Talk to us</span><span style="display:block;margin-top:4px;font-size:13px;line-height:1.55;color:#586052">Ask a question about getting started.</span></a>
+          </div>
+        </div>
+        <div class="vx-nav-item" data-nav-item style="position:relative">
+          <button type="button" class="vx-nav-trigger" data-nav-trigger aria-expanded="false" aria-haspopup="true">For organizations <span aria-hidden="true" style="font-size:11px;color:#586052">▾</span></button>
+          <div class="vx-nav-panel" data-nav-panel role="menu" style="display:none;opacity:0;position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%) translateY(-8px);width:min(340px,calc(100vw - 48px));background:#FFFDF7;border:1px solid rgba(25,26,22,.1);border-radius:18px;box-shadow:0 18px 40px -18px rgba(25,26,22,.28);padding:14px 18px;text-align:left;transition:opacity .24s cubic-bezier(0.22,1,0.36,1),transform .24s cubic-bezier(0.22,1,0.36,1);z-index:60">
+            <a class="vx-nav-panel-link" href="/organizations" role="menuitem" style="display:block;padding:12px 6px;text-decoration:none;border-bottom:1px solid rgba(25,26,22,.08)"><span style="display:block;font-size:16px;font-weight:500;color:#1B4332;line-height:1.3">For organizations</span><span style="display:block;margin-top:4px;font-size:13px;line-height:1.55;color:#586052">Coordination and operational visibility within clear boundaries.</span></a>
+            <a class="vx-nav-panel-link" href="/contact?audience=organization" role="menuitem" style="display:block;padding:12px 6px;text-decoration:none;border-bottom:1px solid rgba(25,26,22,.08)"><span style="display:block;font-size:16px;font-weight:500;color:#191A16;line-height:1.3">Request organization access</span><span style="display:block;margin-top:4px;font-size:13px;line-height:1.55;color:#586052">Talk to us about a workspace for your team.</span></a>
+            <a class="vx-nav-panel-link" href="/privacy" role="menuitem" style="display:block;padding:12px 6px;text-decoration:none"><span style="display:block;font-size:16px;font-weight:500;color:#191A16;line-height:1.3">Trust center</span><span style="display:block;margin-top:4px;font-size:13px;line-height:1.55;color:#586052">Privacy, platform boundaries, and status.</span></a>
+          </div>
+        </div>
+        <a class="vx-nav__signin" href="/login">Sign in</a>
+      </nav>
+    </header>
+
+    <div class="vx-hero__content">
+      <p class="vx-hero__eyebrow">Human-led, never AI-replaced</p>
+      <h1 id="vx-heading">
+        <span class="vx-sr-only">Infrastructure for the humans between languages.</span>
+        <span aria-hidden="true">
+          <span class="vx-hero__line">Infrastructure for the <em class="vx-hero__human">humans</em></span>
+          <span class="vx-hero__line">between <span class="vx-word" data-vx-rotate-root><span class="vx-word__measure">languages</span><span class="vx-word__measure" lang="ur" dir="rtl">زبانوں</span><span class="vx-word__measure" lang="ar" dir="rtl">اللغات</span><span class="vx-word__measure" lang="hi">भाषाओं</span><span class="vx-word__measure" lang="es">idiomas</span><span class="vx-word__live" data-vx-rotate-word lang="en" dir="ltr">languages</span></span>.</span>
+        </span>
+      </h1>
+      <p class="vx-hero__description">Assignments, preparation, terminology and real human support for professional remote interpreters.</p>
+      <div class="vx-hero__actions">
+        <a class="vx-hero__button vx-hero__button--primary" href="/login?mode=signup&returnTo=/app">Create your workspace <span aria-hidden="true">↗</span></a>
+        <a class="vx-hero__button" href="/contact?audience=organization">Request organization access</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .interpreter-section {
+    --forest: #193d2d;
+    --body: #35473b;
+    padding: clamp(24px, 4.5vw, 64px);
+    font-family: "Instrument Sans", Arial, sans-serif;
+    color: var(--forest);
+    background-color: #F4F1EA;
+    background-image: url('/images/paper-texture.png');
+    background-size: 694px 686px;
+    background-repeat: repeat;
+    background-position: center;
+    background-blend-mode: luminosity;
+  }
+  .interpreter-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 30px;
+    max-width: 1152px;
+    margin: 0 auto;
+    align-items: stretch;
+  }
+  .interpreter-photo {
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 22px;
+    background: #e6e2d7;
+    aspect-ratio: 4 / 5;
+  }
+  .interpreter-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 28%;
+  }
+  .interpreter-panel {
+    min-width: 0;
+    padding: clamp(30px, 3.6vw, 48px);
+    background: #fffef9;
+    border: 1px solid rgba(255,255,255,.9);
+    border-radius: 22px;
+    box-shadow: 0 5px 22px rgba(30,47,34,.035);
+  }
+  .interpreter-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 46px;
+  }
+  .interpreter-tabs button {
+    appearance: none;
+    min-height: 48px;
+    padding: 11px 22px;
+    border: 1px solid #dce1d5;
+    border-radius: 999px;
+    background: linear-gradient(#fffefa, #f0f2e9);
+    box-shadow: 0 2px 4px rgba(31,54,38,.055);
+    color: #4b5945;
+    font: 500 15px/1.4 "Instrument Sans", Arial, sans-serif;
+    cursor: pointer;
+  }
+  .interpreter-tabs button[aria-selected="true"] {
+    border-color: #87a7b1;
+    background: linear-gradient(135deg, #e9f0ef, #f5f2e7);
+    color: #20453d;
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 3px 7px rgba(35,66,60,.12);
+    font-weight: 600;
+  }
+  .interpreter-tabs button:hover { border-color: #829589; }
+  .interpreter-tabs button:focus-visible { outline: 2px solid #a8371f; outline-offset: 4px; }
+  .interpreter-panel h2 {
+    margin: 0 0 34px;
+    color: var(--forest);
+    font-family: "Instrument Serif", Georgia, serif;
+    font-size: clamp(36px, 3.8vw, 52px);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -.025em;
+  }
+  .interpreter-panel p {
+    max-width: 36ch;
+    margin: 0;
+    color: var(--body);
+    font-size: clamp(17px, 1.65vw, 21px);
+    font-weight: 500;
+    line-height: 1.8;
+    letter-spacing: -.015em;
+  }
+  .interpreter-panel [hidden] { display: none; }
+  @media (max-width: 760px) {
+    .interpreter-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: 560px; }
+    .interpreter-photo { aspect-ratio: 4 / 4.5; }
+    .interpreter-panel { padding: 30px 26px 40px; }
+    .interpreter-tabs { margin-bottom: 32px; gap: 8px; }
+    .interpreter-tabs button { padding-inline: 17px; font-size: 14px; }
+    .interpreter-panel h2 { margin-bottom: 26px; font-size: 42px; }
+    .interpreter-panel p { font-size: 17px; line-height: 1.75; }
+  }
+</style>
+
+<section class="interpreter-section" aria-labelledby="interpreter-heading">
+  <div class="interpreter-layout">
+    <figure class="interpreter-photo">
+      <img
+        src="/images/interpreter-notetaking-photo.png"
+        alt="An interpreter wearing headphones, preparing notes beside a laptop"
+        width="690"
+        height="730"
+      >
+    </figure>
+    <div class="interpreter-panel">
+      <div class="interpreter-tabs" role="tablist" aria-label="Interpreting context">
+        <button type="button" role="tab" id="tab-medical" aria-controls="panel-medical" aria-selected="true" tabindex="0">Medical</button>
+        <button type="button" role="tab" id="tab-legal" aria-controls="panel-legal" aria-selected="false" tabindex="-1">Legal</button>
+        <button type="button" role="tab" id="tab-executive" aria-controls="panel-executive" aria-selected="false" tabindex="-1">Executive</button>
+      </div>
+      <h2 id="interpreter-heading">Built for the person<br>carrying the room.</h2>
+      <div id="panel-medical" role="tabpanel" aria-labelledby="tab-medical" tabindex="0">
+        <p>Prepare terminology, review assignment details and check your device before a medical interpreting session. The conversation and professional judgment remain yours.</p>
+      </div>
+      <div id="panel-legal" role="tabpanel" aria-labelledby="tab-legal" tabindex="0" hidden>
+        <p>Review case terminology, confirm assignment details, and check your device before a legal interpreting session. Accuracy and professional judgment remain yours.</p>
+      </div>
+      <div id="panel-executive" role="tabpanel" aria-labelledby="tab-executive" tabindex="0" hidden>
+        <p>Prepare meeting terminology, review assignment details and check your device before an executive interpreting session. Nuance and professional judgment remain yours.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:#1B4332;color:#F4F1EA;padding:44px 0;text-align:center;overflow:hidden">
+<style>
+@keyframes voxMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.vox-marquee-track{display:flex;gap:28px;align-items:center;width:max-content;animation:voxMarquee 28s linear infinite;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(28px,4vw,44px);padding:0 28px}
+.vox-marquee-track:hover{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.vox-marquee-track{animation:none}}
+</style>
+<div style="overflow:hidden;width:100%">
+  <div class="vox-marquee-track" aria-label="Languages">
+    <span>English</span><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:#E8B23A;flex:none"></span>
+    <span>বাংলা</span><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:#E8B23A;flex:none"></span>
+    <span>Español</span><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:#E8B23A;flex:none"></span>
+    <span>Français</span><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:#E8B23A;flex:none"></span>
+    <span>العربية</span><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:#E8B23A;flex:none"></span>
+    <span>Português</span><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:#E8B23A;flex:none"></span>
+    <span>हिन्दी</span><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:#E8B23A;flex:none"></span>
+    <span>اردو</span><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:#E8B23A;flex:none"></span>
+    <span>中文</span><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:#E8B23A;flex:none"></span>
+    <span>Русский</span><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:#E8B23A;flex:none"></span>
+    <span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:#E8B23A;flex:none"></span>
+    <span>English</span><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:#E8B23A;flex:none"></span>
+    <span>বাংলা</span><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:#E8B23A;flex:none"></span>
+    <span>Español</span><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:#E8B23A;flex:none"></span>
+    <span>Français</span><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:#E8B23A;flex:none"></span>
+    <span>العربية</span><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:#E8B23A;flex:none"></span>
+    <span>Português</span><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:#E8B23A;flex:none"></span>
+    <span>हिन्दी</span><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:#E8B23A;flex:none"></span>
+    <span>اردو</span><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:#E8B23A;flex:none"></span>
+    <span>中文</span><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:#E8B23A;flex:none"></span>
+    <span>Русский</span><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:#E8B23A;flex:none"></span>
+  </div>
+</div>
+<p style="margin:26px auto 0;max-width:1152px;padding:20px 32px 0;border-top:1px solid rgba(244,241,234,.22);font-size:14px;line-height:1.8">OPI · VRI · Consecutive · Simultaneous · Medical · Legal and court · Private glossary<br><span style="color:#C9D3C6">Interpreting contexts, not integrated calling services.</span></p>
+</section><section style="background:#17231c;padding:0"><div style="position:relative;min-height:640px;border-radius:0;overflow:hidden;background:#17231c"><div aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;background:radial-gradient(ellipse 45% 5% at 70% 30%,#ffd98a,transparent),radial-gradient(ellipse 60% 4% at 55% 42%,#f0743e,transparent),radial-gradient(ellipse 35% 7% at 85% 55%,#c9a7f0,transparent),radial-gradient(ellipse 50% 3% at 75% 18%,#fff1cf,transparent),radial-gradient(circle at 72% 40%,#a8541f,transparent 50%),radial-gradient(circle at 95% 90%,#2f7358,transparent 45%),#101a14"></div><svg aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;opacity:0.55;mix-blend-mode:soft-light;pointer-events:none"><filter id="g2"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3"></feTurbulence><feColorMatrix type="saturate" values="0"></feColorMatrix></filter><rect width="100%" height="100%" filter="url(#g2)"></rect></svg><div style="position:relative;min-height:640px;box-sizing:border-box;padding:56px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:28px;color:#F4F1EA"><h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:96px;line-height:.98;letter-spacing:-.015em;color:#F4F1EA">A clearer start.<br><i>A human conversation.</i></h2><div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center"><a href="/login?mode=signup&returnTo=/app" style="display:inline-flex;align-items:center;min-height:52px;padding:0 28px;border-radius:99px;background:#F4F1EA;color:#191A16;font-weight:600;text-decoration:none;border:1.5px solid #191A16;box-shadow:0 4px 0 #191A16">Find your rhythm</a><div role="img" aria-label="Illustrative sound wave" style="display:flex;align-items:center;gap:4px;height:52px;padding:0 24px;border-radius:99px;background:#E7D6F4"><span style="width:4px;height:10px;border-radius:4px;background:#191A16"></span><span style="width:4px;height:22px;border-radius:4px;background:#191A16"></span><span style="width:4px;height:34px;border-radius:4px;background:#191A16"></span><span style="width:4px;height:18px;border-radius:4px;background:#191A16"></span><span style="width:4px;height:40px;border-radius:4px;background:#191A16"></span><span style="width:4px;height:26px;border-radius:4px;background:#191A16"></span><span style="width:4px;height:14px;border-radius:4px;background:#191A16"></span><span style="width:4px;height:30px;border-radius:4px;background:#191A16"></span><span style="width:4px;height:38px;border-radius:4px;background:#191A16"></span><span style="width:4px;height:20px;border-radius:4px;background:#191A16"></span><span style="width:4px;height:12px;border-radius:4px;background:#191A16"></span><span style="width:4px;height:28px;border-radius:4px;background:#191A16"></span><span style="width:4px;height:16px;border-radius:4px;background:#191A16"></span></div><span style="font-size:13px">Illustration only. Your microphone is not accessed.</span></div></div></div></section><section style="position:relative;background-color:#191A16;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 1px,transparent 1px 4px);color:#F4F1EA;padding:96px 32px"><svg aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;opacity:0.22;mix-blend-mode:soft-light;pointer-events:none"><filter id="g5"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3"></feTurbulence><feColorMatrix type="saturate" values="0"></feColorMatrix></filter><rect width="100%" height="100%" filter="url(#g5)"></rect></svg><div style="position:relative;max-width:1152px;margin:0 auto"><h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:64px;line-height:.98;letter-spacing:-.015em;color:#F4F1EA">Clear about<br><i>what we do.</i></h2><div style="display:flex;flex-wrap:wrap;gap:24px;gap:40px;margin-top:48px"><div style="flex:1 1 300px;border-top:1px solid #55574e;padding-top:24px"><h3 style="margin:0 0 12px;font-family:'Instrument Serif',serif;font-weight:400;font-size:34px">Your readiness, your device.</h3><p style="margin:0;line-height:1.65;color:#CBC9BF">The microphone check runs on your device and uploads no audio. The opt-in Notetaker pilot works differently.</p></div><div style="flex:1 1 300px;border-top:1px solid #55574e;padding-top:24px"><h3 style="margin:0 0 12px;font-family:'Instrument Serif',serif;font-weight:400;font-size:34px">Practical, not predictive.</h3><p style="margin:0;line-height:1.65;color:#CBC9BF">Scheduling, time zones and glossary lookups use fixed rules, not generative guesses.</p></div><div style="flex:1 1 300px;border-top:1px solid #55574e;padding-top:24px"><h3 style="margin:0 0 12px;font-family:'Instrument Serif',serif;font-weight:400;font-size:34px">Assistance is a choice.</h3><p style="margin:0;line-height:1.65;color:#CBC9BF">Optional helpers stay off until enabled. Live interpreting and judgment remain yours.</p></div></div></div></section><section id="faq" style="background-color:#F8F6F1;background-image:url('/images/paper-texture.png');background-size:694px 686px;background-repeat:repeat;background-position:center;background-blend-mode:luminosity;padding:104px 32px"><div style="position:relative;max-width:1152px;margin:0 auto;display:flex;flex-wrap:wrap;gap:24px;gap:72px"><div style="flex:1 1 320px"><h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:68px;line-height:.98;letter-spacing:-.015em;color:#191A16">A few things,<br><i>made clear.</i></h2></div><div style="flex:2 1 520px">
+<details style="border-bottom:1px solid rgba(25,26,22,.25);padding:24px 0" open=""><summary style="cursor:pointer;font-size:21px;font-weight:600;color:#191A16">Does VoxRelay record or transcribe sessions?</summary><p style="line-height:1.65;color:#4d4f47;margin:14px 0 0;max-width:62ch">No. VoxRelay does not record, upload, or transcribe interpreting conversations. The device check runs locally in your browser to confirm microphone signal only. If a separate opt-in pilot is ever offered, it will be clearly labeled and consent-based — never use real patient conversations in a pilot.</p></details>
+<details style="border-bottom:1px solid rgba(25,26,22,.25);padding:24px 0"><summary style="cursor:pointer;font-size:21px;font-weight:600;color:#191A16">Does VoxRelay provide interpreting jobs or host calls?</summary><p style="line-height:1.65;color:#4d4f47;margin:14px 0 0;max-width:62ch">No. VoxRelay is not a marketplace and does not host calls. It’s a workspace for preparation, terminology, scheduling, and operational follow-up — the work around the session, not the session itself.</p></details>
+<details style="border-bottom:1px solid rgba(25,26,22,.25);padding:24px 0"><summary style="cursor:pointer;font-size:21px;font-weight:600;color:#191A16">Which tools use AI, and what stays human?</summary><p style="line-height:1.65;color:#4d4f47;margin:14px 0 0;max-width:62ch">Optional helpers may assist with operational tasks like terminology drafting or note cleanup when enabled. Live interpreting, language judgment, and professional decisions remain human. Don’t enter patient identifiers or sensitive clinical content into AI-assisted fields.</p></details>
+<details style="border-bottom:1px solid rgba(25,26,22,.25);padding:24px 0"><summary style="cursor:pointer;font-size:21px;font-weight:600;color:#191A16">Can I use VoxRelay solo or with an organization?</summary><p style="line-height:1.65;color:#4d4f47;margin:14px 0 0;max-width:62ch">Both. Independent interpreters can use a personal workspace for preparation, terminology, and scheduling. Organizations can request access for coordination and operational oversight within clear boundaries.</p></details>
+</div></div></section><section style="background:radial-gradient(ellipse 55% 2.5% at 50% 80%,rgba(255,217,138,.9),transparent),radial-gradient(ellipse 70% 30% at 50% 82%,rgba(168,84,31,.75),transparent),#101a14;color:#F4F1EA;padding:140px 32px 48px;text-align:center"><h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(64px,11vw,148px);line-height:.94;letter-spacing:-.025em">Your craft.<br><i>A little more room.</i></h2><p style="font-size:19px;margin:28px 0 36px">Less to manage. More room for the human connection.</p><a href="/login?mode=signup&returnTo=/app" style="display:inline-flex;align-items:center;min-height:52px;padding:0 28px;border-radius:10px;background:#F4F1EA;color:#191A16;border:1px solid #191A16;font-weight:600;text-decoration:none">Create your workspace</a><p style="margin:150px 0 0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(80px,22vw,270px);line-height:.9;color:#F4F1EA">VoxRelay</p></section><footer style="position:relative;padding:88px 32px 36px;background:repeating-linear-gradient(0deg,rgba(80,60,30,.07) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(80,60,30,.07) 0 1px,transparent 1px 4px),#F4F1EA"><svg aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;opacity:0.14;mix-blend-mode:multiply;pointer-events:none"><filter id="t9"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="4"></feTurbulence><feColorMatrix type="saturate" values="0"></feColorMatrix></filter><rect width="100%" height="100%" filter="url(#t9)"></rect></svg><div style="position:relative;max-width:1152px;margin:0 auto;display:flex;flex-wrap:wrap;gap:40px"><div style="flex:2 1 280px"><p style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:44px;color:#1B4332"><span style="color:#A8371F">“”</span> Vox<i>Relay</i></p><p style="max-width:300px;font-family:'Instrument Serif',serif;font-weight:400;font-size:28px;line-height:1.2">A place to prepare. Room for the human conversation.</p><a href="/login?mode=signup&returnTo=/app" style="color:#A8371F">Explore the preparation workspace ↗</a></div><nav aria-label="Start here" style="flex:1 1 180px"><h3 style="margin:0 0 18px;font-family:'Instrument Serif',serif;font-weight:400;font-size:28px;color:#1B4332">Start here</h3><a href="/login?returnTo=/app" style="display:block;padding:11px 0;text-decoration:none">Explore the workspace</a><a href="/login" style="display:block;padding:11px 0;text-decoration:none">Sign in</a><a href="/faq" style="display:block;padding:11px 0;text-decoration:none">FAQ</a><a href="/contact" style="display:block;padding:11px 0;text-decoration:none">Contact</a></nav><nav aria-label="Boundaries &amp; trust" style="flex:1 1 180px"><h3 style="margin:0 0 18px;font-family:'Instrument Serif',serif;font-weight:400;font-size:28px;color:#1B4332">Boundaries &amp; trust</h3><a href="/privacy" style="display:block;padding:11px 0;text-decoration:none">Privacy overview</a><a href="/privacy" style="display:block;padding:11px 0;text-decoration:none">Platform boundaries</a><a href="/privacy" style="display:block;padding:11px 0;text-decoration:none">AI boundaries</a><a href="/status" style="display:block;padding:11px 0;text-decoration:none">Status &amp; limitations</a></nav><nav aria-label="Explore" style="flex:1 1 180px"><h3 style="margin:0 0 18px;font-family:'Instrument Serif',serif;font-weight:400;font-size:28px;color:#1B4332">Explore</h3><a href="/how-it-works" style="display:block;padding:11px 0;text-decoration:none">Preparation guide</a><a href="/how-it-works" style="display:block;padding:11px 0;text-decoration:none">Terminology guide</a><a href="/how-it-works" style="display:block;padding:11px 0;text-decoration:none">Coordination guide</a><a href="/how-it-works" style="display:block;padding:11px 0;text-decoration:none">Availability guide</a><a href="/how-it-works" style="display:block;padding:11px 0;text-decoration:none">How it works</a><a href="/interpreters" style="display:block;padding:11px 0;text-decoration:none">For interpreters</a><a href="/organizations" style="display:block;padding:11px 0;text-decoration:none">For organizations</a></nav></div><div style="position:relative;max-width:1152px;margin:0 auto;margin-top:48px;padding-top:24px;border-top:1px solid #c9c5b8;display:flex;flex-wrap:wrap;gap:28px;font-size:14px"><span>© 2026 VoxRelay</span><a href="/privacy">Privacy charter</a><a href="/privacy#cookies">Cookies &amp; sessions</a><a href="/contact">Contact support</a></div></footer></div>

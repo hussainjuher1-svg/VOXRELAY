@@ -6,6 +6,7 @@ import { CommandPalette } from './components/ui/CommandPalette';
 import { AuthProvider } from './context/AuthContext';
 import { LocaleProvider } from './context/LocaleContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { WorkspaceGate } from './pages/WorkspaceGate';
 import './workspace.css';
 import {
   ContactPage,
@@ -22,21 +23,13 @@ import {
 const DesignSystemPage = lazy(() => import('./pages/DesignSystem').then((m) => ({ default: m.DesignSystemPage })));
 const LoginPage = lazy(() => import('./pages/Auth').then((m) => ({ default: m.LoginPage })));
 const ResetPasswordPage = lazy(() => import('./pages/Auth').then((m) => ({ default: m.ResetPasswordPage })));
-const OverviewPage = lazy(() => import('./pages/AppWorkspace').then((m) => ({ default: m.OverviewPage })));
 const OpsDashboardPage = lazy(() => import('./pages/AppWorkspace').then((m) => ({ default: m.OpsDashboardPage })));
-const AssignmentsPage = lazy(() => import('./pages/AppWorkspace').then((m) => ({ default: m.AssignmentsPage })));
-const AvailabilityPage = lazy(() => import('./pages/AppWorkspace').then((m) => ({ default: m.AvailabilityPage })));
 const SessionFocusPage = lazy(() => import('./pages/AppWorkspace').then((m) => ({ default: m.SessionFocusPage })));
-const TerminologyPage = lazy(() => import('./pages/AppWorkspace').then((m) => ({ default: m.TerminologyPage })));
-const DeviceCheckPage = lazy(() => import('./pages/AppWorkspace').then((m) => ({ default: m.DeviceCheckPage })));
-const BillingPage = lazy(() => import('./pages/AppWorkspace').then((m) => ({ default: m.BillingPage })));
 const ReportsPage = lazy(() => import('./pages/AppWorkspace').then((m) => ({ default: m.ReportsPage })));
 const QualityPage = lazy(() => import('./pages/AppWorkspace').then((m) => ({ default: m.QualityPage })));
-const OrganizationPage = lazy(() => import('./pages/AppWorkspace').then((m) => ({ default: m.OrganizationPage })));
 const OnboardingPage = lazy(() => import('./pages/AppWorkspace').then((m) => ({ default: m.OnboardingPage })));
 const SettingsPage = lazy(() => import('./pages/AppWorkspace').then((m) => ({ default: m.SettingsPage })));
 const RecordsAssistantPage = lazy(() => import('./pages/AppWorkspace').then((m) => ({ default: m.RecordsAssistantPage })));
-const SupportPage = lazy(() => import('./pages/AppWorkspace').then((m) => ({ default: m.SupportPage })));
 const AdminReviewPage = lazy(() => import('./pages/AppWorkspace').then((m) => ({ default: m.AdminReviewPage })));
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
@@ -131,22 +124,23 @@ export function AppRoutes() {
           <Route element={<RequireWorkspaceSession />}>
             <Route path="/onboarding" element={<OnboardingPage />} />
 
-            <Route path="/app" element={<OverviewPage />} />
+            <Route path="/app" element={<WorkspaceGate />} />
             <Route path="/app/ops" element={<OpsDashboardPage />} />
-            <Route path="/app/assignments" element={<AssignmentsPage />} />
-            <Route path="/app/assignments/:id" element={<AssignmentsPage />} />
+            <Route path="/app/assignments" element={<WorkspaceGate />} />
+            <Route path="/app/assignments/:id" element={<WorkspaceGate />} />
             <Route path="/app/assignments/:id/close" element={<SessionFocusPage />} />
             <Route path="/app/session/:id" element={<SessionFocusPage />} />
-            <Route path="/app/availability" element={<AvailabilityPage />} />
-            <Route path="/app/terminology" element={<TerminologyPage />} />
-            <Route path="/app/device-check" element={<DeviceCheckPage />} />
-            <Route path="/app/billing" element={<BillingPage />} />
+            <Route path="/app/availability" element={<WorkspaceGate />} />
+            <Route path="/app/terminology" element={<WorkspaceGate />} />
+            <Route path="/app/device-check" element={<WorkspaceGate />} />
+            <Route path="/app/notes" element={<WorkspaceGate />} />
+            <Route path="/app/billing" element={<WorkspaceGate />} />
             <Route path="/app/assistant" element={<RecordsAssistantPage />} />
-            <Route path="/app/support" element={<SupportPage />} />
+            <Route path="/app/support" element={<WorkspaceGate />} />
             <Route path="/app/admin" element={<AdminReviewPage />} />
             <Route path="/app/reports" element={<ReportsPage />} />
             <Route path="/app/quality" element={<QualityPage />} />
-            <Route path="/app/organization" element={<OrganizationPage />} />
+            <Route path="/app/organization" element={<WorkspaceGate />} />
             <Route path="/app/settings" element={<SettingsPage />} />
           </Route>
           <Route path="*" element={wrapPublic(<NotFoundPage />)} />

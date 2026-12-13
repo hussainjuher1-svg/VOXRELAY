@@ -1,10 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { LandingHero } from '../components/LandingHero';
 import privacyTypography from './PrivacyTypography.module.css';
-import { Mic, MicOff, X } from 'lucide-react';
-import { useAuth, useLocale } from '../context/hooks';
-import { KNOWLEDGE_BASE } from '../../api/_lib/kb.js';
+import { useLocale } from '../context/hooks';
+import landingRedesignHtml from './landing-redesign-body.html?raw';
 import {
   ChapterFollowupIllustration,
   ChapterPrepareIllustration,
@@ -19,667 +17,294 @@ import { Field, Input, Textarea } from '../components/ui/Field';
 import { Badge, Skeleton } from '../components/ui/Primitives';
 import { Select } from '../components/ui/Select';
 
-const MARQUEE_LANGS = [
-  'Русский',
-  'हिन्दी',
-  'Italiano',
-  'Polski',
-  'English',
-  'Español',
-  'Français',
-  'العربية',
-];
 
-function LiveDeviceCheckCard({ isAr }: { isAr: boolean }) {
-  const [micActive, setMicActive] = useState(false);
-  const [micLevel, setMicLevel] = useState(0);
-  const [peakLevel, setPeakLevel] = useState(0);
-  const [latencyMs, setLatencyMs] = useState<number | null>(null);
-  const [pinging, setPinging] = useState(false);
-  const [micError, setMicError] = useState<string | null>(null);
 
-  const streamRef = useRef<MediaStream | null>(null);
-  const ctxRef = useRef<AudioContext | null>(null);
-  const rafRef = useRef<number | null>(null);
-
-  const measureLatency = useCallback(async (showSpinner = false) => {
-    if (typeof window === 'undefined' || typeof fetch !== 'function') return;
-    if (window.location.origin === 'null') return;
-    if (showSpinner) setPinging(true);
-    try {
-      const t0 = performance.now();
-      const res = await fetch('/api/health', { cache: 'no-store' });
-      const elapsed = Math.max(1, Math.round(performance.now() - t0));
-      if (res.ok) {
-        setLatencyMs(elapsed);
-      }
-    } catch {
-      // Leave latency as null if offline / unreachable
-    } finally {
-      if (showSpinner) setPinging(false);
-    }
-  }, []);
-
-  const stopMic = useCallback(() => {
-    if (rafRef.current !== null) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
-    }
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((t) => t.stop());
-      streamRef.current = null;
-    }
-    if (ctxRef.current) {
-      void ctxRef.current.close().catch(() => {});
-      ctxRef.current = null;
-    }
-    setMicActive(false);
-    setMicLevel(0);
-  }, []);
-
-  async function toggleMic() {
-    if (micActive) {
-      stopMic();
-      return;
-    }
-    setMicError(null);
-    void measureLatency();
-
-    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-      setMicError(isAr ? 'واجهة الميكروفون غير متاحة في هذا المتصفح.' : 'Microphone API is unavailable in this browser.');
-      return;
-    }
-
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtx) {
-        stream.getTracks().forEach((t) => t.stop());
-        setMicError(isAr ? 'محرك Web Audio غير مدعوم.' : 'Web Audio is not supported.');
-        return;
-      }
-
-      const ctx = new AudioCtx();
-      const source = ctx.createMediaStreamSource(stream);
-      const analyser = ctx.createAnalyser();
-      analyser.fftSize = 256;
-      source.connect(analyser);
-
-      streamRef.current = stream;
-      ctxRef.current = ctx;
-      setMicActive(true);
-      setPeakLevel(0);
-
-      const data = new Uint8Array(analyser.fftSize);
-      const tick = () => {
-        analyser.getByteTimeDomainData(data);
-        let sumSq = 0;
-        for (let i = 0; i < data.length; i += 1) {
-          const v = (data[i] - 128) / 128;
-          sumSq += v * v;
-        }
-        const rms = Math.sqrt(sumSq / data.length);
-        const pct = Math.min(100, Math.round(rms * 280));
-        setMicLevel(pct);
-        setPeakLevel((prev) => Math.max(prev, pct));
-        rafRef.current = requestAnimationFrame(tick);
-      };
-      rafRef.current = requestAnimationFrame(tick);
-    } catch {
-      setMicError(
-        isAr ? 'تم رفض إذن الميكروفون أو لا يوجد ميكروفون متصل.' : 'Microphone permission denied or no device found.'
-      );
-    }
-  }
-
-  useEffect(() => {
-    const id = window.setTimeout(() => {
-      void measureLatency(false);
-    }, 0);
-    return () => {
-      window.clearTimeout(id);
-      stopMic();
-    };
-  }, [measureLatency, stopMic]);
-
-  useEffect(() => {
-    if (!micActive) return;
-    const id = window.setInterval(() => {
-      void measureLatency(false);
-    }, 2500);
-    return () => window.clearInterval(id);
-  }, [micActive, measureLatency]);
-
-  return (
-    <div className="vx-ws-card-terracotta">
-      <div className="vx-ws-device-head">
-        <h3>{isAr ? 'فحص الجهاز' : 'Device check'}</h3>
-        <button
-          type="button"
-          className="vx-ws-mic-btn"
-          onClick={toggleMic}
-          aria-pressed={micActive}
-        >
-          {micActive ? <MicOff size={15} aria-hidden="true" /> : <Mic size={15} aria-hidden="true" />}
-          <span>
-            {micActive
-              ? isAr
-                ? 'إيقاف الميكروفون'
-                : 'Stop mic test'
-              : isAr
-                ? 'اختبار الميكروفون'
-                : 'Test mic live'}
-          </span>
-        </button>
-      </div>
-
-      <div className="vx-ws-meter-wrap">
-        <div
-          className="vx-ws-meter"
-          role="progressbar"
-          aria-label={isAr ? 'مستوى إشارة الميكروفون' : 'Live microphone input level'}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={micLevel}
-        >
-          <div className="vx-ws-meter-fill" style={{ width: `${micLevel}%` }} />
-        </div>
-        <div className="vx-ws-meter-meta">
-          <span>
-            {micError
-              ? micError
-              : micActive
-                ? isAr
-                  ? `بث مباشر من المتصفح · المستوى ${micLevel}% (الذروة ${peakLevel}%)`
-                  : `Live in-tab input · Level ${micLevel}% (peak ${peakLevel}%)`
-                : isAr
-                  ? 'اضغط لاختبار الميكروفون محلياً دون إرسال أي صوت'
-                  : 'Click Test mic live — audio stays in your tab'}
-          </span>
-        </div>
-      </div>
-
-      <div className="vx-ws-device-foot">
-        <button
-          type="button"
-          className="vx-ws-rtt-btn"
-          onClick={() => void measureLatency(true)}
-          disabled={pinging}
-        >
-          {isAr ? 'زمن الاستجابة الفعلي ↻' : 'ROUND-TRIP (LIVE) ↻'}
-        </button>
-        <strong>
-          {latencyMs !== null ? latencyMs : '—'}
-          <span>ms</span>
-        </strong>
-      </div>
-    </div>
-  );
-}
-
-interface HomeAssignment {
-  id: string;
-  ref: string;
-  start_at: string;
-  duration_minutes: number;
-  language_pair: string;
-  modality: string;
-  status: string;
-}
 
 export function HomePage() {
-  const { locale } = useLocale();
-  const { user, session } = useAuth();
-  const isAr = locale === 'ar';
-  const [assignments, setAssignments] = useState<HomeAssignment[]>([]);
+  return <LandingRedesign />;
+}
+
+function LandingRedesign() {
+  useEffect(() => {
+    const id = 'voxrelay-landing-fonts';
+    if (!document.getElementById(id)) {
+      const link = document.createElement('link');
+      link.id = id;
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap';
+      document.head.appendChild(link);
+    }
+  }, []);
 
   useEffect(() => {
-    if (!user && !session?.access_token) return;
-    let active = true;
-    const headers: Record<string, string> = {};
-    if (session?.access_token) headers.Authorization = `Bearer ${session.access_token}`;
-    fetch('/api/assignments', { headers, credentials: 'same-origin' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((json) => {
-        if (active && Array.isArray(json?.data)) {
-          setAssignments(json.data);
+    const root = document.querySelector('.vox-landing-redesign');
+    if (!root) return;
+
+    // Multilingual rotating word in hero headline (demo behavior, preserved).
+    const rotateWord = root.querySelector<HTMLElement>('[data-vx-rotate-word]');
+    const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    let rotateTimer: number | undefined;
+    let rotateTransitionTimer: number | undefined;
+    if (rotateWord) {
+      const words = [
+        { text: 'languages', lang: 'en', dir: 'ltr' },
+        { text: 'زبانوں', lang: 'ur', dir: 'rtl' },
+        { text: 'idiomas', lang: 'es', dir: 'ltr' },
+        { text: 'اللغات', lang: 'ar', dir: 'rtl' },
+        { text: 'भाषाओं', lang: 'hi', dir: 'ltr' },
+      ];
+      let idx = 0;
+      const setWord = (item: { text: string; lang: string; dir: string }) => {
+        rotateWord.textContent = item.text;
+        rotateWord.setAttribute('lang', item.lang);
+        rotateWord.setAttribute('dir', item.dir);
+      };
+      const stopRotate = () => {
+        if (rotateTimer) window.clearTimeout(rotateTimer);
+        if (rotateTransitionTimer) window.clearTimeout(rotateTransitionTimer);
+        rotateWord.classList.remove('is-changing');
+      };
+      const scheduleRotate = () => {
+        if ((reduceMotion && reduceMotion.matches) || document.hidden) return;
+        rotateTimer = window.setTimeout(() => {
+          rotateWord.classList.add('is-changing');
+          rotateTransitionTimer = window.setTimeout(() => {
+            idx = (idx + 1) % words.length;
+            setWord(words[idx]);
+            rotateWord.classList.remove('is-changing');
+            scheduleRotate();
+          }, 320);
+        }, 2700);
+      };
+      const restartRotate = () => {
+        stopRotate();
+        if (reduceMotion && reduceMotion.matches) {
+          idx = 0;
+          setWord(words[0]);
         }
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [user, session?.access_token]);
-
-  const activeAssignments = user ? assignments : [];
-  const nextAssignment =
-    activeAssignments.find((a) => a.status !== 'completed' && a.status !== 'cancelled') || activeAssignments[0] || null;
-  const userGreetingName =
-    (user && 'full_name' in user && typeof user.full_name === 'string' && user.full_name.trim()) ||
-    (user && 'user_metadata' in user && typeof user.user_metadata?.full_name === 'string' && user.user_metadata.full_name.trim()) ||
-    (user?.email ? user.email.split('@')[0] : '');
-
-  function formatUtcTime(iso: string) {
-    try {
-      return `${new Date(iso).toISOString().slice(11, 16)} UTC`;
-    } catch {
-      return '—';
+        scheduleRotate();
+      };
+      const onMotionChange = () => restartRotate();
+      const onVisibility = () => restartRotate();
+      reduceMotion?.addEventListener('change', onMotionChange);
+      document.addEventListener('visibilitychange', onVisibility);
+      restartRotate();
+      // store cleanup refs on element dataset isn't needed; we'll clean up below
+      (rotateWord as any).__cleanupRotate = () => {
+        stopRotate();
+        reduceMotion?.removeEventListener('change', onMotionChange);
+        document.removeEventListener('visibilitychange', onVisibility);
+      };
     }
-  }
 
-  const stages = isAr
-    ? [
-        {
-          num: '01',
-          tone: 'terracotta',
-          title: 'تعيين',
-          desc: 'سجل المهام بالوسم ونوع الجلسة والوقت — دون هوية العميل مطلقاً.',
-        },
-        {
-          num: '02',
-          tone: 'gold',
-          title: 'تحضير',
-          desc: 'اربط ملخصات الإحاطة والمسارد والموارد بكل مهمة.',
-        },
-        {
-          num: '03',
-          tone: 'forest',
-          title: 'فحص',
-          desc: 'نفذ فحص جاهزية الجهاز. يُحلَّل صوتك داخل المتصفح ولا يُرسل أبداً.',
-        },
-        {
-          num: '04',
-          tone: 'sage',
-          title: 'دعم',
-          desc: 'كل ما يحتاج إلى تقدير بشري يصل إلى شخص حقيقي لا إلى رد آلي.',
-        },
-      ]
-    : [
-        {
-          num: '01',
-          tone: 'terracotta',
-          title: 'Assign',
-          desc: 'Log assignments by label, modality and time — never client identity.',
-        },
-        {
-          num: '02',
-          tone: 'gold',
-          title: 'Prepare',
-          desc: 'Link briefing summaries, glossaries and resources to every assignment.',
-        },
-        {
-          num: '03',
-          tone: 'forest',
-          title: 'Check',
-          desc: 'Run a device readiness check. Your audio is analyzed in-tab, never sent.',
-        },
-        {
-          num: '04',
-          tone: 'sage',
-          title: 'Support',
-          desc: 'Anything needing live judgment reaches a real person, not an automated reply.',
-        },
-      ];
+    // Mobile nav menu toggle
+    const menuBtn = root.querySelector<HTMLElement>('[data-vx-menu-toggle]');
+    const navLinks = root.querySelector<HTMLElement>('[data-vx-nav-links]');
+    const menuCleanups: Array<() => void> = [];
+    if (menuBtn && navLinks) {
+      const setOpen = (open: boolean) => {
+        menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        navLinks.setAttribute('data-open', open ? 'true' : 'false');
+        menuBtn.textContent = open ? 'Close' : 'Menu';
+      };
+      setOpen(false);
+      const onToggle = () => {
+        const open = menuBtn.getAttribute('aria-expanded') === 'true';
+        setOpen(!open);
+      };
+      menuBtn.addEventListener('click', onToggle);
+      menuCleanups.push(() => menuBtn.removeEventListener('click', onToggle));
 
-  const frictions = isAr
-    ? [
-        {
-          num: '01',
-          accentTitle: true,
-          pillTone: 'gold',
-          pill: 'الجدول',
-          title: 'المهام',
-          desc: 'العروض والقبول والرفض ونموذج حالة واضح — بالكامل.',
-        },
-        {
-          num: '02',
-          pill: 'التقويم',
-          title: 'التوفر',
-          desc: 'الساعات المعتادة والاستثناءات والتجاوزات في تقويم يحترم منطقتك الزمنية.',
-        },
-        {
-          num: '03',
-          pill: 'المسرد',
-          title: 'المصطلحات',
-          desc: 'مسارد خاصة بكل زوج لغوي. لا يراها المنسقون أبداً.',
-        },
-        {
-          num: '04',
-          pill: 'فحص',
-          title: 'جاهزية الجهاز',
-          desc: 'مستوى الميكروفون وزمن الاستجابة وفحوص المتصفح قبل البث المباشر.',
-        },
-        {
-          num: '05',
-          pill: 'مرن',
-          title: 'جاهز دون اتصال',
-          desc: 'تخزين محلي وطوابير مزامنة نظيفة عند انقطاع الاتصال.',
-        },
-        {
-          num: '06',
-          pill: 'أشخاص',
-          title: 'دعم بشري',
-          desc: 'تصعيد دعم مترابط إلى منسق حقيقي أو مهندس دعم.',
-        },
-      ]
-    : [
-        {
-          num: '01',
-          accentTitle: true,
-          pillTone: 'gold',
-          pill: 'SCHEDULE',
-          title: 'Assignments',
-          desc: 'Offers, accepts, declines and a clean status model — in full.',
-        },
-        {
-          num: '02',
-          pill: 'CALENDAR',
-          title: 'Availability',
-          desc: 'Typical hours, exceptions and overrides on a calendar that respects your time zone.',
-        },
-        {
-          num: '03',
-          pill: 'GLOSSARY',
-          title: 'Terminology',
-          desc: 'Private glossaries by language pair. Coordinators never see them.',
-        },
-        {
-          num: '04',
-          pill: 'CHECK',
-          title: 'Device readiness',
-          desc: 'Mic level, round-trip latency and browser checks before you go live.',
-        },
-        {
-          num: '05',
-          pill: 'RESILIENT',
-          title: 'Offline-ready',
-          desc: 'IndexedDB caching and clean conflict queues when connectivity drops.',
-        },
-        {
-          num: '06',
-          pill: 'PEOPLE',
-          title: 'Human support',
-          desc: 'Threaded support escalation to an actual coordinator or support engineer.',
-        },
-      ];
+      // Close menu when a nav link is clicked (for in-page anchors / navigation)
+      navLinks.querySelectorAll('a').forEach((a) => {
+        const onClick = () => { if (window.matchMedia('(max-width: 980px)').matches) setOpen(false); };
+        a.addEventListener('click', onClick);
+        menuCleanups.push(() => a.removeEventListener('click', onClick));
+      });
+    }
 
-  const refuseItems = isAr
-    ? [
-        'تنفيذ ترجمة فورية أو تحريرية آلية',
-        'تسجيل محتوى الجلسة أو تفريغه أو تخزينه',
-        'ادعاء شهادات اعتماد لا يملكها النظام',
-        'عرض شعارات مصطنعة أو أرقام تجميلية',
-      ]
-    : [
-        'Perform automatic translation or interpretation',
-        'Record, transcribe or store session content',
-        'Claim certifications it doesn’t hold',
-        'Display fabricated logos or vanity metrics',
-      ];
+    // Context tabs (Medical / Legal / Executive) - matches reference markup
+    const pillCleanups: Array<() => void> = [];
+    const sections = Array.from(root.querySelectorAll<HTMLElement>('.interpreter-section'));
+    sections.forEach((section) => {
+      const tabs = Array.from(section.querySelectorAll<HTMLElement>('[role="tab"]'));
+      const activate = (nextTab: HTMLElement, moveFocus = false) => {
+        tabs.forEach((tab) => {
+          const selected = tab === nextTab;
+          tab.setAttribute('aria-selected', String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+          const panelId = tab.getAttribute('aria-controls');
+          if (panelId) {
+            const panel = section.querySelector<HTMLElement>('#' + panelId);
+            if (panel) panel.hidden = !selected;
+          }
+        });
+        if (moveFocus) nextTab.focus();
+      };
+      tabs.forEach((tab, index) => {
+        const onClick = () => activate(tab);
+        const onKeyDown = (event: KeyboardEvent) => {
+          let nextIndex: number | undefined;
+          if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+          else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+          else if (event.key === 'Home') nextIndex = 0;
+          else if (event.key === 'End') nextIndex = tabs.length - 1;
+          else return;
+          event.preventDefault();
+          const nextTab = tabs[nextIndex];
+          if (nextTab) activate(nextTab, true);
+        };
+        tab.addEventListener('click', onClick);
+        tab.addEventListener('keydown', onKeyDown);
+        pillCleanups.push(() => {
+          tab.removeEventListener('click', onClick);
+          tab.removeEventListener('keydown', onKeyDown);
+        });
+      });
+    });
 
-  const aiTiers = isAr
-    ? [
-        {
-          tier: 'T0',
-          title: 'أدوات حتمية',
-          desc: 'الفرز والجدولة والتنسيق. دون ذكاء اصطناعي.',
-          badge: 'مفعّل',
-          tone: 'forest',
-        },
-        {
-          tier: 'T1',
-          title: 'مساعدة ذكية محدودة المخاطر',
-          desc: 'معطّلة حتى تختار تفعيلها.',
-          badge: 'مرفوض افتراضياً',
-          tone: 'muted',
-        },
-        {
-          tier: 'T2',
-          title: 'تنسيق المصطلحات المقترحة',
-          desc: 'معطّل حتى تختار تفعيله.',
-          badge: 'مرفوض افتراضياً',
-          tone: 'muted',
-        },
-        {
-          tier: 'T3',
-          title: 'التقدير البشري',
-          desc: 'مقصور برمجياً على الإنسان في الخادم.',
-          badge: '✓ بشري فقط',
-          tone: 'dark',
-        },
-      ]
-    : [
-        {
-          tier: 'T0',
-          title: 'Deterministic utilities',
-          desc: 'Sorting, scheduling, formatting. No AI.',
-          badge: 'On',
-          tone: 'forest',
-        },
-        {
-          tier: 'T1',
-          title: 'Low-risk AI assistance',
-          desc: 'Disabled until you opt in.',
-          badge: 'Default deny',
-          tone: 'muted',
-        },
-        {
-          tier: 'T2',
-          title: 'Candidate term formatting',
-          desc: 'Disabled until you opt in.',
-          badge: 'Default deny',
-          tone: 'muted',
-        },
-        {
-          tier: 'T3',
-          title: 'Human judgment',
-          desc: 'Hard-stopped to a person in server code.',
-          badge: '✓ Human only',
-          tone: 'dark',
-        },
-      ];
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-nav-item]'));
+
+    const panelTransforms = () => {
+      const mobile = window.matchMedia('(max-width: 980px)').matches;
+      return {
+        mobile,
+        hidden: mobile ? 'translateY(-6px)' : 'translateX(-50%) translateY(-8px)',
+        visible: mobile ? 'translateY(0)' : 'translateX(-50%) translateY(0)',
+      };
+    };
+
+    const closeAll = (except?: HTMLElement) => {
+      const t = panelTransforms();
+      items.forEach((item) => {
+        if (except && item === except) return;
+        const trigger = item.querySelector<HTMLElement>('[data-nav-trigger]');
+        const panel = item.querySelector<HTMLElement>('[data-nav-panel]');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+        if (panel) {
+          panel.style.opacity = '0';
+          panel.style.transform = t.hidden;
+          panel.style.pointerEvents = 'none';
+          window.setTimeout(() => {
+            if (trigger?.getAttribute('aria-expanded') !== 'true') {
+              panel.style.display = 'none';
+            }
+          }, 220);
+        }
+      });
+    };
+
+    const openItem = (item: HTMLElement) => {
+      const t = panelTransforms();
+      closeAll(item);
+      const trigger = item.querySelector<HTMLElement>('[data-nav-trigger]');
+      const panel = item.querySelector<HTMLElement>('[data-nav-panel]');
+      if (trigger) trigger.setAttribute('aria-expanded', 'true');
+      if (panel) {
+        panel.style.display = 'block';
+        panel.style.opacity = '0';
+        panel.style.pointerEvents = 'none';
+        panel.style.transform = t.hidden;
+        requestAnimationFrame(() => {
+          panel.style.opacity = '1';
+          panel.style.pointerEvents = 'auto';
+          panel.style.transform = t.visible;
+        });
+      }
+    };
+
+    const toggleItem = (item: HTMLElement) => {
+      const trigger = item.querySelector<HTMLElement>('[data-nav-trigger]');
+      const isOpen = trigger?.getAttribute('aria-expanded') === 'true';
+      if (isOpen) closeAll();
+      else openItem(item);
+    };
+
+    const cleanups: Array<() => void> = [];
+
+    items.forEach((item) => {
+      const trigger = item.querySelector<HTMLElement>('[data-nav-trigger]');
+      const panel = item.querySelector<HTMLElement>('[data-nav-panel]');
+      if (!trigger || !panel) return;
+      let closeTimer: number | undefined;
+
+      const cancelClose = () => {
+        if (closeTimer) { window.clearTimeout(closeTimer); closeTimer = undefined; }
+      };
+      const scheduleClose = () => {
+        cancelClose();
+        closeTimer = window.setTimeout(() => closeAll(), 180);
+      };
+
+      const onTriggerClick = (e: Event) => {
+        e.preventDefault();
+        e.stopPropagation();
+        cancelClose();
+        toggleItem(item);
+      };
+      const onEnter = (e: Event) => {
+        const pe = e as PointerEvent;
+        if (pe.pointerType === 'touch') return;
+        cancelClose();
+        openItem(item);
+      };
+      const onLeave = (e: Event) => {
+        const pe = e as PointerEvent;
+        if (pe.pointerType === 'touch') return;
+        const next = (e as MouseEvent).relatedTarget as Node | null;
+        if (next && item.contains(next)) return;
+        scheduleClose();
+      };
+      const onFocusIn = () => { cancelClose(); openItem(item); };
+      const onFocusOut = (e: Event) => {
+        const next = (e as FocusEvent).relatedTarget as Node | null;
+        if (next && item.contains(next)) return;
+        scheduleClose();
+      };
+
+      trigger.addEventListener('click', onTriggerClick);
+      item.addEventListener('pointerenter', onEnter);
+      item.addEventListener('pointerleave', onLeave);
+      item.addEventListener('focusin', onFocusIn);
+      item.addEventListener('focusout', onFocusOut);
+      cleanups.push(() => {
+        trigger.removeEventListener('click', onTriggerClick);
+        item.removeEventListener('pointerenter', onEnter);
+        item.removeEventListener('pointerleave', onLeave);
+        item.removeEventListener('focusin', onFocusIn);
+        item.removeEventListener('focusout', onFocusOut);
+      });
+    });
+
+    const onDocClick = (e: Event) => {
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (!items.some((item) => item.contains(target))) closeAll();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeAll();
+    };
+    document.addEventListener('click', onDocClick);
+    document.addEventListener('keydown', onKey);
+    cleanups.push(() => {
+      document.removeEventListener('click', onDocClick);
+      document.removeEventListener('keydown', onKey);
+    });
+
+    return () => {
+      const rw = root.querySelector<HTMLElement>('[data-vx-rotate-word]') as any;
+      if (rw && rw.__cleanupRotate) rw.__cleanupRotate();
+      menuCleanups.forEach((fn) => fn());
+      pillCleanups.forEach((fn) => fn());
+      cleanups.forEach((fn) => fn());
+    };
+  }, []);
 
   return (
-    <div className="pub-page">
-      <LandingHero />
-
-      {/* 2. Tilted Forest-Green Language Marquee */}
-      <section className="vx-marquee-band" aria-label={isAr ? 'اللغات المدعومة' : 'Supported languages'}>
-        <div className="vx-marquee-ribbon">
-          <div className="vx-marquee-track">
-            {[...MARQUEE_LANGS, ...MARQUEE_LANGS, ...MARQUEE_LANGS].map((lang, idx) => (
-              <span key={idx} className="vx-marquee-item">
-                <span className="vx-marquee-lang">{lang}</span>
-                <span className="vx-marquee-star" aria-hidden="true">✦</span>
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 3. One workflow, four honest stages. */}
-      <section className="vx-stages-band">
-        <div className="pub-container">
-          <h2 className="vx-section-title">
-            {isAr ? 'سير عمل واحد، أربع مراحل صادقة.' : 'One workflow, four honest stages.'}
-          </h2>
-
-          <div className="vx-stages-grid">
-            {stages.map((st) => (
-              <article key={st.num} className={`vx-stage-card vx-stage-card--${st.tone}`}>
-                <span className="vx-stage-num">{st.num}</span>
-                <h3>{st.title}</h3>
-                <p>{st.desc}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Dark Forest Workspace Preview Band */}
-      <section className="vx-workspace-band">
-        <div className="pub-container">
-          <p className="vx-workspace-eyebrow">{isAr ? 'مساحة عملك' : 'YOUR WORKSPACE'}</p>
-          <h2 className="vx-workspace-heading">
-            {isAr ? (
-              <>
-                هادئة من الداخل. <span className="vx-workspace-alive">حية</span> حيثما يلزم.
-              </>
-            ) : (
-              <>
-                Calm on the inside. <span className="vx-workspace-alive">Alive</span> where it counts.
-              </>
-            )}
-          </h2>
-
-          <div className="vx-workspace-cards">
-            <div className="vx-ws-card-cream">
-              <div className="vx-ws-top-row">
-                <div>
-                  <span className="vx-ws-greet">
-                    {userGreetingName
-                      ? isAr
-                        ? `مرحباً، ${userGreetingName}`
-                        : `WORKSPACE · ${userGreetingName.toUpperCase()}`
-                      : isAr
-                        ? 'جدول المترجم الفوري'
-                        : 'INTERPRETER SCHEDULE'}
-                  </span>
-                  <h3>{isAr ? 'مهامك المجدولة' : 'Your assignments'}</h3>
-                </div>
-                <Link to={user ? '/app/assignments' : '/login?mode=signup'} className="vx-ws-count-pill">
-                  {isAr ? `${activeAssignments.length} مجدول` : `${activeAssignments.length} scheduled`}
-                </Link>
-              </div>
-
-              {nextAssignment ? (
-                <Link to={`/app/session/${nextAssignment.id}`} className="vx-ws-row-item">
-                  <span className="vx-ws-lang-badge">{nextAssignment.language_pair.slice(0, 5)}</span>
-                  <div className="vx-ws-row-copy">
-                    <strong>{nextAssignment.ref} · {nextAssignment.language_pair}</strong>
-                    <span>
-                      {formatUtcTime(nextAssignment.start_at)} · {nextAssignment.modality} · {nextAssignment.duration_minutes} min
-                    </span>
-                  </div>
-                  <span className="vx-ws-status-pill">{nextAssignment.status}</span>
-                </Link>
-              ) : (
-                <Link to={user ? '/app/assignments' : '/login?mode=signup'} className="vx-ws-row-item">
-                  <span className="vx-ws-lang-badge">.ics</span>
-                  <div className="vx-ws-row-copy">
-                    <strong>
-                      {user
-                        ? isAr
-                          ? 'لا توجد مهام مجدولة بعد'
-                          : 'No assignments scheduled yet'
-                        : isAr
-                          ? 'سجّل الدخول أو أنشئ حساباً لبدء الجدول'
-                          : 'Sign in or create an account to save your schedule'}
-                    </strong>
-                    <span>
-                      {user
-                        ? isAr
-                          ? 'اضغط لإضافة مهمة أو استيراد ملف .ics'
-                          : 'Click to create an assignment or import .ics timing slots'
-                        : isAr
-                          ? 'توقيت الجلسات واللغة والمدة فقط — دون هوية العميل'
-                          : 'Timing, modality & language pairs only — zero client identity'}
-                    </span>
-                  </div>
-                  <span className="vx-ws-status-pill">{user ? (isAr ? 'إضافة' : 'Add') : isAr ? 'ابدأ' : 'Open'}</span>
-                </Link>
-              )}
-            </div>
-
-            <LiveDeviceCheckCard isAr={isAr} />
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Built against real friction. */}
-      <section className="vx-friction-band">
-        <div className="pub-container">
-          <h2 className="vx-section-title">
-            {isAr ? 'مبنية لمواجهة الاحتكاك الفعلي.' : 'Built against real friction.'}
-          </h2>
-
-          <div className="vx-friction-grid">
-            {frictions.map((item) => (
-              <article key={item.num} className="vx-friction-item">
-                <div className="vx-friction-head">
-                  <div className="vx-friction-title-wrap">
-                    <span className="vx-friction-num">{item.num}</span>
-                    <h3 className={item.accentTitle ? 'is-accent' : ''}>{item.title}</h3>
-                  </div>
-                  <span className={`vx-friction-pill${item.pillTone === 'gold' ? ' is-gold' : ''}`}>
-                    {item.pill}
-                  </span>
-                </div>
-                <p>{item.desc}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 6. What VOXRELAY will not do. + AI, on your terms. */}
-      <section className="vx-guardrails-band">
-        <div className="pub-container vx-guardrails-grid">
-          <div className="vx-refuse-card">
-            <h2>{isAr ? 'ما لن يفعله VOXRELAY.' : 'What VOXRELAY will not do.'}</h2>
-            <ul className="vx-refuse-list">
-              {refuseItems.map((txt) => (
-                <li key={txt}>
-                  <span className="vx-refuse-x" aria-hidden="true">
-                    <X size={13} />
-                  </span>
-                  <span>{txt}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="vx-tiers-card">
-            <h2>{isAr ? 'الذكاء الاصطناعي بشروطك.' : 'AI, on your terms.'}</h2>
-            <div className="vx-tiers-list">
-              {aiTiers.map((t) => (
-                <div key={t.tier} className="vx-tier-row">
-                  <span className="vx-tier-code">{t.tier}</span>
-                  <div className="vx-tier-copy">
-                    <strong>{t.title}</strong>
-                    <span>{t.desc}</span>
-                  </div>
-                  <span className={`vx-tier-badge vx-tier-badge--${t.tone}`}>{t.badge}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 7. Full-Bleed Terracotta Closing CTA */}
-      <section className="vx-closing-band">
-        <div className="pub-container vx-closing-inner">
-          <h2>{isAr ? 'جاهز عندما تكون جاهزاً.' : 'Ready when you are.'}</h2>
-          <p>
-            {isAr
-              ? 'أنشئ مساحة عملك الشخصية في دقائق. لا يلزمك دعوة مؤسسة لبدء التحضير.'
-              : 'Create your personal workspace in minutes. No organization invite required to start preparing.'}
-          </p>
-          <Link to={user ? '/app' : '/login?mode=signup'} className="vx-closing-btn">
-            {user
-              ? isAr
-                ? 'افتح مساحة عملك'
-                : 'Open your workspace'
-              : isAr
-                ? 'أنشئ مساحة عملك'
-                : 'Create your workspace'}
-          </Link>
-        </div>
-      </section>
-    </div>
+    <div
+      className="vox-landing-redesign"
+      dangerouslySetInnerHTML={{ __html: landingRedesignHtml }}
+    />
   );
 }
 
@@ -766,18 +391,34 @@ export function InterpretersPage() {
   const { locale } = useLocale();
   const isAr = locale === 'ar';
 
+  const exploreItems = isAr
+    ? [
+        { title: 'فحص الجهاز', description: 'تحقق من الميكروفون ومكبر الصوت محليًا قبل الجلسة.', to: '/login?returnTo=/app/device-check' },
+        { title: 'التحضير ومسرد العينة', description: 'راجع المصطلحات وسياق الجلسة قبل البدء.', to: '/login?returnTo=/app/terminology' },
+        { title: 'أدلة العمل', description: 'ملاحظات عملية حول التحضير والمصطلحات وحدود المنصة.', to: '/how-it-works' },
+        { title: 'مساحة عمل المترجم', description: 'اطّلع على المكتب الذي ستستخدمه للمهام والتحضير.', to: '/app' },
+        { title: 'مركز الثقة', description: 'كيف يتعامل VoxRelay مع الخصوصية والحدود والذكاء الاصطناعي.', to: '/privacy' },
+      ]
+    : [
+        { title: 'Device check', description: 'Check your microphone and speaker locally before a session.', to: '/login?returnTo=/app/device-check' },
+        { title: 'Prep & sample glossary', description: 'Review terms and session context before you go live.', to: '/login?returnTo=/app/terminology' },
+        { title: 'Field guides', description: 'Practical notes on preparation, terminology, and platform boundaries.', to: '/how-it-works' },
+        { title: 'Your interpreting workspace', description: 'See the desk you’ll use for assignments and preparation.', to: '/app' },
+        { title: 'Trust center', description: 'How VoxRelay handles privacy, boundaries, and AI.', to: '/privacy' },
+      ];
+
   return (
     <div className="pub-page">
       <section className="page-header-band">
         <div className="pub-container hero-split-enterprise">
           <div>
-            <p className="eyebrow">{isAr ? 'للمترجمين الفوريين' : 'For interpreters'}</p>
+            <p className="eyebrow">{isAr ? 'للمترجمين' : 'For interpreters'}</p>
             <h1 className="page-display">
-              {isAr ? 'بيئة عمل مستقلة ومنظمة للمترجم الفوري' : 'A disciplined desk for independent practice'}
+              {isAr ? 'مكتب منضبط لممارسة مستقلة' : 'A disciplined desk for independent practice'}
             </h1>
             <p className="editorial-prose">
               {isAr
-                ? 'احتفظ بمواعيدك باللغة والمدة، وجهز مساردك الخاصة، وراقب فواتيرك دون إرباك أو تشتيت.'
+                ? 'احتفظ بأزواج اللغات، وفحوص الجاهزية، ومسارد CSV ثنائية اللغة، وسجلات الفوترة في مساحة عمل واحدة واضحة.'
                 : 'Keep language pairs, readiness checks, bilingual CSV glossaries, and billing records organized in one predictable workspace.'}
             </p>
             <div className="hero-cta-row">
@@ -795,7 +436,8 @@ export function InterpretersPage() {
       <section className="band-vellum">
         <div className="pub-container split-editorial-rows">
           <div className="split-editorial-lead">
-            <h2 className="section-display">{isAr ? 'مصمم للعمل الفعلي' : 'Built for daily reliability'}</h2>
+            <p className="eyebrow">{isAr ? 'مصمم للعمل اليومي' : 'Built for the work'}</p>
+            <h2 className="section-display">{isAr ? 'موثوقية يومية' : 'Built for daily reliability'}</h2>
           </div>
           <div className="ruled-statement-list">
             <div className="ruled-statement-row">
@@ -814,6 +456,36 @@ export function InterpretersPage() {
               <div>
                 <h3>{isAr ? 'تصدير UTF-16 المتوافق مع Excel' : 'UTF-16 Excel-safe glossary export'}</h3>
                 <p>{isAr ? 'تظهر الحروف العربية بدقة تامة عند فتح الملف في Excel.' : 'Preserves Arabic diacritics and right-to-left strings cleanly.'}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="band-paper">
+        <div className="pub-container">
+          <div className="split-editorial-rows">
+            <div className="split-editorial-lead">
+              <p className="eyebrow">{isAr ? 'قبل تسجيل الدخول' : 'Before you sign in'}</p>
+              <h2 className="section-display">{isAr ? 'استكشف قبل أن تبدأ' : 'Explore before you sign in'}</h2>
+              <p className="editorial-prose" style={{ marginTop: 12 }}>
+                {isAr
+                  ? 'أدوات عامة ومعاينات تساعدك على فهم مساحة العمل قبل إنشاء حساب.'
+                  : 'Public tools and previews to understand the workspace before you create an account.'}
+              </p>
+            </div>
+            <div className="explore-tools-list">
+              {exploreItems.map((item) => (
+                <Link key={item.title} to={item.to} className="explore-tool-row">
+                  <span className="explore-tool-name">{item.title}</span>
+                  <span className="explore-tool-desc">{item.description}</span>
+                  <span className="explore-tool-arrow" aria-hidden="true">↗</span>
+                </Link>
+              ))}
+              <div className="explore-tool-cta">
+                <Link to="/login?mode=signup&returnTo=/app" className="cta-primary-pill">
+                  {isAr ? 'أنشئ مساحة عملك' : 'Create your workspace'}
+                </Link>
               </div>
             </div>
           </div>
@@ -992,97 +664,99 @@ export function PrivacyPage() {
 export function FaqPage({ onOpenAssistant }: { onOpenAssistant?: (q?: string) => void }) {
   const { locale } = useLocale();
   const isAr = locale === 'ar';
-  const [openId, setOpenId] = useState<string>(KNOWLEDGE_BASE[0]?.id || 'KB-01');
-  const [search, setSearch] = useState('');
-  const [topic, setTopic] = useState<'all' | 'privacy' | 'audio' | 'workflow'>('all');
 
-  const filteredKb = KNOWLEDGE_BASE.filter((item) => {
-    const text = `${item.id} ${item.title.en} ${item.summary.en} ${item.title.ar} ${item.summary.ar}`.toLowerCase();
-    if (topic === 'privacy' && !/privacy|zero|pii|rls|ai|t3/.test(text)) return false;
-    if (topic === 'audio' && !/audio|mic|device|latency|check/.test(text)) return false;
-    if (topic === 'workflow' && !/schedule|ics|glossary|support|billing|assign/.test(text)) return false;
-    return !search.trim() || text.includes(search.trim().toLowerCase());
-  });
+  const items = isAr
+    ? [
+        {
+          q: 'ماذا يمكنني أن أجهّز في VoxRelay؟',
+          a: 'يمكنك تنظيم مواعيد العمل، ومراجعة المسرد الخاص بك، وإجراء فحص محلي للجهاز قبل الجلسة، والاحتفاظ بملاحظات تشغيلية غير سريرية. VoxRelay مساحة تحضير وتنسيق — وليست مكانًا لتخزين سجلات المرضى أو محتوى الجلسات.',
+        },
+        {
+          q: 'هل يوفر VoxRelay وظائف ترجمة أو يستضيف المكالمات؟',
+          a: 'لا. VoxRelay لا يوفر سوقًا للوظائف ولا يستضيف مكالمات الترجمة. هو مساحة عمل للمترجم المستقل أو المؤسسة لتنظيم التحضير والتنسيق والدعم التشغيلي.',
+        },
+        {
+          q: 'هل يمكنني استخدامه بمفردي أو مع فريق؟',
+          a: 'نعم. يمكن للمترجم المستقل استخدام مساحة عمل شخصية، ويمكن للمؤسسات طلب مساحة للتنسيق والإشراف التشغيلي ضمن حدود واضحة.',
+        },
+        {
+          q: 'هل يستبدل VoxRelay المترجم؟',
+          a: 'لا. VoxRelay مبني لدعم عمل المترجم البشري، لا لاستبداله. القرار اللغوي والمهني يبقى للإنسان دائمًا.',
+        },
+        {
+          q: 'هل يسجل VoxRelay محادثاتي؟',
+          a: 'لا. VoxRelay لا يسجل محادثات الترجمة. فحص الميكروفون يعمل محليًا على جهازك للتحقق من الإشارة فقط، ولا يرفع صوت الجلسة.',
+        },
+      ]
+    : [
+        {
+          q: 'What can I prepare in VoxRelay?',
+          a: 'You can organize timing-only schedule blocks, review your own glossary, run a local device check before a session, and keep non-clinical operational notes. VoxRelay is a preparation and coordination workspace — not a place for patient records or session content.',
+        },
+        {
+          q: 'Does VoxRelay provide interpreting jobs or host calls?',
+          a: 'No. VoxRelay does not provide an interpreting job marketplace and does not host interpreting calls. It is a workspace for independent interpreters and organizations to handle preparation, coordination, and operational support.',
+        },
+        {
+          q: 'Can I use it on my own or with a team?',
+          a: 'Yes. An independent interpreter can use a personal workspace, and organizations can request access for coordination and operational oversight within clear boundaries.',
+        },
+        {
+          q: 'Does VoxRelay replace the interpreter?',
+          a: 'No. VoxRelay is built to support human interpreting work, not replace it. Language judgment and professional responsibility remain with the interpreter.',
+        },
+        {
+          q: 'Does VoxRelay record my conversations?',
+          a: 'No. VoxRelay does not record interpreting conversations. The microphone check runs locally on your device to confirm signal only, and it does not upload session audio.',
+        },
+      ];
 
   return (
     <div className="pub-page">
       <section className="page-header-band">
         <div className="pub-container narrow-measure">
-          <p className="eyebrow">{isAr ? 'الأسئلة الشائعة' : 'Frequently asked questions'}</p>
-          <h1 className="page-display">
-            {isAr ? 'إجابات موثقة متزامنة مع المساعد المعرفي' : 'Canonical answers synced with the Work Assistant'}
+          <p className="eyebrow">{isAr ? 'الأسئلة الشائعة' : 'FAQ'}</p>
+          <h1 className="page-display" style={{ fontSize: 'clamp(40px, 5vw, 68px)', lineHeight: 0.98, letterSpacing: '-0.02em', marginBottom: 18 }}>
+            {isAr ? (
+              <>قليل من <em style={{ fontStyle: 'italic' }}>الوضوح</em>.</>
+            ) : (
+              <>A little <em style={{ fontStyle: 'italic' }}>clarity</em>.</>
+            )}
           </h1>
+          <p className="editorial-prose" style={{ fontSize: 18, maxWidth: '34ch' }}>
+            {isAr ? 'الأساسيات، قبل أن تبدأ.' : 'The essentials, before you get started.'}
+          </p>
         </div>
       </section>
 
-      <section className="band-vellum">
+      <section className="band-paper" style={{ paddingTop: 24, paddingBottom: 88 }}>
         <div className="pub-container narrow-measure">
-          <div className="vx-filter-row">
-            <div className="vx-filter-chips" role="group" aria-label="Knowledge base topics">
-              {(['all', 'workflow', 'privacy', 'audio'] as const).map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  className={`vx-filter-chip${topic === t ? ' is-active' : ''}`}
-                  onClick={() => setTopic(t)}
-                >
-                  {t === 'all' ? `All (${KNOWLEDGE_BASE.length})` : t}
-                </button>
-              ))}
-            </div>
-            <input
-              type="search"
-              dir="auto"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={isAr ? 'ابحث في الأسئلة...' : 'Filter knowledge base...'}
-              aria-label="Filter FAQ articles"
-              className="ui-input"
-              style={{ maxWidth: 240 }}
-            />
+          <div className="faq-editorial">
+            {items.map((item) => (
+              <details key={item.q} className="faq-editorial-row">
+                <summary className="faq-editorial-summary">
+                  <span className="faq-editorial-question">{item.q}</span>
+                </summary>
+                <div className="faq-editorial-answer">
+                  <p className="editorial-prose" style={{ maxWidth: '62ch' }}>{item.a}</p>
+                </div>
+              </details>
+            ))}
           </div>
 
-          <div className="faq-accordion">
-            {filteredKb.map((item) => {
-              const expanded = openId === item.id;
-              const qTitle = isAr ? item.title.ar : item.title.en;
-              const qSummary = isAr ? item.summary.ar : item.summary.en;
-              return (
-                <article key={item.id} className="faq-row">
-                  <button
-                    type="button"
-                    className="faq-trigger"
-                    aria-expanded={expanded}
-                    onClick={() => setOpenId(expanded ? '' : item.id)}
-                  >
-                    <span className="faq-id">{item.id}</span>
-                    <span className="faq-question">{qTitle}</span>
-                    <span className="faq-chevron" aria-hidden="true">
-                      {expanded ? '−' : '+'}
-                    </span>
-                  </button>
-                  {expanded && (
-                    <div className="faq-panel">
-                      <p className="editorial-prose">{qSummary}</p>
-                      <div className="faq-panel-links">
-                        <Link to={item.href} className="editorial-inline-link">
-                          {isAr ? 'المصدر في الموقع' : 'View reference'}
-                        </Link>
-                        {onOpenAssistant && (
-                          <button
-                            type="button"
-                            className="editorial-inline-link"
-                            onClick={() => onOpenAssistant(qTitle)}
-                          >
-                            {isAr ? 'متابعة مع المساعد' : 'Ask follow-up'}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </article>
-              );
-            })}
+          <div style={{ marginTop: 40, paddingTop: 24, borderTop: '1px solid rgba(25,26,22,0.14)', display: 'flex', gap: 18, flexWrap: 'wrap', alignItems: 'center' }}>
+            <Link to="/contact" className="editorial-inline-link">
+              {isAr ? 'تواصل معنا' : 'Contact us'}
+            </Link>
+            {onOpenAssistant && (
+              <button
+                type="button"
+                className="editorial-inline-link"
+                onClick={() => onOpenAssistant(isAr ? 'كيف يمكنني البدء؟' : 'How do I get started?')}
+              >
+                {isAr ? 'اسأل المساعد' : 'Ask the assistant'}
+              </button>
+            )}
           </div>
         </div>
       </section>
