@@ -109,7 +109,8 @@ async function onSubmit(){
   if(busy) return;
   clearMsg();
   var email=val('em');
-  var password=val('pw');
+  var passwordField=document.getElementById('pw');
+  var password=passwordField ? passwordField.value : '';
   var remember=checked('remember');
   try{
     if(tab==='fx'){
@@ -131,7 +132,8 @@ async function onSubmit(){
         return;
       }
       if(!r.ok){
-        showMsg('error',d.error||'Invalid email or password.');
+        var fallback=r.status===401?'Invalid email or password.':r.status>=500?'Sign-in service unavailable. Please try again later.':'Unable to sign in. Please try again.';
+        showMsg('error',d.error||fallback);
         return;
       }
       try{ if(window.parent && window.parent!==window) window.parent.postMessage({type:'voxrelay-auth-success',user:d.user,role:role}, window.location.origin); }catch(e){}
