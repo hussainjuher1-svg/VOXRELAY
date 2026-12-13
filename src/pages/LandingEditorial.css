@@ -26,25 +26,20 @@
 
 .vox-landing-redesign .vx-hero {
   color: var(--archive-ink);
-  background: var(--archive-paper);
+  background: #f5f7f3;
   font-family: 'Instrument Sans', Arial, sans-serif;
 }
 
 .vox-landing-redesign .vx-hero::before {
-  background-color: var(--archive-paper);
-  background-image:
-    linear-gradient(rgba(243, 237, 223, .96), rgba(243, 237, 223, .96)),
-    url('/images/paper-texture.png');
-  background-size: auto, 694px 686px;
+  background: none;
 }
 
 .vox-landing-redesign .vx-hero__fibers {
-  opacity: .035;
-  mix-blend-mode: multiply;
+  display: none;
 }
 
 .vox-landing-redesign .vx-hero__shell {
-  width: min(1280px, calc(100% - 96px));
+  width: min(1320px, calc(100% - 96px));
   padding-top: 20px;
 }
 
@@ -108,27 +103,96 @@
 
 .vox-landing-redesign .vx-hero__content {
   position: relative;
-  max-width: 1080px;
-  padding: clamp(72px, 9vw, 122px) 0 360px;
-  text-align: center;
+  max-width: none;
+  margin-inline: 0;
+  padding: clamp(64px, 8vw, 108px) 0;
+  text-align: left;
 }
 
 .vox-landing-redesign .vx-hero__content::after {
+  display: none;
+}
+
+.vox-landing-redesign .vx-hero__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(320px, .98fr);
+  align-items: center;
+  gap: clamp(40px, 6vw, 88px);
+}
+
+.vox-landing-redesign .vx-hero__art {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 600px;
+  aspect-ratio: 1.06;
+  margin: 0 0 0 auto;
+}
+
+.vox-landing-redesign .vx-hero__art::before {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  width: min(940px, 100%);
-  height: 320px;
-  margin: 0 auto;
-  border-top: 1px solid rgba(38, 68, 58, .34);
-  background: url('/images/voxrelay-field-plate.svg') center 52% / contain no-repeat;
+  z-index: -1;
+  inset: 9% 0 9% 16%;
+  background: #26443a;
   content: '';
-  pointer-events: none;
+}
+
+.vox-landing-redesign .vx-hero__art::after {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  right: 4%;
+  width: 22%;
+  height: 13%;
+  background: var(--archive-rust);
+  content: '';
+}
+
+.vox-landing-redesign .vx-hero__art-sheet {
+  position: absolute;
+  z-index: 1;
+  top: 13%;
+  left: 0;
+  width: 94%;
+  padding: clamp(12px, 2vw, 22px);
+  border: 1px solid #d1d6cb;
+  background: #f9faf5;
+  transform: rotate(-1.2deg);
+}
+
+.vox-landing-redesign .vx-hero__art-sheet img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.vox-landing-redesign .vx-hero__art-note {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 8%;
+  display: flex;
+  width: min(270px, 56%);
+  min-height: 148px;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(18px, 2.3vw, 28px);
+  color: var(--archive-ink);
+  background: #d7bd65;
+}
+
+.vox-landing-redesign .vx-hero__art-note span {
+  font: 500 10px/1.4 'IBM Plex Mono', monospace;
+  letter-spacing: .12em;
+}
+
+.vox-landing-redesign .vx-hero__art-note strong {
+  font: 400 clamp(25px, 3vw, 34px)/.98 'Newsreader', Georgia, serif;
+  letter-spacing: -.03em;
 }
 
 .vox-landing-redesign .vx-hero__eyebrow {
-  margin-bottom: 24px;
+  margin-bottom: 22px;
   font: 500 13px/1.6 'IBM Plex Mono', monospace;
   letter-spacing: .13em;
   text-transform: uppercase;
@@ -136,11 +200,17 @@
 
 .vox-landing-redesign .vx-hero h1 {
   max-width: 15ch;
-  margin-inline: auto;
+  margin-inline: 0;
   color: var(--archive-ink);
-  font-size: clamp(66px, 9vw, 118px);
+  font-size: clamp(64px, 7.6vw, 104px);
   line-height: .91;
   letter-spacing: -.055em;
+}
+
+.vox-landing-redesign .vx-hero .vx-word::after {
+  grid-area: 1 / 2;
+  align-self: baseline;
+  content: '.';
 }
 
 .vox-landing-redesign .vx-hero .vx-word [lang='ur'],
@@ -165,15 +235,18 @@
 }
 
 .vox-landing-redesign .vx-hero__description {
-  max-width: 620px;
-  margin-top: 28px;
+  max-width: 500px;
+  margin-top: 26px;
   color: var(--archive-muted);
-  font-size: clamp(17px, 1.5vw, 20px);
-  line-height: 1.7;
+  font-size: clamp(16px, 1.4vw, 18px);
+  line-height: 1.65;
   letter-spacing: 0;
 }
 
-.vox-landing-redesign .vx-hero__actions { margin-top: 30px; }
+.vox-landing-redesign .vx-hero__actions {
+  justify-content: flex-start;
+  margin-top: 28px;
+}
 
 .vox-landing-redesign .vx-hero__button {
   min-height: 50px;
@@ -654,6 +727,35 @@
 .vox-landing-redesign footer a { text-decoration-color: var(--archive-rule); }
 .vox-landing-redesign footer a:hover { color: var(--archive-rust); }
 
+@media (max-width: 900px) {
+  .vox-landing-redesign .vx-hero__layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .vox-landing-redesign .vx-hero__content {
+    padding: clamp(52px, 8vw, 82px) 0 28px;
+  }
+
+  .vox-landing-redesign .vx-hero__art {
+    width: min(100%, 640px);
+    aspect-ratio: 1.55;
+    margin-inline: auto;
+  }
+
+  .vox-landing-redesign .vx-hero__art-sheet {
+    top: 10%;
+    width: 88%;
+  }
+
+  .vox-landing-redesign .vx-hero__art-note {
+    right: 2%;
+    bottom: 5%;
+    width: min(270px, 38%);
+    min-height: 124px;
+  }
+}
+
 @media (max-width: 760px) {
   .vox-landing-redesign .vx-hero__shell {
     width: calc(100% - 36px);
@@ -661,15 +763,34 @@
   }
 
   .vox-landing-redesign .vx-nav { min-height: 66px; }
-  .vox-landing-redesign .vx-hero__content { padding: 74px 0 270px; }
+  .vox-landing-redesign .vx-hero__content { padding: 54px 0 22px; }
   .vox-landing-redesign .vx-hero h1 {
-    max-width: 12ch;
-    font-size: clamp(52px, 12vw, 76px);
+    max-width: 13ch;
+    font-size: clamp(50px, 11vw, 72px);
   }
 
-  .vox-landing-redesign .vx-hero__content::after {
-    width: 100%;
-    height: 235px;
+  .vox-landing-redesign .vx-hero__actions {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .vox-landing-redesign .vx-hero__art {
+    aspect-ratio: 1.08;
+  }
+
+  .vox-landing-redesign .vx-hero__art-sheet {
+    top: 9%;
+    width: 94%;
+    padding: 12px;
+  }
+
+  .vox-landing-redesign .vx-hero__art-note {
+    right: 0;
+    bottom: 5%;
+    width: min(220px, 62%);
+    min-height: 122px;
+    padding: 16px;
   }
 
   .vox-landing-redesign .interpreter-layout {
