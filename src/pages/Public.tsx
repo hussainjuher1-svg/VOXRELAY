@@ -104,9 +104,10 @@ function LandingRedesign() {
           const active = p === pill;
           p.classList.toggle('is-active', active);
           p.setAttribute('aria-selected', active ? 'true' : 'false');
-          p.style.background = active ? '#F4F1EA' : 'transparent';
-          p.style.borderColor = active ? 'rgba(25,26,22,.2)' : 'rgba(25,26,22,.16)';
+          p.style.background = active ? '#F3F1EA' : 'transparent';
+          p.style.borderColor = active ? 'rgba(25,26,22,.16)' : 'rgba(25,26,22,.14)';
           p.style.color = active ? '#191A16' : '#586052';
+          p.style.boxShadow = active ? '0 1px 2px rgba(25,26,22,.04)' : 'none';
         });
         if (contextCopy && copyMap[key]) {
           contextCopy.style.opacity = '0';
