@@ -283,7 +283,10 @@ export function HowItWorksPage() {
               : 'Each stage supports what happens before and after your video or telephone interpreting session without touching the audio stream.'}
           </p>
           </div>
-          <PublicArtwork kind="workflow" />
+          <figure className="workflow-folio" aria-hidden="true">
+            <img src="/images/editorial-folio.webp" alt="" />
+            <figcaption><span>VOXRELAY / FIELD NOTES</span><span>01 — 03</span></figcaption>
+          </figure>
         </div>
       </section>
 
@@ -499,6 +502,11 @@ export function PrivacyPage() {
             <PublicArtwork kind="privacy" />
           </div>
         </div>
+        <nav className="pub-container privacy-shortcuts" aria-label={isAr ? 'الانتقال إلى أقسام الخصوصية' : 'Jump to privacy sections'}>
+          <a href="#zero-capture"><span>01</span>{isAr ? 'عدم تسجيل الصوت' : 'Zero audio capture'}<b aria-hidden="true">↗</b></a>
+          <a href="#ics-hygiene"><span>02</span>{isAr ? 'تقليص بيانات المواعيد' : 'Timing-only scheduling'}<b aria-hidden="true">↗</b></a>
+          <a href="#cookies-sessions"><span>05</span>{isAr ? 'ملفات تعريف الارتباط والجلسات' : 'Cookies & sessions'}<b aria-hidden="true">↗</b></a>
+        </nav>
       </section>
 
       <section className="band-vellum">
@@ -637,59 +645,39 @@ export function FaqPage({ onOpenAssistant }: { onOpenAssistant?: (q?: string) =>
 
   return (
     <div className="pub-page public-page--faq">
-      <section className="page-header-band">
-        <div className="pub-container public-intro">
-          <div className="public-intro__copy">
-          <p className="eyebrow">{isAr ? 'الأسئلة الشائعة' : 'FAQ'}</p>
-          <h1 className="page-display">
-            {isAr ? (
-              <>قليل من <em style={{ fontStyle: 'italic' }}>الوضوح</em>.</>
-            ) : (
-              <>A little <em style={{ fontStyle: 'italic' }}>clarity</em>.</>
-            )}
-          </h1>
-          <p className="editorial-prose">
-            {isAr ? 'الأساسيات، قبل أن تبدأ.' : 'The essentials, before you get started.'}
-          </p>
+      <section className="faq-index">
+        <div className="pub-container faq-index__grid">
+          <div className="faq-index__intro">
+            <p className="eyebrow">{isAr ? 'الأسئلة الشائعة' : 'Frequently asked questions'}</p>
+            <h1 className="page-display">{isAr ? <>قليل من <em>الوضوح</em>.</> : <>A little <em>clarity</em>.</>}</h1>
+            <p className="editorial-prose">{isAr ? 'الأساسيات، قبل أن تبدأ.' : 'The essentials, before you get started.'}</p>
+            <div className="faq-index__note" aria-hidden="true"><span>✳</span><small>VOXRELAY<br />FIELD NOTES / 05</small></div>
           </div>
-          <PublicArtwork kind="faq" />
-        </div>
-      </section>
-
-      <section className="band-paper" style={{ paddingTop: 24, paddingBottom: 88 }}>
-        <div className="pub-container narrow-measure">
-          <div className="faq-editorial">
-            {items.map((item) => (
-              <details key={item.q} className="faq-editorial-row">
-                <summary className="faq-editorial-summary">
-                  <span className="faq-editorial-question">{item.q}</span>
-                </summary>
-                <div className="faq-editorial-answer">
-                  <p className="editorial-prose" style={{ maxWidth: '62ch' }}>{item.a}</p>
-                </div>
-              </details>
-            ))}
-          </div>
-
-          <div style={{ marginTop: 40, paddingTop: 24, borderTop: '1px solid rgba(25,26,22,0.14)', display: 'flex', gap: 18, flexWrap: 'wrap', alignItems: 'center' }}>
-            <Link to="/contact" className="editorial-inline-link">
-              {isAr ? 'تواصل معنا' : 'Contact us'}
-            </Link>
-            {onOpenAssistant && (
-              <button
-                type="button"
-                className="editorial-inline-link"
-                onClick={() => onOpenAssistant(isAr ? 'كيف يمكنني البدء؟' : 'How do I get started?')}
-              >
-                {isAr ? 'اسأل المساعد' : 'Ask the assistant'}
-              </button>
-            )}
+          <div className="faq-index__content">
+            <div className="faq-index__label"><span>{isAr ? 'الأسئلة' : 'THE QUESTIONS'}</span><span>01 — 05</span></div>
+            <div className="faq-editorial">
+              {items.map((item, index) => (
+                <details key={item.q} className="faq-editorial-row">
+                  <summary className="faq-editorial-summary">
+                    <span className="faq-index__number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                    <span className="faq-editorial-question">{item.q}</span>
+                    <span className="faq-index__toggle" aria-hidden="true"></span>
+                  </summary>
+                  <div className="faq-editorial-answer"><p className="editorial-prose">{item.a}</p></div>
+                </details>
+              ))}
+            </div>
+            <div className="faq-index__help">
+              <Link to="/contact" className="editorial-inline-link">{isAr ? 'تواصل معنا' : 'Contact us'}</Link>
+              {onOpenAssistant && <button type="button" className="editorial-inline-link" onClick={() => onOpenAssistant(isAr ? 'كيف يمكنني البدء؟' : 'How do I get started?')}>{isAr ? 'اسأل المساعد' : 'Ask the assistant'}</button>}
+            </div>
           </div>
         </div>
       </section>
     </div>
   );
 }
+
 
 export function StatusPage() {
   const { locale } = useLocale();
@@ -728,11 +716,12 @@ export function StatusPage() {
   return (
     <div className="pub-page public-page--status">
       <section className="page-header-band">
-        <div className="pub-container public-intro">
+        <div className="pub-container status-intro">
           <div className="public-intro__copy">
           <p className="eyebrow">{isAr ? 'حالة النظام الحية' : 'Live diagnostics'}</p>
           <h1 className="page-display">{isAr ? 'حالة المنصة والجاهزية' : 'System status'}</h1>
-          <div style={{ marginTop: 14 }}>
+          <p className="editorial-prose">{isAr ? 'نظرة على نتائج فحص الخدمة الحالية.' : 'A current view of the service checks.'}</p>
+          <div style={{ marginTop: 24 }}>
             <button
               type="button"
               className="vx-filter-chip is-active"
@@ -746,7 +735,6 @@ export function StatusPage() {
             </button>
           </div>
           </div>
-          <PublicArtwork kind="status" />
         </div>
       </section>
 

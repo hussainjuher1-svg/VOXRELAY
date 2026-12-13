@@ -1,3 +1,6 @@
+@import '@fontsource/newsreader/400.css';
+@import '@fontsource/newsreader/400-italic.css';
+
 /* Inner public pages only. The landing has its own independent shell and styles. */
 .public-shell {
   container: public-page / inline-size;
@@ -67,8 +70,8 @@
 .public-shell .page-header-band .editorial-prose {
   max-width: 49ch;
   color: #4a554c;
-  font-family: var(--vr-font-serif);
-  font-size: clamp(21px, 1.8vw, 26px);
+  font-family: 'Newsreader', 'Amiri', Georgia, serif;
+  font-size: clamp(20px, 1.75vw, 25px);
   line-height: 1.35;
 }
 .public-shell .hero-split-enterprise {
@@ -83,13 +86,20 @@
 .public-shell .public-art svg { display: block; width: 100%; max-width: 520px; height: auto; align-self: center; }
 .public-shell .public-art__index, .public-shell .public-art__foot { position: relative; z-index: 1; font: 10px/1.2 var(--vr-font-mono); letter-spacing: .1em; }
 .public-shell .public-art__foot { align-self: flex-end; }
-.public-shell .public-art--workflow { background: #e5dfd0; }
-.public-shell .public-art--interpreter { background: #e4d6bf; }
-.public-shell .public-art--organization { background: #c7d5c8; }
-.public-shell .public-art--privacy { background: #e9dfce; }
-.public-shell .public-art--faq { background: #e4e9dc; }
-.public-shell .public-art--contact { background: #e7d6c8; }
-.public-shell .public-art--status { background: #d5e1d5; }
+.public-shell .public-art--interpreter { background: #dedacb; }
+.public-shell .public-art--interpreter::before { content: ''; position: absolute; inset: 16% 14% 17%; background: #eee8db; transform: rotate(-5deg); box-shadow: 0 8px 20px #263e3012; }
+.public-shell .public-art--interpreter::after { content: ''; position: absolute; inset: 16% 16% 14%; border: 1px solid #9cad9b; transform: rotate(4deg); }
+.public-shell .public-art--interpreter svg { position: relative; z-index: 1; }
+.public-shell .public-art--organization { background-color: #d3dfd2; background-image: radial-gradient(#536f5c40 .7px, transparent .8px); background-size: 9px 9px; }
+.public-shell .public-art--organization svg { position: relative; background: #c7d5c8; border: 1px solid #9eb1a0; }
+.public-shell .public-art--privacy { background: transparent; min-height: 0; padding: 0; }
+.public-shell .public-art--privacy::before { content: ''; position: absolute; inset: 8% 7% 12% 13%; background: #e8ded0; border-radius: 48% 52% 46% 54% / 53% 38% 62% 47%; transform: rotate(-7deg); }
+.public-shell .public-art--privacy svg { position: relative; z-index: 1; }
+.public-shell .public-art--privacy .public-art__index,
+.public-shell .public-art--privacy .public-art__foot { display: none; }
+.public-shell .public-art--contact { background: transparent; }
+.public-shell .public-art--contact::before { content: ''; position: absolute; inset: 12% 9% 14%; background: #e6d5c7; border-radius: 48% 52% 43% 57% / 48% 46% 54% 52%; transform: rotate(-6deg); }
+.public-shell .public-art--contact svg { position: relative; z-index: 1; }
 .public-shell .chapter-art { display: grid; place-items: center; min-height: 260px; background: #e5e7db; }
 .public-shell .chapter-art svg { width: min(72%, 300px); }
 .public-shell .hero-cta-row { margin-top: 30px; gap: 12px; }
@@ -168,6 +178,57 @@
 :root[dir='rtl'] .public-shell .page-display,
 :root[dir='rtl'] .public-shell .page-header-band .eyebrow { letter-spacing: 0; }
 
+/* Page-specific editorial compositions, layered over the existing public shell. */
+.public-shell .workflow-folio { margin: 0; position: relative; padding: 16px 16px 38px; background: #e6ded0; transform: rotate(1deg); }
+.public-shell .workflow-folio::before { content: ''; position: absolute; inset: 14px -14px -14px 14px; z-index: -1; background: #c5d2c4; }
+.public-shell .workflow-folio img { display: block; width: 100%; aspect-ratio: 3/2; object-fit: cover; }
+.public-shell .workflow-folio figcaption { display: flex; justify-content: space-between; gap: 16px; padding-top: 12px; font: 10px/1.4 var(--vr-font-mono); letter-spacing: .08em; color: #43594c; }
+.public-shell .public-page--workflow .page-header-band { overflow: hidden; }
+.public-shell .public-page--workflow .chapters-stack { counter-reset: chapter; }
+.public-shell .public-page--workflow .chapter-row { align-items: stretch; }
+.public-shell .public-page--workflow .chapter-copy { padding-block: 12px; }
+.public-shell .public-page--workflow .chapter-art { border-radius: 2px; background-image: repeating-linear-gradient(0deg, transparent 0 23px, rgba(33,62,46,.055) 24px); }
+.public-shell .public-page--privacy .page-header-band { padding-bottom: 0; }
+.public-shell .privacy-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin-top: clamp(50px, 7vw, 96px); border-top: 1px solid #849287; }
+.public-shell .privacy-shortcuts a { display: flex; align-items: baseline; gap: 12px; min-width: 0; padding: 20px 18px 20px 0; color: #233b2e; text-decoration: none; font-size: 14px; font-weight: 600; line-height: 1.4; }
+.public-shell .privacy-shortcuts a + a { border-inline-start: 1px solid #c8ccc0; padding-inline-start: 20px; }
+.public-shell .privacy-shortcuts a span { color: #a54530; font: 11px var(--vr-font-mono); }
+.public-shell .privacy-shortcuts a b { margin-inline-start: auto; font-weight: 400; }
+.public-shell .privacy-shortcuts a:hover { color: #a8371f; }
+.public-shell .public-page--privacy .essay-toc { border-top: 2px solid #273e30; padding-top: 18px; }
+.public-shell .public-page--privacy .essay-section:first-child { border-top: 2px solid #273e30; padding-top: 22px; }
+.public-shell .public-page--privacy .editorial-pullquote { font-family: 'Newsreader', 'Amiri', serif; font-size: clamp(22px,2vw,28px); line-height: 1.35; padding: 18px 24px; background: #e6dfd2; border-radius: 0; }
+.public-shell .faq-index { padding: clamp(76px,9vw,128px) 0 clamp(90px,10vw,140px); background: #f4f1ea; }
+.public-shell .faq-index__grid { display: grid; grid-template-columns: minmax(0,.78fr) minmax(0,1.22fr); gap: clamp(55px,8vw,120px); align-items: start; }
+.public-shell .faq-index__intro { position: sticky; top: 32px; }
+.public-shell .faq-index__intro .eyebrow { font-family: var(--vr-font-mono); font-size: 11px; letter-spacing: .09em; }
+.public-shell .faq-index__intro .page-display { font-size: clamp(52px,6vw,82px); }
+.public-shell .faq-index__intro .page-display em { font-family: 'Newsreader', 'Amiri', serif; font-weight: 400; color: #a94b32; }
+.public-shell .faq-index__intro .editorial-prose { font: 24px/1.4 'Newsreader', 'Amiri', serif; }
+.public-shell .faq-index__note { display: flex; align-items: center; gap: 18px; margin-top: 65px; color: #a94b32; }
+.public-shell .faq-index__note span { font-size: 47px; font-family: serif; line-height: 1; }
+.public-shell .faq-index__note small { color: #607063; font: 10px/1.6 var(--vr-font-mono); letter-spacing: .07em; }
+.public-shell .faq-index__label { display: flex; justify-content: space-between; padding-bottom: 16px; font: 10px var(--vr-font-mono); letter-spacing: .08em; color: #5b6b60; }
+.public-shell .faq-index .faq-editorial-summary { display: grid; grid-template-columns: 28px minmax(0,1fr) 30px; align-items: center; gap: 14px; list-style: none; padding: 26px 0; }
+.public-shell .faq-index .faq-editorial-summary::-webkit-details-marker { display: none; }
+.public-shell .faq-index__number { color: #a94b32; font: 11px var(--vr-font-mono); }
+.public-shell .faq-index__toggle { position: relative; width: 30px; height: 30px; border: 1px solid #839183; border-radius: 50%; }
+.public-shell .faq-index__toggle::before, .public-shell .faq-index__toggle::after { content: ''; position: absolute; top: 13px; left: 8px; width: 12px; height: 1px; background: #1b4332; }
+.public-shell .faq-index__toggle::after { transform: rotate(90deg); }
+.public-shell .faq-editorial-row[open] .faq-index__toggle::after { transform: none; }
+.public-shell .faq-index .faq-editorial-answer { padding: 0 44px 26px 42px; }
+.public-shell .faq-index__help { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 32px; }
+.public-shell .public-page--status .page-header-band { padding-bottom: 52px; }
+.public-shell .public-page--status .band-vellum { padding-top: 30px; }
+.public-shell .public-page--status .narrow-measure { max-width: 1220px; }
+.public-shell .public-page--status .status-ledger { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0 48px; }
+.public-shell .public-page--status .ruled-ledger-row { min-width: 0; align-items: flex-start; flex-wrap: wrap; gap: 10px 20px; font-size: 15px; }
+.public-shell .public-page--status .ruled-ledger-row > * { min-width: 0; overflow-wrap: anywhere; }
+.public-shell .public-page--status .ruled-ledger-row code { text-align: end; white-space: normal; }
+.public-shell .public-page--contact .editorial-form { box-shadow: 14px 14px 0 #d9dfd0; }
+:root[dir='rtl'] .public-shell .faq-index__intro .page-display em,
+:root[dir='rtl'] .public-shell .faq-index__intro .editorial-prose { font-family: 'Amiri', serif; }
+
 @container public-page (max-width: 900px) {
   .public-shell .pub-nav, .public-shell .hdr-signin-link { display: none; }
   .public-shell .mobile-menu-btn { display: inline-flex; align-items: center; }
@@ -183,7 +244,12 @@
   .public-shell .index-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .public-shell .index-cell:nth-child(2) { border-inline-end: 0; }
   .public-shell .index-cell:nth-child(3) { padding-inline-start: 0; }
-  .public-shell .essay-toc { position: static; }
+  .public-shell .essay-toc, .public-shell .faq-index__intro { position: static; }
+  .public-shell .faq-index__grid { grid-template-columns: 1fr; gap: 52px; }
+  .public-shell .faq-index__note { margin-top: 28px; }
+  .public-shell .privacy-shortcuts { grid-template-columns: 1fr; }
+  .public-shell .privacy-shortcuts a + a { border-inline-start: 0; border-top: 1px solid #c8ccc0; padding-inline-start: 0; }
+  .public-shell .public-page--status .status-ledger { grid-template-columns: 1fr; }
   .public-shell .pub-footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
   .public-shell .pub-footer-inner > :first-child { grid-column: 1 / -1; padding-inline-end: 0; }
 }
@@ -200,6 +266,12 @@
   .public-shell .page-header-band { padding-block: 60px; }
   .public-shell .page-display { font-size: clamp(39px, 9vw, 54px); }
   .public-shell .public-art { min-height: 200px; padding: 16px; }
+  .public-shell .public-art--privacy { min-height: 0; padding: 0; }
+  .public-shell .workflow-folio { margin-inline-end: 14px; }
+  .public-shell .faq-index .faq-editorial-summary { grid-template-columns: 22px minmax(0,1fr) 30px; gap: 9px; }
+  .public-shell .faq-index .faq-editorial-answer { padding-inline-start: 31px; padding-inline-end: 10px; }
+  .public-shell .public-page--status .ruled-ledger-row { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
+  .public-shell .public-page--status .ruled-ledger-row code { text-align: start; }
   .public-shell .hero-split-enterprise { gap: 36px; }
   .public-shell .index-grid-4, .public-shell .form-two-col { grid-template-columns: 1fr; }
   .public-shell .index-cell { padding: 24px 0; border-inline-end: 0; border-bottom: 1px solid rgba(27, 67, 50, .18); }
