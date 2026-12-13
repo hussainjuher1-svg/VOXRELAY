@@ -539,24 +539,24 @@
 
 .vox-landing-redesign .workspace-boundaries + section + section {
   padding: clamp(80px, 9vw, 120px) clamp(24px, 5vw, 72px) !important;
-  color: var(--archive-ink) !important;
-  background-color: #e8e1d2 !important;
+  color: #f4f1ea !important;
+  background-color: #191816 !important;
+  background-image: none !important;
 }
 
 .vox-landing-redesign .workspace-boundaries + section + section > svg {
-  opacity: .08 !important;
-  mix-blend-mode: multiply !important;
+  display: none !important;
 }
 
 .vox-landing-redesign .workspace-boundaries + section + section h2,
 .vox-landing-redesign .workspace-boundaries + section + section h3 {
-  color: var(--archive-forest) !important;
-  font-family: 'Newsreader', 'Instrument Serif', Georgia, serif !important;
+  color: #f4f1ea !important;
+  font-family: 'Instrument Serif', Georgia, serif !important;
   font-weight: 400 !important;
 }
 
 .vox-landing-redesign .workspace-boundaries + section + section p {
-  color: var(--archive-muted) !important;
+  color: #cbc9bf !important;
 }
 
 .vox-landing-redesign #faq {
