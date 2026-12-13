@@ -236,7 +236,7 @@ function LandingRedesign() {
     ];
     const cr = Array.from(root.querySelectorAll<HTMLButtonElement>('#cr button'));
     const cxEl = root.querySelector<HTMLElement>('#cx');
-    const sessionArt = Array.from(root.querySelectorAll<HTMLImageElement>('[data-session-art]'));
+    const sessionArt = Array.from(root.querySelectorAll<HTMLElement>('[data-session-art]'));
     if (cr.length && cxEl) {
       const cx = (i: number) => {
         cxEl.textContent = CX[i];

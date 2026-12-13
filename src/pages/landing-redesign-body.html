@@ -253,14 +253,23 @@
 .vox-landing-redesign .session-prep__choices button[aria-pressed="true"]{background:#faf8f1;color:#173a32;box-shadow:0 1px 3px #cfc9bd}
 .vox-landing-redesign .session-prep__choices button:hover:not(:disabled):not([aria-pressed="true"]){background:#dcd5c9}
 .vox-landing-redesign .session-prep__choices button:disabled{cursor:default}
-.vox-landing-redesign .session-prep__art{display:grid;place-items:center;min-width:0}
-.vox-landing-redesign .session-prep__art img{display:block;width:100%;max-width:380px;height:auto}
-.vox-landing-redesign .session-prep__art img[hidden]{display:none}
+.vox-landing-redesign .session-prep__art{display:grid;place-items:center;min-width:0;width:100%;aspect-ratio:1.17;max-width:460px;justify-self:center}
+.vox-landing-redesign .session-prep__art > div{width:100%;height:100%}
+.vox-landing-redesign .session-prep__art > div[hidden]{display:none}
+.vox-landing-redesign .session-prep__art svg{display:block;width:100%;height:100%;mask-image:radial-gradient(ellipse 75% 70% at 50% 50%,#000 58%,transparent 100%)}
+.vox-landing-redesign .prep-medical-pulse{stroke-dasharray:1;stroke-dashoffset:0;animation:prep-medical-draw 4.5s linear infinite}
+.vox-landing-redesign .prep-legal-scales{transform-box:view-box;transform-origin:600px 270px;animation:prep-legal-balance 4.4s ease-in-out infinite}
+.vox-landing-redesign .prep-executive-ink{stroke-dasharray:1;stroke-dashoffset:0;animation:prep-executive-draw 5.5s linear infinite}
+.vox-landing-redesign .prep-executive-pen{transform:translate(200px,0);animation:prep-executive-write 5.5s linear infinite}
+@keyframes prep-medical-draw{0%{stroke-dashoffset:1;opacity:0}5%{opacity:1}65%,85%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes prep-legal-balance{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes prep-executive-draw{0%{stroke-dashoffset:1;opacity:0}5%{opacity:1}65%,85%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes prep-executive-write{0%{transform:translate(0,0);opacity:0}5%{transform:translate(0,0);opacity:1}65%,85%{transform:translate(200px,0);opacity:1}100%{transform:translate(200px,0);opacity:0}}
 @container session-prep (max-width:700px){
  .vox-landing-redesign .pn.pa.session-prep{grid-template-columns:minmax(0,1fr);gap:20px;padding:50px 0 55px}
  .vox-landing-redesign .session-prep h2{font-size:clamp(43px,9cqi,62px)}
  .vox-landing-redesign .session-prep__description{min-height:0;margin-top:22px}
- .vox-landing-redesign .session-prep__art img{max-width:280px}
+ .vox-landing-redesign .session-prep__art{max-width:360px}
 }
 @container session-prep (max-width:380px){.vox-landing-redesign .session-prep__choices button{font-size:14px;padding:10px 12px}}
 </style>
@@ -319,7 +328,21 @@
     <div class="cr session-prep__choices" id="cr" role="group" aria-label="Session type"><button type="button" aria-pressed="true" disabled>Medical</button><button type="button" aria-pressed="false" disabled>Legal</button><button type="button" aria-pressed="false" disabled>Executive</button></div>
     <p class="session-prep__description" id="cx" aria-live="polite">Review case terminology, confirm assignment details and check your device before a clinical session. Accuracy and professional judgment remain yours.</p>
    </div>
-   <div class="session-prep__art" aria-hidden="true"><img src="/images/session-preparation/medical.svg" alt="" data-session-art="0"><img src="/images/session-preparation/legal.svg" alt="" data-session-art="1" hidden><img src="/images/session-preparation/executive.svg" alt="" data-session-art="2" hidden></div>
+   <div class="session-prep__art" aria-hidden="true">
+    <div data-session-art="0"><svg viewBox="200 140 820 710" focusable="false">
+     <image href="/images/session-preparation/medical-editorial.webp" x="0" y="0" width="1200" height="896" />
+     <path class="prep-medical-pulse" d="M 440 204 H 525 l 24 -3 22 -48 27 102 28 -78 19 27 h 120" pathLength="1" fill="none" stroke="#c85d44" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+    </svg></div>
+    <div data-session-art="1" hidden><svg viewBox="205 65 790 755" focusable="false">
+     <image href="/images/session-preparation/legal-editorial.webp" x="0" y="0" width="1200" height="896" />
+     <g class="prep-legal-scales"><image href="/images/session-preparation/legal-left.webp" x="320" y="250" width="261" height="335" /><image href="/images/session-preparation/legal-right.webp" x="619" y="250" width="261" height="335" /></g>
+    </svg></div>
+    <div data-session-art="2" hidden><svg viewBox="60 140 1050 710" focusable="false">
+     <image href="/images/session-preparation/executive-editorial.webp" x="0" y="0" width="1200" height="896" />
+     <path class="prep-executive-ink" d="M 245 383 H 445" pathLength="1" fill="none" stroke="#b6533e" stroke-width="7" stroke-linecap="round" />
+     <image class="prep-executive-pen" href="/images/session-preparation/executive-pen.webp" x="195" y="378" width="60" height="180" />
+    </svg></div>
+   </div>
   </div></div>
   <div class="pn pb" id="organizations"><div><p class="mono">02 / For organizations</p><h2>For teams that <em>coordinate interpreters.</em></h2>
    <p class="sp" style="font-size:20px">Set confidentiality rules, share briefings without identifiers and see availability at a glance. Interpreters see your rules before they start.</p><a class="ob" href="/contact?audience=organization">Request organization access</a></div>
