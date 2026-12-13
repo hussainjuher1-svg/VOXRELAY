@@ -8,20 +8,21 @@ export function BrandMark({
   className?: string;
 }) {
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 36 36"
-      fill="none"
+    <span
       aria-hidden="true"
       className={`vr-brand-mark${pulsing ? ' is-pulsing' : ''}${className ? ` ${className}` : ''}`}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        fontFamily: "var(--vr-font-serif, 'Instrument Serif', Georgia, serif)",
+        fontSize: Math.max(14, size * 0.82),
+        lineHeight: 1,
+        color: 'var(--vr-accent-brand, #A8371F)',
+        letterSpacing: '-0.04em',
+      }}
     >
-      <circle cx="18" cy="18" r="18" fill="var(--vr-accent-brand)" />
-      <circle cx="10.5" cy="18" r="1.5" fill="#FFFFFF" />
-      <rect x="14.2" y="13.5" width="2.4" height="9" rx="1.2" fill="#FFFFFF" />
-      <circle cx="19.5" cy="18" r="1.5" fill="#FFFFFF" className="vr-mark-node" />
-      <rect x="23" y="11.5" width="2.4" height="13" rx="1.2" fill="#FFFFFF" />
-    </svg>
+      “”
+    </span>
   );
 }
 
@@ -33,9 +34,23 @@ export function BrandWordmark({
   className?: string;
 }) {
   return (
-    <span className={`vr-wordmark${className ? ` ${className}` : ''}`}>
-      <BrandMark size={size} />
-      <span className="vr-wordmark-text">VOXRELAY</span>
+    <span
+      className={`vr-wordmark${className ? ` ${className}` : ''}`}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'baseline',
+        gap: '0.28em',
+        fontFamily: "var(--vr-font-serif, 'Instrument Serif', Georgia, serif)",
+        fontWeight: 400,
+        lineHeight: 1,
+        color: 'var(--vr-forest, #1B4332)',
+        fontSize: Math.max(18, size * 1.02),
+      }}
+    >
+      <span style={{ color: 'var(--vr-accent-brand, #A8371F)', letterSpacing: '-0.04em' }}>“”</span>
+      <span>
+        Vox<em style={{ fontStyle: 'italic' }}>Relay</em>
+      </span>
     </span>
   );
 }

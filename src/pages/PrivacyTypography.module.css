@@ -1,42 +1,46 @@
-@import '@fontsource/newsreader/400.css';
-
-/* Claude-inspired editorial reading, using existing free font families.
-   Scoped to the Privacy Charter; no global heading or hero changes. */
+/* Privacy / trust reading page: editorial hierarchy, sans body text. */
 .page {
-  --privacy-reading-font: 'Newsreader', Georgia, serif;
-  --privacy-interface-font: 'Instrument Sans', sans-serif;
+  --privacy-reading-font: 'Instrument Serif', 'Amiri', Georgia, serif;
+  --privacy-interface-font: 'Instrument Sans', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
 }
 
 .page :global(.page-display) {
   font-family: var(--privacy-reading-font);
   font-weight: 400;
-  line-height: 1.14;
+  line-height: 1.1;
   letter-spacing: -0.02em;
 }
 
 .page :global(.editorial-prose) {
-  font-family: var(--privacy-reading-font);
-  font-size: 18px;
+  font-family: var(--privacy-interface-font);
+  font-size: 17px;
   font-weight: 400;
-  line-height: 1.7;
+  line-height: 1.75;
   letter-spacing: 0;
   overflow-wrap: anywhere;
+  max-width: 62ch;
 }
 
 .page :global(.essay-section h2) {
   font-family: var(--privacy-reading-font);
-  font-size: 26px;
+  font-size: clamp(28px, 3vw, 36px);
   font-weight: 400;
-  line-height: 1.25;
+  line-height: 1.2;
   letter-spacing: -0.015em;
+  margin-bottom: 16px;
 }
 
 .page :global(.editorial-pullquote) {
   font-family: var(--privacy-reading-font);
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 400;
   line-height: 1.6;
   letter-spacing: 0;
+  border-inline-start: 2px solid #A8371F;
+  background: transparent;
+  padding: 4px 0 4px 20px;
+  margin: 24px 0 0;
+  color: #191A16;
 }
 
 .page :global(.eyebrow),
@@ -52,13 +56,19 @@
 .page :global(.essay-toc a) {
   font-size: 14px;
   font-weight: 400;
-  line-height: 1.6;
+  line-height: 1.7;
   letter-spacing: 0;
+  color: #586052;
+  text-decoration: none;
+}
+
+.page :global(.essay-toc a:hover) {
+  color: #A8371F;
 }
 
 :global([dir='rtl']) .page {
-  --privacy-reading-font: 'Amiri', serif;
-  --privacy-interface-font: 'IBM Plex Sans Arabic', sans-serif;
+  --privacy-reading-font: 'Amiri', 'Instrument Serif', Georgia, serif;
+  --privacy-interface-font: 'IBM Plex Sans Arabic', 'Instrument Sans', sans-serif;
 }
 
 :global([dir='rtl']) .page :global(.page-display),
@@ -68,7 +78,7 @@
 }
 
 @media (max-width: 640px) {
-  .page :global(.editorial-prose) { font-size: 17px; }
-  .page :global(.essay-section h2) { font-size: 24px; }
+  .page :global(.editorial-prose) { font-size: 16px; }
+  .page :global(.essay-section h2) { font-size: 28px; }
   .page :global(.editorial-pullquote) { font-size: 18px; }
 }

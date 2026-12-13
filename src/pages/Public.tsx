@@ -3,7 +3,6 @@ import { Link, useSearchParams } from 'react-router-dom';
 import privacyTypography from './PrivacyTypography.module.css';
 import { useLocale } from '../context/hooks';
 import landingRedesignHtml from './landing-redesign-body.html?raw';
-import { KNOWLEDGE_BASE } from '../../api/_lib/kb.js';
 import {
   ChapterFollowupIllustration,
   ChapterPrepareIllustration,
@@ -128,18 +127,34 @@ export function InterpretersPage() {
   const { locale } = useLocale();
   const isAr = locale === 'ar';
 
+  const exploreItems = isAr
+    ? [
+        { title: 'فحص الجهاز', description: 'تحقق من الميكروفون ومكبر الصوت محليًا قبل الجلسة.', to: '/login?returnTo=/app/device-check' },
+        { title: 'التحضير ومسرد العينة', description: 'راجع المصطلحات وسياق الجلسة قبل البدء.', to: '/login?returnTo=/app/terminology' },
+        { title: 'أدلة العمل', description: 'ملاحظات عملية حول التحضير والمصطلحات وحدود المنصة.', to: '/how-it-works' },
+        { title: 'مساحة عمل المترجم', description: 'اطّلع على المكتب الذي ستستخدمه للمهام والتحضير.', to: '/app' },
+        { title: 'مركز الثقة', description: 'كيف يتعامل VoxRelay مع الخصوصية والحدود والذكاء الاصطناعي.', to: '/privacy' },
+      ]
+    : [
+        { title: 'Device check', description: 'Check your microphone and speaker locally before a session.', to: '/login?returnTo=/app/device-check' },
+        { title: 'Prep & sample glossary', description: 'Review terms and session context before you go live.', to: '/login?returnTo=/app/terminology' },
+        { title: 'Field guides', description: 'Practical notes on preparation, terminology, and platform boundaries.', to: '/how-it-works' },
+        { title: 'Your interpreting workspace', description: 'See the desk you’ll use for assignments and preparation.', to: '/app' },
+        { title: 'Trust center', description: 'How VoxRelay handles privacy, boundaries, and AI.', to: '/privacy' },
+      ];
+
   return (
     <div className="pub-page">
       <section className="page-header-band">
         <div className="pub-container hero-split-enterprise">
           <div>
-            <p className="eyebrow">{isAr ? 'للمترجمين الفوريين' : 'For interpreters'}</p>
+            <p className="eyebrow">{isAr ? 'للمترجمين' : 'For interpreters'}</p>
             <h1 className="page-display">
-              {isAr ? 'بيئة عمل مستقلة ومنظمة للمترجم الفوري' : 'A disciplined desk for independent practice'}
+              {isAr ? 'مكتب منضبط لممارسة مستقلة' : 'A disciplined desk for independent practice'}
             </h1>
             <p className="editorial-prose">
               {isAr
-                ? 'احتفظ بمواعيدك باللغة والمدة، وجهز مساردك الخاصة، وراقب فواتيرك دون إرباك أو تشتيت.'
+                ? 'احتفظ بأزواج اللغات، وفحوص الجاهزية، ومسارد CSV ثنائية اللغة، وسجلات الفوترة في مساحة عمل واحدة واضحة.'
                 : 'Keep language pairs, readiness checks, bilingual CSV glossaries, and billing records organized in one predictable workspace.'}
             </p>
             <div className="hero-cta-row">
@@ -157,7 +172,8 @@ export function InterpretersPage() {
       <section className="band-vellum">
         <div className="pub-container split-editorial-rows">
           <div className="split-editorial-lead">
-            <h2 className="section-display">{isAr ? 'مصمم للعمل الفعلي' : 'Built for daily reliability'}</h2>
+            <p className="eyebrow">{isAr ? 'مصمم للعمل اليومي' : 'Built for the work'}</p>
+            <h2 className="section-display">{isAr ? 'موثوقية يومية' : 'Built for daily reliability'}</h2>
           </div>
           <div className="ruled-statement-list">
             <div className="ruled-statement-row">
@@ -176,6 +192,36 @@ export function InterpretersPage() {
               <div>
                 <h3>{isAr ? 'تصدير UTF-16 المتوافق مع Excel' : 'UTF-16 Excel-safe glossary export'}</h3>
                 <p>{isAr ? 'تظهر الحروف العربية بدقة تامة عند فتح الملف في Excel.' : 'Preserves Arabic diacritics and right-to-left strings cleanly.'}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="band-paper">
+        <div className="pub-container">
+          <div className="split-editorial-rows">
+            <div className="split-editorial-lead">
+              <p className="eyebrow">{isAr ? 'قبل تسجيل الدخول' : 'Before you sign in'}</p>
+              <h2 className="section-display">{isAr ? 'استكشف قبل أن تبدأ' : 'Explore before you sign in'}</h2>
+              <p className="editorial-prose" style={{ marginTop: 12 }}>
+                {isAr
+                  ? 'أدوات عامة ومعاينات تساعدك على فهم مساحة العمل قبل إنشاء حساب.'
+                  : 'Public tools and previews to understand the workspace before you create an account.'}
+              </p>
+            </div>
+            <div className="explore-tools-list">
+              {exploreItems.map((item) => (
+                <Link key={item.title} to={item.to} className="explore-tool-row">
+                  <span className="explore-tool-name">{item.title}</span>
+                  <span className="explore-tool-desc">{item.description}</span>
+                  <span className="explore-tool-arrow" aria-hidden="true">↗</span>
+                </Link>
+              ))}
+              <div className="explore-tool-cta">
+                <Link to="/login?mode=signup&returnTo=/app" className="cta-primary-pill">
+                  {isAr ? 'أنشئ مساحة عملك' : 'Create your workspace'}
+                </Link>
               </div>
             </div>
           </div>
@@ -354,97 +400,99 @@ export function PrivacyPage() {
 export function FaqPage({ onOpenAssistant }: { onOpenAssistant?: (q?: string) => void }) {
   const { locale } = useLocale();
   const isAr = locale === 'ar';
-  const [openId, setOpenId] = useState<string>(KNOWLEDGE_BASE[0]?.id || 'KB-01');
-  const [search, setSearch] = useState('');
-  const [topic, setTopic] = useState<'all' | 'privacy' | 'audio' | 'workflow'>('all');
 
-  const filteredKb = KNOWLEDGE_BASE.filter((item) => {
-    const text = `${item.id} ${item.title.en} ${item.summary.en} ${item.title.ar} ${item.summary.ar}`.toLowerCase();
-    if (topic === 'privacy' && !/privacy|zero|pii|rls|ai|t3/.test(text)) return false;
-    if (topic === 'audio' && !/audio|mic|device|latency|check/.test(text)) return false;
-    if (topic === 'workflow' && !/schedule|ics|glossary|support|billing|assign/.test(text)) return false;
-    return !search.trim() || text.includes(search.trim().toLowerCase());
-  });
+  const items = isAr
+    ? [
+        {
+          q: 'ماذا يمكنني أن أجهّز في VoxRelay؟',
+          a: 'يمكنك تنظيم مواعيد العمل، ومراجعة المسرد الخاص بك، وإجراء فحص محلي للجهاز قبل الجلسة، والاحتفاظ بملاحظات تشغيلية غير سريرية. VoxRelay مساحة تحضير وتنسيق — وليست مكانًا لتخزين سجلات المرضى أو محتوى الجلسات.',
+        },
+        {
+          q: 'هل يوفر VoxRelay وظائف ترجمة أو يستضيف المكالمات؟',
+          a: 'لا. VoxRelay لا يوفر سوقًا للوظائف ولا يستضيف مكالمات الترجمة. هو مساحة عمل للمترجم المستقل أو المؤسسة لتنظيم التحضير والتنسيق والدعم التشغيلي.',
+        },
+        {
+          q: 'هل يمكنني استخدامه بمفردي أو مع فريق؟',
+          a: 'نعم. يمكن للمترجم المستقل استخدام مساحة عمل شخصية، ويمكن للمؤسسات طلب مساحة للتنسيق والإشراف التشغيلي ضمن حدود واضحة.',
+        },
+        {
+          q: 'هل يستبدل VoxRelay المترجم؟',
+          a: 'لا. VoxRelay مبني لدعم عمل المترجم البشري، لا لاستبداله. القرار اللغوي والمهني يبقى للإنسان دائمًا.',
+        },
+        {
+          q: 'هل يسجل VoxRelay محادثاتي؟',
+          a: 'لا. VoxRelay لا يسجل محادثات الترجمة. فحص الميكروفون يعمل محليًا على جهازك للتحقق من الإشارة فقط، ولا يرفع صوت الجلسة.',
+        },
+      ]
+    : [
+        {
+          q: 'What can I prepare in VoxRelay?',
+          a: 'You can organize timing-only schedule blocks, review your own glossary, run a local device check before a session, and keep non-clinical operational notes. VoxRelay is a preparation and coordination workspace — not a place for patient records or session content.',
+        },
+        {
+          q: 'Does VoxRelay provide interpreting jobs or host calls?',
+          a: 'No. VoxRelay does not provide an interpreting job marketplace and does not host interpreting calls. It is a workspace for independent interpreters and organizations to handle preparation, coordination, and operational support.',
+        },
+        {
+          q: 'Can I use it on my own or with a team?',
+          a: 'Yes. An independent interpreter can use a personal workspace, and organizations can request access for coordination and operational oversight within clear boundaries.',
+        },
+        {
+          q: 'Does VoxRelay replace the interpreter?',
+          a: 'No. VoxRelay is built to support human interpreting work, not replace it. Language judgment and professional responsibility remain with the interpreter.',
+        },
+        {
+          q: 'Does VoxRelay record my conversations?',
+          a: 'No. VoxRelay does not record interpreting conversations. The microphone check runs locally on your device to confirm signal only, and it does not upload session audio.',
+        },
+      ];
 
   return (
     <div className="pub-page">
       <section className="page-header-band">
         <div className="pub-container narrow-measure">
-          <p className="eyebrow">{isAr ? 'الأسئلة الشائعة' : 'Frequently asked questions'}</p>
-          <h1 className="page-display">
-            {isAr ? 'إجابات موثقة متزامنة مع المساعد المعرفي' : 'Canonical answers synced with the Work Assistant'}
+          <p className="eyebrow">{isAr ? 'الأسئلة الشائعة' : 'FAQ'}</p>
+          <h1 className="page-display" style={{ fontSize: 'clamp(40px, 5vw, 68px)', lineHeight: 0.98, letterSpacing: '-0.02em', marginBottom: 18 }}>
+            {isAr ? (
+              <>قليل من <em style={{ fontStyle: 'italic' }}>الوضوح</em>.</>
+            ) : (
+              <>A little <em style={{ fontStyle: 'italic' }}>clarity</em>.</>
+            )}
           </h1>
+          <p className="editorial-prose" style={{ fontSize: 18, maxWidth: '34ch' }}>
+            {isAr ? 'الأساسيات، قبل أن تبدأ.' : 'The essentials, before you get started.'}
+          </p>
         </div>
       </section>
 
-      <section className="band-vellum">
+      <section className="band-paper" style={{ paddingTop: 24, paddingBottom: 88 }}>
         <div className="pub-container narrow-measure">
-          <div className="vx-filter-row">
-            <div className="vx-filter-chips" role="group" aria-label="Knowledge base topics">
-              {(['all', 'workflow', 'privacy', 'audio'] as const).map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  className={`vx-filter-chip${topic === t ? ' is-active' : ''}`}
-                  onClick={() => setTopic(t)}
-                >
-                  {t === 'all' ? `All (${KNOWLEDGE_BASE.length})` : t}
-                </button>
-              ))}
-            </div>
-            <input
-              type="search"
-              dir="auto"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={isAr ? 'ابحث في الأسئلة...' : 'Filter knowledge base...'}
-              aria-label="Filter FAQ articles"
-              className="ui-input"
-              style={{ maxWidth: 240 }}
-            />
+          <div className="faq-editorial">
+            {items.map((item) => (
+              <details key={item.q} className="faq-editorial-row">
+                <summary className="faq-editorial-summary">
+                  <span className="faq-editorial-question">{item.q}</span>
+                </summary>
+                <div className="faq-editorial-answer">
+                  <p className="editorial-prose" style={{ maxWidth: '62ch' }}>{item.a}</p>
+                </div>
+              </details>
+            ))}
           </div>
 
-          <div className="faq-accordion">
-            {filteredKb.map((item) => {
-              const expanded = openId === item.id;
-              const qTitle = isAr ? item.title.ar : item.title.en;
-              const qSummary = isAr ? item.summary.ar : item.summary.en;
-              return (
-                <article key={item.id} className="faq-row">
-                  <button
-                    type="button"
-                    className="faq-trigger"
-                    aria-expanded={expanded}
-                    onClick={() => setOpenId(expanded ? '' : item.id)}
-                  >
-                    <span className="faq-id">{item.id}</span>
-                    <span className="faq-question">{qTitle}</span>
-                    <span className="faq-chevron" aria-hidden="true">
-                      {expanded ? '−' : '+'}
-                    </span>
-                  </button>
-                  {expanded && (
-                    <div className="faq-panel">
-                      <p className="editorial-prose">{qSummary}</p>
-                      <div className="faq-panel-links">
-                        <Link to={item.href} className="editorial-inline-link">
-                          {isAr ? 'المصدر في الموقع' : 'View reference'}
-                        </Link>
-                        {onOpenAssistant && (
-                          <button
-                            type="button"
-                            className="editorial-inline-link"
-                            onClick={() => onOpenAssistant(qTitle)}
-                          >
-                            {isAr ? 'متابعة مع المساعد' : 'Ask follow-up'}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </article>
-              );
-            })}
+          <div style={{ marginTop: 40, paddingTop: 24, borderTop: '1px solid rgba(25,26,22,0.14)', display: 'flex', gap: 18, flexWrap: 'wrap', alignItems: 'center' }}>
+            <Link to="/contact" className="editorial-inline-link">
+              {isAr ? 'تواصل معنا' : 'Contact us'}
+            </Link>
+            {onOpenAssistant && (
+              <button
+                type="button"
+                className="editorial-inline-link"
+                onClick={() => onOpenAssistant(isAr ? 'كيف يمكنني البدء؟' : 'How do I get started?')}
+              >
+                {isAr ? 'اسأل المساعد' : 'Ask the assistant'}
+              </button>
+            )}
           </div>
         </div>
       </section>
