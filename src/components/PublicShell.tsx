@@ -131,11 +131,11 @@ export function PublicShell({
         {children}
       </main>
 
-      <footer className={`pub-footer ${footerStyles.footer}${['/status', '/privacy', '/faq'].includes(pathname) ? ' editorial-footer' : ''}`}>
+      <footer className={`pub-footer editorial-footer ${footerStyles.footer}`}>
         <div className={`pub-footer-inner ${footerStyles.inner}`}>
           <div className={`pub-footer-brand ${footerStyles.brandCol}`}>
             <Link to="/" className="brand-wordmark-link" aria-label="VoxRelay home">
-              <BrandWordmark size={32} />
+              <span className="pub-footer-wordmark" aria-hidden="true">“ Vox<span>Relay</span></span>
             </Link>
             <p className={`pub-footer-tagline ${footerStyles.tagline}`}>
               {isAr
@@ -168,6 +168,8 @@ export function PublicShell({
             <h3 className={`pub-footer-heading ${footerStyles.colTitle}`}>{isAr ? 'ابدأ هنا' : 'Start here'}</h3>
             <Link to={user ? '/app' : '/login?returnTo=/app'}>{isAr ? 'استكشف مساحة العمل' : 'Explore the workspace'}</Link>
             <Link to={user ? '/app' : '/login'}>{isAr ? 'تسجيل الدخول' : 'Sign in'}</Link>
+            <Link to="/faq">{isAr ? 'الأسئلة الشائعة' : 'FAQ'}</Link>
+            <Link to="/contact">{isAr ? 'تواصل معنا' : 'Contact'}</Link>
             <Link to="/login?mode=signup&returnTo=/app">{isAr ? 'أنشئ مساحة عمل' : 'Create your workspace'}</Link>
             <Link to="/contact">{isAr ? 'طلب وصول' : 'Request access'}</Link>
           </nav>

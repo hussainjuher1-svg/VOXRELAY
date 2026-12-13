@@ -172,10 +172,12 @@
 .public-shell .public-page--workflow .chapter-copy h2 { font-family: var(--vr-font-sans); font-size: clamp(25px, 2.5vw, 34px); font-weight: 600; letter-spacing: -.025em; }
 .public-shell .public-page--organizations .index-cell h3 { font-family: var(--vr-font-sans); font-size: 21px; font-weight: 600; }
 .public-shell .public-page--faq .faq-editorial-question { font-weight: 500; }
-/* Consistent four-column footer for the status, privacy, and FAQ pages. */
+/* Consistent four-column footer for inner public pages. */
 .public-shell .editorial-footer { background-color: #f2f0e9; background-image: repeating-linear-gradient(0deg, rgba(80,60,30,.025) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(80,60,30,.025) 0 1px, transparent 1px 4px); }
 .public-shell .editorial-footer .pub-footer-inner { grid-template-columns: minmax(220px,1.35fr) repeat(3,minmax(0,1fr)); gap: 32px; }
 .public-shell .editorial-footer .pub-footer-inner > :first-child { grid-column: auto; border: 0; padding: 0 16px 0 0; }
+.public-shell .editorial-footer .pub-footer-wordmark { font: 400 33px/1 var(--vr-font-serif); color: #1b4332; }
+.public-shell .editorial-footer .pub-footer-wordmark > span { color: #a8371f; }
 .public-shell .editorial-footer .pub-footer-tagline { font: 400 clamp(18px,1.65vw,23px)/1.35 var(--vr-font-sans); color: #243c31; }
 .public-shell .editorial-footer .pub-footer-heading { font-size: 26px; }
 .public-shell .editorial-footer .pub-footer-col a { color: #243c31; }

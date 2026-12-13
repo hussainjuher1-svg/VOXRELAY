@@ -16,6 +16,26 @@ function renderAt(path: string) {
   return render(<ThemeProvider><LocaleProvider><AuthProvider><MemoryRouter initialEntries={[path]}><AppRoutes /></MemoryRouter></AuthProvider></LocaleProvider></ThemeProvider>);
 }
 
+describe('Public footer and organization illustration', () => {
+  it.each(['/how-it-works', '/interpreters', '/organizations', '/privacy', '/faq', '/status', '/contact'])('keeps the shared footer destinations on %s', (path) => {
+    renderAt(path);
+    const footer = screen.getByRole('contentinfo');
+    expect(footer).toHaveClass('editorial-footer');
+    const start = within(footer).getByRole('navigation', { name: 'Start here' });
+    expect(within(start).getByRole('link', { name: 'FAQ' })).toHaveAttribute('href', '/faq');
+    expect(within(start).getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/contact');
+    expect(within(start).getByRole('link', { name: 'Create your workspace' })).toHaveAttribute('href', '/login?mode=signup&returnTo=/app');
+    expect(within(start).getByRole('link', { name: 'Request access' })).toHaveAttribute('href', '/contact');
+  });
+  it('keeps the landing organization link and adds a local ink filter', () => {
+    const { container } = renderAt('/');
+    const org = container.querySelector('#organizations')!;
+    expect(org.querySelector('a')).toHaveAttribute('href', '/contact?audience=organization');
+    expect(org.querySelector('#landing-org-sketch feTurbulence')).toHaveAttribute('seed', '1');
+    expect(org.querySelector('.dd2-ink')).toBeInTheDocument();
+  });
+});
+
 describe('Inner public editorial pages', () => {
   it('keeps privacy shortcuts linked to the existing reading sections', () => {
     renderAt('/privacy');

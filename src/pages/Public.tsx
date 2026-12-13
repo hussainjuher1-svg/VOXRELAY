@@ -81,6 +81,40 @@ function LandingRedesign() {
       cleanups.push(() => { stop(); reduceMotion?.removeEventListener('change', onMotion); document.removeEventListener('visibilitychange', onVis); });
     }
 
+    // Give the organization illustration the same subtle hand-drawn ink treatment.
+    const orgArt = root.querySelector<SVGSVGElement>('#organizations .dd2');
+    const orgNoise = orgArt?.querySelector<SVGFETurbulenceElement>('.landing-org-noise');
+    if (orgArt && orgNoise) {
+      let seed = 1;
+      let timer: number | undefined;
+      let visible = typeof IntersectionObserver === 'undefined';
+      const update = () => {
+        if (timer !== undefined) window.clearInterval(timer);
+        timer = undefined;
+        if (reduceMotion?.matches || document.hidden || !visible) {
+          orgNoise.setAttribute('seed', '1');
+          return;
+        }
+        timer = window.setInterval(() => {
+          seed = seed % 4 + 1;
+          orgNoise.setAttribute('seed', String(seed));
+        }, 160);
+      };
+      const observer = typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); })
+        : null;
+      observer?.observe(orgArt);
+      reduceMotion?.addEventListener('change', update);
+      document.addEventListener('visibilitychange', update);
+      update();
+      cleanups.push(() => {
+        if (timer !== undefined) window.clearInterval(timer);
+        observer?.disconnect();
+        reduceMotion?.removeEventListener('change', update);
+        document.removeEventListener('visibilitychange', update);
+      });
+    }
+
     // FAQ accordion
     root.querySelectorAll<HTMLButtonElement>('.q button').forEach((b) => {
       const onClick = () => {

@@ -78,6 +78,8 @@
 .vox-landing-redesign .legal{display:flex;gap:22px;flex-wrap:wrap;margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}.vox-landing-redesign .legal a{display:inline;font-size:13.5px;color:var(--muted)}
 @media (max-width:860px){.vox-landing-redesign .pill a.l{display:none}.vox-landing-redesign .steps{grid-template-columns:1fr 1fr}.vox-landing-redesign .feat, .vox-landing-redesign .three, .vox-landing-redesign .two{grid-template-columns:1fr}.vox-landing-redesign .fg{grid-template-columns:1fr 1fr}.vox-landing-redesign .how{padding:22px}.vox-landing-redesign .pane{min-height:220px}}
 @media (max-width:520px){.vox-landing-redesign .steps{grid-template-columns:1fr}.vox-landing-redesign .fg{grid-template-columns:1fr}.vox-landing-redesign .hero{padding-top:128px}.vox-landing-redesign .cards{grid-template-columns:1fr}.vox-landing-redesign .stage{max-height:none}.vox-landing-redesign .wc{padding:16px 14px}}
+.vox-landing-redesign .dd2-ink{filter:url(#landing-org-sketch)}
+@media (prefers-reduced-motion:reduce){.vox-landing-redesign .dd2-ink{filter:none}}
 @media (prefers-reduced-motion:reduce){.vox-landing-redesign *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 .vox-landing-redesign{--mono:"DM Mono",ui-monospace,Menlo,monospace}
@@ -292,7 +294,7 @@
    <div class="tiles"><div class="t2"><span>Workspace</span><b>Terminology</b><i>→</i></div><div class="t2"><span>Workspace</span><b>Device check</b><i>→</i></div></div></div>
   <div class="pn pb" id="organizations"><div><p class="mono">02 / For organizations</p><h2>For teams that <em>coordinate interpreters.</em></h2>
    <p class="sp" style="font-size:20px">Set confidentiality rules, share briefings without identifiers and see availability at a glance. Interpreters see your rules before they start.</p><a class="ob" href="/contact?audience=organization">Request organization access</a></div>
-   <svg class="dd2" viewBox="0 0 200 160" fill="none" stroke="#141413" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 140V74a46 46 0 0 1 92 0v66"/><path d="M90 140V90a46 46 0 0 1 92 0v50"/><circle cx="100" cy="54" r="15" fill="#d9795a" stroke="none"/></svg></div>
+   <svg class="dd2" viewBox="0 0 200 160" fill="none" stroke="#141413" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><filter id="landing-org-sketch" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence class="landing-org-noise" type="turbulence" baseFrequency="0.025" numOctaves="2" seed="1" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2"/></filter></defs><g class="dd2-ink"><path d="M18 140V74a46 46 0 0 1 92 0v66"/><path d="M90 140V90a46 46 0 0 1 92 0v50"/><circle cx="100" cy="54" r="15" fill="#d9795a" stroke="none"/></g></svg></div>
 </div></section>
 
 <div class="strip" aria-label="Languages and contexts"><div class="tr" id="tr"></div>
