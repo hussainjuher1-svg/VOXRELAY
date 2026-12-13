@@ -295,6 +295,15 @@
 .vox-landing-redesign .nav-choice,.vox-landing-redesign .nav-mobile{border:0;padding:0;margin:0}
 .vox-landing-redesign .nav-choice{position:static;flex:none}
 .vox-landing-redesign .pill .nav-choice summary.l::after{content:none}
+/* A visible, restrained hover cue on the desktop menu labels. */
+.vox-landing-redesign .pill .nav-choice summary.l{position:relative;transition:background .28s ease,color .28s ease,transform .28s cubic-bezier(.2,.7,.2,1)}
+.vox-landing-redesign .pill .nav-choice summary.l::before{content:"";position:absolute;left:14px;right:14px;bottom:5px;height:2px;border-radius:2px;background:#b24932;transform:scaleX(0);transform-origin:center;transition:transform .28s cubic-bezier(.2,.7,.2,1)}
+.vox-landing-redesign .pill .nav-choice summary.l:focus-visible::before{transform:scaleX(1)}
+.vox-landing-redesign .pill .nav-choice summary.l:hover{background:rgba(23,58,50,.08);color:#a23624}
+.vox-landing-redesign .pill .nav-choice summary.l:hover::before{transform:scaleX(1)}
+@media (prefers-reduced-motion:no-preference){
+ .vox-landing-redesign .pill .nav-choice summary.l:hover{transform:translateY(-3px)}
+}
 .vox-landing-redesign .nav-mobile > summary::after,.vox-landing-redesign .nav-mobile__group > summary::after{content:"⌄";font-size:18px;color:#173a32;transition:transform .25s ease}
 .vox-landing-redesign .nav-mobile[open] > summary::after,.vox-landing-redesign .nav-mobile__group[open] > summary::after{content:"⌄";transform:rotate(180deg)}
 .vox-landing-redesign .logo{white-space:nowrap}
