@@ -37,50 +37,56 @@ function LandingRedesign() {
     }
   }, []);
 
+  // The hero cards link to the corresponding real showcase control.
+  useEffect(() => {
+    const root = document.querySelector<HTMLElement>('.vox-landing-redesign');
+    if (!root) return;
+    const onClick = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const link = target.closest<HTMLAnchorElement>('a[data-workspace-feature]');
+      if (!link || !root.contains(link)) return;
+      const key = link.dataset.workspaceFeature;
+      if (!key || !['terms', 'device', 'assignments', 'availability'].includes(key)) return;
+      const choice = root.querySelector<HTMLInputElement>(`#workspace-${key}`);
+      if (choice) choice.checked = true;
+    };
+    root.addEventListener('click', onClick);
+    return () => root.removeEventListener('click', onClick);
+  }, []);
+
+  // Native details open on tap without JavaScript. Enhance dismissal independently.
+  useEffect(() => {
+    const nav = document.querySelector<HTMLElement>('.vox-landing-redesign > nav');
+    if (!nav) return;
+    const details = Array.from(nav.querySelectorAll<HTMLDetailsElement>('.nav-choice, .nav-mobile'));
+    const onToggle = (event: Event) => {
+      const opened = event.target;
+      if (!(opened instanceof HTMLDetailsElement) || !opened.open || !details.includes(opened)) return;
+      details.forEach((item) => { if (item !== opened) item.open = false; });
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && !nav.contains(event.target)) details.forEach((item) => { item.open = false; });
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      const open = details.find((item) => item.open);
+      if (open) { open.open = false; open.querySelector<HTMLElement>('summary')?.focus(); }
+    };
+    nav.addEventListener('toggle', onToggle, true);
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      nav.removeEventListener('toggle', onToggle, true);
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
+
   useEffect(() => {
     const root = document.querySelector<HTMLElement>('.vox-landing-redesign');
     if (!root) return;
     const cleanups: Array<() => void> = [];
-
-    // Showcase (workspace tabs)
-    const IC: Record<string, string> = {
-      t: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z"/><path d="M8 17h11"/>',
-      d: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
-      a: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
-      v: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
-    };
-    const SH = [
-      { k:'t', n:'Terminology', h:'Terms that stay yours.', p:'Build private glossaries by language pair, in your own words. Nothing is shared unless you choose.', c:'#e3d7f3', m:`<div class="mh"><b>English ↔ Spanish</b><span class="mono">4 terms</span></div><div class="mr"><span>informed consent</span><span>consentimiento informado</span></div><div class="mr"><span>blood pressure</span><span>presión arterial</span></div><div class="mr"><span>outpatient</span><span>paciente ambulatorio</span></div><div class="mr"><span>referral</span><span>remisión</span></div><div class="mf"><span>Add a term…</span><i>Add</i></div>` },
-      { k:'d', n:'Device check', h:'Know it works before you join.', p:'Test your microphone, speakers and connection in your browser. Nothing is recorded or uploaded.', c:'#f6dccb', m:`<div class="mh"><b>Device check</b><span class="chip2">Checked locally</span></div><div class="mm"><span>Microphone</span><em><u style="width:82%"></u></em></div><div class="mm"><span>Speakers</span><em><u style="width:68%"></u></em></div><div class="mm"><span>Connection</span><em><u style="width:90%"></u></em></div><p class="mn">Nothing is recorded or uploaded.</p>` },
-      { k:'a', n:'Assignments', h:'Walk in prepared.', p:'See your assignments, the briefing and the terms to review, all before the session starts.', c:'#d3e3f0', m:`<div class="mh"><b>This week</b><span class="mono">3 assignments</span></div><div class="mr"><span><b>Cardiology follow-up</b><br>Tue 09:30 · Video</span><span class="chip2">Arabic ↔ English</span></div><div class="mr"><span><b>Intake interview</b><br>Wed 14:00 · Phone</span><span class="chip2">Bengali ↔ English</span></div><div class="mr"><span><b>Contract review</b><br>Fri 11:15 · Video</span><span class="chip2">French ↔ English</span></div>` },
-      { k:'v', n:'Availability', h:'Your time, clearly shared.', p:'Show when you are free. Teams see it at a glance, without chasing messages.', c:'#f4e6bd', m:`<div class="mh"><b>Availability</b><span class="mono">Next week</span></div><div class="wk"><div><span>Mon</span><i>09–13</i></div><div><span>Tue</span><i>14–18</i></div><div><span>Wed</span><i>09–13</i><i>14–17</i></div><div><span>Thu</span><i class="x">Off</i></div><div><span>Fri</span><i>10–15</i></div></div>` },
-    ];
-    const tb = root.querySelector<HTMLElement>('#tabs2');
-    const tl = root.querySelector<HTMLElement>('#tile');
-    const tt = root.querySelector<HTMLElement>('#tt');
-    const mock = root.querySelector<HTMLElement>('#mock');
-    if (tb && tl && tt && mock) {
-      tb.innerHTML = SH.map((x, i) => `<button role="tab" aria-selected="${i===0}" data-i="${i}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${IC[x.k]}</svg>${x.n}</button>`).join('');
-      const sh = (i: number) => {
-        const x = SH[i];
-        tl.style.setProperty('--tc', x.c);
-        tt.innerHTML = `<h3>${x.h}</h3><p>${x.p}</p>`;
-        mock.innerHTML = `<div class="mc">${x.m}</div>`;
-        mock.classList.remove('sw');
-        void mock.offsetWidth;
-        mock.classList.add('sw');
-        tb.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-selected', j === i ? 'true' : 'false'));
-      };
-      const onClick = (e: Event) => {
-        const b = (e.target as HTMLElement).closest('button');
-        if (!b) return;
-        const i = Number((b as HTMLButtonElement).dataset.i || '0');
-        sh(i);
-      };
-      tb.addEventListener('click', onClick);
-      sh(0);
-      cleanups.push(() => tb.removeEventListener('click', onClick));
-    }
 
     // Marquee languages
     const tr = root.querySelector<HTMLElement>('#tr');
@@ -167,53 +173,6 @@ function LandingRedesign() {
       b.addEventListener('click', onClick);
       cleanups.push(() => b.removeEventListener('click', onClick));
     });
-
-    // Mega menu
-    const bar = root.querySelector<HTMLElement>('.pill');
-    const mega = root.querySelector<HTMLElement>('#mega');
-    const nw = root.querySelector<HTMLElement>('.navw');
-    if (bar && mega && nw) {
-      const bs = Array.from(bar.querySelectorAll<HTMLButtonElement>('.l[data-p]'));
-      const close = () => {
-        mega.hidden = true;
-        bs.forEach((b) => b.setAttribute('aria-expanded', 'false'));
-      };
-      const open = (k: string) => {
-        mega.hidden = false;
-        mega.querySelectorAll<HTMLElement>('.mp').forEach((p) => { p.hidden = p.dataset.p !== k; });
-        bs.forEach((b) => b.setAttribute('aria-expanded', b.dataset.p === k ? 'true' : 'false'));
-        mega.classList.remove('fadeo');
-        // restart animation
-        void mega.offsetWidth;
-        mega.classList.add('fadeo');
-      };
-      let ht: number | undefined;
-      bs.forEach((b) => {
-        const onClick = (e: Event) => { e.stopPropagation(); const k = b.dataset.p || ''; if (b.getAttribute('aria-expanded') === 'true' && !mega.hidden) close(); else open(k); };
-        const onEnter = () => { if (ht) window.clearTimeout(ht); open(b.dataset.p || ''); };
-        b.addEventListener('click', onClick);
-        b.addEventListener('mouseenter', onEnter);
-        cleanups.push(() => { b.removeEventListener('click', onClick); b.removeEventListener('mouseenter', onEnter); });
-      });
-      const onLeave = () => { ht = window.setTimeout(close, 200); };
-      const onEnterNav = () => { if (ht) window.clearTimeout(ht); };
-      const onMegaClick = (e: Event) => { if ((e.target as HTMLElement).closest('a')) close(); };
-      const onDocClick = (e: Event) => { if (!(e.target as HTMLElement).closest('.navw')) close(); };
-      const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
-      nw.addEventListener('mouseleave', onLeave);
-      nw.addEventListener('mouseenter', onEnterNav);
-      mega.addEventListener('click', onMegaClick);
-      document.addEventListener('click', onDocClick);
-      document.addEventListener('keydown', onKey);
-      cleanups.push(() => {
-        nw.removeEventListener('mouseleave', onLeave);
-        nw.removeEventListener('mouseenter', onEnterNav);
-        mega.removeEventListener('click', onMegaClick);
-        document.removeEventListener('click', onDocClick);
-        document.removeEventListener('keydown', onKey);
-        if (ht) window.clearTimeout(ht);
-      });
-    }
 
     // Scroll reveal
     const reduce = reduceMotion && reduceMotion.matches;

@@ -9,31 +9,33 @@ import { HomePage } from '../src/pages/Public';
 afterEach(cleanup);
 
 describe('Landing workspace showcase', () => {
-  it('contains the original first panel before enhancement, rather than an empty tile', () => {
+  it('contains all four usable choices and panels before enhancement', () => {
     const page = new DOMParser().parseFromString(landingHtml, 'text/html');
-    expect(page.querySelector('#tt')?.textContent).toContain('Terms that stay yours.');
-    expect(page.querySelector('#mock')?.textContent).toContain('consentimiento informado');
-    const tabs = page.querySelectorAll<HTMLButtonElement>('#tabs2 button');
-    expect(tabs).toHaveLength(4);
-    expect([...tabs].every((tab) => tab.disabled)).toBe(true);
+    const inputs = [...page.querySelectorAll<HTMLInputElement>('.workspace-switcher__input')];
+    expect(inputs).toHaveLength(4);
+    expect(inputs.every((input) => !input.disabled)).toBe(true);
+    expect(inputs.map((input) => input.checked)).toEqual([true, false, false, false]);
+    expect(page.querySelector('.workspace-panel--terms')?.textContent).toContain('consentimiento informado');
+    expect(page.querySelector('.workspace-panel--device')?.textContent).toContain('Know it works before you join.');
+    expect(page.querySelector('.workspace-panel--assignments')?.textContent).toContain('Walk in prepared.');
+    expect(page.querySelector('.workspace-panel--availability')?.textContent).toContain('Your time, clearly shared.');
   });
 
-  it('restores all four original interactive showcase tabs', () => {
+  it('lets each feature be selected with native controls, including from the hero cards', () => {
     const { container } = render(<StrictMode><HomePage /></StrictMode>);
-    const list = screen.getByRole('tablist');
-    const tabs = within(list).getAllByRole('tab');
-    expect(tabs).toHaveLength(4);
-    expect(tabs.every((tab) => !tab.hasAttribute('disabled'))).toBe(true);
-    expect(screen.getByText('Terms that stay yours.')).toBeInTheDocument();
-    fireEvent.click(within(list).getByRole('tab', { name: 'Device check' }));
-    expect(screen.getByText('Know it works before you join.')).toBeInTheDocument();
-    expect(within(list).getByRole('tab', { name: 'Device check' })).toHaveAttribute('aria-selected', 'true');
-    expect(container.querySelector('#tile')).toHaveStyle('--tc: #f6dccb');
-    fireEvent.click(within(list).getByRole('tab', { name: 'Assignments' }));
-    expect(screen.getByText('Walk in prepared.')).toBeInTheDocument();
-    fireEvent.click(within(list).getByRole('tab', { name: 'Availability' }));
-    expect(screen.getByText('Your time, clearly shared.')).toBeInTheDocument();
-    fireEvent.click(within(list).getByRole('tab', { name: 'Terminology' }));
-    expect(screen.getByText('Terms that stay yours.')).toBeInTheDocument();
+    const group = screen.getByRole('radiogroup', { name: 'Workspace feature' });
+    const terms = within(group).getByRole('radio', { name: 'Terminology' });
+    const device = within(group).getByRole('radio', { name: 'Device check' });
+    const assignments = within(group).getByRole('radio', { name: 'Assignments' });
+    const availability = within(group).getByRole('radio', { name: 'Availability' });
+    expect(terms).toBeChecked();
+    fireEvent.click(device); expect(device).toBeChecked();
+    fireEvent.click(assignments); expect(assignments).toBeChecked();
+    fireEvent.click(availability); expect(availability).toBeChecked();
+    fireEvent.click(terms); expect(terms).toBeChecked();
+    const heroDevice = container.querySelector<HTMLAnchorElement>('.stage a.k3')!;
+    expect(heroDevice).toHaveAttribute('href', '#showcase');
+    fireEvent.click(heroDevice);
+    expect(device).toBeChecked();
   });
 });
