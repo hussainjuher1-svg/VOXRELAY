@@ -233,6 +233,8 @@ npm run dev
 
 Configure `.env` for the mode being tested. Local SQLite development does not require a hosted database account; testing hosted authentication and provider integrations does. The local API plugin serves `/api/*` alongside the app. `npx vercel dev` is an optional hosted-topology development tool, not a production deployment command.
 
+Local SQLite accounts are separate from hosted Supabase accounts. To sign in locally with an existing hosted account, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env`; keep service-role and other privileged keys server-side only. Without those browser settings, create a local account from the sign-in page.
+
 ### Configuration
 
 Treat every `VITE_` variable as public browser configuration—not as a secret-protection mechanism. Production needs reviewed server credentials and origin settings.

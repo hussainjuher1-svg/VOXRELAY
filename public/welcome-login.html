@@ -83,7 +83,7 @@ var busy=false;
 function showMsg(kind,text){
   var m=document.getElementById('msg'); if(!m) return;
   m.className='msg show '+(kind==='error'?'err':'info');
-  m.innerHTML=text;
+  m.textContent=text;
 }
 function clearMsg(){var m=document.getElementById('msg'); if(m){m.className='msg';m.textContent='';}}
 function setBusy(v){
@@ -93,6 +93,41 @@ function setBusy(v){
 function currentLabel(){ return body().b; }
 function val(id){var el=document.getElementById(id); return el?el.value.trim():'';}
 function checked(id){var el=document.getElementById(id); return !!(el&&el.checked);}
+function requestHostedSignIn(email,password,remember){
+  if(!window.parent||window.parent===window) return Promise.resolve(null);
+  return new Promise(function(resolve){
+    var requestId=String(Date.now())+'-'+Math.random().toString(36).slice(2);
+    var settled=false;
+    var timer=window.setTimeout(function(){
+      finish({handled:true,error:'Sign-in is taking too long. Please try again.'});
+    },30000);
+    function finish(result){
+      if(settled) return;
+      settled=true;
+      window.clearTimeout(timer);
+      window.removeEventListener('message',onMessage);
+      resolve(result);
+    }
+    function onMessage(ev){
+      if(ev.origin!==window.location.origin||ev.source!==window.parent) return;
+      var d=ev.data;
+      if(!d||d.type!=='voxrelay-auth-signin-result'||d.requestId!==requestId) return;
+      finish({handled:d.handled===true,error:typeof d.error==='string'?d.error:''});
+    }
+    window.addEventListener('message',onMessage);
+    try{
+      window.parent.postMessage({
+        type:'voxrelay-auth-signin-request',
+        requestId:requestId,
+        email:email,
+        password:password,
+        rememberMe:remember
+      },window.location.origin);
+    }catch(e){
+      finish({handled:true,error:'Sign-in service is unavailable. Please try again.'});
+    }
+  });
+}
 
 function body(){
  var em=fld('em','Work email','you@domain.com','email',' autocomplete="email" required');
@@ -124,6 +159,11 @@ async function onSubmit(){
     if(tab==='in'){
       if(!email||!password){showMsg('error','Enter your email and password.'); return;}
       setBusy(true);
+      var hosted=await requestHostedSignIn(email,password,remember);
+      if(hosted&&hosted.handled){
+        if(hosted.error) showMsg('error',hosted.error);
+        return;
+      }
       var r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify({action:'signin',email:email,password:password,rememberMe:remember})});
       var d=await r.json().catch(function(){return{};});
       if(r.ok && d.requiresConfirmation){
@@ -196,6 +236,7 @@ function fromHash(){
 document.getElementById('r1').onclick=function(){location.hash='interpreter'};document.getElementById('r2').onclick=function(){location.hash='organization'};
 window.addEventListener('hashchange',fromHash);
 window.addEventListener('message',function(ev){
+  if(ev.origin!==window.location.origin||ev.source!==window.parent) return;
   var d=ev&&ev.data; if(!d||typeof d!=='object') return;
   if(d.type==='voxrelay-auth-error'){ showMsg('error', d.message||'Sign-in failed.'); setBusy(false); }
   if(d.type==='voxrelay-auth-info'){ showMsg('info', d.message||''); setBusy(false); }
