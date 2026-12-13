@@ -40,52 +40,61 @@ function LandingRedesign() {
     const root = document.querySelector('.vox-landing-redesign');
     if (!root) return;
 
-    // Multilingual rotating word in hero headline.
+    // Multilingual rotating word in hero headline (demo behavior, preserved).
     const rotateWord = root.querySelector<HTMLElement>('[data-vx-rotate-word]');
-    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     let rotateTimer: number | undefined;
-    if (rotateWord && !reduceMotion) {
+    let rotateTransitionTimer: number | undefined;
+    if (rotateWord) {
       const words = [
         { text: 'languages', lang: 'en', dir: 'ltr' },
+        { text: 'زبانوں', lang: 'ur', dir: 'rtl' },
         { text: 'idiomas', lang: 'es', dir: 'ltr' },
-        { text: 'langues', lang: 'fr', dir: 'ltr' },
         { text: 'اللغات', lang: 'ar', dir: 'rtl' },
-        { text: 'زبانیں', lang: 'ur', dir: 'rtl' },
-        { text: 'भाषाएँ', lang: 'hi', dir: 'ltr' },
-        { text: 'línguas', lang: 'pt', dir: 'ltr' },
-        { text: '语言', lang: 'zh-Hans', dir: 'ltr' },
+        { text: 'भाषाओं', lang: 'hi', dir: 'ltr' },
       ];
       let idx = 0;
-      const holdMs = 2400;
-      const fadeMs = 700;
-      const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
-      const swap = () => {
-        // blur/fade out
-        rotateWord.style.transition = `opacity ${fadeMs}ms ${ease}, filter ${fadeMs}ms ${ease}, transform ${fadeMs}ms ${ease}`;
-        rotateWord.style.opacity = '0';
-        rotateWord.style.filter = 'blur(14px)';
-        rotateWord.style.transform = 'translateY(0.06em)';
-        window.setTimeout(() => {
-          idx = (idx + 1) % words.length;
-          const w = words[idx];
-          rotateWord.textContent = w.text;
-          rotateWord.setAttribute('lang', w.lang);
-          rotateWord.setAttribute('dir', w.dir);
-          // place incoming slightly above, blurred
-          rotateWord.style.transition = 'none';
-          rotateWord.style.opacity = '0';
-          rotateWord.style.filter = 'blur(14px)';
-          rotateWord.style.transform = 'translateY(-0.05em)';
-          // force reflow
-          void rotateWord.offsetHeight;
-          // fade/blur in to sharp
-          rotateWord.style.transition = `opacity ${fadeMs}ms ${ease}, filter ${fadeMs}ms ${ease}, transform ${fadeMs}ms ${ease}`;
-          rotateWord.style.opacity = '1';
-          rotateWord.style.filter = 'blur(0px)';
-          rotateWord.style.transform = 'translateY(0)';
-        }, fadeMs);
+      const setWord = (item: { text: string; lang: string; dir: string }) => {
+        rotateWord.textContent = item.text;
+        rotateWord.setAttribute('lang', item.lang);
+        rotateWord.setAttribute('dir', item.dir);
       };
-      rotateTimer = window.setInterval(swap, holdMs + fadeMs + fadeMs);
+      const stopRotate = () => {
+        if (rotateTimer) window.clearTimeout(rotateTimer);
+        if (rotateTransitionTimer) window.clearTimeout(rotateTransitionTimer);
+        rotateWord.classList.remove('is-changing');
+      };
+      const scheduleRotate = () => {
+        if ((reduceMotion && reduceMotion.matches) || document.hidden) return;
+        rotateTimer = window.setTimeout(() => {
+          rotateWord.classList.add('is-changing');
+          rotateTransitionTimer = window.setTimeout(() => {
+            idx = (idx + 1) % words.length;
+            setWord(words[idx]);
+            rotateWord.classList.remove('is-changing');
+            scheduleRotate();
+          }, 320);
+        }, 2700);
+      };
+      const restartRotate = () => {
+        stopRotate();
+        if (reduceMotion && reduceMotion.matches) {
+          idx = 0;
+          setWord(words[0]);
+        }
+        scheduleRotate();
+      };
+      const onMotionChange = () => restartRotate();
+      const onVisibility = () => restartRotate();
+      reduceMotion?.addEventListener('change', onMotionChange);
+      document.addEventListener('visibilitychange', onVisibility);
+      restartRotate();
+      // store cleanup refs on element dataset isn't needed; we'll clean up below
+      (rotateWord as any).__cleanupRotate = () => {
+        stopRotate();
+        reduceMotion?.removeEventListener('change', onMotionChange);
+        document.removeEventListener('visibilitychange', onVisibility);
+      };
     }
 
     // Context tabs (Medical / Legal / Executive) - matches reference markup
@@ -257,7 +266,8 @@ function LandingRedesign() {
     });
 
     return () => {
-      if (rotateTimer) window.clearInterval(rotateTimer);
+      const rw = root.querySelector<HTMLElement>('[data-vx-rotate-word]') as any;
+      if (rw && rw.__cleanupRotate) rw.__cleanupRotate();
       pillCleanups.forEach((fn) => fn());
       cleanups.forEach((fn) => fn());
     };
