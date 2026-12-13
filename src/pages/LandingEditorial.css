@@ -580,6 +580,11 @@
   padding: clamp(88px, 11vw, 144px) 24px 48px !important;
   color: var(--archive-paper-light) !important;
   background-color: #253a31 !important;
+  background-image: none !important;
+}
+
+.vox-landing-redesign #faq + section > p:last-child {
+  display: none !important;
 }
 
 .vox-landing-redesign #faq + section h2,
