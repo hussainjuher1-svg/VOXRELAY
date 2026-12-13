@@ -36,6 +36,99 @@ function LandingRedesign() {
     }
   }, []);
 
+  useEffect(() => {
+    const root = document.querySelector('.vox-landing-redesign');
+    if (!root) return;
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-nav-item]'));
+
+    const closeAll = (except?: HTMLElement) => {
+      items.forEach((item) => {
+        if (except && item === except) return;
+        const trigger = item.querySelector<HTMLElement>('[data-nav-trigger]');
+        const panel = item.querySelector<HTMLElement>('[data-nav-panel]');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+        if (panel) panel.style.display = 'none';
+      });
+    };
+
+    const openItem = (item: HTMLElement) => {
+      closeAll(item);
+      const trigger = item.querySelector<HTMLElement>('[data-nav-trigger]');
+      const panel = item.querySelector<HTMLElement>('[data-nav-panel]');
+      if (trigger) trigger.setAttribute('aria-expanded', 'true');
+      if (panel) panel.style.display = 'block';
+    };
+
+    const toggleItem = (item: HTMLElement) => {
+      const trigger = item.querySelector<HTMLElement>('[data-nav-trigger]');
+      const isOpen = trigger?.getAttribute('aria-expanded') === 'true';
+      if (isOpen) closeAll();
+      else openItem(item);
+    };
+
+    const cleanups: Array<() => void> = [];
+
+    items.forEach((item) => {
+      const trigger = item.querySelector<HTMLElement>('[data-nav-trigger]');
+      const panel = item.querySelector<HTMLElement>('[data-nav-panel]');
+      if (!trigger || !panel) return;
+
+      const onTriggerClick = (e: Event) => {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleItem(item);
+      };
+      const onEnter = (e: Event) => {
+        const pe = e as PointerEvent;
+        if (pe.pointerType === 'touch') return;
+        openItem(item);
+      };
+      const onLeave = (e: Event) => {
+        const pe = e as PointerEvent;
+        if (pe.pointerType === 'touch') return;
+        const next = (e as MouseEvent).relatedTarget as Node | null;
+        if (next && item.contains(next)) return;
+        closeAll();
+      };
+      const onFocusIn = () => openItem(item);
+      const onFocusOut = (e: Event) => {
+        const next = (e as FocusEvent).relatedTarget as Node | null;
+        if (next && item.contains(next)) return;
+        closeAll();
+      };
+
+      trigger.addEventListener('click', onTriggerClick);
+      item.addEventListener('pointerenter', onEnter);
+      item.addEventListener('pointerleave', onLeave);
+      item.addEventListener('focusin', onFocusIn);
+      item.addEventListener('focusout', onFocusOut);
+      cleanups.push(() => {
+        trigger.removeEventListener('click', onTriggerClick);
+        item.removeEventListener('pointerenter', onEnter);
+        item.removeEventListener('pointerleave', onLeave);
+        item.removeEventListener('focusin', onFocusIn);
+        item.removeEventListener('focusout', onFocusOut);
+      });
+    });
+
+    const onDocClick = (e: Event) => {
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (!items.some((item) => item.contains(target))) closeAll();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeAll();
+    };
+    document.addEventListener('click', onDocClick);
+    document.addEventListener('keydown', onKey);
+    cleanups.push(() => {
+      document.removeEventListener('click', onDocClick);
+      document.removeEventListener('keydown', onKey);
+    });
+
+    return () => cleanups.forEach((fn) => fn());
+  }, []);
+
   return (
     <div
       className="vox-landing-redesign"
