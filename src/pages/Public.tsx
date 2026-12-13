@@ -24,284 +24,206 @@ export function HomePage() {
   return <LandingRedesign />;
 }
 
+
 function LandingRedesign() {
   useEffect(() => {
-    const id = 'voxrelay-landing-fonts';
+    const id = 'voxrelay-landing-fonts-v2';
     if (!document.getElementById(id)) {
       const link = document.createElement('link');
       link.id = id;
       link.rel = 'stylesheet';
-      link.href = 'https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap';
+      link.href = 'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap';
       document.head.appendChild(link);
     }
   }, []);
 
   useEffect(() => {
-    const root = document.querySelector('.vox-landing-redesign');
+    const root = document.querySelector<HTMLElement>('.vox-landing-redesign');
     if (!root) return;
-
-    // Multilingual rotating word in hero headline (demo behavior, preserved).
-    const rotateWord = root.querySelector<HTMLElement>('[data-vx-rotate-word]');
-    const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-    let rotateTimer: number | undefined;
-    let rotateTransitionTimer: number | undefined;
-    if (rotateWord) {
-      const words = [
-        { text: 'languages', lang: 'en', dir: 'ltr' },
-        { text: 'زبانوں', lang: 'ur', dir: 'rtl' },
-        { text: 'idiomas', lang: 'es', dir: 'ltr' },
-        { text: 'اللغات', lang: 'ar', dir: 'rtl' },
-        { text: 'भाषाओं', lang: 'hi', dir: 'ltr' },
-      ];
-      let idx = 0;
-      const setWord = (item: { text: string; lang: string; dir: string }) => {
-        rotateWord.textContent = item.text;
-        rotateWord.setAttribute('lang', item.lang);
-        rotateWord.setAttribute('dir', item.dir);
-      };
-      const stopRotate = () => {
-        if (rotateTimer) window.clearTimeout(rotateTimer);
-        if (rotateTransitionTimer) window.clearTimeout(rotateTransitionTimer);
-        rotateWord.classList.remove('is-changing');
-      };
-      const scheduleRotate = () => {
-        if ((reduceMotion && reduceMotion.matches) || document.hidden) return;
-        rotateTimer = window.setTimeout(() => {
-          rotateWord.classList.add('is-changing');
-          rotateTransitionTimer = window.setTimeout(() => {
-            idx = (idx + 1) % words.length;
-            setWord(words[idx]);
-            rotateWord.classList.remove('is-changing');
-            scheduleRotate();
-          }, 320);
-        }, 2700);
-      };
-      const restartRotate = () => {
-        stopRotate();
-        if (reduceMotion && reduceMotion.matches) {
-          idx = 0;
-          setWord(words[0]);
-        }
-        scheduleRotate();
-      };
-      const onMotionChange = () => restartRotate();
-      const onVisibility = () => restartRotate();
-      reduceMotion?.addEventListener('change', onMotionChange);
-      document.addEventListener('visibilitychange', onVisibility);
-      restartRotate();
-      // store cleanup refs on element dataset isn't needed; we'll clean up below
-      (rotateWord as any).__cleanupRotate = () => {
-        stopRotate();
-        reduceMotion?.removeEventListener('change', onMotionChange);
-        document.removeEventListener('visibilitychange', onVisibility);
-      };
-    }
-
-    // Mobile nav menu toggle
-    const menuBtn = root.querySelector<HTMLElement>('[data-vx-menu-toggle]');
-    const navLinks = root.querySelector<HTMLElement>('[data-vx-nav-links]');
-    const menuCleanups: Array<() => void> = [];
-    if (menuBtn && navLinks) {
-      const setOpen = (open: boolean) => {
-        menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        navLinks.setAttribute('data-open', open ? 'true' : 'false');
-        menuBtn.textContent = open ? 'Close' : 'Menu';
-      };
-      setOpen(false);
-      const onToggle = () => {
-        const open = menuBtn.getAttribute('aria-expanded') === 'true';
-        setOpen(!open);
-      };
-      menuBtn.addEventListener('click', onToggle);
-      menuCleanups.push(() => menuBtn.removeEventListener('click', onToggle));
-
-      // Close menu when a nav link is clicked (for in-page anchors / navigation)
-      navLinks.querySelectorAll('a').forEach((a) => {
-        const onClick = () => { if (window.matchMedia('(max-width: 980px)').matches) setOpen(false); };
-        a.addEventListener('click', onClick);
-        menuCleanups.push(() => a.removeEventListener('click', onClick));
-      });
-    }
-
-    // Context tabs (Medical / Legal / Executive) - matches reference markup
-    const pillCleanups: Array<() => void> = [];
-    const sections = Array.from(root.querySelectorAll<HTMLElement>('.interpreter-section'));
-    sections.forEach((section) => {
-      const tabs = Array.from(section.querySelectorAll<HTMLElement>('[role="tab"]'));
-      const activate = (nextTab: HTMLElement, moveFocus = false) => {
-        tabs.forEach((tab) => {
-          const selected = tab === nextTab;
-          tab.setAttribute('aria-selected', String(selected));
-          tab.tabIndex = selected ? 0 : -1;
-          const panelId = tab.getAttribute('aria-controls');
-          if (panelId) {
-            const panel = section.querySelector<HTMLElement>('#' + panelId);
-            if (panel) panel.hidden = !selected;
-          }
-        });
-        if (moveFocus) nextTab.focus();
-      };
-      tabs.forEach((tab, index) => {
-        const onClick = () => activate(tab);
-        const onKeyDown = (event: KeyboardEvent) => {
-          let nextIndex: number | undefined;
-          if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
-          else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
-          else if (event.key === 'Home') nextIndex = 0;
-          else if (event.key === 'End') nextIndex = tabs.length - 1;
-          else return;
-          event.preventDefault();
-          const nextTab = tabs[nextIndex];
-          if (nextTab) activate(nextTab, true);
-        };
-        tab.addEventListener('click', onClick);
-        tab.addEventListener('keydown', onKeyDown);
-        pillCleanups.push(() => {
-          tab.removeEventListener('click', onClick);
-          tab.removeEventListener('keydown', onKeyDown);
-        });
-      });
-    });
-
-    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-nav-item]'));
-
-    const panelTransforms = () => {
-      const mobile = window.matchMedia('(max-width: 980px)').matches;
-      return {
-        mobile,
-        hidden: mobile ? 'translateY(-6px)' : 'translateX(-50%) translateY(-8px)',
-        visible: mobile ? 'translateY(0)' : 'translateX(-50%) translateY(0)',
-      };
-    };
-
-    const closeAll = (except?: HTMLElement) => {
-      const t = panelTransforms();
-      items.forEach((item) => {
-        if (except && item === except) return;
-        const trigger = item.querySelector<HTMLElement>('[data-nav-trigger]');
-        const panel = item.querySelector<HTMLElement>('[data-nav-panel]');
-        if (trigger) trigger.setAttribute('aria-expanded', 'false');
-        if (panel) {
-          panel.style.opacity = '0';
-          panel.style.transform = t.hidden;
-          panel.style.pointerEvents = 'none';
-          window.setTimeout(() => {
-            if (trigger?.getAttribute('aria-expanded') !== 'true') {
-              panel.style.display = 'none';
-            }
-          }, 220);
-        }
-      });
-    };
-
-    const openItem = (item: HTMLElement) => {
-      const t = panelTransforms();
-      closeAll(item);
-      const trigger = item.querySelector<HTMLElement>('[data-nav-trigger]');
-      const panel = item.querySelector<HTMLElement>('[data-nav-panel]');
-      if (trigger) trigger.setAttribute('aria-expanded', 'true');
-      if (panel) {
-        panel.style.display = 'block';
-        panel.style.opacity = '0';
-        panel.style.pointerEvents = 'none';
-        panel.style.transform = t.hidden;
-        requestAnimationFrame(() => {
-          panel.style.opacity = '1';
-          panel.style.pointerEvents = 'auto';
-          panel.style.transform = t.visible;
-        });
-      }
-    };
-
-    const toggleItem = (item: HTMLElement) => {
-      const trigger = item.querySelector<HTMLElement>('[data-nav-trigger]');
-      const isOpen = trigger?.getAttribute('aria-expanded') === 'true';
-      if (isOpen) closeAll();
-      else openItem(item);
-    };
-
     const cleanups: Array<() => void> = [];
 
-    items.forEach((item) => {
-      const trigger = item.querySelector<HTMLElement>('[data-nav-trigger]');
-      const panel = item.querySelector<HTMLElement>('[data-nav-panel]');
-      if (!trigger || !panel) return;
-      let closeTimer: number | undefined;
+    // Marquee languages
+    const tr = root.querySelector<HTMLElement>('#tr');
+    if (tr && !tr.dataset.ready) {
+      const L = ['বাংলা','Español','Français','العربية','Português','हिन्दी','中文','Kiswahili','Русский','Tagalog'];
+      const h = L.map((x) => `<span>${x}</span>`).join('');
+      tr.innerHTML = h + h;
+      tr.dataset.ready = 'true';
+    }
 
-      const cancelClose = () => {
-        if (closeTimer) { window.clearTimeout(closeTimer); closeTimer = undefined; }
+    // Rotating word in hero headline (spec: #w, .o class)
+    const w = root.querySelector<HTMLElement>('#w');
+    const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    if (w) {
+      const W = ['زبانوں','langues','idiomas','ভাষার','भाषाओं','lenguas'];
+      let wi = 0;
+      let timer: number | undefined;
+      let fade: number | undefined;
+      const stop = () => { if (timer) window.clearTimeout(timer); if (fade) window.clearTimeout(fade); w.classList.remove('o'); };
+      const run = () => {
+        stop();
+        if (reduceMotion && reduceMotion.matches) { w.textContent = 'languages'; return; }
+        timer = window.setTimeout(function tick() {
+          if (document.hidden) { timer = window.setTimeout(tick, 2600); return; }
+          w.classList.add('o');
+          fade = window.setTimeout(() => {
+            wi = (wi + 1) % W.length;
+            w.textContent = W[wi];
+            w.classList.remove('o');
+            timer = window.setTimeout(tick, 2600);
+          }, 350);
+        }, 2600);
       };
-      const scheduleClose = () => {
-        cancelClose();
-        closeTimer = window.setTimeout(() => closeAll(), 180);
-      };
+      const onVis = () => { if (!document.hidden) { /* keep running */ } };
+      const onMotion = () => run();
+      reduceMotion?.addEventListener('change', onMotion);
+      document.addEventListener('visibilitychange', onVis);
+      run();
+      cleanups.push(() => { stop(); reduceMotion?.removeEventListener('change', onMotion); document.removeEventListener('visibilitychange', onVis); });
+    }
 
-      const onTriggerClick = (e: Event) => {
-        e.preventDefault();
-        e.stopPropagation();
-        cancelClose();
-        toggleItem(item);
+    // FAQ accordion
+    root.querySelectorAll<HTMLButtonElement>('.q button').forEach((b) => {
+      const onClick = () => {
+        const parent = b.parentElement;
+        if (!parent) return;
+        const o = parent.classList.toggle('open');
+        b.setAttribute('aria-expanded', o ? 'true' : 'false');
       };
-      const onEnter = (e: Event) => {
-        const pe = e as PointerEvent;
-        if (pe.pointerType === 'touch') return;
-        cancelClose();
-        openItem(item);
-      };
-      const onLeave = (e: Event) => {
-        const pe = e as PointerEvent;
-        if (pe.pointerType === 'touch') return;
-        const next = (e as MouseEvent).relatedTarget as Node | null;
-        if (next && item.contains(next)) return;
-        scheduleClose();
-      };
-      const onFocusIn = () => { cancelClose(); openItem(item); };
-      const onFocusOut = (e: Event) => {
-        const next = (e as FocusEvent).relatedTarget as Node | null;
-        if (next && item.contains(next)) return;
-        scheduleClose();
-      };
+      b.addEventListener('click', onClick);
+      cleanups.push(() => b.removeEventListener('click', onClick));
+    });
 
-      trigger.addEventListener('click', onTriggerClick);
-      item.addEventListener('pointerenter', onEnter);
-      item.addEventListener('pointerleave', onLeave);
-      item.addEventListener('focusin', onFocusIn);
-      item.addEventListener('focusout', onFocusOut);
-      cleanups.push(() => {
-        trigger.removeEventListener('click', onTriggerClick);
-        item.removeEventListener('pointerenter', onEnter);
-        item.removeEventListener('pointerleave', onLeave);
-        item.removeEventListener('focusin', onFocusIn);
-        item.removeEventListener('focusout', onFocusOut);
+    // Mega menu
+    const bar = root.querySelector<HTMLElement>('.pill');
+    const mega = root.querySelector<HTMLElement>('#mega');
+    const nw = root.querySelector<HTMLElement>('.navw');
+    if (bar && mega && nw) {
+      const bs = Array.from(bar.querySelectorAll<HTMLButtonElement>('.l[data-p]'));
+      const close = () => {
+        mega.hidden = true;
+        bs.forEach((b) => b.setAttribute('aria-expanded', 'false'));
+      };
+      const open = (k: string) => {
+        mega.hidden = false;
+        mega.querySelectorAll<HTMLElement>('.mp').forEach((p) => { p.hidden = p.dataset.p !== k; });
+        bs.forEach((b) => b.setAttribute('aria-expanded', b.dataset.p === k ? 'true' : 'false'));
+        mega.classList.remove('fadeo');
+        // restart animation
+        void mega.offsetWidth;
+        mega.classList.add('fadeo');
+      };
+      let ht: number | undefined;
+      bs.forEach((b) => {
+        const onClick = (e: Event) => { e.stopPropagation(); const k = b.dataset.p || ''; if (b.getAttribute('aria-expanded') === 'true' && !mega.hidden) close(); else open(k); };
+        const onEnter = () => { if (ht) window.clearTimeout(ht); open(b.dataset.p || ''); };
+        b.addEventListener('click', onClick);
+        b.addEventListener('mouseenter', onEnter);
+        cleanups.push(() => { b.removeEventListener('click', onClick); b.removeEventListener('mouseenter', onEnter); });
       });
-    });
+      const onLeave = () => { ht = window.setTimeout(close, 200); };
+      const onEnterNav = () => { if (ht) window.clearTimeout(ht); };
+      const onMegaClick = (e: Event) => { if ((e.target as HTMLElement).closest('a')) close(); };
+      const onDocClick = (e: Event) => { if (!(e.target as HTMLElement).closest('.navw')) close(); };
+      const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+      nw.addEventListener('mouseleave', onLeave);
+      nw.addEventListener('mouseenter', onEnterNav);
+      mega.addEventListener('click', onMegaClick);
+      document.addEventListener('click', onDocClick);
+      document.addEventListener('keydown', onKey);
+      cleanups.push(() => {
+        nw.removeEventListener('mouseleave', onLeave);
+        nw.removeEventListener('mouseenter', onEnterNav);
+        mega.removeEventListener('click', onMegaClick);
+        document.removeEventListener('click', onDocClick);
+        document.removeEventListener('keydown', onKey);
+        if (ht) window.clearTimeout(ht);
+      });
+    }
 
-    const onDocClick = (e: Event) => {
-      const target = e.target as Node | null;
-      if (!target) return;
-      if (!items.some((item) => item.contains(target))) closeAll();
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeAll();
-    };
-    document.addEventListener('click', onDocClick);
-    document.addEventListener('keydown', onKey);
-    cleanups.push(() => {
-      document.removeEventListener('click', onDocClick);
-      document.removeEventListener('keydown', onKey);
-    });
+    // Scroll reveal
+    const reduce = reduceMotion && reduceMotion.matches;
+    if (!reduce && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { (e.target as HTMLElement).classList.add('on'); io.unobserve(e.target); } });
+      }, { threshold: 0.12 });
+      root.querySelectorAll('section h2,section .mono,.three>div,.fc,.pane,.q,.fg>div,.two>div').forEach((el) => {
+        el.classList.add('rv');
+        io.observe(el);
+      });
+      cleanups.push(() => io.disconnect());
+    }
 
-    return () => {
-      const rw = root.querySelector<HTMLElement>('[data-vx-rotate-word]') as any;
-      if (rw && rw.__cleanupRotate) rw.__cleanupRotate();
-      menuCleanups.forEach((fn) => fn());
-      pillCleanups.forEach((fn) => fn());
-      cleanups.forEach((fn) => fn());
+    // Showcase (workspace tabs)
+    const IC: Record<string, string> = {
+      t: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z"/><path d="M8 17h11"/>',
+      d: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+      a: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+      v: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
     };
+    const SH = [
+      { k:'t', n:'Terminology', h:'Terms that stay yours.', p:'Build private glossaries by language pair, in your own words. Nothing is shared unless you choose.', c:'#e3d7f3', m:`<div class="mh"><b>English ↔ Spanish</b><span class="mono">4 terms</span></div><div class="mr"><span>informed consent</span><span>consentimiento informado</span></div><div class="mr"><span>blood pressure</span><span>presión arterial</span></div><div class="mr"><span>outpatient</span><span>paciente ambulatorio</span></div><div class="mr"><span>referral</span><span>remisión</span></div><div class="mf"><span>Add a term…</span><i>Add</i></div>` },
+      { k:'d', n:'Device check', h:'Know it works before you join.', p:'Test your microphone, speakers and connection in your browser. Nothing is recorded or uploaded.', c:'#f6dccb', m:`<div class="mh"><b>Device check</b><span class="chip2">Checked locally</span></div><div class="mm"><span>Microphone</span><em><u style="width:82%"></u></em></div><div class="mm"><span>Speakers</span><em><u style="width:68%"></u></em></div><div class="mm"><span>Connection</span><em><u style="width:90%"></u></em></div><p class="mn">Nothing is recorded or uploaded.</p>` },
+      { k:'a', n:'Assignments', h:'Walk in prepared.', p:'See your assignments, the briefing and the terms to review, all before the session starts.', c:'#d3e3f0', m:`<div class="mh"><b>This week</b><span class="mono">3 assignments</span></div><div class="mr"><span><b>Cardiology follow-up</b><br>Tue 09:30 · Video</span><span class="chip2">Arabic ↔ English</span></div><div class="mr"><span><b>Intake interview</b><br>Wed 14:00 · Phone</span><span class="chip2">Bengali ↔ English</span></div><div class="mr"><span><b>Contract review</b><br>Fri 11:15 · Video</span><span class="chip2">French ↔ English</span></div>` },
+      { k:'v', n:'Availability', h:'Your time, clearly shared.', p:'Show when you are free. Teams see it at a glance, without chasing messages.', c:'#f4e6bd', m:`<div class="mh"><b>Availability</b><span class="mono">Next week</span></div><div class="wk"><div><span>Mon</span><i>09–13</i></div><div><span>Tue</span><i>14–18</i></div><div><span>Wed</span><i>09–13</i><i>14–17</i></div><div><span>Thu</span><i class="x">Off</i></div><div><span>Fri</span><i>10–15</i></div></div>` },
+    ];
+    const tb = root.querySelector<HTMLElement>('#tabs2');
+    const tl = root.querySelector<HTMLElement>('#tile');
+    const tt = root.querySelector<HTMLElement>('#tt');
+    const mock = root.querySelector<HTMLElement>('#mock');
+    if (tb && tl && tt && mock) {
+      tb.innerHTML = SH.map((x, i) => `<button role="tab" aria-selected="${i===0}" data-i="${i}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${IC[x.k]}</svg>${x.n}</button>`).join('');
+      const sh = (i: number) => {
+        const x = SH[i];
+        tl.style.setProperty('--tc', x.c);
+        tt.innerHTML = `<h3>${x.h}</h3><p>${x.p}</p>`;
+        mock.innerHTML = `<div class="mc">${x.m}</div>`;
+        mock.classList.remove('sw');
+        void mock.offsetWidth;
+        mock.classList.add('sw');
+        tb.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-selected', j === i ? 'true' : 'false'));
+      };
+      const onClick = (e: Event) => {
+        const b = (e.target as HTMLElement).closest('button');
+        if (!b) return;
+        const i = Number((b as HTMLButtonElement).dataset.i || '0');
+        sh(i);
+      };
+      tb.addEventListener('click', onClick);
+      sh(0);
+      cleanups.push(() => tb.removeEventListener('click', onClick));
+    }
+
+    // Context chips (Medical / Legal / Executive)
+    const CX = [
+      'Review case terminology, confirm assignment details and check your device before a clinical session. Accuracy and professional judgment remain yours.',
+      'Review case terminology, confirm assignment details and check your device before a legal interpreting session. Accuracy and professional judgment remain yours.',
+      'Prepare meeting terminology, review assignment details and check your device before an executive interpreting session. Nuance and professional judgment remain yours.',
+    ];
+    const cr = Array.from(root.querySelectorAll<HTMLButtonElement>('#cr button'));
+    const cxEl = root.querySelector<HTMLElement>('#cx');
+    if (cr.length && cxEl) {
+      const cx = (i: number) => {
+        cxEl.textContent = CX[i];
+        cxEl.classList.remove('sw');
+        void cxEl.offsetWidth;
+        cxEl.classList.add('sw');
+        cr.forEach((b, j) => b.setAttribute('aria-pressed', i === j ? 'true' : 'false'));
+      };
+      cr.forEach((b, i) => {
+        const on = () => cx(i);
+        b.addEventListener('click', on);
+        cleanups.push(() => b.removeEventListener('click', on));
+      });
+      cx(0);
+    }
+
+    return () => { cleanups.forEach((fn) => fn()); };
   }, []);
 
   return (
     <div
+      id="landing-redesign-root"
       className="vox-landing-redesign"
       dangerouslySetInnerHTML={{ __html: landingRedesignHtml }}
     />
@@ -660,6 +582,7 @@ export function PrivacyPage() {
     </div>
   );
 }
+
 
 export function FaqPage({ onOpenAssistant }: { onOpenAssistant?: (q?: string) => void }) {
   const { locale } = useLocale();
