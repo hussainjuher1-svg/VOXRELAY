@@ -4,36 +4,71 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { JSDOM } from 'jsdom';
 
 const html = readFileSync('public/welcome-login.html', 'utf8');
-const inlineScript = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+const script = readFileSync('public/welcome-login.js', 'utf8');
 let dom: JSDOM;
 afterEach(() => dom?.window.close());
-
-function loginPage(status: number) {
-  dom = new JSDOM(html, { url: 'https://preview.example.test/welcome-login.html', runScripts: 'outside-only' });
-  const fetch = vi.fn(async () => ({ ok: false, status, json: async () => ({}) }));
+const settle = () => new Promise(resolve => setTimeout(resolve, 0));
+function loginPage(status: number, query = '') {
+  dom = new JSDOM(html, { url: `https://preview.example.test/welcome-login.html${query}`, runScripts: 'outside-only' });
+  const fetch = vi.fn(async () => ({ ok: status === 200, status, json: async () => ({}) }));
   dom.window.fetch = fetch as unknown as typeof dom.window.fetch;
-  dom.window.eval(inlineScript!);
-  const doc = dom.window.document;
-  (doc.querySelector('#em') as HTMLInputElement).value = 'test@example.test';
-  (doc.querySelector('#pw') as HTMLInputElement).value = '  password with spaces  ';
-  return { doc, fetch };
+  dom.window.eval(script);
+  return { doc: dom.window.document, fetch };
 }
+function submit(doc: Document) { doc.querySelector('form')!.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true })); }
+function fill(doc: Document, selector: string, value: string) { (doc.querySelector(selector) as HTMLInputElement).value = value; }
 
-describe('welcome sign-in error handling', () => {
+describe('welcome sign-in and supplied design', () => {
   it('sends the password exactly as entered', async () => {
-    const { fetch } = loginPage(401);
-    await (dom.window as unknown as { onSubmit: () => Promise<void> }).onSubmit();
-    const payload = JSON.parse(fetch.mock.calls[0][1].body);
-    expect(payload.password).toBe('  password with spaces  ');
+    const { doc, fetch } = loginPage(401);
+    fill(doc, '#emailInput', 'test@example.test'); fill(doc, '#passwordInput', '  password with spaces  ');
+    submit(doc); await settle();
+    expect(JSON.parse(fetch.mock.calls[0][1].body).password).toBe('  password with spaces  ');
+    expect(doc.querySelector('#formError')?.textContent).toBe('Invalid email or password.');
   });
   it('does not label a server error as invalid credentials', async () => {
     const { doc } = loginPage(503);
-    await (dom.window as unknown as { onSubmit: () => Promise<void> }).onSubmit();
-    expect(doc.querySelector('#msg')?.textContent).toMatch(/sign-in service unavailable/i);
+    fill(doc, '#emailInput', 'test@example.test'); fill(doc, '#passwordInput', 'pass'); submit(doc); await settle();
+    expect(doc.querySelector('#formError')?.textContent).toMatch(/sign-in service unavailable/i);
   });
-  it('keeps the generic invalid-credentials message for a 401', async () => {
-    const { doc } = loginPage(401);
-    await (dom.window as unknown as { onSubmit: () => Promise<void> }).onSubmit();
-    expect(doc.querySelector('#msg')?.textContent).toBe('Invalid email or password.');
+  it('switches role theme, illustrations, tabs and exposes honest SSO messaging', async () => {
+    const { doc, fetch } = loginPage(200);
+    (doc.querySelector('#roleOrgBtn') as HTMLElement).click();
+    expect(doc.body.classList.contains('org-mode')).toBe(true);
+    expect(doc.querySelector('#sceneOrgLeft')?.classList.contains('active')).toBe(true);
+    expect(doc.querySelector('#sceneOrgRight')?.parentElement?.id).toBe('rightStage');
+    expect(doc.querySelector('#modeTabs')?.textContent).toContain('Request access');
+    (doc.querySelector('#ssoBtn') as HTMLElement).click();
+    expect(doc.querySelector('#cardSub')?.textContent).toMatch(/not enabled/i);
+    submit(doc); await settle();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(doc.querySelector('#formError')?.textContent).toMatch(/not enabled/i);
+  });
+  it('preserves signup deep links and the organization request endpoint', async () => {
+    const { doc, fetch } = loginPage(200, '?mode=signup');
+    expect(doc.querySelector('#nameInput')).not.toBeNull();
+    (doc.querySelector('#roleOrgBtn') as HTMLElement).click();
+    [...doc.querySelectorAll<HTMLButtonElement>('.mode-tab')].find(x => x.textContent === 'Request access')!.click();
+    fill(doc, '#orgNameInput', 'Test clinic'); fill(doc, '#emailInput', 'coordinator@example.test');
+    submit(doc); await settle();
+    expect(fetch.mock.calls[0][0]).toBe('/api/contact');
+    expect(JSON.parse(fetch.mock.calls[0][1].body).organization).toBe('Test clinic');
+    expect(doc.querySelector('#formError')?.textContent).toMatch(/request received/i);
+  });
+  it('does not claim password reset or sample credentials are real', async () => {
+    const { doc, fetch } = loginPage(200);
+    (doc.querySelector('#demoFillBtn') as HTMLElement).click();
+    expect(doc.querySelector('#formError')?.textContent).toMatch(/fictional/i);
+    [...doc.querySelectorAll<HTMLButtonElement>('.mode-tab')].find(x => x.textContent === 'Forgot password')!.click();
+    fill(doc, '#emailInput', 'test@example.test'); submit(doc); await settle();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(doc.querySelector('#formError')?.textContent).toMatch(/not available/i);
+  });
+  it('uses local fonts and a CSP-compatible external script', () => {
+    expect(html).toContain('<script src="/welcome-login.js" defer></script>');
+    expect(html).not.toContain('fonts.googleapis.com');
+    expect(html).toContain('prefers-reduced-motion:reduce');
+    expect(html).toContain('id="sceneInterpreterLeft"');
+    expect(html).toContain('id="sceneOrgRight"');
   });
 });

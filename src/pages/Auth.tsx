@@ -23,6 +23,7 @@ export function LoginPage() {
 
   useEffect(() => {
     function onMessage(ev: MessageEvent) {
+      if (ev.origin !== window.location.origin || ev.source !== frameRef.current?.contentWindow) return;
       const data = ev.data as any;
       if (!data || typeof data !== 'object') return;
       if (data.type === 'voxrelay-auth-success') {
