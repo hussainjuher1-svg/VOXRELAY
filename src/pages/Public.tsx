@@ -1,3 +1,4 @@
+import '@fontsource/kalam/700.css';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import privacyTypography from './PrivacyTypography.module.css';
@@ -721,10 +722,14 @@ export function StatusPage() {
             <span>{isAr ? 'فحص الخدمة' : 'SERVICE CHECK'}</span>
             <span>{isAr ? 'حالة المنصة' : 'VOXRELAY / STATUS'}</span>
           </div>
+          <div className="status-cover">
+            <div className="status-cover__copy">
+              <p className="status-kicker">{isAr ? 'حالة النظام الحية' : 'Live diagnostics'}</p>
+              <h1>{isAr ? 'حالة المنصة والجاهزية' : <>System<br />status</>}</h1>
+            </div>
+          </div>
           <div className="status-masthead__grid">
             <div className="status-masthead__copy">
-              <p className="status-kicker">{isAr ? 'حالة النظام الحية' : 'Live diagnostics'}</p>
-              <h1>{isAr ? 'حالة المنصة والجاهزية' : 'System status'}</h1>
               <p>{isAr ? 'نظرة على نتائج فحص الخدمة الحالية.' : 'A current view of the service checks.'}</p>
             </div>
             <div className="status-snapshot" aria-live="polite" aria-atomic="true">
