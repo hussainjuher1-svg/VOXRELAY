@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/hooks';
+import { getWorkspaceRole } from '../lib/workspaceRole';
 
 function roleLabel(role?: string) {
   if (!role) return 'Signed in · organization';
@@ -33,11 +34,11 @@ export function OrgWorkspacePage() {
   const location = useLocation();
   const frameRef = useRef<HTMLIFrameElement | null>(null);
 
+  const userMetadata = user && 'user_metadata' in user ? user.user_metadata : undefined;
   const email =
-    (user as any)?.email ||
-    (user as any)?.user_metadata?.email ||
-    'admin@organization.com';
-  const role = (user as any)?.role || (user as any)?.app_metadata?.role || 'organization';
+    user?.email ||
+    (typeof userMetadata?.email === 'string' ? userMetadata.email : 'admin@organization.com');
+  const role = getWorkspaceRole(user) || 'organization';
 
   const desiredHash = PATH_TO_HASH[location.pathname] || null;
   const initialSrc = desiredHash
@@ -55,8 +56,8 @@ export function OrgWorkspacePage() {
     }
 
     function onMessage(ev: MessageEvent) {
-      const data = ev.data as any;
-      if (!data || typeof data !== 'object') return;
+      const data: unknown = ev.data;
+      if (!data || typeof data !== 'object' || !('type' in data)) return;
       if (data.type === 'voxrelay-ready') {
         sendUser();
         if (desiredHash) {

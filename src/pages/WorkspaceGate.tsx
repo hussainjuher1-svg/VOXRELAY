@@ -1,4 +1,5 @@
 import { useAuth } from '../context/hooks';
+import { getWorkspaceRole } from '../lib/workspaceRole';
 import { InterpreterWorkspacePage } from './InterpreterWorkspace';
 import { OrgWorkspacePage } from './OrgWorkspace';
 
@@ -10,7 +11,7 @@ function isInterpreterRole(role?: string) {
 
 export function WorkspaceGate() {
   const { user } = useAuth();
-  const role = (user as any)?.role || (user as any)?.app_metadata?.role || 'interpreter';
+  const role = getWorkspaceRole(user) || 'interpreter';
   if (isInterpreterRole(role)) return <InterpreterWorkspacePage />;
   return <OrgWorkspacePage />;
 }

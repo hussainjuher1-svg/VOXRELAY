@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth, useLocale, useTheme } from '../context/hooks';
+import { getWorkspaceRole } from '../lib/workspaceRole';
 import { AssistantDock, AssistantTrigger } from './AssistantSheet';
 import { BrandWordmark } from './BrandLogo';
 import { CommandPalette } from './ui/CommandPalette';
@@ -51,12 +52,7 @@ export function AppShell({
   const assistantOpen = controlledAssistantOpen ?? internalAssistantOpen;
   const setAssistantOpen = onAssistantOpenChange ?? setInternalAssistantOpen;
   const openPalette = onOpenCommandPalette ?? (() => setInternalPaletteOpen(true));
-  const userRole =
-    (user && 'role' in user && user.role) ||
-    (user && 'user_metadata' in user && typeof user.user_metadata?.role === 'string'
-      ? user.user_metadata.role
-      : '') ||
-    'interpreter';
+  const userRole = getWorkspaceRole(user) || 'interpreter';
 
   if (focusMode) {
     return (
