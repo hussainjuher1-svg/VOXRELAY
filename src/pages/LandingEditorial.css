@@ -13,9 +13,6 @@
   overflow: hidden;
   color: var(--archive-ink) !important;
   background-color: var(--archive-paper) !important;
-  background-image: url('/images/paper-texture.png') !important;
-  background-size: 694px 686px !important;
-  background-repeat: repeat !important;
   font-family: 'Instrument Sans', Arial, sans-serif !important;
   font-synthesis: none;
 }
@@ -36,13 +33,13 @@
 .vox-landing-redesign .vx-hero::before {
   background-color: var(--archive-paper);
   background-image:
-    linear-gradient(rgba(243, 237, 223, .76), rgba(243, 237, 223, .76)),
+    linear-gradient(rgba(243, 237, 223, .96), rgba(243, 237, 223, .96)),
     url('/images/paper-texture.png');
   background-size: auto, 694px 686px;
 }
 
 .vox-landing-redesign .vx-hero__fibers {
-  opacity: .07;
+  opacity: .035;
   mix-blend-mode: multiply;
 }
 
@@ -215,10 +212,7 @@
 
 .vox-landing-redesign .interpreter-section {
   color: var(--archive-ink);
-  background-color: var(--archive-paper);
-  background-image: url('/images/paper-texture.png');
-  background-size: 694px 686px;
-  background-blend-mode: multiply;
+  background-color: var(--archive-paper-light);
 }
 
 .vox-landing-redesign .interpreter-layout {
@@ -287,8 +281,6 @@
   border-top: 1px solid rgba(38, 68, 58, .22);
   border-bottom: 1px solid rgba(38, 68, 58, .22);
   background-color: #d7e7eb !important;
-  background-image: url('/images/paper-texture.png') !important;
-  background-blend-mode: multiply;
 }
 
 .vox-landing-redesign .vox-marquee-track {
@@ -310,8 +302,6 @@
   color: var(--archive-ink);
   border-radius: 0;
   background-color: var(--archive-paper);
-  background-image: url('/images/paper-texture.png');
-  background-size: 694px 686px;
 }
 
 .vox-landing-redesign .workspace-preview__kicker,
@@ -355,9 +345,7 @@
   min-height: 380px;
   border: 1px solid rgba(38, 68, 58, .24);
   border-radius: 6px;
-  background-image: url('/images/paper-texture.png');
-  background-size: 694px 686px;
-  background-blend-mode: multiply;
+  background-image: none;
 }
 
 .vox-landing-redesign .workspace-preview__panel--terminology {
@@ -392,8 +380,6 @@
   border: 1px solid rgba(32, 43, 37, .14);
   border-radius: 5px;
   background-color: var(--archive-paper-light);
-  background-image: url('/images/paper-texture.png');
-  background-size: 694px 686px;
   box-shadow: none;
 }
 
@@ -420,9 +406,6 @@
   border: 1px solid rgba(38, 68, 58, .24);
   border-radius: 2px;
   background-color: #e9e4d4;
-  background-image: url('/images/paper-texture.png');
-  background-size: 694px 686px;
-  background-blend-mode: multiply;
 }
 
 .vox-landing-redesign .workspace-boundaries__subtitle {
@@ -435,8 +418,6 @@
   border: 1px solid rgba(38, 68, 58, .2);
   border-radius: 4px;
   background-color: var(--archive-paper-light);
-  background-image: url('/images/paper-texture.png');
-  background-size: 694px 686px;
   box-shadow: none;
 }
 
@@ -485,8 +466,6 @@
   padding: 0 !important;
   color: var(--archive-ink) !important;
   background-color: var(--archive-paper) !important;
-  background-image: url('/images/paper-texture.png') !important;
-  background-size: 694px 686px !important;
   text-align: left !important;
 }
 
@@ -535,8 +514,6 @@
   padding: clamp(80px, 9vw, 120px) clamp(24px, 5vw, 72px) !important;
   color: var(--archive-ink) !important;
   background-color: #e8e1d2 !important;
-  background-image: url('/images/paper-texture.png') !important;
-  background-size: 694px 686px !important;
 }
 
 .vox-landing-redesign .workspace-boundaries + section + section > svg {
@@ -558,8 +535,6 @@
 .vox-landing-redesign #faq {
   padding: clamp(76px, 9vw, 116px) clamp(24px, 5vw, 72px) !important;
   background-color: var(--archive-paper-light) !important;
-  background-image: url('/images/paper-texture.png') !important;
-  background-size: 694px 686px !important;
 }
 
 .vox-landing-redesign #faq h2,
@@ -578,9 +553,6 @@
   padding: clamp(88px, 11vw, 144px) 24px 48px !important;
   color: var(--archive-paper-light) !important;
   background-color: #253a31 !important;
-  background-image: url('/images/paper-texture.png') !important;
-  background-size: 694px 686px !important;
-  background-blend-mode: soft-light;
 }
 
 .vox-landing-redesign #faq + section h2,
@@ -599,8 +571,6 @@
   padding: 72px 32px 32px !important;
   color: var(--archive-ink) !important;
   background-color: var(--archive-paper) !important;
-  background-image: url('/images/paper-texture.png') !important;
-  background-size: 694px 686px !important;
 }
 
 .vox-landing-redesign footer > svg {
