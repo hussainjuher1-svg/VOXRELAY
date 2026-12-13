@@ -231,11 +231,12 @@ function LandingRedesign() {
     // Context chips (Medical / Legal / Executive)
     const CX = [
       'Review case terminology, confirm assignment details and check your device before a clinical session. Accuracy and professional judgment remain yours.',
-      'Review case terminology, confirm assignment details and check your device before a legal interpreting session. Accuracy and professional judgment remain yours.',
-      'Prepare meeting terminology, review assignment details and check your device before an executive interpreting session. Nuance and professional judgment remain yours.',
+      'Confirm exhibit lists, review statutory citations, and verify your audio feed before a deposition or hearing. Precision and counsel remain yours.',
+      'Align briefing terms, verify stakeholder names, and test your room setup before a board session. Clarity and leadership remain yours.',
     ];
     const cr = Array.from(root.querySelectorAll<HTMLButtonElement>('#cr button'));
     const cxEl = root.querySelector<HTMLElement>('#cx');
+    const sessionArt = Array.from(root.querySelectorAll<HTMLImageElement>('[data-session-art]'));
     if (cr.length && cxEl) {
       const cx = (i: number) => {
         cxEl.textContent = CX[i];
@@ -243,8 +244,10 @@ function LandingRedesign() {
         void cxEl.offsetWidth;
         cxEl.classList.add('sw');
         cr.forEach((b, j) => b.setAttribute('aria-pressed', i === j ? 'true' : 'false'));
+        sessionArt.forEach((art, j) => { art.hidden = i !== j; });
       };
       cr.forEach((b, i) => {
+        b.disabled = false;
         const on = () => cx(i);
         b.addEventListener('click', on);
         cleanups.push(() => b.removeEventListener('click', on));
