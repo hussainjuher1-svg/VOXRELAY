@@ -88,6 +88,38 @@ function LandingRedesign() {
       rotateTimer = window.setInterval(swap, holdMs + fadeMs + fadeMs);
     }
 
+    // Context pills (Medical / Legal / Executive)
+    const pills = Array.from(root.querySelectorAll<HTMLElement>('[data-context-pill]'));
+    const contextCopy = root.querySelector<HTMLElement>('[data-context-copy]');
+    const copyMap: Record<string, string> = {
+      medical: 'Prepare terminology, review assignment details and check your device before a medical interpreting session. The conversation and professional judgment remain yours.',
+      legal: 'Review case terminology, confirm assignment details, and check your device before a legal interpreting session. Accuracy and professional judgment remain yours.',
+      executive: 'Prepare key terms, review meeting context, and check your device before an executive interpreting session. Clarity and professional judgment remain yours.',
+    };
+    const pillCleanups: Array<() => void> = [];
+    pills.forEach((pill) => {
+      const onClick = () => {
+        const key = pill.getAttribute('data-context-pill') || 'medical';
+        pills.forEach((p) => {
+          const active = p === pill;
+          p.classList.toggle('is-active', active);
+          p.setAttribute('aria-selected', active ? 'true' : 'false');
+          p.style.background = active ? '#F4F1EA' : 'transparent';
+          p.style.borderColor = active ? 'rgba(25,26,22,.2)' : 'rgba(25,26,22,.16)';
+          p.style.color = active ? '#191A16' : '#586052';
+        });
+        if (contextCopy && copyMap[key]) {
+          contextCopy.style.opacity = '0';
+          window.setTimeout(() => {
+            contextCopy.textContent = copyMap[key];
+            contextCopy.style.opacity = '1';
+          }, 120);
+        }
+      };
+      pill.addEventListener('click', onClick);
+      pillCleanups.push(() => pill.removeEventListener('click', onClick));
+    });
+
     const items = Array.from(root.querySelectorAll<HTMLElement>('[data-nav-item]'));
 
     const panelTransforms = () => {
@@ -218,6 +250,7 @@ function LandingRedesign() {
 
     return () => {
       if (rotateTimer) window.clearInterval(rotateTimer);
+      pillCleanups.forEach((fn) => fn());
       cleanups.forEach((fn) => fn());
     };
   }, []);
