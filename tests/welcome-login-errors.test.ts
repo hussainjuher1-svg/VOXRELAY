@@ -55,6 +55,28 @@ describe('welcome sign-in and supplied design', () => {
     expect(JSON.parse(fetch.mock.calls[0][1].body).organization).toBe('Test clinic');
     expect(doc.querySelector('#formError')?.textContent).toMatch(/request received/i);
   });
+  it('starts with no fixed pair and accepts user-chosen languages without claiming they are saved', async () => {
+    const { doc, fetch } = loginPage(200, '?mode=signup');
+    expect((doc.querySelector('#languageFrom') as HTMLInputElement).value).toBe('');
+    expect((doc.querySelector('#languageTo') as HTMLInputElement).value).toBe('');
+    expect(doc.querySelectorAll('#languageOptions option').length).toBeGreaterThan(100);
+    expect(doc.querySelector('#dynamicFields')?.textContent).toMatch(/not saved yet/i);
+    fill(doc, '#nameInput', 'Test Interpreter'); fill(doc, '#emailInput', 'test@example.test'); fill(doc, '#passwordInput', 'long test password');
+    submit(doc); await settle();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(doc.querySelector('#formError')?.textContent).toMatch(/both languages/i);
+    fill(doc, '#languageFrom', 'Rohingya'); fill(doc, '#languageTo', 'Another language');
+    submit(doc); await settle();
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+  it('removes the woven strip from both role views while keeping the form card', () => {
+    const { doc } = loginPage(200);
+    expect(doc.querySelector('.auth-card')).not.toBeNull();
+    expect(doc.querySelector('.woven-trim')).toBeNull();
+    (doc.querySelector('#roleOrgBtn') as HTMLElement).click();
+    expect(doc.querySelector('.auth-card')).not.toBeNull();
+    expect(doc.querySelector('.woven-trim')).toBeNull();
+  });
   it('does not claim password reset or sample credentials are real', async () => {
     const { doc, fetch } = loginPage(200);
     (doc.querySelector('#demoFillBtn') as HTMLElement).click();

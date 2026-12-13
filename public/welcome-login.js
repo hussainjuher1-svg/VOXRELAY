@@ -16,6 +16,8 @@
       tabs: [['request', 'Request access'], ['signin', 'Sign in']]
     }
   };
+  // Same language names as the interpreter toolkit; users may also type another language.
+  const languages = ["English", "Spanish", "Mandarin Chinese", "Cantonese", "Arabic", "Vietnamese", "Korean", "Russian", "Tagalog", "Haitian Creole", "French", "Portuguese", "Polish", "German", "Japanese", "Italian", "Persian (Farsi)", "Punjabi", "Gujarati", "Urdu", "Hindi", "Bengali", "Turkish", "Somali", "Amharic", "Swahili", "Nepali", "Sinhala", "Tamil", "Telugu", "Malayalam", "Kannada", "Marathi", "Pashto", "Dari", "Sindhi", "Burmese", "Khmer", "Lao", "Thai", "Indonesian", "Malay", "Hebrew", "Greek", "Ukrainian", "Romanian", "Hmong", "Tigrinya", "Oromo", "Hausa", "Yoruba", "Igbo", "Armenian", "Georgian", "Albanian", "Serbian", "Croatian", "Bosnian", "Bulgarian", "Czech", "Hungarian", "Dutch", "Kurdish (Kurmanji)", "Kurdish (Sorani)", "Uyghur", "Tibetan", "Kinyarwanda", "Kirundi", "Lingala", "Wolof", "Rohingya", "Chittagonian", "Sylheti", "Hazaragi", "Balochi", "Brahui", "Dzongkha", "Karen (S'gaw)", "Karenni (Kayah)", "Chin (Hakha)", "Kachin (Jingpho)", "Mon", "Shan", "Mien", "Mam", "K'iche'", "Q'anjob'al", "Mixtec", "Zapotec", "Navajo", "Yup'ik", "Chuukese", "Marshallese", "Samoan", "Tongan", "Hawaiian", "Chamorro", "Tok Pisin", "Dinka", "Nuer", "Afar", "Fulani", "Krio", "Twi"];
   const state = {
     role: location.hash === '#organization' ? 'organization' : 'interpreter',
     mode: params.get('mode') === 'signup' && location.hash !== '#organization' ? 'signup' : 'signin',
@@ -81,7 +83,9 @@
       $('cardTitle').textContent = 'Create your workspace';
       $('cardSub').textContent = 'Set up your independent interpreter profile.';
       fields.innerHTML = '<div class="field-group"><label class="field-label" for="nameInput">Full name</label><input class="field-input" id="nameInput" autocomplete="name" placeholder="Your name" required></div>' + emailField() +
-        '<div class="field-row-2"><div class="field-group"><label class="field-label" for="langPairInput">Language pair</label><select class="field-select" id="langPairInput"><option>English ↔ Tigrinya</option><option>English ↔ Arabic</option><option>English ↔ Urdu</option><option>English ↔ Spanish</option><option>English ↔ Bengali</option></select></div><div class="field-group"><label class="field-label" for="specialtyInput">Primary focus</label><select class="field-select" id="specialtyInput"><option>Medical</option><option>Legal</option><option>Executive</option><option>Community</option></select></div></div><p class="form-note">Language and focus selections are a design preview and are not saved yet.</p>' + passwordField(true) + '<p class="form-note">Use at least 12 characters. Common breached passwords are blocked.</p>';
+        '<div class="field-row-2"><div class="field-group"><label class="field-label" for="languageFrom">First language</label><input class="field-input" id="languageFrom" list="languageOptions" placeholder="Choose or type" autocomplete="off" required></div><div class="field-group"><label class="field-label" for="languageTo">Second language</label><input class="field-input" id="languageTo" list="languageOptions" placeholder="Choose or type" autocomplete="off" required></div></div><datalist id="languageOptions"></datalist><div class="field-group"><label class="field-label" for="specialtyInput">Primary focus</label><select class="field-select" id="specialtyInput"><option>Medical</option><option>Legal</option><option>Executive</option><option>Community</option></select></div><p class="form-note">Language and focus selections are a design preview and are not saved yet.</p>' + passwordField(true) + '<p class="form-note">Use at least 12 characters. Common breached passwords are blocked.</p>';
+      const options = $('languageOptions');
+      languages.forEach(language => { const option=document.createElement('option'); option.value=language; options.append(option); });
     } else if (state.mode === 'forgot') {
       $('cardTitle').textContent = 'Reset your password';
       $('cardSub').textContent = 'Password reset is not available in this workspace yet.';
@@ -127,6 +131,7 @@
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {message('Please enter a valid work email address.'); return;}
     if (state.mode === 'signin' && !password) {message('Please enter your password.'); return;}
     if (state.mode === 'signup' && (!value('nameInput') || password.length < 12)) {message(!value('nameInput') ? 'Please enter your full name.' : 'Use at least 12 characters for your password.'); return;}
+    if (state.mode === 'signup' && (!value('languageFrom') || !value('languageTo'))) {message('Choose or type both languages in your pair.'); return;}
     if (state.mode === 'request' && !value('orgNameInput')) {message('Please enter your organization name.'); return;}
     let url='/api/auth', payload;
     if (state.mode === 'signin') payload={action:'signin',email,password,rememberMe:Boolean($('rememberInput')?.checked)};
