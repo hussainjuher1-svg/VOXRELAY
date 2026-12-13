@@ -1,16 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import privacyTypography from './PrivacyTypography.module.css';
+import { PublicArtwork } from '../components/PublicArtwork';
 import { useLocale } from '../context/hooks';
 import landingRedesignHtml from './landing-redesign-body.html?raw';
 import {
   ChapterFollowupIllustration,
   ChapterPrepareIllustration,
   ChapterSessionIllustration,
-  InterpretersIllustration,
   NotFoundIllustration,
-  OrganizationsIllustration,
-  PrivacyVaultIllustration,
 } from '../components/EditorialIllustrations';
 import { Button } from '../components/ui/Button';
 import { Field, Input, Textarea } from '../components/ui/Field';
@@ -271,9 +269,10 @@ export function HowItWorksPage() {
   ];
 
   return (
-    <div className="pub-page">
+    <div className="pub-page public-page--workflow">
       <section className="page-header-band">
-        <div className="pub-container narrow-measure">
+        <div className="pub-container public-intro">
+          <div className="public-intro__copy">
           <p className="eyebrow">{isAr ? 'فصول سير العمل' : 'Workflow'}</p>
           <h1 className="page-display">
             {isAr ? 'ثلاث مراحل تحترم تركيز المترجم' : 'Three operational stages around every session'}
@@ -283,6 +282,8 @@ export function HowItWorksPage() {
               ? 'صُممت كل مرحلة لتعمل مع أي منصة اتصال مرئية أو هاتفية دون لمس القناة الصوتية.'
               : 'Each stage supports what happens before and after your video or telephone interpreting session without touching the audio stream.'}
           </p>
+          </div>
+          <PublicArtwork kind="workflow" />
         </div>
       </section>
 
@@ -330,7 +331,7 @@ export function InterpretersPage() {
       ];
 
   return (
-    <div className="pub-page">
+    <div className="pub-page public-page--interpreters">
       <section className="page-header-band">
         <div className="pub-container hero-split-enterprise">
           <div>
@@ -350,7 +351,7 @@ export function InterpretersPage() {
             </div>
           </div>
           <div className="hero-illustration-wrap">
-            <InterpretersIllustration />
+            <PublicArtwork kind="interpreter" />
           </div>
         </div>
       </section>
@@ -422,7 +423,7 @@ export function OrganizationsPage() {
   const isAr = locale === 'ar';
 
   return (
-    <div className="pub-page">
+    <div className="pub-page public-page--organizations">
       <section className="page-header-band">
         <div className="pub-container hero-split-enterprise">
           <div>
@@ -442,7 +443,7 @@ export function OrganizationsPage() {
             </div>
           </div>
           <div className="hero-illustration-wrap">
-            <OrganizationsIllustration />
+            <PublicArtwork kind="organization" />
           </div>
         </div>
       </section>
@@ -480,7 +481,7 @@ export function PrivacyPage() {
   const isAr = locale === 'ar';
 
   return (
-    <div className={`pub-page ${privacyTypography.page}`}>
+    <div className={`pub-page public-page--privacy ${privacyTypography.page}`}>
       <section className="page-header-band">
         <div className="pub-container hero-split-enterprise">
           <div>
@@ -495,7 +496,7 @@ export function PrivacyPage() {
             </p>
           </div>
           <div className="hero-illustration-wrap">
-            <PrivacyVaultIllustration />
+            <PublicArtwork kind="privacy" />
           </div>
         </div>
       </section>
@@ -635,20 +636,23 @@ export function FaqPage({ onOpenAssistant }: { onOpenAssistant?: (q?: string) =>
       ];
 
   return (
-    <div className="pub-page">
+    <div className="pub-page public-page--faq">
       <section className="page-header-band">
-        <div className="pub-container narrow-measure">
+        <div className="pub-container public-intro">
+          <div className="public-intro__copy">
           <p className="eyebrow">{isAr ? 'الأسئلة الشائعة' : 'FAQ'}</p>
-          <h1 className="page-display" style={{ fontSize: 'clamp(40px, 5vw, 68px)', lineHeight: 0.98, letterSpacing: '-0.02em', marginBottom: 18 }}>
+          <h1 className="page-display">
             {isAr ? (
               <>قليل من <em style={{ fontStyle: 'italic' }}>الوضوح</em>.</>
             ) : (
               <>A little <em style={{ fontStyle: 'italic' }}>clarity</em>.</>
             )}
           </h1>
-          <p className="editorial-prose" style={{ fontSize: 18, maxWidth: '34ch' }}>
+          <p className="editorial-prose">
             {isAr ? 'الأساسيات، قبل أن تبدأ.' : 'The essentials, before you get started.'}
           </p>
+          </div>
+          <PublicArtwork kind="faq" />
         </div>
       </section>
 
@@ -722,9 +726,10 @@ export function StatusPage() {
   }, [fetchStatus]);
 
   return (
-    <div className="pub-page">
+    <div className="pub-page public-page--status">
       <section className="page-header-band">
-        <div className="pub-container narrow-measure">
+        <div className="pub-container public-intro">
+          <div className="public-intro__copy">
           <p className="eyebrow">{isAr ? 'حالة النظام الحية' : 'Live diagnostics'}</p>
           <h1 className="page-display">{isAr ? 'حالة المنصة والجاهزية' : 'System status'}</h1>
           <div style={{ marginTop: 14 }}>
@@ -740,6 +745,8 @@ export function StatusPage() {
               {latencyMs !== null ? ` · ${latencyMs} ms` : ''}
             </button>
           </div>
+          </div>
+          <PublicArtwork kind="status" />
         </div>
       </section>
 
@@ -837,9 +844,10 @@ export function ContactPage() {
   }
 
   return (
-    <div className="pub-page">
+    <div className="pub-page public-page--contact">
       <section className="page-header-band">
-        <div className="pub-container narrow-measure">
+        <div className="pub-container public-intro">
+          <div className="public-intro__copy">
           <p className="eyebrow">{isAr ? 'طلب الوصول' : 'Request access'}</p>
           <h1 className="page-display">
             {isAr ? 'ابدأ مساحة عمل VOXRELAY الخاصة بك' : 'Request access to VOXRELAY'}
@@ -849,6 +857,8 @@ export function ContactPage() {
               ? 'يراجع فريقنا الطلبات ويصدر رابط دعوة لمرة واحدة مع تأكيد بريدي مباشر.'
               : 'Every request enters our review queue. Approved operators receive a single-use invite link and confirmation notice.'}
           </p>
+          </div>
+          <PublicArtwork kind="contact" />
         </div>
       </section>
 
