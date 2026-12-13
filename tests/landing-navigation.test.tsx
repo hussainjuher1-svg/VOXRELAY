@@ -40,6 +40,20 @@ describe('Landing navigation', () => {
     await waitFor(() => expect(choices[1].open).toBe(false));
   });
 
+  it('keeps touch dismissal independent from the desktop hover fallback', () => {
+    const { container } = render(<StrictMode><HomePage /></StrictMode>);
+    const nav = container.querySelector<HTMLElement>('.vox-landing-redesign > nav')!;
+    const summary = nav.querySelector<HTMLElement>('.nav-choice summary')!;
+    const event = new Event('pointerdown', { bubbles: true });
+    Object.defineProperty(event, 'pointerType', { value: 'touch' });
+    fireEvent(summary, event);
+    expect(nav.dataset.pointerMode).toBe('touch');
+    fireEvent.click(summary);
+    expect(summary.parentElement).toHaveAttribute('open');
+    fireEvent.click(summary);
+    expect(summary.parentElement).not.toHaveAttribute('open');
+  });
+
   it('opens on click and closes on Escape or outside pointer', async () => {
     const { container } = render(<StrictMode><HomePage /></StrictMode>);
     const menu = container.querySelector<HTMLDetailsElement>('.nav-choice')!;

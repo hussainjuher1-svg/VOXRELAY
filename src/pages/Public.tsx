@@ -67,6 +67,7 @@ function LandingRedesign() {
     const cancelClose = () => { if (closeTimer !== undefined) window.clearTimeout(closeTimer); closeTimer = undefined; };
     const onChoiceEnter = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse') return;
+      delete nav.dataset.pointerMode;
       cancelClose();
       const choice = event.currentTarget as HTMLDetailsElement;
       if (!choice.open) {
@@ -101,6 +102,10 @@ function LandingRedesign() {
       details.forEach((item) => { if (item !== opened) item.open = false; });
     };
     const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && nav.contains(event.target)) {
+        if (event.pointerType === 'touch' || event.pointerType === 'pen') nav.dataset.pointerMode = 'touch';
+        else if (event.pointerType === 'mouse') delete nav.dataset.pointerMode;
+      }
       if (event.target instanceof Node && !nav.contains(event.target)) {
         details.forEach((item) => { item.open = false; });
         hoverOpened = null;
