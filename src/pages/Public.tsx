@@ -56,51 +56,86 @@ function LandingRedesign() {
         { text: '语言', lang: 'zh-Hans', dir: 'ltr' },
       ];
       let idx = 0;
-      const holdMs = 2200;
-      const fadeMs = 550;
+      const holdMs = 2400;
+      const fadeMs = 700;
+      const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
       const swap = () => {
+        // blur/fade out
+        rotateWord.style.transition = `opacity ${fadeMs}ms ${ease}, filter ${fadeMs}ms ${ease}, transform ${fadeMs}ms ${ease}`;
         rotateWord.style.opacity = '0';
-        rotateWord.style.filter = 'blur(10px)';
-        rotateWord.style.transform = 'translateY(0.08em)';
+        rotateWord.style.filter = 'blur(14px)';
+        rotateWord.style.transform = 'translateY(0.06em)';
         window.setTimeout(() => {
           idx = (idx + 1) % words.length;
           const w = words[idx];
           rotateWord.textContent = w.text;
           rotateWord.setAttribute('lang', w.lang);
           rotateWord.setAttribute('dir', w.dir);
+          // place incoming slightly above, blurred
           rotateWord.style.transition = 'none';
           rotateWord.style.opacity = '0';
-          rotateWord.style.filter = 'blur(10px)';
-          rotateWord.style.transform = 'translateY(-0.06em)';
+          rotateWord.style.filter = 'blur(14px)';
+          rotateWord.style.transform = 'translateY(-0.05em)';
           // force reflow
           void rotateWord.offsetHeight;
-          rotateWord.style.transition = 'opacity .55s ease, filter .55s ease, transform .55s ease';
+          // fade/blur in to sharp
+          rotateWord.style.transition = `opacity ${fadeMs}ms ${ease}, filter ${fadeMs}ms ${ease}, transform ${fadeMs}ms ${ease}`;
           rotateWord.style.opacity = '1';
           rotateWord.style.filter = 'blur(0px)';
           rotateWord.style.transform = 'translateY(0)';
         }, fadeMs);
       };
-      rotateTimer = window.setInterval(swap, holdMs + fadeMs);
+      rotateTimer = window.setInterval(swap, holdMs + fadeMs + fadeMs);
     }
 
     const items = Array.from(root.querySelectorAll<HTMLElement>('[data-nav-item]'));
 
+    const panelTransforms = () => {
+      const mobile = window.matchMedia('(max-width: 820px)').matches;
+      return {
+        mobile,
+        hidden: mobile ? 'translateY(-6px)' : 'translateX(-50%) translateY(-8px)',
+        visible: mobile ? 'translateY(0)' : 'translateX(-50%) translateY(0)',
+      };
+    };
+
     const closeAll = (except?: HTMLElement) => {
+      const t = panelTransforms();
       items.forEach((item) => {
         if (except && item === except) return;
         const trigger = item.querySelector<HTMLElement>('[data-nav-trigger]');
         const panel = item.querySelector<HTMLElement>('[data-nav-panel]');
         if (trigger) trigger.setAttribute('aria-expanded', 'false');
-        if (panel) panel.style.display = 'none';
+        if (panel) {
+          panel.style.opacity = '0';
+          panel.style.transform = t.hidden;
+          panel.style.pointerEvents = 'none';
+          window.setTimeout(() => {
+            if (trigger?.getAttribute('aria-expanded') !== 'true') {
+              panel.style.display = 'none';
+            }
+          }, 220);
+        }
       });
     };
 
     const openItem = (item: HTMLElement) => {
+      const t = panelTransforms();
       closeAll(item);
       const trigger = item.querySelector<HTMLElement>('[data-nav-trigger]');
       const panel = item.querySelector<HTMLElement>('[data-nav-panel]');
       if (trigger) trigger.setAttribute('aria-expanded', 'true');
-      if (panel) panel.style.display = 'block';
+      if (panel) {
+        panel.style.display = 'block';
+        panel.style.opacity = '0';
+        panel.style.pointerEvents = 'none';
+        panel.style.transform = t.hidden;
+        requestAnimationFrame(() => {
+          panel.style.opacity = '1';
+          panel.style.pointerEvents = 'auto';
+          panel.style.transform = t.visible;
+        });
+      }
     };
 
     const toggleItem = (item: HTMLElement) => {
@@ -116,15 +151,26 @@ function LandingRedesign() {
       const trigger = item.querySelector<HTMLElement>('[data-nav-trigger]');
       const panel = item.querySelector<HTMLElement>('[data-nav-panel]');
       if (!trigger || !panel) return;
+      let closeTimer: number | undefined;
+
+      const cancelClose = () => {
+        if (closeTimer) { window.clearTimeout(closeTimer); closeTimer = undefined; }
+      };
+      const scheduleClose = () => {
+        cancelClose();
+        closeTimer = window.setTimeout(() => closeAll(), 180);
+      };
 
       const onTriggerClick = (e: Event) => {
         e.preventDefault();
         e.stopPropagation();
+        cancelClose();
         toggleItem(item);
       };
       const onEnter = (e: Event) => {
         const pe = e as PointerEvent;
         if (pe.pointerType === 'touch') return;
+        cancelClose();
         openItem(item);
       };
       const onLeave = (e: Event) => {
@@ -132,13 +178,13 @@ function LandingRedesign() {
         if (pe.pointerType === 'touch') return;
         const next = (e as MouseEvent).relatedTarget as Node | null;
         if (next && item.contains(next)) return;
-        closeAll();
+        scheduleClose();
       };
-      const onFocusIn = () => openItem(item);
+      const onFocusIn = () => { cancelClose(); openItem(item); };
       const onFocusOut = (e: Event) => {
         const next = (e as FocusEvent).relatedTarget as Node | null;
         if (next && item.contains(next)) return;
-        closeAll();
+        scheduleClose();
       };
 
       trigger.addEventListener('click', onTriggerClick);
