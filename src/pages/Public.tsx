@@ -39,6 +39,50 @@ function LandingRedesign() {
   useEffect(() => {
     const root = document.querySelector('.vox-landing-redesign');
     if (!root) return;
+
+    // Multilingual rotating word in hero headline.
+    const rotateWord = root.querySelector<HTMLElement>('[data-vx-rotate-word]');
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let rotateTimer: number | undefined;
+    if (rotateWord && !reduceMotion) {
+      const words = [
+        { text: 'languages', lang: 'en', dir: 'ltr' },
+        { text: 'idiomas', lang: 'es', dir: 'ltr' },
+        { text: 'langues', lang: 'fr', dir: 'ltr' },
+        { text: 'اللغات', lang: 'ar', dir: 'rtl' },
+        { text: 'زبانیں', lang: 'ur', dir: 'rtl' },
+        { text: 'भाषाएँ', lang: 'hi', dir: 'ltr' },
+        { text: 'línguas', lang: 'pt', dir: 'ltr' },
+        { text: '语言', lang: 'zh-Hans', dir: 'ltr' },
+      ];
+      let idx = 0;
+      const holdMs = 2200;
+      const fadeMs = 550;
+      const swap = () => {
+        rotateWord.style.opacity = '0';
+        rotateWord.style.filter = 'blur(10px)';
+        rotateWord.style.transform = 'translateY(0.08em)';
+        window.setTimeout(() => {
+          idx = (idx + 1) % words.length;
+          const w = words[idx];
+          rotateWord.textContent = w.text;
+          rotateWord.setAttribute('lang', w.lang);
+          rotateWord.setAttribute('dir', w.dir);
+          rotateWord.style.transition = 'none';
+          rotateWord.style.opacity = '0';
+          rotateWord.style.filter = 'blur(10px)';
+          rotateWord.style.transform = 'translateY(-0.06em)';
+          // force reflow
+          void rotateWord.offsetHeight;
+          rotateWord.style.transition = 'opacity .55s ease, filter .55s ease, transform .55s ease';
+          rotateWord.style.opacity = '1';
+          rotateWord.style.filter = 'blur(0px)';
+          rotateWord.style.transform = 'translateY(0)';
+        }, fadeMs);
+      };
+      rotateTimer = window.setInterval(swap, holdMs + fadeMs);
+    }
+
     const items = Array.from(root.querySelectorAll<HTMLElement>('[data-nav-item]'));
 
     const closeAll = (except?: HTMLElement) => {
@@ -126,7 +170,10 @@ function LandingRedesign() {
       document.removeEventListener('keydown', onKey);
     });
 
-    return () => cleanups.forEach((fn) => fn());
+    return () => {
+      if (rotateTimer) window.clearInterval(rotateTimer);
+      cleanups.forEach((fn) => fn());
+    };
   }, []);
 
   return (
