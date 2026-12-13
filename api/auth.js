@@ -652,7 +652,9 @@ export default async function handler(req, res) {
       enforceLocalRateLimit(db, `signin:email:${hashKey(email)}`, { maxRequests: 15, windowMs: 900_000 });
       const user = db.prepare('SELECT * FROM local_users WHERE email = ?').get(email);
       if (!user) {
-        return sendJson(res, 401, { error: 'Invalid email or password.' });
+        return sendJson(res, 401, {
+          error: 'Invalid email or password. Local development uses a separate SQLite account store; hosted accounts need Supabase Auth configured here.',
+        });
       }
       if (user.locked_until && new Date(user.locked_until).getTime() > Date.now()) {
         return sendJson(res, 429, { error: 'Account temporarily locked due to repeated failed attempts. Try again shortly.' });
@@ -667,7 +669,9 @@ export default async function handler(req, res) {
           type: lockedUntil ? 'account_locked' : 'signin_failed',
           result: 'denied',
         });
-        return sendJson(res, 401, { error: 'Invalid email or password.' });
+        return sendJson(res, 401, {
+          error: 'Invalid email or password. Local development uses a separate SQLite account store; hosted accounts need Supabase Auth configured here.',
+        });
       }
 
       db.prepare('UPDATE local_users SET failed_attempts = 0, locked_until = NULL WHERE id = ?').run(user.id);

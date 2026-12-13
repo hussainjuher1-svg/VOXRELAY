@@ -5,7 +5,7 @@ import { Button } from '../components/ui/Button';
 import { Field, Input } from '../components/ui/Field';
 import { useAuth } from '../context/hooks';
 import { sanitizeReturnTo } from '../lib/returnTo';
-import { supabase } from '../lib/supabaseClient';
+import { setRememberMePreference, supabase } from '../lib/supabaseClient';
 
 export function LoginPage() {
   const { user, loading, refreshSession, completeSignIn } = useAuth();
@@ -23,14 +23,76 @@ export function LoginPage() {
 
   useEffect(() => {
     function onMessage(ev: MessageEvent) {
-      const data = ev.data as any;
+      const source = frameRef.current?.contentWindow;
+      if (!source || ev.origin !== window.location.origin || ev.source !== source) return;
+      const data = ev.data as Record<string, unknown> | null;
       if (!data || typeof data !== 'object') return;
+      if (data.type === 'voxrelay-auth-signin-request') {
+        const requestId = typeof data.requestId === 'string' ? data.requestId : '';
+        if (!requestId) return;
+
+        const respond = (result: { handled: boolean; error?: string }) => {
+          source.postMessage(
+            { type: 'voxrelay-auth-signin-result', requestId, ...result },
+            ev.origin
+          );
+        };
+
+        if (!supabase) {
+          respond({ handled: false });
+          return;
+        }
+        const email = data.email;
+        const password = data.password;
+        if (typeof email !== 'string' || typeof password !== 'string') {
+          respond({ handled: true, error: 'Enter your email and password.' });
+          return;
+        }
+
+        void (async () => {
+          try {
+            setRememberMePreference(Boolean(data.rememberMe));
+            const { data: result, error } = await supabase.auth.signInWithPassword({
+              email,
+              password,
+            });
+            if (error) {
+              respond({ handled: true, error: error.message });
+              return;
+            }
+            if (!result.user || !result.session) {
+              respond({ handled: true, error: 'Sign-in did not return an active session. Please retry.' });
+              return;
+            }
+
+            respond({ handled: true });
+            completeSignIn(result.user, result.session);
+            navigate(returnTo, { replace: true });
+          } catch {
+            respond({ handled: true, error: 'Sign-in service is unavailable. Please try again.' });
+          }
+        })();
+        return;
+      }
       if (data.type === 'voxrelay-auth-success') {
         void (async () => {
           // The iframe already completed the /api/auth call and the session cookie is set.
           // Refresh the React auth context so the app recognizes the session.
-          if (data.user?.id) {
-            completeSignIn(data.user);
+          const user = data.user;
+          if (
+            user &&
+            typeof user === 'object' &&
+            'id' in user &&
+            typeof user.id === 'string' &&
+            'email' in user &&
+            typeof user.email === 'string'
+          ) {
+            completeSignIn({
+              id: user.id,
+              email: user.email,
+              full_name: 'full_name' in user && typeof user.full_name === 'string' ? user.full_name : undefined,
+              role: 'role' in user && typeof user.role === 'string' ? user.role : undefined,
+            });
           }
           await refreshSession();
           navigate(returnTo, { replace: true });
