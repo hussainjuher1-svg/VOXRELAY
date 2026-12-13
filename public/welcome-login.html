@@ -41,7 +41,6 @@ input,select{width:100%;height:54px;padding:0 18px;font:inherit;font-size:17px;c
 input::placeholder{color:#8a948b}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;border-color:var(--b1);box-shadow:0 0 0 3px rgba(213,79,38,.22)}
 .hint{font-size:14px;color:var(--muted);margin:8px 0 0}
-.sso{width:100%;height:52px;margin:0 0 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:500;cursor:pointer}
 .go{width:100%;height:58px;margin-top:6px;border:1px solid var(--b2);border-radius:14px;background:linear-gradient(var(--b1),var(--b2));color:#fff;font:inherit;font-size:17px;font-weight:600;cursor:pointer;box-shadow:0 10px 18px -12px rgba(192,63,29,.8);transition:filter .2s,transform .12s}
 .go:hover{filter:brightness(1.05)}.go:active{transform:translateY(1px)}
 button:focus-visible,a:focus-visible{outline:3px solid var(--b1);outline-offset:3px;border-radius:10px}
@@ -132,7 +131,7 @@ function requestHostedSignIn(email,password,remember){
 function body(){
  var em=fld('em','Work email','you@domain.com','email',' autocomplete="email" required');
  if(tab==='in')return {t:role==='organization'?'Welcome back':'Welcome back',s:role==='organization'?'Sign in to manage requests and your team.':'Sign in to continue to your workspace.',
-  f:em+fld('pw','Password','','password',' autocomplete="current-password" required')+'<label class="rem"><input type="checkbox" id="remember"> Remember me on this device</label>'+(role==='organization'?'<button type="button" class="sso" id="sso-btn">Sign in with your organization (SSO)</button>':''),b:'Sign in'};
+  f:em+fld('pw','Password','','password',' autocomplete="current-password" required')+'<label class="rem"><input type="checkbox" id="remember"> Remember me on this device</label>',b:'Sign in'};
  if(tab==='fx')return {t:'Reset your password',s:'We’ll email you a link to choose a new one.',f:em,b:'Send reset link'};
  if(role==='interpreter')return {t:'Create your account',s:'Set up your personal interpreting workspace.',
   f:fld('nm','Full name','Your name','text',' autocomplete="name" required')+em+fld('pw','Password','','password',' autocomplete="new-password" required')+'<p class="hint" style="margin:-8px 0 18px">Minimum 12 characters, breached passwords blocked.</p>',b:'Create account'};
@@ -224,7 +223,6 @@ function render(){
  card.classList.remove('swap');void card.offsetWidth;card.classList.add('swap');document.querySelector('.wrap').classList.toggle('wide',role==='organization'&&tab==='up');
  card.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){tab=b.dataset.t;render()}});
  card.querySelector('form').onsubmit=function(e){e.preventDefault(); onSubmit();};
- var sso=document.getElementById('sso-btn'); if(sso){sso.onclick=function(){showMsg('info','SSO is not enabled for this workspace yet. Please sign in with your email and password.');};}
  document.getElementById('r1').setAttribute('aria-pressed',role==='interpreter');document.getElementById('r2').setAttribute('aria-pressed',role==='organization');
 }
 function fromHash(){
