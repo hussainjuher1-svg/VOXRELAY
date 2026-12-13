@@ -715,72 +715,72 @@ export function StatusPage() {
 
   return (
     <div className="pub-page public-page--status">
-      <section className="page-header-band">
-        <div className="pub-container status-intro">
-          <div className="public-intro__copy">
-          <p className="eyebrow">{isAr ? 'حالة النظام الحية' : 'Live diagnostics'}</p>
-          <h1 className="page-display">{isAr ? 'حالة المنصة والجاهزية' : 'System status'}</h1>
-          <p className="editorial-prose">{isAr ? 'نظرة على نتائج فحص الخدمة الحالية.' : 'A current view of the service checks.'}</p>
-          <div style={{ marginTop: 24 }}>
-            <button
-              type="button"
-              className="vx-filter-chip is-active"
-              onClick={() => {
-                setLoading(true);
-                void fetchStatus();
-              }}
-            >
-              {isAr ? 'إعادة فحص الآن' : 'Run live re-check'}
-              {latencyMs !== null ? ` · ${latencyMs} ms` : ''}
-            </button>
+      <section className="status-masthead">
+        <div className="pub-container">
+          <div className="status-masthead__index">
+            <span>{isAr ? 'فحص الخدمة' : 'SERVICE CHECK'}</span>
+            <span>{isAr ? 'حالة المنصة' : 'VOXRELAY / STATUS'}</span>
           </div>
+          <div className="status-masthead__grid">
+            <div className="status-masthead__copy">
+              <p className="status-kicker">{isAr ? 'حالة النظام الحية' : 'Live diagnostics'}</p>
+              <h1>{isAr ? 'حالة المنصة والجاهزية' : 'System status'}</h1>
+              <p>{isAr ? 'نظرة على نتائج فحص الخدمة الحالية.' : 'A current view of the service checks.'}</p>
+            </div>
+            <div className="status-snapshot" aria-live="polite" aria-atomic="true">
+              <div className="status-snapshot__top"><span>{isAr ? 'لقطة مباشرة' : 'CURRENT SNAPSHOT'}</span><span aria-hidden="true">↗</span></div>
+              <div className="status-snapshot__body">
+                <span className={`status-indicator ${loading ? 'is-checking' : statusData?.ok ? 'is-operational' : 'is-unavailable'}`} aria-hidden="true"><span /></span>
+                <div>
+                  <span className="status-snapshot__label">{isAr ? 'صحة واجهة البرمجة' : 'API health'}</span>
+                  <strong>{loading ? (isAr ? 'جارٍ الفحص' : 'Checking') : statusData ? (statusData.ok ? (isAr ? 'متصل' : 'Operational') : (isAr ? 'متعثر' : 'Degraded')) : (isAr ? 'غير متاح' : 'Unavailable')}</strong>
+                </div>
+              </div>
+              <p>{loading ? (isAr ? 'جارٍ فحص الخدمة الآن.' : 'Checking the service now.') : statusData ? (isAr ? 'نتيجة آخر فحص للخدمة.' : 'Result of the latest service check.') : (isAr ? 'تعذر الوصول إلى فحص الحالة.' : 'Unable to reach the status check.')}</p>
+            </div>
+          </div>
+          <div className="status-masthead__bottom">
+            <span>{isAr ? 'عرض حالة الخدمة' : 'SERVICE OVERVIEW'}</span>
+            <button type="button" className="status-refresh" onClick={() => { setLoading(true); void fetchStatus(); }}>
+              <span aria-hidden="true">↻</span>
+              {isAr ? 'إعادة فحص الآن' : 'Run live re-check'}
+              {!loading && statusData && latencyMs !== null ? ` · ${latencyMs} ms` : ''}
+            </button>
           </div>
         </div>
       </section>
 
-      <section className="band-vellum">
-        <div className="pub-container narrow-measure">
-          {loading ? (
-            <div className="status-skeletons">
-              <Skeleton height="44px" />
-              <Skeleton height="44px" />
-              <Skeleton height="44px" />
-            </div>
-          ) : statusData ? (
-            <div className="ruled-ledger status-ledger">
-              <div className="ruled-ledger-row">
-                <span>{isAr ? 'صحة واجهة البرمجة (/api/health)' : 'API Health (/api/health)'}</span>
-                <Badge tone={statusData.ok ? 'sage' : 'danger'}>
-                  {statusData.ok ? (isAr ? 'متصل' : 'Operational') : (isAr ? 'متعثر' : 'Degraded')}
-                </Badge>
+      <section className="status-detail-section">
+        <div className="pub-container status-detail-grid">
+          <div className="status-detail-intro">
+            <p className="status-kicker">{isAr ? 'تفاصيل الفحص' : 'THE DETAILS'}</p>
+            <h2>{isAr ? 'فحوص الخدمة' : 'Service checks'}</h2>
+            <p>{isAr ? 'تعكس هذه النتائج أحدث فحص، وليست سجلاً لتاريخ تشغيل الخدمة.' : 'These results reflect the latest check, not a history of uptime.'}</p>
+          </div>
+          <div className="status-results">
+            <div className="status-results__heading"><span>{isAr ? 'مكونات الخدمة' : 'SERVICE COMPONENTS'}</span><span>{isAr ? 'آخر نتيجة' : 'LATEST RESULT'}</span></div>
+            {loading ? (
+              <div className="status-skeletons" role="status" aria-label={isAr ? 'جارٍ فحص الحالة' : 'Checking status'}>
+                <Skeleton height="44px" /><Skeleton height="44px" /><Skeleton height="44px" />
               </div>
-              <div className="ruled-ledger-row">
-                <span>{isAr ? 'محرك التخزين الفعلي' : 'Persistence backend'}</span>
-                <code>{statusData.storageMode}</code>
-              </div>
-              <div className="ruled-ledger-row">
-                <span>{isAr ? 'عزل قاعدة البيانات المباشرة' : 'Public DB RLS lock'}</span>
-                <code>{statusData.directDatabaseAccess}</code>
-              </div>
-              <div className="ruled-ledger-row">
-                <span>{isAr ? 'محرك المساعد المعرفي' : 'Assistant engine'}</span>
-                <code>{statusData.aiProviderEnabled ? 'Anthropic + Grounded KB' : 'Grounded KB + Research'}</code>
-              </div>
-              <div className="ruled-ledger-row">
-                <span>{isAr ? 'وقت الفحص (UTC)' : 'Checked at (UTC)'}</span>
-                <code>{statusData.checkedAt}</code>
-              </div>
-            </div>
-          ) : (
-            <p className="editorial-prose">
-              {isAr ? 'تعذر الوصول إلى نقطة فحص الحالة.' : 'Unable to reach /api/status.'}
-            </p>
-          )}
+            ) : statusData ? (
+              <dl className="status-ledger">
+                <div className="status-result-row"><dt>{isAr ? 'صحة واجهة البرمجة (/api/health)' : 'API Health (/api/health)'}</dt><dd><Badge tone={statusData.ok ? 'sage' : 'danger'}>{statusData.ok ? (isAr ? 'متصل' : 'Operational') : (isAr ? 'متعثر' : 'Degraded')}</Badge></dd></div>
+                <div className="status-result-row"><dt>{isAr ? 'محرك التخزين الفعلي' : 'Persistence backend'}</dt><dd><code>{statusData.storageMode}</code></dd></div>
+                <div className="status-result-row"><dt>{isAr ? 'عزل قاعدة البيانات المباشرة' : 'Public DB RLS lock'}</dt><dd><code>{statusData.directDatabaseAccess}</code></dd></div>
+                <div className="status-result-row"><dt>{isAr ? 'محرك المساعد المعرفي' : 'Assistant engine'}</dt><dd><code>{statusData.aiProviderEnabled ? 'Anthropic + Grounded KB' : 'Grounded KB + Research'}</code></dd></div>
+                <div className="status-result-row"><dt>{isAr ? 'وقت الفحص (UTC)' : 'Checked at (UTC)'}</dt><dd><code>{statusData.checkedAt}</code></dd></div>
+              </dl>
+            ) : (
+              <p className="status-error" role="status">{isAr ? 'تعذر الوصول إلى نقطة فحص الحالة.' : 'Unable to reach /api/status.'}</p>
+            )}
+          </div>
         </div>
       </section>
     </div>
   );
 }
+
 
 export function ContactPage() {
   const [searchParams] = useSearchParams();

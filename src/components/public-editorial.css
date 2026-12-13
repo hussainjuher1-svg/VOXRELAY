@@ -173,7 +173,6 @@
 .public-shell .public-page--organizations .index-cell h3 { font-family: var(--vr-font-sans); font-size: 21px; font-weight: 600; }
 .public-shell .public-page--faq .faq-editorial-question { font-weight: 500; }
 .public-shell .public-page--contact .editorial-form { border-top: 3px solid #254d3c; }
-.public-shell .public-page--status .status-ledger { border-top: 2px solid #254d3c; }
 .public-shell .center-stack .page-display { max-width: 18ch; }
 :root[dir='rtl'] .public-shell .page-display,
 :root[dir='rtl'] .public-shell .page-header-band .eyebrow { letter-spacing: 0; }
@@ -218,13 +217,47 @@
 .public-shell .faq-editorial-row[open] .faq-index__toggle::after { transform: none; }
 .public-shell .faq-index .faq-editorial-answer { padding: 0 44px 26px 42px; }
 .public-shell .faq-index__help { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 32px; }
-.public-shell .public-page--status .page-header-band { padding-bottom: 52px; }
-.public-shell .public-page--status .band-vellum { padding-top: 30px; }
-.public-shell .public-page--status .narrow-measure { max-width: 1220px; }
-.public-shell .public-page--status .status-ledger { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0 48px; }
-.public-shell .public-page--status .ruled-ledger-row { min-width: 0; align-items: flex-start; flex-wrap: wrap; gap: 10px 20px; font-size: 15px; }
-.public-shell .public-page--status .ruled-ledger-row > * { min-width: 0; overflow-wrap: anywhere; }
-.public-shell .public-page--status .ruled-ledger-row code { text-align: end; white-space: normal; }
+/* Status: a small editorial report, with only data returned by the live check. */
+.public-shell .status-masthead { padding: clamp(54px, 6vw, 88px) 0 0; background: #f5f3ed; }
+.public-shell .status-masthead__index,
+.public-shell .status-masthead__bottom,
+.public-shell .status-results__heading { display: flex; justify-content: space-between; align-items: center; gap: 18px; font: 10px/1.4 var(--vr-font-mono); letter-spacing: .09em; color: #667168; }
+.public-shell .status-masthead__index { border-bottom: 1px solid #c6ccc0; padding-bottom: 14px; }
+.public-shell .status-masthead__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(290px, .53fr); gap: clamp(48px, 8vw, 120px); align-items: center; padding: clamp(55px, 7vw, 104px) 0; }
+.public-shell .status-kicker { margin: 0 0 22px; color: #ad4b32; font: 11px/1.4 var(--vr-font-mono); letter-spacing: .09em; text-transform: uppercase; }
+.public-shell .status-masthead h1 { margin: 0 0 22px; color: #1b352b; font: 600 clamp(50px, 5.5vw, 78px)/1 var(--vr-font-sans); letter-spacing: -.045em; }
+.public-shell .status-masthead__copy > p:last-child { margin: 0; color: #4f5b51; font: 400 clamp(21px, 2vw, 27px)/1.4 'Newsreader', 'Amiri', serif; }
+.public-shell .status-snapshot { position: relative; padding: 23px 25px 24px; background: #e5e9de; border: 1px solid #c6d1c1; }
+.public-shell .status-snapshot::before { content: ''; position: absolute; z-index: 0; inset: 10px -10px -10px 10px; background: #e6ddd0; }
+.public-shell .status-snapshot > * { position: relative; z-index: 1; }
+.public-shell .status-snapshot__top { display: flex; justify-content: space-between; gap: 16px; color: #607064; font: 10px/1.4 var(--vr-font-mono); letter-spacing: .08em; }
+.public-shell .status-snapshot__body { display: flex; align-items: center; gap: 20px; padding: 35px 0 30px; }
+.public-shell .status-indicator { display: grid; place-items: center; width: 58px; height: 58px; flex: 0 0 58px; border: 1px solid #aabca7; border-radius: 50%; }
+.public-shell .status-indicator > span { width: 19px; height: 19px; border-radius: 50%; background: #af744b; }
+.public-shell .status-indicator.is-operational > span { background: #4d8262; }
+.public-shell .status-indicator.is-unavailable > span { background: #b2513d; }
+.public-shell .status-snapshot__label { display: block; margin-bottom: 4px; font-size: 14px; color: #526357; }
+.public-shell .status-snapshot strong { display: block; color: #1a3528; font: 400 clamp(29px,3vw,39px)/1.1 'Newsreader', 'Amiri', serif; }
+.public-shell .status-snapshot > p { margin: 0; border-top: 1px solid #c1cbbc; padding-top: 15px; font-size: 13px; line-height: 1.5; color: #5e6b60; }
+.public-shell .status-masthead__bottom { min-height: 76px; border-top: 1px solid #c6ccc0; }
+.public-shell .status-refresh { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 42px; padding: 0 17px; color: #faf8f1; background: #1b3c2d; border: 1px solid #1b3c2d; border-radius: 4px; cursor: pointer; font: 500 14px var(--vr-font-sans); letter-spacing: 0; }
+.public-shell .status-refresh:hover { background: #2c5841; }
+.public-shell .status-refresh > span { font-size: 19px; line-height: 1; }
+.public-shell .status-detail-section { background: #ece9e1; border-top: 1px solid #d5d5c9; padding: clamp(70px,7vw,105px) 0 clamp(90px,8vw,120px); }
+.public-shell .status-detail-grid { display: grid; grid-template-columns: minmax(0,.58fr) minmax(0,1fr); gap: clamp(45px, 7vw, 105px); align-items: start; }
+.public-shell .status-detail-intro h2 { margin: 0 0 15px; color: #213a2c; font: 500 clamp(31px,3vw,42px)/1.08 var(--vr-font-sans); letter-spacing: -.035em; }
+.public-shell .status-detail-intro > p:last-child { margin: 0; max-width: 28ch; color: #5d665d; font: 400 19px/1.5 'Newsreader', 'Amiri', serif; }
+.public-shell .status-results { min-width: 0; }
+.public-shell .status-results__heading { padding-bottom: 15px; border-bottom: 1px solid #809080; }
+.public-shell .status-ledger { margin: 0; }
+.public-shell .status-result-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: baseline; gap: 12px 24px; padding: 20px 0; border-bottom: 1px solid #cdd1c6; }
+.public-shell .status-result-row dt, .public-shell .status-result-row dd { min-width: 0; margin: 0; font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; }
+.public-shell .status-result-row dt { color: #34473a; }
+.public-shell .status-result-row dd { text-align: end; color: #253c30; }
+.public-shell .status-result-row code { font: 13px/1.5 var(--vr-font-mono); white-space: normal; overflow-wrap: anywhere; }
+.public-shell .status-error { margin: 0; padding: 24px 0; color: #9c3d2b; }
+.public-shell .status-skeletons { display: grid; gap: 12px; padding-top: 24px; }
+:root[dir='rtl'] .public-shell .status-masthead h1 { letter-spacing: 0; }
 .public-shell .public-page--contact .editorial-form { box-shadow: 14px 14px 0 #d9dfd0; }
 :root[dir='rtl'] .public-shell .faq-index__intro .page-display em,
 :root[dir='rtl'] .public-shell .faq-index__intro .editorial-prose { font-family: 'Amiri', serif; }
@@ -249,7 +282,9 @@
   .public-shell .faq-index__note { margin-top: 28px; }
   .public-shell .privacy-shortcuts { grid-template-columns: 1fr; }
   .public-shell .privacy-shortcuts a + a { border-inline-start: 0; border-top: 1px solid #c8ccc0; padding-inline-start: 0; }
-  .public-shell .public-page--status .status-ledger { grid-template-columns: 1fr; }
+  .public-shell .status-masthead__grid { grid-template-columns: 1fr; gap: 42px; }
+  .public-shell .status-snapshot { max-width: 460px; margin-inline-end: 10px; }
+  .public-shell .status-detail-grid { grid-template-columns: 1fr; gap: 44px; }
   .public-shell .pub-footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
   .public-shell .pub-footer-inner > :first-child { grid-column: 1 / -1; padding-inline-end: 0; }
 }
@@ -270,8 +305,12 @@
   .public-shell .workflow-folio { margin-inline-end: 14px; }
   .public-shell .faq-index .faq-editorial-summary { grid-template-columns: 22px minmax(0,1fr) 30px; gap: 9px; }
   .public-shell .faq-index .faq-editorial-answer { padding-inline-start: 31px; padding-inline-end: 10px; }
-  .public-shell .public-page--status .ruled-ledger-row { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
-  .public-shell .public-page--status .ruled-ledger-row code { text-align: start; }
+  .public-shell .status-masthead__grid { padding-block: 52px; }
+  .public-shell .status-masthead h1 { font-size: clamp(42px, 9vw, 55px); }
+  .public-shell .status-masthead__bottom { align-items: flex-start; flex-direction: column; padding: 18px 0; }
+  .public-shell .status-result-row { grid-template-columns: minmax(0,1fr); gap: 7px; }
+  .public-shell .status-result-row dd { text-align: start; }
+  .public-shell .status-results__heading span:last-child { display: none; }
   .public-shell .hero-split-enterprise { gap: 36px; }
   .public-shell .index-grid-4, .public-shell .form-two-col { grid-template-columns: 1fr; }
   .public-shell .index-cell { padding: 24px 0; border-inline-end: 0; border-bottom: 1px solid rgba(27, 67, 50, .18); }
