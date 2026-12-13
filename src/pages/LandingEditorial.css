@@ -298,20 +298,36 @@
 }
 
 .vox-landing-redesign .workspace-preview {
-  padding: clamp(76px, 9vw, 124px) clamp(20px, 5vw, 72px) 96px;
-  color: var(--archive-ink);
-  border-radius: 0;
-  background-color: var(--archive-paper);
+  --archive-ink: #191816;
+  --archive-muted: #35473b;
+  --archive-paper-light: #fffdf7;
+  --archive-forest: #191816;
+  padding: clamp(76px, 9vw, 104px) clamp(20px, 5vw, 72px) 88px;
+  color: #f4f1ea;
+  border-radius: 0 0 44px 44px;
+  background-color: #191816;
 }
 
-.vox-landing-redesign .workspace-preview__kicker,
+.vox-landing-redesign .workspace-preview__kicker {
+  color: #a7aaa0;
+  font-size: 12px;
+  letter-spacing: .16em;
+}
+
 .vox-landing-redesign .workspace-boundaries__kicker {
   color: var(--archive-rust);
   font-size: 12px;
   letter-spacing: .16em;
 }
 
-.vox-landing-redesign .workspace-preview h2,
+.vox-landing-redesign .workspace-preview h2 {
+  color: #f4f1ea;
+  font-family: 'Instrument Serif', Georgia, serif !important;
+  font-size: clamp(44px, 6vw, 82px);
+  line-height: .98;
+  letter-spacing: -.035em;
+}
+
 .vox-landing-redesign .workspace-boundaries h2 {
   color: var(--archive-ink);
   font-size: clamp(48px, 7vw, 88px);
@@ -319,32 +335,39 @@
   letter-spacing: -.045em;
 }
 
-.vox-landing-redesign .workspace-preview__tabs { margin: 48px 0 30px; }
+.vox-landing-redesign .workspace-preview__tabs { margin: 64px 0 42px; }
 
 .vox-landing-redesign .workspace-preview__tabs button {
-  min-height: 48px;
-  border-color: var(--archive-rule);
+  min-height: 54px;
+  padding: 0 26px;
+  border-color: #474640;
   border-radius: 999px;
-  color: var(--archive-ink);
-  background: rgba(251, 248, 240, .55);
-  font-size: 15px;
-  font-weight: 400;
+  color: #f4f1ea;
+  background: transparent;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.vox-landing-redesign .workspace-preview__tabs svg {
+  color: #c8c6bc;
 }
 
 .vox-landing-redesign .workspace-preview__tabs button[aria-selected="true"] {
-  color: var(--archive-paper-light);
-  border-color: var(--archive-forest);
-  background: var(--archive-forest);
+  color: #191816;
+  border-color: #f4f1ea;
+  background: #f4f1ea;
 }
 
 .vox-landing-redesign .workspace-preview__tabs button[aria-selected="true"] svg {
-  color: var(--archive-paper-light);
+  color: #191816;
 }
 
 .vox-landing-redesign .workspace-preview__panel {
-  min-height: 380px;
-  border: 1px solid rgba(38, 68, 58, .24);
-  border-radius: 6px;
+  min-height: 410px;
+  padding: clamp(32px, 5vw, 76px);
+  border: 0;
+  border-radius: 40px;
+  color: #191816;
   background-image: none;
 }
 
@@ -365,21 +388,25 @@
 }
 
 .vox-landing-redesign .workspace-preview__panel h3 {
-  color: var(--archive-ink);
-  font-size: clamp(40px, 5vw, 64px);
-  line-height: .98;
+  color: #191816;
+  font-family: 'Instrument Serif', Georgia, serif !important;
+  font-size: clamp(36px, 4vw, 58px);
+  font-weight: 400 !important;
+  line-height: 1.02;
+  letter-spacing: -.025em;
 }
 
 .vox-landing-redesign .workspace-preview__panel p {
-  color: var(--archive-muted);
-  font-size: 17px;
-  line-height: 1.7;
+  color: #35473b;
+  font-size: 18px;
+  line-height: 1.65;
 }
 
 .vox-landing-redesign .workspace-preview__sample {
-  border: 1px solid rgba(32, 43, 37, .14);
-  border-radius: 5px;
-  background-color: var(--archive-paper-light);
+  padding: clamp(24px, 3vw, 38px);
+  border: 0;
+  border-radius: 30px;
+  background-color: #fffdf7;
   box-shadow: none;
 }
 
@@ -396,7 +423,7 @@
 }
 
 .vox-landing-redesign .workspace-preview__term-entry button {
-  border-radius: 2px;
+  border-radius: 999px;
   background: var(--archive-forest);
 }
 
@@ -624,12 +651,36 @@
   .vox-landing-redesign .workspace-preview__panel {
     min-height: 0;
     padding: 26px 18px;
+    border-radius: 24px;
+  }
+
+  .vox-landing-redesign .workspace-preview {
+    padding: 76px 18px 60px;
+    border-radius: 0 0 28px 28px;
+  }
+
+  .vox-landing-redesign .workspace-preview__tabs { margin: 44px 0 28px; }
+
+  .vox-landing-redesign .workspace-preview__tabs button {
+    min-height: 46px;
+    padding: 0 15px;
+    font-size: 14px;
+  }
+
+  .vox-landing-redesign .workspace-preview__tabs svg {
+    width: 16px;
+    height: 16px;
+    margin-right: 8px;
   }
 
   .vox-landing-redesign .workspace-preview__sample {
     min-width: 0;
+    padding: 20px 14px;
+    border-radius: 22px;
     overflow-wrap: anywhere;
   }
+
+  .vox-landing-redesign .workspace-preview__panel p { font-size: 16px; }
 
   .vox-landing-redesign .workspace-preview__term {
     gap: 10px;
