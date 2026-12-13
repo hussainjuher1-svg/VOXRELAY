@@ -53,7 +53,7 @@ export function PublicShell({
   }
 
   return (
-    <div className={`public-shell${['/privacy', '/faq'].includes(pathname) ? ' public-shell--trust' : ''}`}>
+    <div className={`public-shell${['/privacy', '/faq'].includes(pathname) ? ' public-shell--trust' : ''}${pathname === '/status' ? ' public-shell--status' : ''}`}>
       <a href="#main-content" className="skip-link">
         {isAr ? 'تخطي إلى المحتوى الرئيسي' : 'Skip to main content'}
       </a>

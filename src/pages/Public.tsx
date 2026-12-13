@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import privacyTypography from './PrivacyTypography.module.css';
 import { PublicArtwork } from '../components/PublicArtwork';
+import { StatusSnapshotIllustration, StatusWritingIllustration } from '../components/StatusWritingIllustration';
 import { useLocale } from '../context/hooks';
 import landingRedesignHtml from './landing-redesign-body.html?raw';
 import {
@@ -832,7 +833,6 @@ export function StatusPage() {
 
   return (
     <div className="pub-page public-page--status">
-      <SketchInkFilter />
       <section className="status-masthead">
         <div className="pub-container">
           <div className="status-masthead__index">
@@ -840,6 +840,7 @@ export function StatusPage() {
             <span>{isAr ? 'حالة المنصة' : 'VOXRELAY / STATUS'}</span>
           </div>
           <div className="status-cover">
+            <StatusWritingIllustration />
             <div className="status-cover__copy">
               <p className="status-kicker">{isAr ? 'حالة النظام الحية' : 'Live diagnostics'}</p>
               <h1>{isAr ? 'حالة المنصة والجاهزية' : <>System<br />status</>}</h1>
@@ -850,6 +851,7 @@ export function StatusPage() {
               <p>{isAr ? 'نظرة على نتائج فحص الخدمة الحالية.' : 'A current view of the service checks.'}</p>
             </div>
             <div className="status-snapshot" aria-live="polite" aria-atomic="true">
+              <StatusSnapshotIllustration />
               <div className="status-snapshot__top"><span>{isAr ? 'لقطة مباشرة' : 'CURRENT SNAPSHOT'}</span></div>
               <div className="status-snapshot__body">
                 <span className={`status-indicator ${loading ? 'is-checking' : statusData?.ok ? 'is-operational' : 'is-unavailable'}`} aria-hidden="true"><span /></span>
