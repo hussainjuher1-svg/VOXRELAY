@@ -2,7 +2,7 @@
 import '@testing-library/jest-dom/vitest';
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { StatusWritingIllustration } from '../src/components/StatusWritingIllustration';
+import { StatusSnapshotIllustration, StatusWritingIllustration } from '../src/components/StatusWritingIllustration';
 
 afterEach(() => {
   cleanup();
@@ -45,5 +45,17 @@ describe('Status writing illustration', () => {
     const { container } = render(<StatusWritingIllustration />);
     expect(container.querySelector<SVGPathElement>('.status-writing-art__stroke')!.style.strokeDashoffset).toBe('0');
     expect(frames).toHaveLength(0);
+  });
+});
+
+
+describe('Status snapshot illustration', () => {
+  it('keeps the animated beacon decorative and separate from the live status', () => {
+    const { container } = render(<StatusSnapshotIllustration />);
+    const art = container.querySelector('svg')!;
+    expect(art).toHaveAttribute('aria-hidden', 'true');
+    expect(art.querySelector('image')).toHaveAttribute('href', '/images/status-beacon.webp');
+    expect(art.querySelector('.status-snapshot-art__beam--left')).toBeInTheDocument();
+    expect(art.querySelector('.status-snapshot-art__beam--right')).toBeInTheDocument();
   });
 });

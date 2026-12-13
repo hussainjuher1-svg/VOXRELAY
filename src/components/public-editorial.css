@@ -278,13 +278,14 @@
 .public-shell .status-masthead h1 { margin: 0; color: #171715; font: 700 clamp(64px, 8.8vw, 128px)/.97 'Kalam', cursive; letter-spacing: -.045em; }
 .public-shell .status-masthead__copy > p:last-child { margin: 0; color: #4f5b51; font: 400 clamp(21px, 2vw, 27px)/1.4 'Newsreader', 'Amiri', serif; }
 .public-shell .status-snapshot { position: relative; overflow: hidden; isolation: isolate; padding: 23px 25px 24px; background: #f4e9d9; border: 1px solid #e2d7c8; border-radius: 8px; }
-.public-shell .status-snapshot::before { content: ''; position: absolute; z-index: 0; inset: 0 0 0 68%; background: url('/images/status-snapshot-art.webp') 76% center / auto 100% no-repeat; mask-image: linear-gradient(90deg, transparent, #000 35%); opacity: .9; }
-:root[dir='rtl'] .public-shell .status-snapshot::before { inset: 0 68% 0 0; transform: scaleX(-1); }
-.public-shell .status-snapshot .status-snapshot-art { position: absolute; z-index: 0; inset-inline-end: 8px; inset-block-start: 4px; width: 27%; height: 19%; opacity: .65; pointer-events: none; }
-.public-shell .status-snapshot-art__line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: snapshot-ink 7s ease-in-out infinite; }
-.public-shell .status-snapshot-art__dot { transform-box: fill-box; transform-origin: center; animation: snapshot-dot 7s ease-in-out infinite; }
-@keyframes snapshot-ink { 0%, 8% { stroke-dashoffset: 1; } 58%, 82% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 1; } }
-@keyframes snapshot-dot { 0%, 8% { opacity: .4; transform: scale(.75); } 58%, 82% { opacity: 1; transform: scale(1); } 100% { opacity: .4; transform: scale(.75); } }
+.public-shell .status-snapshot .status-snapshot-art { position: absolute; z-index: 0; inset-inline-end: 0; top: 0; width: 37%; height: 100%; pointer-events: none; }
+.public-shell .status-snapshot-art__beam { transform-box: view-box; transform-origin: 90px 54px; }
+.public-shell .status-snapshot-art__beam--left { animation: snapshot-beacon-left 3.8s ease-in-out infinite; }
+.public-shell .status-snapshot-art__beam--right { animation: snapshot-beacon-right 3.8s ease-in-out infinite; }
+.public-shell .status-snapshot-art__light { animation: snapshot-beacon-light 3.8s ease-in-out infinite; }
+@keyframes snapshot-beacon-left { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.1); opacity: .15; } }
+@keyframes snapshot-beacon-right { 0%, 100% { transform: scaleX(.1); opacity: .15; } 50% { transform: scaleX(1); opacity: 1; } }
+@keyframes snapshot-beacon-light { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
 .public-shell .status-snapshot__body, .public-shell .status-snapshot > p { max-width: 68%; }
 
 .public-shell .status-snapshot > * { position: relative; z-index: 1; }
@@ -391,6 +392,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .public-shell .trust-art { filter: none; }
-  .public-shell .status-snapshot-art__line, .public-shell .status-snapshot-art__dot { animation: none; }
-  .public-shell .status-snapshot-art__line { stroke-dashoffset: 0; }
+  .public-shell .status-snapshot-art__beam, .public-shell .status-snapshot-art__light { animation: none; }
 }

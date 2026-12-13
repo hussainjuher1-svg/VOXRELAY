@@ -73,12 +73,20 @@ export function StatusWritingIllustration() {
   );
 }
 
-/** A separate, quiet line-drawing loop for the snapshot; it does not encode status. */
+/** A lighthouse beacon, decorative and independent of the live status value. */
 export function StatusSnapshotIllustration() {
   return (
-    <svg className="status-snapshot-art" viewBox="0 0 180 180" aria-hidden="true" focusable="false">
-      <path className="status-snapshot-art__line" d="M 21 112 C 40 80 61 78 67 102 C 73 126 49 133 47 113 C 45 88 78 57 101 74 C 119 88 110 111 128 116 C 140 119 151 110 160 95" fill="none" stroke="#252522" strokeWidth="3" strokeLinecap="round" pathLength="1" />
-      <circle className="status-snapshot-art__dot" cx="145" cy="70" r="10" fill="#91b2c4" />
+    <svg className="status-snapshot-art" viewBox="0 0 180 200" aria-hidden="true" focusable="false">
+      <g className="status-snapshot-art__beam status-snapshot-art__beam--left">
+        <path d="M 90 54 L 5 24 Q 0 52 5 81 Z" fill="#dfb868" opacity=".32" />
+        <path d="M 68 46 L 14 30 M 66 59 L 14 73" fill="none" stroke="#b08b56" strokeWidth="1.4" strokeLinecap="round" opacity=".7" />
+      </g>
+      <g className="status-snapshot-art__beam status-snapshot-art__beam--right">
+        <path d="M 90 54 L 175 24 Q 180 52 175 81 Z" fill="#dfb868" opacity=".32" />
+        <path d="M 112 46 L 166 30 M 114 59 L 166 73" fill="none" stroke="#b08b56" strokeWidth="1.4" strokeLinecap="round" opacity=".7" />
+      </g>
+      <image href="/images/status-beacon.webp" x="48" y="30" width="84" height="153" />
+      <circle className="status-snapshot-art__light" cx="90" cy="52" r="5" fill="#f8d68c" />
     </svg>
   );
 }
