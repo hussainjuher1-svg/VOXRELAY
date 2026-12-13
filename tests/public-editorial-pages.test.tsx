@@ -22,9 +22,13 @@ describe('Inner public editorial pages', () => {
     const shortcuts = screen.getByRole('navigation', { name: /jump to privacy sections/i });
     expect(within(shortcuts).getByRole('link', { name: /cookies & sessions/i })).toHaveAttribute('href', '#cookies-sessions');
     expect(document.getElementById('cookies-sessions')).toBeInTheDocument();
+    expect(screen.getByText('Privacy, by design.')).toBeInTheDocument();
+    expect(screen.getByText('A clear boundary.')).toBeInTheDocument();
+    expect(screen.getByText('Thoughtful assistance.')).toBeInTheDocument();
   });
   it('retains expandable questions and real support links', () => {
     renderAt('/faq');
+    expect(screen.getByText('Questions, answered.')).toBeInTheDocument();
     const summary = screen.getByText('What can I prepare in VoxRelay?').closest('summary')!;
     const details = summary.closest('details')!;
     expect(details).not.toHaveAttribute('open');
