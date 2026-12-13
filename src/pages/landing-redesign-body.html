@@ -247,26 +247,22 @@
 .vox-landing-redesign .session-prep__eyebrow{margin:0 0 13px;color:#c76145;font:600 15px/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase}
 .vox-landing-redesign .session-prep h2{color:#19382f;font:400 clamp(48px,5.3vw,72px)/.99 'Newsreader',Georgia,serif;letter-spacing:-.035em;max-width:640px}
 .vox-landing-redesign .session-prep h2 em{display:block;text-decoration:underline;text-decoration-color:#c96749;text-decoration-thickness:2px;text-underline-offset:10px}
-.vox-landing-redesign .session-prep__description{font:400 clamp(17px,1.6vw,21px)/1.6 var(--sans);color:#4d504d;max-width:650px;min-height:4.8em;margin:31px 0 0}
-.vox-landing-redesign .session-prep .session-prep__choices{display:inline-flex;gap:0;flex-wrap:nowrap;max-width:100%;margin:24px 0 0;padding:4px;border:1px solid #d8d1c4;border-radius:999px;background:#e6e0d4}
+.vox-landing-redesign .session-prep__description{font:400 clamp(17px,1.6vw,21px)/1.6 var(--sans);color:#4d504d;max-width:650px;min-height:4.8em;margin:22px 0 0}
+.vox-landing-redesign .session-prep .session-prep__choices{display:inline-flex;gap:0;flex-wrap:nowrap;max-width:100%;margin:32px 0 0;padding:4px;border:1px solid #d8d1c4;border-radius:999px;background:#e6e0d4}
 .vox-landing-redesign .session-prep__choices button{border:0;border-radius:999px;background:transparent;color:#424440;font:500 16px/1.2 var(--sans);padding:10px 19px;white-space:nowrap;cursor:pointer}
 .vox-landing-redesign .session-prep__choices button[aria-pressed="true"]{background:#faf8f1;color:#173a32;box-shadow:0 1px 3px #cfc9bd}
 .vox-landing-redesign .session-prep__choices button:hover:not(:disabled):not([aria-pressed="true"]){background:#dcd5c9}
 .vox-landing-redesign .session-prep__choices button:disabled{cursor:default}
-.vox-landing-redesign .session-prep__actions{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:34px;color:#64655f;font:400 14px/1.4 var(--sans)}
-.vox-landing-redesign .session-prep .session-prep__cta{display:inline-flex;align-items:center;gap:17px;margin:0;padding:15px 22px;background:#19382f;border:1px solid #19382f;border-radius:14px;color:#fff;font:600 17px/1.2 var(--sans)}
-.vox-landing-redesign .session-prep .session-prep__cta:hover{background:#295343;color:#fff}
-.vox-landing-redesign .session-prep__cta span{font-size:23px;line-height:.8}
 .vox-landing-redesign .session-prep__art{display:grid;place-items:center;min-width:0}
 .vox-landing-redesign .session-prep__art img{display:block;width:100%;max-width:380px;height:auto}
 .vox-landing-redesign .session-prep__art img[hidden]{display:none}
 @container session-prep (max-width:700px){
  .vox-landing-redesign .pn.pa.session-prep{grid-template-columns:minmax(0,1fr);gap:20px;padding:50px 0 55px}
  .vox-landing-redesign .session-prep h2{font-size:clamp(43px,9cqi,62px)}
- .vox-landing-redesign .session-prep__description{min-height:0;margin-top:27px}
+ .vox-landing-redesign .session-prep__description{min-height:0;margin-top:22px}
  .vox-landing-redesign .session-prep__art img{max-width:280px}
 }
-@container session-prep (max-width:380px){.vox-landing-redesign .session-prep__choices button{font-size:14px;padding:10px 12px}.vox-landing-redesign .session-prep__actions{gap:12px}}
+@container session-prep (max-width:380px){.vox-landing-redesign .session-prep__choices button{font-size:14px;padding:10px 12px}}
 </style>
 <nav><div class="navw"><div class="pill"><a class="logo" href="/">“ Vox<b>Relay</b></a><button class="l" data-p="how" aria-expanded="false">How it works</button><button class="l" data-p="int" aria-expanded="false">For interpreters</button><button class="l" data-p="org" aria-expanded="false">For organizations</button><a class="si" href="/login">Sign in</a><a class="cb" href="/login?mode=signup&returnTo=/app">Create workspace</a></div>
 <div class="mega" id="mega" hidden>
@@ -320,9 +316,8 @@
 <section class="paper grain" id="interpreters" style="padding-top:0"><div class="in">
   <div class="session-prep-wrap"><div class="pn pa session-prep">
    <div class="session-prep__copy"><p class="session-prep__eyebrow">Session preparation</p><h2>Built for the person <em>carrying the room.</em></h2>
-    <p class="session-prep__description" id="cx" aria-live="polite">Review case terminology, confirm assignment details and check your device before a clinical session. Accuracy and professional judgment remain yours.</p>
     <div class="cr session-prep__choices" id="cr" role="group" aria-label="Session type"><button type="button" aria-pressed="true" disabled>Medical</button><button type="button" aria-pressed="false" disabled>Legal</button><button type="button" aria-pressed="false" disabled>Executive</button></div>
-    <div class="session-prep__actions"><a class="ob session-prep__cta" href="/login?mode=signup&returnTo=/app">Create your workspace <span aria-hidden="true">→</span></a><span>No clutter, no noise</span></div>
+    <p class="session-prep__description" id="cx" aria-live="polite">Review case terminology, confirm assignment details and check your device before a clinical session. Accuracy and professional judgment remain yours.</p>
    </div>
    <div class="session-prep__art" aria-hidden="true"><img src="/images/session-preparation/medical.svg" alt="" data-session-art="0"><img src="/images/session-preparation/legal.svg" alt="" data-session-art="1" hidden><img src="/images/session-preparation/executive.svg" alt="" data-session-art="2" hidden></div>
   </div></div>
@@ -439,5 +434,5 @@
   <div><div class="fb">“ Vox<b>Relay</b></div><p class="ft">A place to prepare. Room for the human conversation.</p><a href="/login?returnTo=/app" style="color:var(--red);margin-top:10px">Explore the preparation workspace ↗</a></div>
   <div><h4>Explore</h4><a href="/how-it-works">How it works</a><a href="/interpreters">For interpreters</a><a href="/organizations">For organizations</a><a href="/faq">FAQ</a></div>
   <div><h4>Boundaries &amp; trust</h4><a href="/privacy">Privacy overview</a><a href="/privacy">Platform boundaries</a><a href="/privacy">AI boundaries</a><a href="/status">Status &amp; limitations</a></div>
-  <div><h4>Start here</h4><a href="/login?returnTo=/app">Explore the workspace</a><a href="/login">Sign in</a><a href="/faq">FAQ</a><a href="/contact">Contact</a></div>
+  <div><h4>Start here</h4><a href="/login?returnTo=/app">Explore the workspace</a><a href="/login">Sign in</a><a href="/contact">Contact</a></div>
 </div><div class="legal"><span>© 2026 VoxRelay</span><a href="/privacy">Privacy charter</a><a href="/privacy">Cookies &amp; sessions</a><a href="/contact">Contact support</a></div></div></footer>

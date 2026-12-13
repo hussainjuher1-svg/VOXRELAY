@@ -97,9 +97,7 @@
 .public-shell .public-art--privacy svg { position: relative; z-index: 1; }
 .public-shell .public-art--privacy .public-art__index,
 .public-shell .public-art--privacy .public-art__foot { display: none; }
-.public-shell .public-art--contact { background: transparent; }
-.public-shell .public-art--contact::before { content: ''; position: absolute; inset: 12% 9% 14%; background: #e6d5c7; border-radius: 48% 52% 43% 57% / 48% 46% 54% 52%; transform: rotate(-6deg); }
-.public-shell .public-art--contact svg { position: relative; z-index: 1; }
+.public-shell .public-page--contact .public-intro { grid-template-columns: minmax(0, 1fr); }
 .public-shell .chapter-art { display: grid; place-items: center; min-height: 260px; background: #e5e7db; }
 .public-shell .chapter-art svg { width: min(72%, 300px); }
 .public-shell .hero-cta-row { margin-top: 30px; gap: 12px; }

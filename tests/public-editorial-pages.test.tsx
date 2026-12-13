@@ -22,10 +22,18 @@ describe('Public footer and organization illustration', () => {
     const footer = screen.getByRole('contentinfo');
     expect(footer).toHaveClass('editorial-footer');
     const start = within(footer).getByRole('navigation', { name: 'Start here' });
-    expect(within(start).getByRole('link', { name: 'FAQ' })).toHaveAttribute('href', '/faq');
-    expect(within(start).getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/contact');
+    expect(within(footer).getAllByRole('link', { name: 'FAQ' })).toHaveLength(1);
+    expect(within(footer).getByRole('link', { name: 'FAQ' })).toHaveAttribute('href', '/faq');
+    expect(within(footer).getAllByRole('link', { name: 'Contact' })).toHaveLength(1);
+    expect(within(footer).getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/contact');
     expect(within(start).getByRole('link', { name: 'Create your workspace' })).toHaveAttribute('href', '/login?mode=signup&returnTo=/app');
     expect(within(start).getByRole('link', { name: 'Request access' })).toHaveAttribute('href', '/contact');
+  });
+  it('keeps the landing footer free of repeated FAQ and Contact links', () => {
+    renderAt('/');
+    const footer = screen.getByRole('contentinfo');
+    expect(within(footer).getAllByRole('link', { name: 'FAQ' })).toHaveLength(1);
+    expect(within(footer).getAllByRole('link', { name: 'Contact' })).toHaveLength(1);
   });
   it('keeps the landing organization link and adds a local ink filter', () => {
     const { container } = renderAt('/');
@@ -37,6 +45,13 @@ describe('Public footer and organization illustration', () => {
 });
 
 describe('Inner public editorial pages', () => {
+  it('keeps the contact form while removing the decorative envelope', () => {
+    const { container } = renderAt('/contact');
+    expect(container.querySelector('.public-art--contact')).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/full name/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/work email/i)).toBeInTheDocument();
+    expect(container.querySelector('form')).toBeInTheDocument();
+  });
   it('keeps privacy shortcuts linked to the existing reading sections', () => {
     renderAt('/privacy');
     const shortcuts = screen.getByRole('navigation', { name: /jump to privacy sections/i });

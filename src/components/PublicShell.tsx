@@ -168,8 +168,6 @@ export function PublicShell({
             <h3 className={`pub-footer-heading ${footerStyles.colTitle}`}>{isAr ? 'ابدأ هنا' : 'Start here'}</h3>
             <Link to={user ? '/app' : '/login?returnTo=/app'}>{isAr ? 'استكشف مساحة العمل' : 'Explore the workspace'}</Link>
             <Link to={user ? '/app' : '/login'}>{isAr ? 'تسجيل الدخول' : 'Sign in'}</Link>
-            <Link to="/faq">{isAr ? 'الأسئلة الشائعة' : 'FAQ'}</Link>
-            <Link to="/contact">{isAr ? 'تواصل معنا' : 'Contact'}</Link>
             <Link to="/login?mode=signup&returnTo=/app">{isAr ? 'أنشئ مساحة عمل' : 'Create your workspace'}</Link>
             <Link to="/contact">{isAr ? 'طلب وصول' : 'Request access'}</Link>
           </nav>

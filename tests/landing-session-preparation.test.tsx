@@ -17,12 +17,12 @@ describe('Landing session preparation', () => {
     expect([...page.querySelectorAll<HTMLButtonElement>('#cr button')].every((button) => button.disabled)).toBe(true);
   });
 
-  it('switches the description and illustration for each session without changing the workspace link', () => {
+  it('places the choices above their description and switches the description and illustration', () => {
     const { container } = render(<StrictMode><HomePage /></StrictMode>);
     const choices = screen.getByRole('group', { name: 'Session type' });
     const panels = [...container.querySelectorAll<HTMLImageElement>('[data-session-art]')];
-    const cta = container.querySelector<HTMLAnchorElement>('.session-prep__cta')!;
-    expect(cta).toHaveAttribute('href', '/login?mode=signup&returnTo=/app');
+    expect(container.querySelector('.session-prep__cta')).not.toBeInTheDocument();
+    expect(choices.compareDocumentPosition(container.querySelector('#cx')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(choices).getByRole('button', { name: 'Medical' })).toHaveAttribute('aria-pressed', 'true');
     expect(panels.map((panel) => panel.hidden)).toEqual([false, true, true]);
     fireEvent.click(within(choices).getByRole('button', { name: 'Legal' }));

@@ -973,7 +973,6 @@ export function ContactPage() {
               : 'Every request enters our review queue. Approved operators receive a single-use invite link and confirmation notice.'}
           </p>
           </div>
-          <PublicArtwork kind="contact" />
         </div>
       </section>
 
