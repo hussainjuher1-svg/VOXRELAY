@@ -131,24 +131,24 @@ export function PublicShell({
         {children}
       </main>
 
-      <footer className={`pub-footer ${footerStyles.footer}`}>
+      <footer className={`pub-footer ${footerStyles.footer}${pathname === '/status' ? ' status-footer' : ''}`}>
         <div className={`pub-footer-inner ${footerStyles.inner}`}>
-          <div className={footerStyles.brandCol}>
+          <div className={`pub-footer-brand ${footerStyles.brandCol}`}>
             <Link to="/" className="brand-wordmark-link" aria-label="VoxRelay home">
               <BrandWordmark size={32} />
             </Link>
-            <p className={footerStyles.tagline}>
+            <p className={`pub-footer-tagline ${footerStyles.tagline}`}>
               {isAr
                 ? 'مكان للتحضير. ومساحة للمحادثة الإنسانية.'
                 : 'A place to prepare. Room for the human conversation.'}
             </p>
-            <Link to={user ? '/app' : '/login?mode=signup&returnTo=/app'} className={footerStyles.workspaceLink}>
+            <Link to={user ? '/app' : '/login?mode=signup&returnTo=/app'} className={`pub-footer-workspace ${footerStyles.workspaceLink}`}>
               {isAr ? 'استكشف مساحة التحضير ↗' : 'Explore the preparation workspace ↗'}
             </Link>
           </div>
 
-          <nav className={footerStyles.col} aria-label={isAr ? 'استكشف' : 'Explore'}>
-            <h3 className={footerStyles.colTitle}>{isAr ? 'استكشف' : 'Explore'}</h3>
+          <nav className={`pub-footer-col ${footerStyles.col}`} aria-label={isAr ? 'استكشف' : 'Explore'}>
+            <h3 className={`pub-footer-heading ${footerStyles.colTitle}`}>{isAr ? 'استكشف' : 'Explore'}</h3>
             <Link to="/how-it-works">{isAr ? 'كيف يعمل' : 'How it works'}</Link>
             <Link to="/interpreters">{isAr ? 'للمترجمين' : 'For interpreters'}</Link>
             <Link to="/organizations">{isAr ? 'للمؤسسات' : 'For organizations'}</Link>
@@ -156,16 +156,16 @@ export function PublicShell({
             <Link to="/contact">{isAr ? 'تواصل معنا' : 'Contact'}</Link>
           </nav>
 
-          <nav className={footerStyles.col} aria-label={isAr ? 'الحدود والثقة' : 'Boundaries & trust'}>
-            <h3 className={footerStyles.colTitle}>{isAr ? 'الحدود والثقة' : 'Boundaries & trust'}</h3>
+          <nav className={`pub-footer-col ${footerStyles.col}`} aria-label={isAr ? 'الحدود والثقة' : 'Boundaries & trust'}>
+            <h3 className={`pub-footer-heading ${footerStyles.colTitle}`}>{isAr ? 'الحدود والثقة' : 'Boundaries & trust'}</h3>
             <Link to="/privacy">{isAr ? 'نظرة على الخصوصية' : 'Privacy overview'}</Link>
             <Link to="/privacy">{isAr ? 'حدود المنصة' : 'Platform boundaries'}</Link>
             <Link to="/privacy">{isAr ? 'حدود الذكاء الاصطناعي' : 'AI boundaries'}</Link>
             <Link to="/status">{isAr ? 'الحالة والقيود' : 'Status & limitations'}</Link>
           </nav>
 
-          <nav className={footerStyles.col} aria-label={isAr ? 'ابدأ هنا' : 'Start here'}>
-            <h3 className={footerStyles.colTitle}>{isAr ? 'ابدأ هنا' : 'Start here'}</h3>
+          <nav className={`pub-footer-col ${footerStyles.col}`} aria-label={isAr ? 'ابدأ هنا' : 'Start here'}>
+            <h3 className={`pub-footer-heading ${footerStyles.colTitle}`}>{isAr ? 'ابدأ هنا' : 'Start here'}</h3>
             <Link to={user ? '/app' : '/login?returnTo=/app'}>{isAr ? 'استكشف مساحة العمل' : 'Explore the workspace'}</Link>
             <Link to={user ? '/app' : '/login'}>{isAr ? 'تسجيل الدخول' : 'Sign in'}</Link>
             <Link to="/login?mode=signup&returnTo=/app">{isAr ? 'أنشئ مساحة عمل' : 'Create your workspace'}</Link>
@@ -173,7 +173,7 @@ export function PublicShell({
           </nav>
         </div>
 
-        <div className={footerStyles.meta}>
+        <div className={`pub-footer-meta ${footerStyles.meta}`}>
           <span>© {new Date().getUTCFullYear()} VoxRelay</span>
           <nav aria-label={isAr ? 'الخصوصية والدعم' : 'Privacy and support'}>
             <Link to="/privacy">{isAr ? 'ميثاق الخصوصية' : 'Privacy charter'}</Link>

@@ -733,7 +733,7 @@ export function StatusPage() {
               <p>{isAr ? 'نظرة على نتائج فحص الخدمة الحالية.' : 'A current view of the service checks.'}</p>
             </div>
             <div className="status-snapshot" aria-live="polite" aria-atomic="true">
-              <div className="status-snapshot__top"><span>{isAr ? 'لقطة مباشرة' : 'CURRENT SNAPSHOT'}</span><span aria-hidden="true">↗</span></div>
+              <div className="status-snapshot__top"><span>{isAr ? 'لقطة مباشرة' : 'CURRENT SNAPSHOT'}</span></div>
               <div className="status-snapshot__body">
                 <span className={`status-indicator ${loading ? 'is-checking' : statusData?.ok ? 'is-operational' : 'is-unavailable'}`} aria-hidden="true"><span /></span>
                 <div>

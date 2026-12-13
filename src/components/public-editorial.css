@@ -172,6 +172,25 @@
 .public-shell .public-page--workflow .chapter-copy h2 { font-family: var(--vr-font-sans); font-size: clamp(25px, 2.5vw, 34px); font-weight: 600; letter-spacing: -.025em; }
 .public-shell .public-page--organizations .index-cell h3 { font-family: var(--vr-font-sans); font-size: 21px; font-weight: 600; }
 .public-shell .public-page--faq .faq-editorial-question { font-weight: 500; }
+/* Status-only footer: the quieter, four-column reference layout. */
+.public-shell .status-footer { background-color: #f2f0e9; background-image: repeating-linear-gradient(0deg, rgba(80,60,30,.025) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(80,60,30,.025) 0 1px, transparent 1px 4px); }
+.public-shell .status-footer .pub-footer-inner { grid-template-columns: minmax(220px,1.35fr) repeat(3,minmax(0,1fr)); gap: 32px; }
+.public-shell .status-footer .pub-footer-inner > :first-child { grid-column: auto; border: 0; padding: 0 16px 0 0; }
+.public-shell .status-footer .pub-footer-tagline { font: 400 clamp(18px,1.65vw,23px)/1.35 var(--vr-font-sans); color: #243c31; }
+.public-shell .status-footer .pub-footer-heading { font-size: 26px; }
+.public-shell .status-footer .pub-footer-col a { color: #243c31; }
+.public-shell .status-footer .pub-footer-col a:hover { color: #a8371f; }
+.public-shell .status-footer .pub-footer-meta { justify-content: flex-start; }
+@container public-page (max-width: 720px) {
+  .public-shell .status-footer .pub-footer-inner { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 32px; }
+  .public-shell .status-footer .pub-footer-inner > :first-child { grid-column: 1 / -1; }
+}
+@container public-page (max-width: 480px) {
+  .public-shell .status-footer .pub-footer-inner { grid-template-columns: 1fr; }
+  .public-shell .status-footer .pub-footer-inner > :first-child { grid-column: auto; }
+  .public-shell .status-snapshot__body, .public-shell .status-snapshot > p { max-width: 75%; }
+  .public-shell .status-snapshot strong { font-size: 24px; }
+}
 .public-shell .public-page--contact .editorial-form { border-top: 3px solid #254d3c; }
 .public-shell .center-stack .page-display { max-width: 18ch; }
 :root[dir='rtl'] .public-shell .page-display,
@@ -229,17 +248,20 @@
 .public-shell .status-kicker { margin: 0 0 22px; color: #ad4b32; font: 11px/1.4 var(--vr-font-mono); letter-spacing: .09em; text-transform: uppercase; }
 .public-shell .status-masthead h1 { margin: 0; color: #171715; font: 700 clamp(64px, 8.8vw, 128px)/.97 'Kalam', cursive; letter-spacing: -.045em; }
 .public-shell .status-masthead__copy > p:last-child { margin: 0; color: #4f5b51; font: 400 clamp(21px, 2vw, 27px)/1.4 'Newsreader', 'Amiri', serif; }
-.public-shell .status-snapshot { position: relative; padding: 23px 25px 24px; background: #e9e1d5; border: 1px solid #d8cfc0; }
+.public-shell .status-snapshot { position: relative; overflow: hidden; isolation: isolate; padding: 23px 25px 24px; background: #f4e9d9; border: 1px solid #e2d7c8; border-radius: 8px; }
+.public-shell .status-snapshot::before { content: ''; position: absolute; z-index: 0; inset: 0 0 0 68%; background: url('/images/status-snapshot-art.webp') 76% center / auto 100% no-repeat; mask-image: linear-gradient(90deg, transparent, #000 35%); opacity: .9; }
+:root[dir='rtl'] .public-shell .status-snapshot::before { inset: 0 68% 0 0; transform: scaleX(-1); }
+.public-shell .status-snapshot__body, .public-shell .status-snapshot > p { max-width: 68%; }
 
 .public-shell .status-snapshot > * { position: relative; z-index: 1; }
 .public-shell .status-snapshot__top { display: flex; justify-content: space-between; gap: 16px; color: #607064; font: 10px/1.4 var(--vr-font-mono); letter-spacing: .08em; }
-.public-shell .status-snapshot__body { display: flex; align-items: center; gap: 20px; padding: 35px 0 30px; }
+.public-shell .status-snapshot__body { display: flex; align-items: center; gap: 16px; padding: 35px 0 30px; }
 .public-shell .status-indicator { display: grid; place-items: center; width: 58px; height: 58px; flex: 0 0 58px; border: 1px solid #aabca7; border-radius: 50%; }
 .public-shell .status-indicator > span { width: 19px; height: 19px; border-radius: 50%; background: #af744b; }
 .public-shell .status-indicator.is-operational > span { background: #4d8262; }
 .public-shell .status-indicator.is-unavailable > span { background: #b2513d; }
 .public-shell .status-snapshot__label { display: block; margin-bottom: 4px; font-size: 14px; color: #526357; }
-.public-shell .status-snapshot strong { display: block; color: #1a3528; font: 400 clamp(29px,3vw,39px)/1.1 'Newsreader', 'Amiri', serif; }
+.public-shell .status-snapshot strong { display: block; color: #24241f; font: 600 clamp(23px,2.4vw,32px)/1.1 var(--vr-font-sans); letter-spacing: -.03em; }
 .public-shell .status-snapshot > p { margin: 0; border-top: 1px solid #c1cbbc; padding-top: 15px; font-size: 13px; line-height: 1.5; color: #5e6b60; }
 .public-shell .status-masthead__bottom { min-height: 76px; border-top: 1px solid #c6ccc0; }
 .public-shell .status-refresh { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 42px; padding: 0 16px; color: #262722; background: transparent; border: 1px solid #817e73; border-radius: 4px; cursor: pointer; font: 500 14px var(--vr-font-sans); letter-spacing: 0; }
@@ -248,7 +270,7 @@
 .public-shell .status-refresh > span { font-size: 19px; line-height: 1; }
 .public-shell .status-detail-section { background: #ece9e1; border-top: 1px solid #d5d5c9; padding: clamp(70px,7vw,105px) 0 clamp(90px,8vw,120px); }
 .public-shell .status-detail-grid { display: grid; grid-template-columns: minmax(0,.58fr) minmax(0,1fr); gap: clamp(45px, 7vw, 105px); align-items: start; }
-.public-shell .status-detail-intro h2 { margin: 0 0 15px; color: #213a2c; font: 500 clamp(31px,3vw,42px)/1.08 var(--vr-font-sans); letter-spacing: -.035em; }
+.public-shell .status-detail-intro h2 { margin: 0 0 15px; color: #24241f; font: 600 clamp(31px,3vw,42px)/1.08 var(--vr-font-sans); letter-spacing: -.035em; }
 .public-shell .status-detail-intro > p:last-child { margin: 0; max-width: 28ch; color: #5d665d; font: 400 19px/1.5 'Newsreader', 'Amiri', serif; }
 .public-shell .status-results { min-width: 0; }
 .public-shell .status-results__heading { padding-bottom: 15px; border-bottom: 1px solid #809080; }
