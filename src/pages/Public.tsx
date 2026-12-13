@@ -19,15 +19,53 @@ import { Field, Input, Textarea } from '../components/ui/Field';
 import { Badge, Skeleton } from '../components/ui/Primitives';
 import { Select } from '../components/ui/Select';
 
+const landingFaqAnchor = '<section id="faq"';
+const landingFaqAnchorIndex = landingRedesignHtml.indexOf(landingFaqAnchor);
+const landingFaqHeadingEndIndex = landingRedesignHtml.indexOf('</h2>', landingFaqAnchorIndex);
+if (
+  landingFaqAnchorIndex === -1
+  || landingRedesignHtml.indexOf(landingFaqAnchor, landingFaqAnchorIndex + landingFaqAnchor.length) !== -1
+  || landingFaqHeadingEndIndex === -1
+) {
+  throw new Error('Expected exactly one landing FAQ heading.');
+}
+
+const landingFaqIllustration = `
+  <figure class="faq-illustration">
+    <img
+      src="/images/interpreter-notetaking-photo.png"
+      alt="Interpreter writing session notes beside a laptop."
+      width="690"
+      height="730"
+      loading="lazy"
+    >
+    <figcaption>Preparation happens before the first word.</figcaption>
+  </figure>
+`;
+const landingWithFaqIllustration = [
+  landingRedesignHtml.slice(0, landingFaqHeadingEndIndex + '</h2>'.length),
+  landingFaqIllustration,
+  landingRedesignHtml.slice(landingFaqHeadingEndIndex + '</h2>'.length),
+].join('');
+const outdatedCookiesHref = 'href="/privacy#cookies"';
+const outdatedCookiesHrefIndex = landingWithFaqIllustration.indexOf(outdatedCookiesHref);
+if (
+  outdatedCookiesHrefIndex === -1
+  || landingWithFaqIllustration.indexOf(outdatedCookiesHref, outdatedCookiesHrefIndex + outdatedCookiesHref.length) !== -1
+) {
+  throw new Error('Expected exactly one outdated footer cookies link.');
+}
+
+const landingWithWorkingFooterLinks = landingWithFaqIllustration.replace(outdatedCookiesHref, 'href="/privacy#cookies-sessions"');
 const landingHeroAnchor = '<section style="background:#17231c;padding:0">';
-const landingHeroAnchorIndex = landingRedesignHtml.indexOf(landingHeroAnchor);
-if (landingHeroAnchorIndex === -1 || landingRedesignHtml.indexOf(landingHeroAnchor, landingHeroAnchorIndex + 1) !== -1) {
+const landingHeroAnchorIndex = landingWithWorkingFooterLinks.indexOf(landingHeroAnchor);
+if (landingHeroAnchorIndex === -1 || landingWithWorkingFooterLinks.indexOf(landingHeroAnchor, landingHeroAnchorIndex + 1) !== -1) {
   throw new Error('Expected exactly one landing hero section anchor.');
 }
 const landingPageHtml = [
-  landingRedesignHtml.slice(0, landingHeroAnchorIndex),
+  landingWithWorkingFooterLinks.slice(0, landingHeroAnchorIndex),
   landingWorkspaceSectionsHtml,
-  landingRedesignHtml.slice(landingHeroAnchorIndex),
+  landingWithWorkingFooterLinks.slice(landingHeroAnchorIndex),
 ].join('');
 
 

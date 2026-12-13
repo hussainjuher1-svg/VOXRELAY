@@ -286,6 +286,7 @@
 .vox-landing-redesign .interpreter-section {
   color: var(--archive-ink);
   background-color: var(--archive-paper-light);
+  background-image: none !important;
 }
 
 .vox-landing-redesign .interpreter-layout {
@@ -303,7 +304,7 @@
   transform: rotate(-.6deg);
 }
 
-.vox-landing-redesign .interpreter-photo img { filter: saturate(.72) sepia(.12); }
+.vox-landing-redesign .interpreter-photo img { filter: none; }
 
 .vox-landing-redesign .interpreter-panel {
   padding: clamp(24px, 3.5vw, 48px) 0 clamp(24px, 3.5vw, 48px) clamp(24px, 4vw, 58px);
@@ -678,6 +679,28 @@
 
 .vox-landing-redesign #faq details p { color: var(--archive-muted) !important; }
 
+.vox-landing-redesign #faq .faq-illustration {
+  max-width: 360px;
+  margin: clamp(28px, 4vw, 44px) 0 0;
+}
+
+.vox-landing-redesign #faq .faq-illustration img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.3;
+  border: 1px solid var(--archive-rule);
+  object-fit: cover;
+  object-position: center 76%;
+}
+
+.vox-landing-redesign #faq .faq-illustration figcaption {
+  margin-top: 12px;
+  color: var(--archive-muted);
+  font: 500 10px/1.5 'IBM Plex Mono', monospace;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
 .vox-landing-redesign #faq + section {
   padding: clamp(88px, 11vw, 144px) 24px 48px !important;
   color: var(--archive-paper-light) !important;
@@ -710,12 +733,13 @@
 .vox-landing-redesign footer {
   padding: 72px 32px 32px !important;
   color: var(--archive-ink) !important;
-  background-color: var(--archive-paper) !important;
+  border-top: 1px solid var(--archive-rule);
+  background-color: #f5f7f3 !important;
+  background-image: none !important;
 }
 
 .vox-landing-redesign footer > svg {
-  opacity: .06 !important;
-  mix-blend-mode: multiply !important;
+  display: none !important;
 }
 
 .vox-landing-redesign footer h3,
@@ -725,7 +749,12 @@
 }
 
 .vox-landing-redesign footer a { text-decoration-color: var(--archive-rule); }
-.vox-landing-redesign footer a:hover { color: var(--archive-rust); }
+.vox-landing-redesign footer a:hover,
+.vox-landing-redesign footer a:focus-visible {
+  color: var(--archive-rust);
+  text-decoration: underline !important;
+  text-underline-offset: 4px;
+}
 
 @media (max-width: 900px) {
   .vox-landing-redesign .vx-hero__layout {
@@ -879,6 +908,19 @@
   .vox-landing-redesign .workspace-boundaries__card--never {
     padding: 28px 24px;
     border-radius: 22px;
+  }
+
+  .vox-landing-redesign #faq > div:first-child {
+    gap: 36px !important;
+  }
+
+  .vox-landing-redesign #faq .faq-illustration {
+    max-width: none;
+    margin-top: 24px;
+  }
+
+  .vox-landing-redesign #faq .faq-illustration img {
+    aspect-ratio: 1.5;
   }
 }
 
