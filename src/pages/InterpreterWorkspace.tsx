@@ -13,8 +13,8 @@ function roleLabel(role?: string) {
 
 const PATH_TO_HASH: Record<string, string> = {
   '/app': '#overview',
-  '/app/assignments': '#assignments',
-  '/app/availability': '#availability',
+  '/app/assignments': '#sessions',
+  '/app/availability': '#rates',
   '/app/terminology': '#terminology',
   '/app/device-check': '#device',
   '/app/notes': '#notes',
@@ -55,6 +55,7 @@ export function InterpreterWorkspacePage() {
     }
 
     function onMessage(ev: MessageEvent) {
+      if (ev.origin !== window.location.origin || ev.source !== frameRef.current?.contentWindow) return;
       const data = ev.data as any;
       if (!data || typeof data !== 'object') return;
       if (data.type === 'voxrelay-ready') {
