@@ -491,50 +491,56 @@
 .vox-landing-redesign .workspace-boundaries + section {
   position: relative;
   padding: 0 !important;
-  color: var(--archive-ink) !important;
-  background-color: var(--archive-paper) !important;
+  color: #f4f1ea !important;
+  background-color: #191816 !important;
+  background-image: none !important;
   text-align: left !important;
 }
 
 .vox-landing-redesign .workspace-boundaries + section > div:first-child {
-  background: transparent !important;
+  display: none !important;
+}
+
+.vox-landing-redesign .workspace-boundaries + section > svg {
+  display: none !important;
 }
 
 .vox-landing-redesign .workspace-boundaries + section > div:nth-child(3) {
   min-height: 520px !important;
   padding: clamp(54px, 8vw, 112px) clamp(24px, 6vw, 84px) !important;
-  border-top: 1px solid var(--archive-rule);
-  border-bottom: 1px solid var(--archive-rule);
+  border-top: 1px solid #474640;
+  border-bottom: 1px solid #474640;
 }
 
 .vox-landing-redesign .workspace-boundaries + section h2 {
   max-width: 900px;
-  color: var(--archive-forest) !important;
+  color: #f4f1ea !important;
+  font-family: 'Instrument Serif', Georgia, serif !important;
   font-size: clamp(64px, 9.5vw, 124px) !important;
   line-height: .9;
   letter-spacing: -.055em;
 }
 
 .vox-landing-redesign .workspace-boundaries + section > div:nth-child(3) > div[role="img"] {
-  border: 1px solid var(--archive-rule) !important;
-  border-radius: 2px !important;
-  background: transparent !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: #e4d7f2 !important;
 }
 
 .vox-landing-redesign .workspace-boundaries + section > div:nth-child(3) > div[role="img"] span {
-  background: var(--archive-rust) !important;
+  background: #191816 !important;
 }
 
 .vox-landing-redesign .workspace-boundaries + section a {
-  border: 1px solid var(--archive-ink) !important;
+  border: 1px solid #f4f1ea !important;
   border-radius: 999px !important;
-  color: var(--archive-paper-light) !important;
-  background: var(--archive-ink) !important;
+  color: #191816 !important;
+  background: #f4f1ea !important;
   box-shadow: none !important;
 }
 
-.vox-landing-redesign .workspace-boundaries + section > div:nth-child(3) > span {
-  color: var(--archive-muted);
+.vox-landing-redesign .workspace-boundaries + section div[role="img"] + span {
+  color: #cbc9bf !important;
 }
 
 .vox-landing-redesign .workspace-boundaries + section + section {
@@ -562,6 +568,8 @@
 .vox-landing-redesign #faq {
   padding: clamp(76px, 9vw, 116px) clamp(24px, 5vw, 72px) !important;
   background-color: var(--archive-paper-light) !important;
+  background-image: none !important;
+  background-blend-mode: normal !important;
 }
 
 .vox-landing-redesign #faq h2,
@@ -579,12 +587,16 @@
 .vox-landing-redesign #faq + section {
   padding: clamp(88px, 11vw, 144px) 24px 48px !important;
   color: var(--archive-paper-light) !important;
-  background-color: #253a31 !important;
+  background-color: #191816 !important;
   background-image: none !important;
 }
 
 .vox-landing-redesign #faq + section > p:last-child {
   display: none !important;
+}
+
+.vox-landing-redesign #faq + section > p:first-of-type {
+  color: #cbc9bf !important;
 }
 
 .vox-landing-redesign #faq + section h2,
@@ -594,9 +606,11 @@
 }
 
 .vox-landing-redesign #faq + section > a {
+  border: 1px solid #f4f1ea !important;
   border-radius: 999px !important;
-  color: var(--archive-ink) !important;
-  background: var(--archive-paper-light) !important;
+  color: #191816 !important;
+  background: #f4f1ea !important;
+  box-shadow: none !important;
 }
 
 .vox-landing-redesign footer {
