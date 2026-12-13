@@ -218,8 +218,8 @@
 .public-shell .trust-panel--section { width: min(100%, 460px); margin-top: 28px; }
 .public-shell .trust-panel--faq { width: min(100%, 400px); margin-top: 38px; }
 .public-shell .trust-panel__art { position: absolute; z-index: -1; inset-block: 0; inset-inline-end: 0; width: 70%; overflow: hidden; mask-image: linear-gradient(to right, transparent 0%, #000 32%); }
-.public-shell .trust-art { display: block; width: 100%; height: 100%; object-fit: cover; animation: trust-art-drift 9s ease-in-out infinite; }
-.public-shell .trust-panel--section:nth-of-type(even) .trust-art { animation-delay: -3s; }
+.public-shell .sketch-filter-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+.public-shell .trust-art { display: block; width: 100%; height: 100%; object-fit: cover; filter: url(#sketch-ink); }
 .public-shell .trust-panel__caption { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: 53%; padding: clamp(20px, 2.4vw, 34px); color: #22231f; }
 .public-shell .trust-panel__caption span { font: 10px/1.4 var(--vr-font-mono); letter-spacing: .08em; color: #9b4b34; }
 .public-shell .trust-panel__caption strong { font: 600 clamp(23px, 2.3vw, 34px)/1.05 var(--vr-font-sans); letter-spacing: -.035em; text-wrap: balance; }
@@ -228,8 +228,7 @@
 .public-shell .faq-index__intro:has(.trust-panel) .faq-index__note { margin-top: 28px; }
 :root[dir='rtl'] .public-shell .trust-panel__art { mask-image: linear-gradient(to left, transparent 0%, #000 32%); }
 :root[dir='rtl'] .public-shell .trust-panel__caption strong { letter-spacing: 0; font-family: 'IBM Plex Sans Arabic', sans-serif; }
-@keyframes trust-art-drift { 0%, 100% { transform: scale(1.03) translateY(0); } 50% { transform: scale(1.03) translateY(-6px); } }
-@media (prefers-reduced-motion: reduce) { .public-shell .trust-art { animation: none; } }
+
 .public-shell .public-page--privacy .page-header-band { padding-bottom: 0; }
 .public-shell .privacy-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin-top: clamp(50px, 7vw, 96px); border-top: 1px solid #849287; }
 .public-shell .privacy-shortcuts a { display: flex; align-items: baseline; gap: 12px; min-width: 0; padding: 20px 18px 20px 0; color: #233b2e; text-decoration: none; font-size: 14px; font-weight: 600; line-height: 1.4; }
@@ -266,14 +265,15 @@
 .public-shell .status-masthead__bottom,
 .public-shell .status-results__heading { display: flex; justify-content: space-between; align-items: center; gap: 18px; font: 10px/1.4 var(--vr-font-mono); letter-spacing: .09em; color: #667168; }
 .public-shell .status-masthead__index { border-bottom: 1px solid #c6ccc0; padding-bottom: 14px; }
-.public-shell .status-cover { position: relative; display: flex; align-items: end; min-height: clamp(390px, 45vw, 600px); margin-top: 28px; overflow: hidden; border-radius: 16px; background: #f1e5d0 url('/images/status-illustration.webp') center / cover no-repeat; }
+.public-shell .status-cover { position: relative; display: flex; align-items: end; min-height: clamp(390px, 45vw, 600px); margin-top: 28px; overflow: hidden; border-radius: 16px; background: #f1e5d0; }
+.public-shell .status-cover::before { content: ''; position: absolute; inset: 0; background: url('/images/status-illustration.webp') center / cover no-repeat; filter: url(#sketch-ink); }
 .public-shell .status-cover__copy { position: relative; padding: clamp(32px, 5vw, 70px); max-width: 52%; }
 .public-shell .status-masthead__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(290px, .72fr); gap: clamp(48px, 8vw, 120px); align-items: start; padding: clamp(48px, 6vw, 80px) 0; }
 .public-shell .status-kicker { margin: 0 0 22px; color: #ad4b32; font: 11px/1.4 var(--vr-font-mono); letter-spacing: .09em; text-transform: uppercase; }
 .public-shell .status-masthead h1 { margin: 0; color: #171715; font: 700 clamp(64px, 8.8vw, 128px)/.97 'Kalam', cursive; letter-spacing: -.045em; }
 .public-shell .status-masthead__copy > p:last-child { margin: 0; color: #4f5b51; font: 400 clamp(21px, 2vw, 27px)/1.4 'Newsreader', 'Amiri', serif; }
 .public-shell .status-snapshot { position: relative; overflow: hidden; isolation: isolate; padding: 23px 25px 24px; background: #f4e9d9; border: 1px solid #e2d7c8; border-radius: 8px; }
-.public-shell .status-snapshot::before { content: ''; position: absolute; z-index: 0; inset: 0 0 0 68%; background: url('/images/status-snapshot-art.webp') 76% center / auto 100% no-repeat; mask-image: linear-gradient(90deg, transparent, #000 35%); opacity: .9; }
+.public-shell .status-snapshot::before { content: ''; position: absolute; z-index: 0; inset: 0 0 0 68%; background: url('/images/status-snapshot-art.webp') 76% center / auto 100% no-repeat; mask-image: linear-gradient(90deg, transparent, #000 35%); opacity: .9; filter: url(#sketch-ink); }
 :root[dir='rtl'] .public-shell .status-snapshot::before { inset: 0 68% 0 0; transform: scaleX(-1); }
 .public-shell .status-snapshot__body, .public-shell .status-snapshot > p { max-width: 68%; }
 
@@ -307,7 +307,7 @@
 .public-shell .status-error { margin: 0; padding: 24px 0; color: #9c3d2b; }
 .public-shell .status-skeletons { display: grid; gap: 12px; padding-top: 24px; }
 :root[dir='rtl'] .public-shell .status-masthead h1 { font-family: 'IBM Plex Sans Arabic', sans-serif; font-size: clamp(45px, 6vw, 85px); letter-spacing: 0; }
-:root[dir='rtl'] .public-shell .status-cover { background-position: left center; }
+:root[dir='rtl'] .public-shell .status-cover::before { background-position: left center; }
 :root[dir='rtl'] .public-shell .status-cover__copy { background: rgba(241, 229, 208, .87); border-radius: 14px; margin: 25px; }
 .public-shell .public-page--contact .editorial-form { box-shadow: 14px 14px 0 #d9dfd0; }
 :root[dir='rtl'] .public-shell .faq-index__intro .page-display em,
@@ -357,10 +357,11 @@
   .public-shell .faq-index .faq-editorial-summary { grid-template-columns: 22px minmax(0,1fr) 30px; gap: 9px; }
   .public-shell .faq-index .faq-editorial-answer { padding-inline-start: 31px; padding-inline-end: 10px; }
   .public-shell .status-masthead__grid { padding-block: 52px; }
-  .public-shell .status-cover { min-height: 480px; background-size: auto 70%; background-position: 67% top; background-color: #f1e5d0; }
+  .public-shell .status-cover { min-height: 480px; }
+  .public-shell .status-cover::before { background-size: auto 70%; background-position: 67% top; }
   .public-shell .status-cover__copy { max-width: 100%; padding: 24px 28px; }
   .public-shell .status-masthead h1 { font-size: clamp(60px, 14vw, 82px); }
-  :root[dir='rtl'] .public-shell .status-cover { background-position: 67% top; }
+  :root[dir='rtl'] .public-shell .status-cover::before { background-position: 67% top; }
   :root[dir='rtl'] .public-shell .status-cover__copy { margin: 0; background: none; }
   :root[dir='rtl'] .public-shell .status-masthead h1 { font-size: clamp(40px, 10vw, 58px); }
   .public-shell .status-masthead__bottom { align-items: flex-start; flex-direction: column; padding: 18px 0; }
@@ -376,4 +377,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .public-shell .explore-tool-arrow { transition: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-shell .trust-art, .public-shell .status-cover::before, .public-shell .status-snapshot::before { filter: none; }
 }

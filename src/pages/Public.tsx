@@ -1,5 +1,5 @@
 import '@fontsource/kalam/700.css';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import privacyTypography from './PrivacyTypography.module.css';
 import { PublicArtwork } from '../components/PublicArtwork';
@@ -480,6 +480,63 @@ export function OrganizationsPage() {
   );
 }
 
+// A shared filter lets the artwork's ink gently change shape without moving the panel or its text.
+function SketchInkFilter() {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const noiseRef = useRef<SVGFETurbulenceElement>(null);
+
+  useEffect(() => {
+    const root = svgRef.current?.parentElement;
+    if (!root) return;
+    const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const targets = root.querySelectorAll('.trust-panel__art, .status-cover, .status-snapshot');
+    const visible = new Set<Element>();
+    let seed = 1;
+    let timer: number | undefined;
+    let isVisible = typeof IntersectionObserver === 'undefined';
+    const update = () => {
+      if (timer !== undefined) window.clearInterval(timer);
+      timer = undefined;
+      if (media?.matches || document.hidden || !isVisible) {
+        noiseRef.current?.setAttribute('seed', '1');
+        return;
+      }
+      timer = window.setInterval(() => {
+        seed = seed % 4 + 1;
+        noiseRef.current?.setAttribute('seed', String(seed));
+      }, 160);
+    };
+    const observer = typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver((entries) => {
+          entries.forEach((entry) => entry.isIntersecting ? visible.add(entry.target) : visible.delete(entry.target));
+          isVisible = visible.size > 0;
+          update();
+        })
+      : null;
+    targets.forEach((target) => observer?.observe(target));
+    media?.addEventListener?.('change', update);
+    document.addEventListener('visibilitychange', update);
+    update();
+    return () => {
+      if (timer !== undefined) window.clearInterval(timer);
+      observer?.disconnect();
+      media?.removeEventListener?.('change', update);
+      document.removeEventListener('visibilitychange', update);
+    };
+  }, []);
+
+  return (
+    <svg ref={svgRef} className="sketch-filter-defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        <filter id="sketch-ink" x="-3%" y="-3%" width="106%" height="106%">
+          <feTurbulence ref={noiseRef} type="turbulence" baseFrequency="0.025" numOctaves="2" seed="1" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" />
+        </filter>
+      </defs>
+    </svg>
+  );
+}
+
 function TrustIllustration({ src, variant, label, title, lazy = false }: {
   src: string;
   variant: 'hero' | 'section' | 'faq';
@@ -506,6 +563,7 @@ export function PrivacyPage() {
 
   return (
     <div className={`pub-page public-page--privacy ${privacyTypography.page}`}>
+      <SketchInkFilter />
       <section className="page-header-band">
         <div className="pub-container hero-split-enterprise">
           <div>
@@ -668,6 +726,7 @@ export function FaqPage({ onOpenAssistant }: { onOpenAssistant?: (q?: string) =>
 
   return (
     <div className="pub-page public-page--faq">
+      <SketchInkFilter />
       <section className="faq-index">
         <div className="pub-container faq-index__grid">
           <div className="faq-index__intro">
@@ -739,6 +798,7 @@ export function StatusPage() {
 
   return (
     <div className="pub-page public-page--status">
+      <SketchInkFilter />
       <section className="status-masthead">
         <div className="pub-container">
           <div className="status-masthead__index">
