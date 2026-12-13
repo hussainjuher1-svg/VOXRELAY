@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import privacyTypography from './PrivacyTypography.module.css';
 import { useLocale } from '../context/hooks';
 import landingRedesignHtml from './landing-redesign-body.html?raw';
+import landingWorkspaceSectionsHtml from './landing-workspace-sections.html?raw';
 import {
   ChapterFollowupIllustration,
   ChapterPrepareIllustration,
@@ -16,6 +17,17 @@ import { Button } from '../components/ui/Button';
 import { Field, Input, Textarea } from '../components/ui/Field';
 import { Badge, Skeleton } from '../components/ui/Primitives';
 import { Select } from '../components/ui/Select';
+
+const landingHeroAnchor = '<section style="background:#17231c;padding:0">';
+const landingHeroAnchorIndex = landingRedesignHtml.indexOf(landingHeroAnchor);
+if (landingHeroAnchorIndex === -1 || landingRedesignHtml.indexOf(landingHeroAnchor, landingHeroAnchorIndex + 1) !== -1) {
+  throw new Error('Expected exactly one landing hero section anchor.');
+}
+const landingPageHtml = [
+  landingRedesignHtml.slice(0, landingHeroAnchorIndex),
+  landingWorkspaceSectionsHtml,
+  landingRedesignHtml.slice(landingHeroAnchorIndex),
+].join('');
 
 
 
@@ -125,7 +137,7 @@ function LandingRedesign() {
 
     // Context tabs (Medical / Legal / Executive) - matches reference markup
     const pillCleanups: Array<() => void> = [];
-    const sections = Array.from(root.querySelectorAll<HTMLElement>('.interpreter-section'));
+    const sections = Array.from(root.querySelectorAll<HTMLElement>('.interpreter-section, .workspace-preview'));
     sections.forEach((section) => {
       const tabs = Array.from(section.querySelectorAll<HTMLElement>('[role="tab"]'));
       const activate = (nextTab: HTMLElement, moveFocus = false) => {
@@ -162,6 +174,34 @@ function LandingRedesign() {
         });
       });
     });
+
+    const cleanups: Array<() => void> = [];
+    const glossaryForm = root.querySelector<HTMLFormElement>('[data-glossary-preview-form]');
+    const glossaryInput = glossaryForm?.querySelector<HTMLInputElement>('input[name="term"]');
+    const glossaryList = root.querySelector<HTMLElement>('.workspace-preview__term-list');
+    const glossaryCount = root.querySelector<HTMLElement>('#workspace-panel-terminology .workspace-preview__sample-heading span:last-child');
+    const glossaryStatus = root.querySelector<HTMLElement>('[data-glossary-preview-status]');
+    if (glossaryForm && glossaryInput && glossaryList && glossaryCount && glossaryStatus) {
+      const onGlossarySubmit = (event: SubmitEvent) => {
+        event.preventDefault();
+        const term = glossaryInput.value.trim();
+        if (!term) return;
+
+        const row = document.createElement('div');
+        row.className = 'workspace-preview__term';
+        const termLabel = document.createElement('span');
+        termLabel.textContent = term;
+        const translation = document.createElement('span');
+        translation.textContent = 'Your translation';
+        row.append(termLabel, translation);
+        glossaryList.append(row);
+        glossaryCount.textContent = `${glossaryList.children.length} TERMS`;
+        glossaryStatus.textContent = `${term} added to this preview. It has not been saved.`;
+        glossaryForm.reset();
+      };
+      glossaryForm.addEventListener('submit', onGlossarySubmit);
+      cleanups.push(() => glossaryForm.removeEventListener('submit', onGlossarySubmit));
+    }
 
     const items = Array.from(root.querySelectorAll<HTMLElement>('[data-nav-item]'));
 
@@ -219,8 +259,6 @@ function LandingRedesign() {
       if (isOpen) closeAll();
       else openItem(item);
     };
-
-    const cleanups: Array<() => void> = [];
 
     items.forEach((item) => {
       const trigger = item.querySelector<HTMLElement>('[data-nav-trigger]');
@@ -303,7 +341,7 @@ function LandingRedesign() {
   return (
     <div
       className="vox-landing-redesign"
-      dangerouslySetInnerHTML={{ __html: landingRedesignHtml }}
+      dangerouslySetInnerHTML={{ __html: landingPageHtml }}
     />
   );
 }

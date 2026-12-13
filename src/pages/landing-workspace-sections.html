@@ -1,0 +1,484 @@
+<style>
+  .workspace-preview {
+    padding: 104px 32px 88px;
+    overflow: hidden;
+    color: #f4f1ea;
+    background: #191816;
+    border-radius: 0 0 44px 44px;
+    font-family: "Instrument Sans", Arial, sans-serif;
+  }
+  .workspace-preview__inner,
+  .workspace-boundaries__inner {
+    width: min(100%, 1440px);
+    margin: 0 auto;
+  }
+  .workspace-preview__kicker,
+  .workspace-boundaries__kicker {
+    margin: 0 0 24px;
+    color: #a7aaa0;
+    font: 500 14px/1.5 "IBM Plex Mono", monospace;
+    letter-spacing: .12em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .workspace-preview h2,
+  .workspace-boundaries h2 {
+    margin: 0;
+    font: 400 clamp(44px, 6vw, 82px)/.98 "Instrument Serif", Georgia, serif;
+    letter-spacing: -.035em;
+    text-align: center;
+  }
+  .workspace-preview h2 i,
+  .workspace-boundaries h2 i { font-weight: 400; }
+  .workspace-preview__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin: 64px 0 42px;
+  }
+  .workspace-preview__tabs button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 54px;
+    padding: 0 26px;
+    border: 1px solid #474640;
+    border-radius: 999px;
+    color: #f4f1ea;
+    background: transparent;
+    font: 500 17px/1.25 "Instrument Sans", Arial, sans-serif;
+    cursor: pointer;
+    transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+  }
+  .workspace-preview__tabs svg {
+    width: 18px;
+    height: 18px;
+    margin-right: 12px;
+    color: #c8c6bc;
+  }
+  .workspace-preview__tabs button[aria-selected="true"] {
+    border-color: #f4f1ea;
+    color: #191816;
+    background: #f4f1ea;
+  }
+  .workspace-preview__tabs button[aria-selected="true"] svg { color: #191816; }
+  .workspace-preview__tabs button:focus-visible {
+    outline: 3px solid #e8b23a;
+    outline-offset: 4px;
+  }
+  .workspace-preview__panel {
+    min-height: 410px;
+    padding: clamp(32px, 5vw, 76px);
+    border-radius: 40px;
+    color: #191816;
+    background: #f5e7bd;
+  }
+  .workspace-preview__panel[hidden] { display: none; }
+  .workspace-preview__panel--terminology { background: #e4d7f2; }
+  .workspace-preview__panel--device { background: #f5dccb; }
+  .workspace-preview__panel--assignments { background: #d5e5f2; }
+  .workspace-preview__panel-layout {
+    display: grid;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: clamp(32px, 5vw, 84px);
+    min-height: 270px;
+  }
+  .workspace-preview__panel h3 {
+    margin: 0 0 20px;
+    font: 400 clamp(36px, 4vw, 58px)/1.02 "Instrument Serif", Georgia, serif;
+    letter-spacing: -.025em;
+  }
+  .workspace-preview__panel p {
+    max-width: 46ch;
+    margin: 0;
+    color: #35473b;
+    font-size: 18px;
+    line-height: 1.65;
+  }
+  .workspace-preview__sample {
+    padding: clamp(24px, 3vw, 38px);
+    border-radius: 30px;
+    background: #fffdf7;
+  }
+  .workspace-preview__sample-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 20px;
+    font-weight: 600;
+  }
+  .workspace-preview__sample-heading span:last-child {
+    color: #617064;
+    font: 500 13px/1.4 "IBM Plex Mono", monospace;
+    letter-spacing: .1em;
+  }
+  .workspace-preview__days {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .workspace-preview__day {
+    min-width: 0;
+    color: #5a685e;
+    text-align: center;
+  }
+  .workspace-preview__day strong {
+    display: block;
+    margin-bottom: 9px;
+    font-weight: 400;
+  }
+  .workspace-preview__time {
+    display: block;
+    margin-top: 8px;
+    padding: 15px 4px;
+    border-radius: 16px;
+    color: #191816;
+    background: #f7ebc7;
+    font-size: 15px;
+  }
+  .workspace-preview__time--off {
+    color: #85857c;
+    background: #efeee7;
+  }
+  .workspace-preview__term-list,
+  .workspace-preview__assignment-list { display: grid; gap: 12px; }
+  .workspace-preview__term,
+  .workspace-preview__assignment {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 18px 20px;
+    border-radius: 15px;
+    background: #fffdf7;
+  }
+  .workspace-preview__term {
+    padding: 18px 0;
+    border-bottom: 1px solid #e4dfd1;
+    border-radius: 0;
+    background: transparent;
+  }
+  .workspace-preview__term span:last-child,
+  .workspace-preview__assignment small { color: #617064; }
+  .workspace-preview__term-entry {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+    padding: 8px 10px 8px 18px;
+    border-radius: 999px;
+    background: #efeee7;
+  }
+  .workspace-preview__term-entry input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    color: #191816;
+    background: transparent;
+    font: inherit;
+  }
+  .workspace-preview__term-entry input::placeholder { color: #85857c; }
+  .workspace-preview__term-entry button {
+    min-height: 42px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 999px;
+    color: #f4f1ea;
+    background: #191816;
+    font: 500 15px/1 "Instrument Sans", Arial, sans-serif;
+    cursor: pointer;
+  }
+  .workspace-preview__term-entry button:focus-visible,
+  .workspace-preview__term-entry input:focus-visible {
+    outline: 2px solid #a83b25;
+    outline-offset: 3px;
+  }
+  .workspace-preview__term-preview-note {
+    margin: 12px 0 0 !important;
+    color: #617064 !important;
+    font-size: 13px !important;
+  }
+  .workspace-preview__assignment {
+    align-items: flex-start;
+    padding: 18px 0;
+    border-bottom: 1px solid #e4dfd1;
+    border-radius: 0;
+    background: transparent;
+  }
+  .workspace-preview__assignment-details {
+    display: grid;
+    gap: 5px;
+  }
+  .workspace-preview__assignment-details strong { font-weight: 500; }
+  .workspace-preview__assignment-details small { font-size: 15px; }
+  .workspace-preview__language-pair {
+    align-self: center;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: #efeee7;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .workspace-preview__device-check { display: grid; gap: 18px; }
+  .workspace-preview__sample-status {
+    padding: 7px 12px;
+    border-radius: 999px;
+    color: #35473b;
+    background: #efeee7;
+    font-size: 14px;
+    font-weight: 400;
+  }
+  .workspace-preview__device-row {
+    display: grid;
+    grid-template-columns: minmax(110px, .35fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 20px;
+    padding: 16px 0;
+    border-top: 1px solid #e4dfd1;
+  }
+  .workspace-preview__meter {
+    height: 10px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #efeee7;
+  }
+  .workspace-preview__meter span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #a83b25;
+  }
+  .workspace-preview__device-note {
+    margin-top: 18px !important;
+    color: #617064 !important;
+    font-size: 16px !important;
+  }
+  .workspace-boundaries {
+    padding: 112px 32px;
+    color: #193d35;
+    background: #e9e4d4;
+    border-radius: 44px;
+    font-family: "Instrument Sans", Arial, sans-serif;
+  }
+  .workspace-boundaries__kicker { color: #71847a; }
+  .workspace-boundaries h2 { color: #193d35; }
+  .workspace-boundaries__subtitle {
+    margin: 22px 0 64px;
+    color: #617064;
+    font-size: 20px;
+    line-height: 1.5;
+    text-align: center;
+  }
+  .workspace-boundaries__cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .workspace-boundaries__card {
+    padding: clamp(30px, 4vw, 62px);
+    border-radius: 36px;
+    background: #fffdf7;
+  }
+  .workspace-boundaries__card--never {
+    color: #f4f1ea;
+    background: #191816;
+  }
+  .workspace-boundaries__card h3 {
+    margin: 0 0 30px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid rgba(25, 26, 22, .15);
+    font: 400 clamp(32px, 3.4vw, 50px)/1.05 "Instrument Serif", Georgia, serif;
+    letter-spacing: -.02em;
+  }
+  .workspace-boundaries__card--never h3 { border-color: #3e3d39; }
+  .workspace-boundaries__list {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .workspace-boundaries__list li {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+    padding: 20px 0;
+    border-bottom: 1px solid rgba(25, 26, 22, .12);
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  .workspace-boundaries__card--never .workspace-boundaries__list li {
+    border-color: #3e3d39;
+    color: #d7d4cb;
+  }
+  .workspace-boundaries__list li:last-child { border-bottom: 0; }
+  .workspace-boundaries__mark {
+    display: grid;
+    width: 26px;
+    height: 26px;
+    place-items: center;
+    border: 2px solid #b33a25;
+    border-radius: 50%;
+    color: #b33a25;
+    font-size: 15px;
+    line-height: 1;
+  }
+  .workspace-boundaries__card--never .workspace-boundaries__mark {
+    border-color: #d99a82;
+    color: #d99a82;
+  }
+  .workspace-boundaries + section {
+    padding: 0 !important;
+    background: #101a14 !important;
+  }
+  .workspace-boundaries + section > div:first-child {
+    background:
+      radial-gradient(ellipse 52% 5% at 73% 30%, #fff1cf, transparent),
+      radial-gradient(ellipse 64% 9% at 65% 47%, #f0743e, transparent),
+      radial-gradient(ellipse 42% 8% at 82% 66%, #bd95dc, transparent),
+      radial-gradient(ellipse 62% 20% at 70% 48%, #a8541f, transparent),
+      radial-gradient(circle at 5% 90%, #204235, transparent 48%),
+      #101a14 !important;
+  }
+  .workspace-boundaries + section > div:nth-child(3) {
+    min-height: 620px !important;
+    padding: clamp(32px, 7vw, 104px) !important;
+  }
+  .workspace-boundaries + section h2 {
+    max-width: 900px;
+    font-size: clamp(56px, 9.5vw, 128px) !important;
+  }
+  @media (max-width: 760px) {
+    .workspace-preview { padding: 76px 18px 60px; border-radius: 0 0 28px 28px; }
+    .workspace-preview__tabs { gap: 8px; margin: 42px 0 28px; }
+    .workspace-preview__tabs button { min-height: 46px; padding: 0 15px; font-size: 14px; }
+    .workspace-preview__tabs svg { width: 16px; height: 16px; margin-right: 8px; }
+    .workspace-preview__panel { min-height: 0; padding: 28px 20px; border-radius: 26px; }
+    .workspace-preview__panel-layout { grid-template-columns: 1fr; gap: 28px; }
+    .workspace-preview__panel p { font-size: 16px; }
+    .workspace-preview__sample { padding: 20px 14px; border-radius: 22px; }
+    .workspace-preview__days { gap: 5px; }
+    .workspace-preview__day { font-size: 13px; }
+    .workspace-preview__time { padding: 12px 2px; font-size: 12px; }
+    .workspace-preview__device-row { grid-template-columns: 1fr; gap: 10px; }
+    .workspace-preview__language-pair { font-size: 12px; }
+    .workspace-boundaries { padding: 76px 18px; border-radius: 28px; }
+    .workspace-boundaries__subtitle { margin: 18px 0 38px; font-size: 17px; }
+    .workspace-boundaries__cards { grid-template-columns: 1fr; gap: 16px; }
+    .workspace-boundaries__card { padding: 30px 24px; border-radius: 26px; }
+    .workspace-boundaries__list li { font-size: 16px; }
+    .workspace-boundaries + section > div:nth-child(3) { min-height: 540px !important; }
+    .workspace-boundaries + section > div:nth-child(3) > h2 { font-size: clamp(50px, 13vw, 84px) !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .workspace-preview__tabs button { transition: none; }
+  }
+</style>
+
+<section class="workspace-preview" aria-labelledby="workspace-preview-heading">
+  <div class="workspace-preview__inner">
+    <p class="workspace-preview__kicker">03 / Inside the workspace</p>
+    <h2 id="workspace-preview-heading">Everything before the call,<br><i>in one calm place.</i></h2>
+    <div class="workspace-preview__tabs" role="tablist" aria-label="Workspace features">
+      <button type="button" role="tab" id="workspace-tab-terminology" aria-controls="workspace-panel-terminology" aria-selected="false" tabindex="-1" data-feature="terminology"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4.5h11.5A2.5 2.5 0 0 1 20 7v13H8a2 2 0 0 1-2-2z"/><path d="M6 4.5v13A2.5 2.5 0 0 0 8.5 20M9 8h7"/></svg>Terminology</button>
+      <button type="button" role="tab" id="workspace-tab-device" aria-controls="workspace-panel-device" aria-selected="false" tabindex="-1" data-feature="device"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21m-4 0h8"/></svg>Device check</button>
+      <button type="button" role="tab" id="workspace-tab-assignments" aria-controls="workspace-panel-assignments" aria-selected="false" tabindex="-1" data-feature="assignments"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M8 3v5m8-5v5M4 10h16"/></svg>Assignments</button>
+      <button type="button" role="tab" id="workspace-tab-availability" aria-controls="workspace-panel-availability" aria-selected="true" tabindex="0" data-feature="availability"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Availability</button>
+    </div>
+    <div id="workspace-panel-terminology" class="workspace-preview__panel workspace-preview__panel--terminology" role="tabpanel" aria-labelledby="workspace-tab-terminology" tabindex="0" hidden>
+      <div class="workspace-preview__panel-layout">
+        <div><h3>Terms that stay yours.</h3><p>Build private glossaries by language pair, in your own words. Nothing is shared unless you choose.</p></div>
+        <div class="workspace-preview__sample" aria-label="Illustrative English to Spanish glossary preview">
+          <div class="workspace-preview__sample-heading"><span>English ↔ Spanish</span><span>4 TERMS</span></div>
+          <div class="workspace-preview__term-list">
+            <div class="workspace-preview__term"><span>informed consent</span><span>consentimiento informado</span></div>
+            <div class="workspace-preview__term"><span>blood pressure</span><span>presión arterial</span></div>
+            <div class="workspace-preview__term"><span>outpatient</span><span>paciente ambulatorio</span></div>
+            <div class="workspace-preview__term"><span>referral</span><span>remisión</span></div>
+          </div>
+          <form class="workspace-preview__term-entry" data-glossary-preview-form>
+            <label class="vx-sr-only" for="workspace-preview-term-input">Add a sample term</label>
+            <input id="workspace-preview-term-input" name="term" placeholder="Add a term…" autocomplete="off" required>
+            <button type="submit">Add</button>
+          </form>
+          <p class="workspace-preview__term-preview-note">Preview only. Entries here are not saved.</p>
+          <p class="vx-sr-only" data-glossary-preview-status aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+    <div id="workspace-panel-device" class="workspace-preview__panel workspace-preview__panel--device" role="tabpanel" aria-labelledby="workspace-tab-device" tabindex="0" hidden>
+      <div class="workspace-preview__panel-layout">
+        <div><h3>Know it works before you join.</h3><p>Test your microphone, speakers and connection in your browser. Nothing is recorded or uploaded.</p></div>
+        <div class="workspace-preview__sample" aria-label="Illustrative device check results">
+          <div class="workspace-preview__sample-heading"><span>Device check</span><span class="workspace-preview__sample-status">Checked locally</span></div>
+          <div class="workspace-preview__device-check">
+            <div class="workspace-preview__device-row"><span>Microphone</span><div class="workspace-preview__meter" role="progressbar" aria-label="Illustrative microphone level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="82"><span style="width:82%"></span></div></div>
+            <div class="workspace-preview__device-row"><span>Speakers</span><div class="workspace-preview__meter" role="progressbar" aria-label="Illustrative speaker level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="67"><span style="width:67%"></span></div></div>
+            <div class="workspace-preview__device-row"><span>Connection</span><div class="workspace-preview__meter" role="progressbar" aria-label="Illustrative connection level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="90"><span style="width:90%"></span></div></div>
+          </div>
+          <p class="workspace-preview__device-note">Illustrative preview. Nothing is recorded or uploaded.</p>
+        </div>
+      </div>
+    </div>
+    <div id="workspace-panel-assignments" class="workspace-preview__panel workspace-preview__panel--assignments" role="tabpanel" aria-labelledby="workspace-tab-assignments" tabindex="0" hidden>
+      <div class="workspace-preview__panel-layout">
+        <div><h3>Walk in prepared.</h3><p>See your assignments, the briefing and the terms to review, all before the session starts.</p></div>
+        <div class="workspace-preview__sample" aria-label="Illustrative assignment list for this week">
+          <div class="workspace-preview__sample-heading"><span>This week</span><span>3 ASSIGNMENTS</span></div>
+          <div class="workspace-preview__assignment-list">
+            <div class="workspace-preview__assignment"><span class="workspace-preview__assignment-details"><strong>Cardiology follow-up</strong><small>Tue 09:30 · Video</small></span><span class="workspace-preview__language-pair">Arabic ↔ English</span></div>
+            <div class="workspace-preview__assignment"><span class="workspace-preview__assignment-details"><strong>Intake interview</strong><small>Wed 14:00 · Phone</small></span><span class="workspace-preview__language-pair">Bengali ↔ English</span></div>
+            <div class="workspace-preview__assignment"><span class="workspace-preview__assignment-details"><strong>Contract review</strong><small>Fri 11:15 · Video</small></span><span class="workspace-preview__language-pair">French ↔ English</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="workspace-panel-availability" class="workspace-preview__panel" role="tabpanel" aria-labelledby="workspace-tab-availability" tabindex="0">
+      <div class="workspace-preview__panel-layout">
+        <div><h3>Your time,<br>clearly shared.</h3><p>Show when you are free. Teams see it at a glance, without chasing messages.</p></div>
+        <div class="workspace-preview__sample" aria-label="Illustrative availability preview for next week">
+          <div class="workspace-preview__sample-heading"><span>Availability</span><span>NEXT WEEK</span></div>
+          <div class="workspace-preview__days">
+            <div class="workspace-preview__day"><strong>Mon</strong><span class="workspace-preview__time">09–13</span></div>
+            <div class="workspace-preview__day"><strong>Tue</strong><span class="workspace-preview__time">14–18</span></div>
+            <div class="workspace-preview__day"><strong>Wed</strong><span class="workspace-preview__time">09–13</span><span class="workspace-preview__time">14–17</span></div>
+            <div class="workspace-preview__day"><strong>Thu</strong><span class="workspace-preview__time workspace-preview__time--off">Off</span></div>
+            <div class="workspace-preview__day"><strong>Fri</strong><span class="workspace-preview__time">10–15</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="workspace-boundaries" aria-labelledby="workspace-boundaries-heading">
+  <div class="workspace-boundaries__inner">
+    <p class="workspace-boundaries__kicker">04 / Boundaries</p>
+    <h2 id="workspace-boundaries-heading">Clear about <i>what we do.</i></h2>
+    <p class="workspace-boundaries__subtitle">Interpreting contexts, not integrated calling services.</p>
+    <div class="workspace-boundaries__cards">
+      <article class="workspace-boundaries__card">
+        <h3>What VoxRelay does</h3>
+        <ul class="workspace-boundaries__list">
+          <li><span class="workspace-boundaries__mark" aria-hidden="true">✓</span><span>Builds private terminology by language pair</span></li>
+          <li><span class="workspace-boundaries__mark" aria-hidden="true">✓</span><span>Checks your microphone and speakers locally</span></li>
+          <li><span class="workspace-boundaries__mark" aria-hidden="true">✓</span><span>Keeps assignments and availability in one place</span></li>
+          <li><span class="workspace-boundaries__mark" aria-hidden="true">✓</span><span>Offers an optional AI note taker you control</span></li>
+        </ul>
+      </article>
+      <article class="workspace-boundaries__card workspace-boundaries__card--never">
+        <h3>What it never does</h3>
+        <ul class="workspace-boundaries__list">
+          <li><span class="workspace-boundaries__mark" aria-hidden="true">×</span><span>Record, upload or transcribe sessions</span></li>
+          <li><span class="workspace-boundaries__mark" aria-hidden="true">×</span><span>Host calls or hand out interpreting jobs</span></li>
+          <li><span class="workspace-boundaries__mark" aria-hidden="true">×</span><span>Make decisions for your interpreters</span></li>
+          <li><span class="workspace-boundaries__mark" aria-hidden="true">×</span><span>Replace human judgment</span></li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
