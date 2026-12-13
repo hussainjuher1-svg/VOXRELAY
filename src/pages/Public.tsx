@@ -55,28 +55,71 @@ function LandingRedesign() {
     return () => root.removeEventListener('click', onClick);
   }, []);
 
-  // Native details open on tap without JavaScript. Enhance dismissal independently.
+  // Keep native tap/keyboard behavior, and add desktop hover and dismissal.
   useEffect(() => {
     const nav = document.querySelector<HTMLElement>('.vox-landing-redesign > nav');
     if (!nav) return;
     const details = Array.from(nav.querySelectorAll<HTMLDetailsElement>('.nav-choice, .nav-mobile'));
+    const choices = Array.from(nav.querySelectorAll<HTMLDetailsElement>('.nav-choice'));
+    const navWrap = nav.querySelector<HTMLElement>('.navw');
+    let hoverOpened: HTMLDetailsElement | null = null;
+    let closeTimer: number | undefined;
+    const cancelClose = () => { if (closeTimer !== undefined) window.clearTimeout(closeTimer); closeTimer = undefined; };
+    const onChoiceEnter = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      cancelClose();
+      const choice = event.currentTarget as HTMLDetailsElement;
+      if (!choice.open) {
+        details.forEach((item) => { if (item !== choice) item.open = false; });
+        choice.open = true;
+        hoverOpened = choice;
+      }
+    };
+    const onNavLeave = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      cancelClose();
+      closeTimer = window.setTimeout(() => {
+        if (hoverOpened) hoverOpened.open = false;
+        hoverOpened = null;
+      }, 220);
+    };
+    const onNavEnter = (event: PointerEvent) => { if (event.pointerType === 'mouse') cancelClose(); };
+    const onSummaryClick = (event: MouseEvent) => {
+      if (event.detail === 0 || !(event.target instanceof Element)) return;
+      const summary = event.target.closest('summary');
+      const choice = summary?.parentElement;
+      // A click following hover pins the panel instead of immediately closing it.
+      if (choice && choice === hoverOpened) { event.preventDefault(); hoverOpened = null; }
+    };
+    choices.forEach((choice) => choice.addEventListener('pointerenter', onChoiceEnter));
+    navWrap?.addEventListener('pointerenter', onNavEnter);
+    navWrap?.addEventListener('pointerleave', onNavLeave);
+    nav.addEventListener('click', onSummaryClick);
     const onToggle = (event: Event) => {
       const opened = event.target;
       if (!(opened instanceof HTMLDetailsElement) || !opened.open || !details.includes(opened)) return;
       details.forEach((item) => { if (item !== opened) item.open = false; });
     };
     const onPointerDown = (event: PointerEvent) => {
-      if (event.target instanceof Node && !nav.contains(event.target)) details.forEach((item) => { item.open = false; });
+      if (event.target instanceof Node && !nav.contains(event.target)) {
+        details.forEach((item) => { item.open = false; });
+        hoverOpened = null;
+      }
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       const open = details.find((item) => item.open);
-      if (open) { open.open = false; open.querySelector<HTMLElement>('summary')?.focus(); }
+      if (open) { open.open = false; hoverOpened = null; open.querySelector<HTMLElement>('summary')?.focus(); }
     };
     nav.addEventListener('toggle', onToggle, true);
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
     return () => {
+      cancelClose();
+      choices.forEach((choice) => choice.removeEventListener('pointerenter', onChoiceEnter));
+      navWrap?.removeEventListener('pointerenter', onNavEnter);
+      navWrap?.removeEventListener('pointerleave', onNavLeave);
+      nav.removeEventListener('click', onSummaryClick);
       nav.removeEventListener('toggle', onToggle, true);
       document.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);

@@ -192,6 +192,19 @@
 .vox-landing-redesign .dd2{width:100%;max-width:260px;justify-self:center}
 @media (max-width:900px){.vox-landing-redesign .stg{grid-template-columns:1fr}.vox-landing-redesign .dd{display:none}.vox-landing-redesign .pil{grid-template-columns:1fr}.vox-landing-redesign .pil>div+div{border-left:0;padding-left:0;border-top:1px solid rgba(20,19,19,.18);margin-top:18px}.vox-landing-redesign .pn{grid-template-columns:1fr;padding:32px 26px}.vox-landing-redesign .cards{grid-template-columns:repeat(2,1fr)}.vox-landing-redesign .wb{grid-template-columns:1fr}.vox-landing-redesign .ws{display:none}.vox-landing-redesign .stage{max-height:520px}.vox-landing-redesign .pp{display:none}.vox-landing-redesign .win{margin:0}}
 @media (max-width:640px){.vox-landing-redesign .pill .si{display:none}.vox-landing-redesign .cb{font-size:13px;padding:9px 14px}}
+/* Keep the purpose artwork and editorial columns at medium container widths. */
+.vox-landing-redesign #purpose{container:purpose / inline-size}
+.vox-landing-redesign #purpose .stg .u{white-space:nowrap}
+@container purpose (min-width:701px) and (max-width:1000px){
+ .vox-landing-redesign #purpose .stg{grid-template-columns:minmax(110px, .8fr) minmax(0, 3fr) minmax(110px, .9fr);gap:24px}
+ .vox-landing-redesign #purpose .dd{display:block;max-width:190px}
+ .vox-landing-redesign #purpose .big{font-size:clamp(32px,4.7cqi,48px)}
+}
+@container purpose (max-width:700px){
+ .vox-landing-redesign #purpose .stg{grid-template-columns:minmax(0,1fr);gap:22px}
+ .vox-landing-redesign #purpose .dd{display:block;max-width:150px}
+}
+
 
 .vox-landing-redesign .wm{line-height:1.16;padding-bottom:.16em;margin-top:56px}
 .vox-landing-redesign footer.paperx::before{opacity:.22}
@@ -310,6 +323,8 @@
 .vox-landing-redesign .nav-choice summary,.vox-landing-redesign .nav-mobile summary{list-style:none;cursor:pointer;user-select:none}
 .vox-landing-redesign .nav-choice summary::-webkit-details-marker,.vox-landing-redesign .nav-mobile summary::-webkit-details-marker{display:none}
 .vox-landing-redesign .nav-choice[open] summary{background:rgba(23,58,50,.08);color:var(--ink)}
+.vox-landing-redesign .nav-choice .mega{max-height:calc(100vh - 105px);overflow:auto}
+.vox-landing-redesign .nav-choice .mp{grid-template-columns:repeat(2,minmax(0,1fr))}
 .vox-landing-redesign .nav-choice[open] .mega,.vox-landing-redesign .nav-mobile[open] .mega{animation:landing-menu-in .3s cubic-bezier(.2,.7,.2,1) both}
 .vox-landing-redesign .nav-choice[open] .mp>*{animation:landing-menu-in .35s cubic-bezier(.2,.7,.2,1) both}
 .vox-landing-redesign .nav-choice[open] .mp>*:nth-child(2){animation-delay:.04s}

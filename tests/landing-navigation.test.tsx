@@ -20,6 +20,26 @@ describe('Landing navigation', () => {
     expect(menus[3].querySelectorAll('.nav-mobile__group')).toHaveLength(3);
   });
 
+  it('opens on mouse hover and keeps the panel open on the first click', async () => {
+    const { container } = render(<StrictMode><HomePage /></StrictMode>);
+    const choices = [...container.querySelectorAll<HTMLDetailsElement>('.nav-choice')];
+    const enter = (choice: HTMLDetailsElement) => {
+      const event = new Event('pointerenter');
+      Object.defineProperty(event, 'pointerType', { value: 'mouse' });
+      fireEvent(choice, event);
+    };
+    enter(choices[0]);
+    expect(choices[0].open).toBe(true);
+    enter(choices[1]);
+    expect(choices[0].open).toBe(false);
+    expect(choices[1].open).toBe(true);
+    const summary = choices[1].querySelector('summary')!;
+    fireEvent.click(summary, { detail: 1 });
+    expect(choices[1].open).toBe(true);
+    fireEvent.click(summary, { detail: 1 });
+    await waitFor(() => expect(choices[1].open).toBe(false));
+  });
+
   it('opens on click and closes on Escape or outside pointer', async () => {
     const { container } = render(<StrictMode><HomePage /></StrictMode>);
     const menu = container.querySelector<HTMLDetailsElement>('.nav-choice')!;
