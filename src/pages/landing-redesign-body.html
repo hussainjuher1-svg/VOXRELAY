@@ -208,6 +208,10 @@
 @media (max-width:860px){.vox-landing-redesign .shg, .vox-landing-redesign .two2, .vox-landing-redesign .cg, .vox-landing-redesign .nxg, .vox-landing-redesign .g2{grid-template-columns:1fr}.vox-landing-redesign .br{grid-template-columns:40px 1fr}.vox-landing-redesign .br p, .vox-landing-redesign .br .chip2{grid-column:2}.vox-landing-redesign .sh{padding-top:130px;border-radius:0 0 32px 32px}.vox-landing-redesign .au{padding:26px 22px}.vox-landing-redesign .cta2{padding:32px 26px}}
 .vox-landing-redesign .wm{width:100vw;position:relative;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:min(300px,18vw);line-height:1.16;padding-bottom:.16em}
 
+
+.vox-landing-redesign .vr-end-mark{width:100vw;position:relative;left:50%;transform:translateX(-50%);margin-top:42px;pointer-events:none}
+.vox-landing-redesign .vr-end-mark__svg{display:block;width:min(1400px,100%);height:auto;margin:0 auto}
+@media (max-width:700px){.vox-landing-redesign .vr-end-mark{margin-top:28px}}
 </style>
 <nav><div class="navw"><div class="pill"><a class="logo" href="/">“ Vox<b>Relay</b></a><button class="l" data-p="how" aria-expanded="false">How it works</button><button class="l" data-p="int" aria-expanded="false">For interpreters</button><button class="l" data-p="org" aria-expanded="false">For organizations</button><a class="si" href="/login">Sign in</a><a class="cb" href="/login?mode=signup&returnTo=/app">Create workspace</a></div>
 <div class="mega" id="mega" hidden>
@@ -291,7 +295,73 @@
 
 <section class="final grain"><div class="in">
   <h2>Your craft.<br><em>A little more room.</em></h2><p class="sub">Less to manage. More room for the human connection.</p>
-  <a class="btn lt" href="/login?mode=signup&returnTo=/app">Create your workspace</a><div class="wm" aria-hidden="true">VoxRelay</div>
+  <a class="btn lt" href="/login?mode=signup&returnTo=/app">Create your workspace</a><div class="vr-end-mark" aria-hidden="true">
+  <svg viewBox="0 0 1200 340" xmlns="http://www.w3.org/2000/svg" class="vr-end-mark__svg" fill="none">
+    <defs>
+      <radialGradient id="vrGlow" cx="50%" cy="68%" r="42%">
+        <stop offset="0%" stop-color="#E3AC2F" stop-opacity="0.62"/>
+        <stop offset="32%" stop-color="#D9795A" stop-opacity="0.30"/>
+        <stop offset="100%" stop-color="#D9795A" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="vrHorizon" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#F1EFE8" stop-opacity="0"/>
+        <stop offset="15%" stop-color="#F1EFE8" stop-opacity="0.18"/>
+        <stop offset="50%" stop-color="#E3AC2F" stop-opacity="0.62"/>
+        <stop offset="85%" stop-color="#F1EFE8" stop-opacity="0.18"/>
+        <stop offset="100%" stop-color="#F1EFE8" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="vrArc" x1="0%" y1="100%" x2="0%" y2="0%">
+        <stop offset="0%" stop-color="#F1EFE8" stop-opacity="0.05"/>
+        <stop offset="100%" stop-color="#F1EFE8" stop-opacity="0.62"/>
+      </linearGradient>
+      <filter id="vrBlur" x="-10%" y="-10%" width="120%" height="140%">
+        <feGaussianBlur stdDeviation="6"/>
+      </filter>
+    </defs>
+
+    <!-- atmosphere -->
+    <ellipse cx="600" cy="255" rx="360" ry="110" fill="url(#vrGlow)"/>
+    <ellipse cx="600" cy="250" rx="120" ry="60" fill="#E3AC2F" fill-opacity="0.10" filter="url(#vrBlur)"/>
+
+    <!-- giant quotation marks as brand DNA (not the wordmark) -->
+    <text x="118" y="285" font-family="'Instrument Serif',Georgia,serif" font-size="320" fill="#F1EFE8" fill-opacity="0.055">“</text>
+    <text x="955" y="285" font-family="'Instrument Serif',Georgia,serif" font-size="320" fill="#F1EFE8" fill-opacity="0.055">”</text>
+
+    <!-- the room: two facing arcs -->
+    <path d="M292 292 C292 176 360 92 472 72" stroke="url(#vrArc)" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M908 292 C908 176 840 92 728 72" stroke="url(#vrArc)" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M332 292 C332 196 392 122 482 102" stroke="#F1EFE8" stroke-width="0.8" stroke-opacity="0.16" stroke-linecap="round"/>
+    <path d="M868 292 C868 196 808 122 718 102" stroke="#F1EFE8" stroke-width="0.8" stroke-opacity="0.16" stroke-linecap="round"/>
+
+    <!-- inner threshold -->
+    <path d="M448 292 C448 214 500 156 572 136" stroke="#E3AC2F" stroke-width="0.9" stroke-opacity="0.42" stroke-linecap="round"/>
+    <path d="M752 292 C752 214 700 156 628 136" stroke="#E3AC2F" stroke-width="0.9" stroke-opacity="0.42" stroke-linecap="round"/>
+    <path d="M572 136 C586 130 614 130 628 136" stroke="#D9795A" stroke-width="1.4" stroke-opacity="0.85" stroke-linecap="round"/>
+
+    <!-- the light between -->
+    <line x1="600" y1="136" x2="600" y2="292" stroke="#E3AC2F" stroke-width="0.7" stroke-opacity="0.22" stroke-dasharray="3 9"/>
+    <circle cx="600" cy="124" r="2.8" fill="#E3AC2F" fill-opacity="0.9"/>
+    <circle cx="472" cy="72" r="2.4" fill="#D9795A" fill-opacity="0.75"/>
+    <circle cx="728" cy="72" r="2.4" fill="#D9795A" fill-opacity="0.75"/>
+
+    <!-- voices / scripts drifting in the room -->
+    <g font-family="'Instrument Serif',Georgia,serif" fill="#F1EFE8">
+      <text x="392" y="196" font-size="26" fill-opacity="0.20">A</text>
+      <text x="468" y="236" font-size="30" fill-opacity="0.13">あ</text>
+      <text x="520" y="182" font-size="34" fill-opacity="0.16">अ</text>
+      <text x="575" y="228" font-size="36" fill="#E3AC2F" fill-opacity="0.34">ع</text>
+      <text x="650" y="188" font-size="28" fill-opacity="0.16">文</text>
+      <text x="708" y="236" font-size="26" fill-opacity="0.13">ñ</text>
+      <text x="772" y="196" font-size="24" fill-opacity="0.20">א</text>
+    </g>
+
+    <!-- horizon -->
+    <line x1="80" y1="292" x2="1120" y2="292" stroke="url(#vrHorizon)" stroke-width="1"/>
+
+    <!-- editorial caption -->
+    <text x="600" y="328" text-anchor="middle" font-family="'DM Mono',ui-monospace,monospace" font-size="10.5" fill="#F1EFE8" fill-opacity="0.42" letter-spacing="10">THE ROOM BETWEEN LANGUAGES</text>
+  </svg>
+</div>
 </div></section>
 
 </div>
