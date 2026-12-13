@@ -325,7 +325,14 @@
 .vox-landing-redesign #showcase{scroll-margin-top:90px}
 
 @keyframes landing-menu-in{from{opacity:0;transform:translateY(-9px)}to{opacity:1;transform:translateY(0)}}
-@container landing-nav (max-width:900px){
+/* Keep the full navigation where it fits; compact spacing before switching to Menu. */
+@container landing-nav (min-width:841px) and (max-width:1000px){
+ .vox-landing-redesign .pill{gap:2px;padding-left:18px}
+ .vox-landing-redesign .pill .nav-choice summary.l{padding-inline:8px}
+ .vox-landing-redesign .pill .si{padding-inline:8px}
+ .vox-landing-redesign .pill .cb{padding-inline:16px}
+}
+@container landing-nav (max-width:840px){
  .vox-landing-redesign .pill{padding:7px 8px 7px 18px;gap:8px}
  .vox-landing-redesign .logo{font-size:26px}
  .vox-landing-redesign .logo::before{content:none}
