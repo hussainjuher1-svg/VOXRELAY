@@ -430,27 +430,48 @@
 .vox-landing-redesign .workspace-boundaries {
   padding: clamp(80px, 10vw, 132px) clamp(20px, 5vw, 72px);
   color: var(--archive-ink);
-  border: 1px solid rgba(38, 68, 58, .24);
-  border-radius: 2px;
+  border: 0;
+  border-radius: 0;
   background-color: #e9e4d4;
 }
 
+.vox-landing-redesign .workspace-boundaries h2 {
+  max-width: 13ch;
+  margin-inline: auto;
+  font-size: clamp(54px, 7vw, 88px);
+}
+
 .vox-landing-redesign .workspace-boundaries__subtitle {
+  margin: 22px 0 64px;
   color: var(--archive-muted);
   font-size: 18px;
+  text-align: center;
+}
+
+.vox-landing-redesign .workspace-boundaries__cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 0;
+  padding: clamp(18px, 3vw, 40px);
+  border: 1px solid rgba(38, 68, 58, .16);
+  border-radius: 40px;
+  background-color: var(--archive-paper-light);
 }
 
 .vox-landing-redesign .workspace-boundaries__card {
-  padding: clamp(28px, 4vw, 54px);
-  border: 1px solid rgba(38, 68, 58, .2);
-  border-radius: 4px;
-  background-color: var(--archive-paper-light);
+  padding: clamp(24px, 3vw, 48px);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   box-shadow: none;
 }
 
 .vox-landing-redesign .workspace-boundaries__card--never {
+  padding: clamp(28px, 3.5vw, 52px);
   color: var(--archive-paper-light);
   border-color: var(--archive-ink);
+  border-radius: 30px;
   background-color: #28372f;
   background-image: none;
 }
@@ -716,6 +737,9 @@
 
   .vox-landing-redesign .workspace-boundaries__cards {
     grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding: 18px;
+    border-radius: 28px;
   }
 
   .vox-landing-redesign .workspace-boundaries + section > div:nth-child(3) {
@@ -725,6 +749,15 @@
 
   .vox-landing-redesign .workspace-boundaries + section h2 {
     font-size: clamp(54px, 12vw, 82px) !important;
+  }
+
+  .vox-landing-redesign .workspace-boundaries__card {
+    padding: 18px 8px;
+  }
+
+  .vox-landing-redesign .workspace-boundaries__card--never {
+    padding: 28px 24px;
+    border-radius: 22px;
   }
 }
 
