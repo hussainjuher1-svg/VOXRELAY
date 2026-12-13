@@ -217,7 +217,7 @@ function LandingRedesign() {
 
     // Scroll reveal
     const reduce = reduceMotion && reduceMotion.matches;
-    if (!reduce && 'IntersectionObserver' in window) {
+    if (!reduce && typeof IntersectionObserver === 'function') {
       const io = new IntersectionObserver((es) => {
         es.forEach((e) => { if (e.isIntersecting) { (e.target as HTMLElement).classList.add('on'); io.unobserve(e.target); } });
       }, { threshold: 0.12 });
@@ -226,33 +226,6 @@ function LandingRedesign() {
         io.observe(el);
       });
       cleanups.push(() => io.disconnect());
-    }
-
-    // Context chips (Medical / Legal / Executive)
-    const CX = [
-      'Review case terminology, confirm assignment details and check your device before a clinical session. Accuracy and professional judgment remain yours.',
-      'Confirm exhibit lists, review statutory citations, and verify your audio feed before a deposition or hearing. Precision and counsel remain yours.',
-      'Align briefing terms, verify stakeholder names, and test your room setup before a board session. Clarity and leadership remain yours.',
-    ];
-    const cr = Array.from(root.querySelectorAll<HTMLButtonElement>('#cr button'));
-    const cxEl = root.querySelector<HTMLElement>('#cx');
-    const sessionArt = Array.from(root.querySelectorAll<HTMLElement>('[data-session-art]'));
-    if (cr.length && cxEl) {
-      const cx = (i: number) => {
-        cxEl.textContent = CX[i];
-        cxEl.classList.remove('sw');
-        void cxEl.offsetWidth;
-        cxEl.classList.add('sw');
-        cr.forEach((b, j) => b.setAttribute('aria-pressed', i === j ? 'true' : 'false'));
-        sessionArt.forEach((art, j) => { art.hidden = i !== j; });
-      };
-      cr.forEach((b, i) => {
-        b.disabled = false;
-        const on = () => cx(i);
-        b.addEventListener('click', on);
-        cleanups.push(() => b.removeEventListener('click', on));
-      });
-      cx(0);
     }
 
     return () => { cleanups.forEach((fn) => fn()); };

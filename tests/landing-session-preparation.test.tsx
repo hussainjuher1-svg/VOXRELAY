@@ -9,12 +9,13 @@ import { HomePage } from '../src/pages/Public';
 afterEach(cleanup);
 
 describe('Landing session preparation', () => {
-  it('has a useful medical state before client-side enhancement', () => {
+  it('contains usable native choices and the original illustrations before enhancement', () => {
     const page = new DOMParser().parseFromString(landingHtml, 'text/html');
-    expect(page.querySelector('#cx')?.textContent).toContain('clinical session');
-    expect(page.querySelector<HTMLElement>('[data-session-art="0"]')?.hidden).toBe(false);
-    expect(page.querySelector<HTMLElement>('[data-session-art="1"]')?.hidden).toBe(true);
-    expect([...page.querySelectorAll<HTMLButtonElement>('#cr button')].every((button) => button.disabled)).toBe(true);
+    const radios = [...page.querySelectorAll<HTMLInputElement>('.session-prep__choice-input')];
+    expect(radios).toHaveLength(3);
+    expect(radios.every((radio) => !radio.disabled)).toBe(true);
+    expect(radios.map((radio) => radio.checked)).toEqual([true, false, false]);
+    expect(page.querySelector('[data-session-description="0"]')?.textContent).toContain('clinical session');
     expect(page.querySelector('[data-session-art="0"] image')?.getAttribute('href')).toBe('/images/session-preparation/medical-editorial.webp');
     expect(page.querySelector('[data-session-art="0"] .prep-medical-pulse')).not.toBeNull();
     expect(page.querySelector('[data-session-art="1"] .prep-legal-scales')).not.toBeNull();
@@ -22,24 +23,27 @@ describe('Landing session preparation', () => {
     expect(page.querySelector('[data-session-art="2"] .prep-executive-pen')).not.toBeNull();
   });
 
-  it('places the choices above their description and switches the description and illustration', () => {
+  it('switches between the three native choices and keeps their descriptions and illustrations', () => {
     const { container } = render(<StrictMode><HomePage /></StrictMode>);
-    const choices = screen.getByRole('group', { name: 'Session type' });
-    const panels = [...container.querySelectorAll<HTMLElement>('[data-session-art]')];
+    const choices = screen.getByRole('radiogroup', { name: 'Session type' });
+    const medical = within(choices).getByRole('radio', { name: 'Medical' });
+    const legal = within(choices).getByRole('radio', { name: 'Legal' });
+    const executive = within(choices).getByRole('radio', { name: 'Executive' });
     expect(container.querySelector('.session-prep__cta')).not.toBeInTheDocument();
-    expect(choices.compareDocumentPosition(container.querySelector('#cx')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(within(choices).getByRole('button', { name: 'Medical' })).toHaveAttribute('aria-pressed', 'true');
-    expect(panels.map((panel) => panel.hidden)).toEqual([false, true, true]);
-    fireEvent.click(within(choices).getByRole('button', { name: 'Legal' }));
-    expect(screen.getByText(/Confirm exhibit lists, review statutory citations/)).toBeInTheDocument();
-    expect(within(choices).getByRole('button', { name: 'Legal' })).toHaveAttribute('aria-pressed', 'true');
-    expect(panels.map((panel) => panel.hidden)).toEqual([true, false, true]);
-    fireEvent.click(within(choices).getByRole('button', { name: 'Executive' }));
-    expect(screen.getByText(/Align briefing terms, verify stakeholder names/)).toBeInTheDocument();
-    expect(within(choices).getByRole('button', { name: 'Executive' })).toHaveAttribute('aria-pressed', 'true');
-    expect(panels.map((panel) => panel.hidden)).toEqual([true, true, false]);
-    fireEvent.click(within(choices).getByRole('button', { name: 'Medical' }));
-    expect(screen.getByText(/Review case terminology, confirm assignment details/)).toBeInTheDocument();
-    expect(panels.map((panel) => panel.hidden)).toEqual([false, true, true]);
+    expect(container.querySelector('#cr')!.compareDocumentPosition(container.querySelector('#cx')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(medical).toBeChecked();
+    fireEvent.click(legal);
+    expect(legal).toBeChecked();
+    expect(medical).not.toBeChecked();
+    expect(container.querySelector('[data-session-description="1"]')?.textContent).toMatch(/Confirm exhibit lists/);
+    expect(container.querySelector('[data-session-art="1"] image')?.getAttribute('href')).toBe('/images/session-preparation/legal-editorial.webp');
+    fireEvent.click(executive);
+    expect(executive).toBeChecked();
+    expect(legal).not.toBeChecked();
+    expect(container.querySelector('[data-session-description="2"]')?.textContent).toMatch(/Align briefing terms/);
+    expect(container.querySelector('[data-session-art="2"] image')?.getAttribute('href')).toBe('/images/session-preparation/executive-editorial.webp');
+    fireEvent.click(medical);
+    expect(medical).toBeChecked();
+    expect(executive).not.toBeChecked();
   });
 });
