@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VoxRelay · Organizations</title>
+<meta name="claude:search" content="A multi-page mockup of VoxRelay's organization side: the signed-in workspace with separate pages for overview, requests, interpreters, schedule, team, policies, billing and support. Warm sand background, orange pill navigation, outlined pills with hard offset shadows, Didone display serif. Sample data only.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e2dcca;--side:#d2ceb9;--card:#eeede6;--top:#f1f0ea;--field:#f8f7f3;--ink:#14130f;--muted:#6d6a5c;--line:#cfc9b4;
+  --orange:#e0662b;--ok:#2f6b4a;--warn:#a8691a;color-scheme:light;
+  --serif:"Newsreader",Georgia,serif;--sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;min-height:100vh}
+.hatch{background-image:repeating-linear-gradient(45deg,transparent 0 5px,rgba(20,19,15,.045) 5px 6px),repeating-linear-gradient(-45deg,transparent 0 5px,rgba(20,19,15,.045) 5px 6px)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.serif{font-family:var(--serif);font-weight:400;letter-spacing:-.015em}
+.pill{font:inherit;font-size:15px;font-weight:500;padding:10px 22px;border-radius:999px;border:1.5px solid var(--ink);background:var(--field);color:var(--ink);box-shadow:2px 2px 0 var(--ink);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.pill:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
+.pill:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pill.go{background:var(--orange);color:#14130f}.pill.sm{padding:6px 14px;font-size:13px;box-shadow:1.5px 1.5px 0 var(--ink)}
+.pill.on{background:var(--ink);color:var(--bg)}
+.chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip.ok{color:var(--ok);border-color:var(--ok)}.chip.warn{color:var(--warn);border-color:var(--warn)}.chip.sel{background:#f2d5c2;color:#b8501e;border-color:transparent}
+[hidden]{display:none!important}
+/* before sign-in */
+.pre{max-width:820px;margin:0 auto;padding:44px 24px 72px}
+.logo{font-family:var(--serif);font-size:30px;letter-spacing:-.01em}.logo b{color:var(--orange);font-weight:500}
+.pre h1{font-size:clamp(36px,6vw,60px);line-height:1.05;margin:36px 0 14px}
+.lead{font-size:17px;line-height:1.6;color:var(--muted);max-width:60ch;margin:0 0 28px}
+.steps{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 24px;padding:0;list-style:none;font-size:14px;color:var(--muted)}
+.steps li+li::before{content:"→";margin-right:10px}
+.form{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:32px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.f{display:flex;flex-direction:column;gap:8px}.f.full{grid-column:1/-1}
+label{font-size:14px;font-weight:500}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:16px;padding:14px 16px;width:100%}
+input,select{height:54px;padding-block:0}textarea{min-height:120px;resize:vertical}
+.hint{font-size:13px;color:var(--muted)}.signin{margin-top:22px;font-size:14px;color:var(--muted)}
+/* app */
+.app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+.side{background-color:var(--side);padding:24px 16px;border-right:2px solid var(--ink);display:flex;flex-direction:column;gap:4px}
+.side .logo{padding:0 12px 18px}
+.grp{font-size:13px;color:var(--muted);padding:16px 14px 6px}
+.nav{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:16px;font-size:16px;color:var(--ink);text-decoration:none;border:2px solid transparent}
+.nav:hover{background:rgba(20,19,15,.06)}
+.nav[aria-current="page"]{background:var(--orange);border-color:var(--ink);box-shadow:3px 3px 0 var(--ink);font-weight:500;color:#14130f}
+.nav i{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.5}
+.who{margin-top:auto;background:var(--top);border:1px solid var(--line);border-radius:18px;padding:12px 14px;font-size:14px}
+.who small{display:block;color:var(--muted)}
+.main{padding:24px clamp(18px,3vw,44px) 56px;min-width:0}
+.top{display:flex;gap:16px;align-items:center;background:var(--top);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);border-radius:999px;padding:8px 10px 8px 26px;margin-bottom:34px}
+.top .serif{font-size:24px}.top input{margin-left:auto;max-width:300px;height:44px;border-radius:999px;border:1px solid var(--line);padding:0 18px;font-size:15px}
+.main h1{font-size:clamp(38px,5vw,58px);margin:0 0 10px;line-height:1.05}
+.card{background:linear-gradient(145deg,#f5f4ee,var(--card));border:1px solid var(--line);border-radius:28px;padding:26px;margin-bottom:22px;box-shadow:0 18px 34px -26px rgba(20,19,15,.5)}
+.card h2{font-size:26px;margin:0 0 4px}.card .sub{color:var(--muted);font-size:15px;margin:0 0 16px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.g2 .card,.g3 .card{margin-bottom:0}
+.n{font-family:var(--serif);font-size:46px;line-height:1}.l{color:var(--muted);font-size:14px;margin-top:6px}
+.row{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}.row b{font-weight:500}.row span.d{color:var(--muted);font-size:14px}
+.acts{display:flex;gap:8px;align-items:center;grid-column:2;grid-row:1 / span 2}
+.av{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--field);display:grid;place-items:center;font-weight:600;font-size:14px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px;align-items:center}
+.tg{position:relative;display:inline-block;width:50px;height:28px}.tg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.tg span{position:absolute;inset:0;border-radius:999px;border:2px solid var(--ink);background:var(--field);transition:background .15s}
+.tg span::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--ink);transition:transform .15s}
+.tg input:checked+span{background:var(--orange)}.tg input:checked+span::after{transform:translateX(22px)}
+.tg input:focus-visible+span{outline:3px solid var(--orange);outline-offset:2px}
+@media (max-width:860px){.app{grid-template-columns:1fr}.side{border-right:0;border-bottom:2px solid var(--ink);flex-direction:row;flex-wrap:wrap;gap:6px}.side .logo,.grp,.who{display:none}
+.g2,.g3,.form{grid-template-columns:1fr}.form{padding:22px}.row{grid-template-columns:1fr}.acts{grid-column:1;grid-row:auto}.top input{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.toast{position:fixed;right:18px;bottom:18px;background:#14130f;color:#f6f2ea;padding:12px 16px;border-radius:14px;font-size:14px;box-shadow:0 10px 24px rgba(20,19,15,.25);opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;z-index:100;max-width:320px}
+.toast.show{opacity:1;transform:none}
+.who button{margin-top:8px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:4px 8px;font:inherit;font-size:12px;cursor:pointer}
+</style>
+</head>
+<body>
+
+
+<datalist id="langs"></datalist>
+<div id="app" class="app">
+  <aside class="side hatch" id="side"></aside>
+  <section class="main">
+    <div class="top"><span class="serif" id="crumb"></span><input placeholder="Search workspace" aria-label="Search workspace"></div>
+    <div id="page"></div>
+  </section>
+</div>
+
+<script>
+var NAV=[['overview','Overview'],['requests','Requests'],['interpreters','Interpreters'],['schedule','Schedule'],['Organization'],['team','Team'],['policies','Policies'],['billing','Billing'],['Help'],['support','Support']];
+var LANGS='Afrikaans, Akan, Albanian, Amharic, Arabic, Armenian, ASL, Azerbaijani, Belarusian, Bengali, Bosnian, Bulgarian, Burmese, Cantonese, Catalan, Chin Hakha, Croatian, Czech, Dari, Danish, Dutch, English, Estonian, Farsi, Finnish, French, Fula, Georgian, German, Greek, Gujarati, Haitian Creole, Hausa, Hebrew, Hindi, Hmong, Hungarian, Icelandic, Igbo, Indonesian, Italian, Japanese, Karen, Kazakh, Khmer, Kinyarwanda, Kirundi, Korean, Kurdish Kurmanji, Kurdish Sorani, Lao, Latvian, Lingala, Lithuanian, Macedonian, Malay, Malayalam, Mandarin Chinese, Mandinka, Maori, Marathi, Mongolian, Nepali, Norwegian, Oromo, Pashto, Polish, Portuguese, Punjabi, Romanian, Russian, Samoan, Serbian, Shona, Sindhi, Sinhala, Slovak, Slovenian, Somali, Spanish, Swahili, Swedish, Tagalog, Tamil, Telugu, Thai, Tibetan, Tigrinya, Tongan, Turkish, Twi, Ukrainian, Urdu, Uzbek, Vietnamese, Wolof, Yoruba, Zulu'.split(', ');
+document.getElementById('langs').innerHTML=LANGS.map(function(l){return '<option value="'+l+'">'}).join('');
+var side=document.getElementById('side');
+var whoEmail='admin@riverside-clinic.org';
+var whoRole='Signed in · organization';
+function renderSide(){
+  side.innerHTML='<div class="logo">“ Vox<b>Relay</b></div>'+NAV.map(function(n){return n.length==1?'<div class="grp">'+n[0]+'</div>':'<a class="nav" href="#'+n[0]+'" data-r="'+n[0]+'"><i></i>'+n[1]+'</a>'}).join('')+'<div class="who"><span id="who-email">'+whoEmail+'</span><small id="who-role">'+whoRole+'</small><button id="signout-btn" type="button">Sign out</button></div>';
+  var sob=document.getElementById('signout-btn'); if(sob){sob.onclick=function(){try{parent.postMessage({type:'voxrelay-signout'},'*')}catch(e){}}}
+}
+renderSide();
+function head(t,s){return '<h1 class="serif">'+t+'</h1><p class="lead">'+s+'</p>'}
+function chip(t,k){return '<span class="chip '+(k||'')+'">'+t+'</span>'}
+var REQ=[['Arabic ↔ English','Tomorrow, 09:30 · Video · Cardiology','Matched','ok'],['Bengali ↔ English','Tomorrow, 14:00 · Phone · Intake','Finding match','warn'],['French ↔ English','Fri, 11:15 · On site · Pediatrics','Draft',''],['Spanish ↔ English','Mon, 10:00 · Video · Radiology','Matched','ok']];
+function reqRows(a){return a.map(function(r){return '<div class="row"><div><b>'+r[0]+'</b><br><span class="d">'+r[1]+'</span></div><div class="acts">'+chip(r[2],r[3])+'<button class="pill sm">Open</button></div></div>'}).join('')}
+var P={
+overview:function(){return head('Good morning, Riverside','A quick look at today. Everything else has its own page.')+
+ '<div class="g3" style="margin-bottom:22px"><div class="card"><div class="n">6</div><div class="l">Open requests</div></div><div class="card"><div class="n">14</div><div class="l">Interpreters available today</div></div><div class="card"><div class="n">3</div><div class="l">Sessions in the next 24 hours</div></div></div>'+
+ '<div class="card"><h2 class="serif">Next up</h2><p class="sub">Your coming sessions.</p>'+reqRows(REQ.slice(0,2))+'<div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap"><a href="#new-request" class="pill go" style="text-decoration:none">New request</a><a href="#schedule" class="pill" style="text-decoration:none">See schedule</a></div></div>'},
+requests:function(){return head('Requests','Ask for an interpreter and follow each request until it is matched.')+
+ '<div class="bar"><button class="pill sm on">All</button><button class="pill sm">Open</button><button class="pill sm">Matched</button><button class="pill sm">Draft</button><a href="#new-request" class="pill go" style="margin-left:auto;text-decoration:none">New request</a></div><div class="card">'+reqRows(REQ)+'</div>'},
+'new-request':function(){return head('New request','Choose the language pair first. We’ll look for interpreters who work in both.')+'<div class="card"><div class="form" style="padding:0;border:0;background:none"><div class="f"><label for="lf">From language</label><input id="lf" list="langs" placeholder="Search 100+ languages"></div><div class="f"><label for="lt">To language</label><input id="lt" list="langs" placeholder="Search 100+ languages"></div><div class="f"><label for="dt">Date</label><input id="dt" type="date"></div><div class="f"><label for="tm">Time</label><input id="tm" type="time"></div><div class="f full"><label>Format</label><div class="bar" style="margin:0"><button class="pill sm on">Video</button><button class="pill sm">Phone</button><button class="pill sm">On site</button></div></div><div class="f full"><label for="dp">Department</label><input id="dp" placeholder="e.g. Cardiology"></div><div class="f full" style="flex-direction:row;gap:12px"><button class="pill go">Send request</button><button class="pill">Save draft</button></div></div></div>'},
+interpreters:function(){var I=[['AK','Amira K.','Arabic · English','Available today','ok'],['SR','Samira R.','Bengali · English','Available tomorrow','warn'],['LM','Luc M.','French · English','Available today','ok'],['CP','Carla P.','Spanish · English','Booked until Fri','']];
+ return head('Interpreters','Verified interpreters, by language and availability.')+'<div class="bar"><button class="pill sm on">All languages</button><button class="pill sm">Arabic</button><button class="pill sm">Bengali</button><button class="pill sm">French</button><button class="pill sm">Spanish</button><input list="langs" placeholder="Search 100+ languages" aria-label="Search languages" style="max-width:240px;height:40px;border-radius:999px;font-size:14px"></div><div class="g2">'+
+ I.map(function(i){return '<div class="card" style="display:flex;gap:16px;align-items:center"><div class="av">'+i[0]+'</div><div style="flex:1"><b>'+i[1]+'</b><br><span class="d" style="color:var(--muted);font-size:14px">'+i[2]+'</span><br>'+chip(i[3],i[4])+'</div><button class="pill sm">Request</button></div>'}).join('')+'</div>'},
+schedule:function(){var D=[['Tomorrow',[REQ[0],REQ[1]]],['Friday',[REQ[2]]],['Monday',[REQ[3]]]];
+ return head('Schedule','Booked sessions, by day.')+D.map(function(d){return '<div class="card"><h2 class="serif">'+d[0]+'</h2><p class="sub">'+d[1].length+' session'+(d[1].length>1?'s':'')+'</p>'+reqRows(d[1])+'</div>'}).join('')},
+team:function(){var T=[['Dana W.','admin@riverside-clinic.org','Admin'],['Omar H.','scheduler@riverside-clinic.org','Scheduler'],['Lea B.','viewer@riverside-clinic.org','Viewer']];
+ return head('Team','Who can book, approve and see sessions.')+'<div class="bar"><button class="pill go" style="margin-left:auto">Invite teammate</button></div><div class="card">'+T.map(function(t){return '<div class="row"><div><b>'+t[0]+'</b><br><span class="d">'+t[1]+'</span></div><div class="acts">'+chip(t[2])+'<button class="pill sm">Manage</button></div></div>'}).join('')+'</div>'},
+policies:function(){var L=[['AI note taker with patient information','Interpreters see your rule before using it.',0],['Recording of sessions','Allow audio or video recording.',0],['Briefing before each session','Interpreters must read the briefing first.',1],['Verified interpreters only','Hide interpreters who are not verified.',1]];
+ return head('Policies','Rules every interpreter sees before a session.')+'<div class="card">'+L.map(function(p){return '<div class="row"><div><b>'+p[0]+'</b><br><span class="d">'+p[1]+'</span></div><label class="tg acts"><input type="checkbox" role="switch" aria-label="'+p[0]+'"'+(p[2]?' checked':'')+'><span></span></label></div>'}).join('')+'</div>'},
+billing:function(){return head('Billing','Usage and invoices for your organization.')+'<div class="g3" style="margin-bottom:22px"><div class="card"><div class="n">42</div><div class="l">Sessions this month</div></div><div class="card"><div class="n">31h</div><div class="l">Interpreting time</div></div><div class="card"><div class="n">Dec 31</div><div class="l">Next invoice</div></div></div><div class="card"><h2 class="serif">Invoices</h2><p class="sub">Download past invoices.</p>'+
+ [['November 2026','Paid'],['October 2026','Paid'],['September 2026','Paid']].map(function(v){return '<div class="row"><div><b>'+v[0]+'</b></div><div class="acts">'+chip(v[1],'ok')+'<button class="pill sm">Download</button></div></div>'}).join('')+'</div>'},
+support:function(){return head('Support','Questions about requests, interpreters or your account.')+'<div class="g2"><div class="card"><h2 class="serif">Talk to us</h2><p class="sub">We reply within one working day.</p><button class="pill go">Send a message</button></div><div class="card"><h2 class="serif">Common questions</h2><p class="sub">Quick answers.</p><div class="row"><b>How are interpreters verified?</b></div><div class="row"><b>Can I cancel a booking?</b></div><div class="row"><b>How do invites work?</b></div></div></div>'}
+};
+var app=document.getElementById('app');
+function route(){
+  var h=(location.hash||'#overview').slice(1);
+  if(!P[h])h='overview';
+  app.hidden=false;
+  document.getElementById('page').innerHTML=P[h]();
+  document.getElementById('crumb').textContent=h==='new-request'?'New request':h.charAt(0).toUpperCase()+h.slice(1);
+  side.querySelectorAll('.nav').forEach(function(a){if(a.dataset.r===h||(h==='new-request'&&a.dataset.r==='requests'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);route();
+
+/* toast */
+var toastEl=document.createElement('div'); toastEl.className='toast'; toastEl.id='toast'; document.body.appendChild(toastEl);
+var toastT=null;
+function toast(msg){toastEl.textContent=msg; toastEl.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(function(){toastEl.classList.remove('show');}, 2200);}
+
+/* delegated actions */
+document.addEventListener('click', function(e){
+  var t=e.target;
+  if(!t) return;
+  if(t.matches && t.matches('button.pill') && !t.closest('form')){
+    var txt=(t.textContent||'').trim();
+    if(txt==='Open'){ toast('Sample request opened. (Demo workspace)'); return; }
+    if(txt==='Request'){ toast('Request sent to interpreter. (Demo workspace)'); return; }
+    if(txt==='Manage'){ toast('Team management opens here. (Demo workspace)'); return; }
+    if(txt==='Download'){ toast('Invoice download will be available when billing is connected.'); return; }
+    if(txt==='Send a message'){ toast('Support messaging will be available when connected.'); return; }
+    if(txt==='Invite teammate'){ toast('Invite flow will be available when connected.'); return; }
+    if(txt==='Send request'){ e.preventDefault(); toast('Request submitted. (Demo workspace)'); location.hash='#requests'; return; }
+    if(txt==='Save draft'){ e.preventDefault(); toast('Draft saved. (Demo workspace)'); return; }
+  }
+});
+
+/* search */
+var searchInput=document.querySelector('.top input[aria-label="Search workspace"]');
+if(searchInput){
+  searchInput.addEventListener('keydown', function(e){
+    if(e.key!=='Enter') return;
+    var q=(searchInput.value||'').toLowerCase().trim(); if(!q) return;
+    var map={overview:['overview','home'],requests:['request','booking','new'],interpreters:['interpreter','language','match'],schedule:['schedule','session','day'],team:['team','invite','member'],policies:['policy','rule','recording'],billing:['billing','invoice','usage'],support:['support','help','question']};
+    for(var k in map){ if(map[k].some(function(w){return q.indexOf(w)>=0 || w.indexOf(q)>=0;})){ location.hash=k; return; } }
+    toast('No matching section. Try requests, interpreters, schedule, team, policies, billing, or support.');
+  });
+}
+document.addEventListener('keydown', function(e){ if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); if(searchInput) searchInput.focus(); } });
+
+/* auth messages */
+window.addEventListener('message', function(ev){
+  var d=ev&&ev.data; if(!d||d.type!=='voxrelay-user') return;
+  if(d.email) whoEmail=d.email;
+  if(d.roleLabel) whoRole=d.roleLabel;
+  var em=document.getElementById('who-email'); var rl=document.getElementById('who-role');
+  if(em) em.textContent=whoEmail;
+  if(rl) rl.textContent=whoRole;
+});
+try{parent.postMessage({type:'voxrelay-ready'},'*')}catch(e){}
+</script>
+</body>
+</html>

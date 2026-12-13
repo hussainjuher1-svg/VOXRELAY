@@ -47,13 +47,18 @@ export function PublicShell({
         { to: '/privacy', label: 'Trust' },
       ];
 
+  // Landing redesign is full-page (has its own nav/footer) — render it unwrapped.
+  if (pathname === '/') {
+    return <>{children}</>;
+  }
+
   return (
     <div className="public-shell">
       <a href="#main-content" className="skip-link">
         {isAr ? 'تخطي إلى المحتوى الرئيسي' : 'Skip to main content'}
       </a>
 
-      {pathname !== '/' && <header className="pub-header">
+      <header className="pub-header">
         <div className="pub-header-inner">
           <Link to="/" className="brand-wordmark-link" aria-label="VOXRELAY">
             <BrandWordmark size={28} />
@@ -124,7 +129,7 @@ export function PublicShell({
             </nav>
           </div>
         )}
-      </header>}
+      </header>
 
       <main id="main-content" className="pub-main">
         {children}
