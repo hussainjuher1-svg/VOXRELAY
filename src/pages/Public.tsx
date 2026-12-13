@@ -88,37 +88,44 @@ function LandingRedesign() {
       rotateTimer = window.setInterval(swap, holdMs + fadeMs + fadeMs);
     }
 
-    // Context pills (Medical / Legal / Executive)
-    const pills = Array.from(root.querySelectorAll<HTMLElement>('[data-context-pill]'));
-    const contextCopy = root.querySelector<HTMLElement>('[data-context-copy]');
-    const copyMap: Record<string, string> = {
-      medical: 'Prepare terminology, review assignment details and check your device before a medical interpreting session. The conversation and professional judgment remain yours.',
-      legal: 'Review case terminology, confirm assignment details, and check your device before a legal interpreting session. Accuracy and professional judgment remain yours.',
-      executive: 'Prepare key terms, review meeting context, and check your device before an executive interpreting session. Clarity and professional judgment remain yours.',
-    };
+    // Context tabs (Medical / Legal / Executive) - matches reference markup
     const pillCleanups: Array<() => void> = [];
-    pills.forEach((pill) => {
-      const onClick = () => {
-        const key = pill.getAttribute('data-context-pill') || 'medical';
-        pills.forEach((p) => {
-          const active = p === pill;
-          p.classList.toggle('is-active', active);
-          p.setAttribute('aria-selected', active ? 'true' : 'false');
-          p.style.background = active ? '#F3F1EA' : 'transparent';
-          p.style.borderColor = active ? 'rgba(25,26,22,.16)' : 'rgba(25,26,22,.14)';
-          p.style.color = active ? '#191A16' : '#586052';
-          p.style.boxShadow = active ? '0 1px 2px rgba(25,26,22,.04)' : 'none';
+    const sections = Array.from(root.querySelectorAll<HTMLElement>('.interpreter-section'));
+    sections.forEach((section) => {
+      const tabs = Array.from(section.querySelectorAll<HTMLElement>('[role="tab"]'));
+      const activate = (nextTab: HTMLElement, moveFocus = false) => {
+        tabs.forEach((tab) => {
+          const selected = tab === nextTab;
+          tab.setAttribute('aria-selected', String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+          const panelId = tab.getAttribute('aria-controls');
+          if (panelId) {
+            const panel = section.querySelector<HTMLElement>('#' + panelId);
+            if (panel) panel.hidden = !selected;
+          }
         });
-        if (contextCopy && copyMap[key]) {
-          contextCopy.style.opacity = '0';
-          window.setTimeout(() => {
-            contextCopy.textContent = copyMap[key];
-            contextCopy.style.opacity = '1';
-          }, 120);
-        }
+        if (moveFocus) nextTab.focus();
       };
-      pill.addEventListener('click', onClick);
-      pillCleanups.push(() => pill.removeEventListener('click', onClick));
+      tabs.forEach((tab, index) => {
+        const onClick = () => activate(tab);
+        const onKeyDown = (event: KeyboardEvent) => {
+          let nextIndex: number | undefined;
+          if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+          else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+          else if (event.key === 'Home') nextIndex = 0;
+          else if (event.key === 'End') nextIndex = tabs.length - 1;
+          else return;
+          event.preventDefault();
+          const nextTab = tabs[nextIndex];
+          if (nextTab) activate(nextTab, true);
+        };
+        tab.addEventListener('click', onClick);
+        tab.addEventListener('keydown', onKeyDown);
+        pillCleanups.push(() => {
+          tab.removeEventListener('click', onClick);
+          tab.removeEventListener('keydown', onKeyDown);
+        });
+      });
     });
 
     const items = Array.from(root.querySelectorAll<HTMLElement>('[data-nav-item]'));
