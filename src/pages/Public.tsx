@@ -97,6 +97,32 @@ function LandingRedesign() {
       };
     }
 
+    // Mobile nav menu toggle
+    const menuBtn = root.querySelector<HTMLElement>('[data-vx-menu-toggle]');
+    const navLinks = root.querySelector<HTMLElement>('[data-vx-nav-links]');
+    const menuCleanups: Array<() => void> = [];
+    if (menuBtn && navLinks) {
+      const setOpen = (open: boolean) => {
+        menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        navLinks.setAttribute('data-open', open ? 'true' : 'false');
+        menuBtn.textContent = open ? 'Close' : 'Menu';
+      };
+      setOpen(false);
+      const onToggle = () => {
+        const open = menuBtn.getAttribute('aria-expanded') === 'true';
+        setOpen(!open);
+      };
+      menuBtn.addEventListener('click', onToggle);
+      menuCleanups.push(() => menuBtn.removeEventListener('click', onToggle));
+
+      // Close menu when a nav link is clicked (for in-page anchors / navigation)
+      navLinks.querySelectorAll('a').forEach((a) => {
+        const onClick = () => { if (window.matchMedia('(max-width: 980px)').matches) setOpen(false); };
+        a.addEventListener('click', onClick);
+        menuCleanups.push(() => a.removeEventListener('click', onClick));
+      });
+    }
+
     // Context tabs (Medical / Legal / Executive) - matches reference markup
     const pillCleanups: Array<() => void> = [];
     const sections = Array.from(root.querySelectorAll<HTMLElement>('.interpreter-section'));
@@ -140,7 +166,7 @@ function LandingRedesign() {
     const items = Array.from(root.querySelectorAll<HTMLElement>('[data-nav-item]'));
 
     const panelTransforms = () => {
-      const mobile = window.matchMedia('(max-width: 820px)').matches;
+      const mobile = window.matchMedia('(max-width: 980px)').matches;
       return {
         mobile,
         hidden: mobile ? 'translateY(-6px)' : 'translateX(-50%) translateY(-8px)',
@@ -268,6 +294,7 @@ function LandingRedesign() {
     return () => {
       const rw = root.querySelector<HTMLElement>('[data-vx-rotate-word]') as any;
       if (rw && rw.__cleanupRotate) rw.__cleanupRotate();
+      menuCleanups.forEach((fn) => fn());
       pillCleanups.forEach((fn) => fn());
       cleanups.forEach((fn) => fn());
     };
