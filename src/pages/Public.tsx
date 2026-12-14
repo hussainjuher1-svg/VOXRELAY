@@ -648,15 +648,16 @@ function SketchInkFilter() {
   );
 }
 
-function TrustIllustration({ src, variant, label, title, lazy = false }: {
+function TrustIllustration({ src, variant, label, title, lazy = false, className = '' }: {
   src: string;
   variant: 'hero' | 'section' | 'faq';
   label: string;
   title: string;
   lazy?: boolean;
+  className?: string;
 }) {
   return (
-    <figure className={`trust-panel trust-panel--${variant}`}>
+    <figure className={`trust-panel trust-panel--${variant} ${className}`}>
       <div className="trust-panel__art" aria-hidden="true">
         <img className="trust-art" src={src} alt="" loading={lazy ? 'lazy' : 'eager'} />
       </div>
@@ -737,7 +738,7 @@ export function PrivacyPage() {
                   ? 'يقوم المساعد تلقائياً بتنقيح البريد الإلكتروني وأرقام الهواتف والمعرّفات قبل توليد الإجابة الموثقة، ويرفض أي طلب لترجمة محادثات حية أو تقديم استشارة طبية أو قانونية.'
                   : 'Every question sent to /api/assistant passes a regex redaction filter stripping emails, phone numbers, and government ID patterns before response synthesis, and hard-blocks live translation or clinical/legal advice.'}
               </p>
-              <TrustIllustration variant="section" src="/images/privacy-ai-art.webp" label={isAr ? 'حدود المساعد' : 'ASSISTANT BOUNDARIES'} title={isAr ? 'مساعدة مدروسة.' : 'Thoughtful assistance.'} lazy />
+              <TrustIllustration variant="section" className="trust-panel--assistant" src="/images/privacy-thoughtful-assistance.webp" label={isAr ? 'حدود المساعد' : 'ASSISTANT BOUNDARIES'} title={isAr ? 'مساعدة مدروسة.' : 'Thoughtful assistance.'} lazy />
             </section>
 
             <section id="export-delete" className="essay-section">

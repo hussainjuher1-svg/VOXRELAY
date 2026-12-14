@@ -218,6 +218,10 @@
 .public-shell .trust-panel__art { position: absolute; z-index: -1; inset-block: 0; inset-inline-end: 0; width: 70%; overflow: hidden; mask-image: linear-gradient(to right, transparent 0%, #000 32%); }
 .public-shell .sketch-filter-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
 .public-shell .trust-art { display: block; width: 100%; height: 100%; object-fit: cover; filter: url(#sketch-ink); }
+/* Keep the listening illustration intact, including on narrow cards. */
+.public-shell .trust-panel--assistant .trust-panel__art { width: 57%; mask-image: none; }
+.public-shell .trust-panel--assistant .trust-art { object-fit: contain; }
+:root[dir='rtl'] .public-shell .trust-panel--assistant .trust-art { transform: scaleX(-1); }
 .public-shell .trust-panel__caption { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: 53%; padding: clamp(20px, 2.4vw, 34px); color: #22231f; }
 .public-shell .trust-panel__caption span { font: 10px/1.4 var(--vr-font-mono); letter-spacing: .08em; color: #9b4b34; }
 .public-shell .trust-panel__caption strong { font: 600 clamp(23px, 2.3vw, 34px)/1.05 var(--vr-font-sans); letter-spacing: -.035em; text-wrap: balance; }
@@ -225,6 +229,7 @@
 .public-shell .trust-panel--faq .trust-panel__caption strong { font-size: clamp(22px, 2vw, 28px); }
 .public-shell .faq-index__intro:has(.trust-panel) .faq-index__note { margin-top: 28px; }
 :root[dir='rtl'] .public-shell .trust-panel__art { mask-image: linear-gradient(to left, transparent 0%, #000 32%); }
+:root[dir='rtl'] .public-shell .trust-panel--assistant .trust-panel__art { mask-image: none; }
 :root[dir='rtl'] .public-shell .trust-panel__caption strong { letter-spacing: 0; font-family: 'IBM Plex Sans Arabic', sans-serif; }
 
 .public-shell .public-page--privacy .essay-toc { border-top: 2px solid #273e30; padding-top: 18px; }

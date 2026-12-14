@@ -40,6 +40,11 @@ Real Supabase auth, server authorization, membership/role routing, policies, red
 - Shared routing: `src/pages/WorkspaceGate.tsx`, `src/pages/OrgWorkspace.tsx`, `src/pages/InterpreterWorkspace.tsx`, `src/pages/Auth.tsx`; existing routes and sign-out must continue working. Actual Supabase organization membership routing has not been fully verified.
 - Static assets (including editorial images, textures and licensed fonts) are tracked under `public/images/` and `public/fonts/`. Do not replace them with screenshot-as-UI or lose their licenses.
 
+## Latest assistant illustration checkpoint
+
+- Replaced the privacy page's eyeglasses-like assistant illustration with an original generated, hand-inked listening profile and speech bubble. The paper color, existing caption and privacy text remain. Artwork is `public/images/privacy-thoughtful-assistance.webp`; only the assistant card gets contained positioning and a mirrored RTL version. The previous artwork remains in the repository. The visual is a design proposal for the user to review, not evidence of a human-operated assistant.
+- Verified the privacy card at 1440, 1024, 768, 390 and 320 pixels, including Arabic RTL at 1440, 390 and 320. Production build and focused privacy/editorial tests passed. This change does not address the separate request-access hand illustration issue.
+
 ## Latest cotton loader, privacy and footer checkpoint
 
 - The shared public footer uses warm paper `#f2e8d9` with its fine crosshatch intact. The duplicated top privacy shortcuts were removed; the five-entry in-article sections index and all privacy content remain. The request-access writing illustration was explicitly out of scope for this task and its known visual bug remains.

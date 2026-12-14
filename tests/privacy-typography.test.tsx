@@ -34,3 +34,11 @@ it('retains Arabic headings and navigation without replacing their text', () => 
   expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(5);
   expect(screen.getByRole('complementary', { name: 'فهرس المقال' })).toBeInTheDocument();
 });
+
+it('uses the listening illustration decoratively with the existing assistant caption', () => {
+  const { container } = render(<MemoryRouter><PrivacyPage /></MemoryRouter>);
+  const card = container.querySelector('#pii-redaction .trust-panel--assistant');
+  expect(card).toHaveTextContent('Thoughtful assistance.');
+  expect(card?.querySelector('img')).toHaveAttribute('src', '/images/privacy-thoughtful-assistance.webp');
+  expect(card?.querySelector('.trust-panel__art')).toHaveAttribute('aria-hidden', 'true');
+});
