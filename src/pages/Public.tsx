@@ -37,12 +37,12 @@ function LandingRedesign() {
     }
   }, []);
 
-  // Match the workflow reference's desktop hover while retaining native radio controls.
+  // Preview on hover or initial touch, while preserving native click and keyboard behavior.
   useEffect(() => {
     const workflow = document.querySelector<HTMLElement>('.vox-landing-redesign .workflow');
     if (!workflow) return;
-    const onPointerOver = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse' || workflow.clientWidth <= 680 || !(event.target instanceof Element)) return;
+    const selectTarget = (event: PointerEvent) => {
+      if (!(event.target instanceof Element)) return;
       const label = event.target.closest<HTMLLabelElement>('.workflow__step');
       if (!label || !workflow.contains(label)) return;
       const input = label.control;
@@ -51,8 +51,18 @@ function LandingRedesign() {
         input.dispatchEvent(new Event('change', { bubbles: true }));
       }
     };
+    const onPointerOver = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse') selectTarget(event);
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.pointerType === 'touch' || event.pointerType === 'pen') selectTarget(event);
+    };
     workflow.addEventListener('pointerover', onPointerOver);
-    return () => workflow.removeEventListener('pointerover', onPointerOver);
+    workflow.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      workflow.removeEventListener('pointerover', onPointerOver);
+      workflow.removeEventListener('pointerdown', onPointerDown);
+    };
   }, []);
 
   // The hero cards link to the corresponding real showcase control.

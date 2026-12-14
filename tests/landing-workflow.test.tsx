@@ -23,4 +23,19 @@ describe('Landing session workflow', () => {
       expect(choices.filter((radio) => (radio as HTMLInputElement).checked)).toEqual([choices[index]]);
     }
   });
+
+  it('switches on mouse hover and touch down without waiting for a click', () => {
+    const { container } = render(<HomePage />);
+    const selectWithPointer = (name: string, type: 'pointerover' | 'pointerdown', pointerType: string) => {
+      const label = container.querySelector(`label[for="workflow-${name}"]`)!;
+      const event = new Event(type, { bubbles: true });
+      Object.defineProperty(event, 'pointerType', { value: pointerType });
+      fireEvent(label, event);
+      expect(container.querySelector(`#workflow-${name}`)).toBeChecked();
+    };
+    selectWithPointer('check', 'pointerover', 'mouse');
+    selectWithPointer('coordinate', 'pointerdown', 'touch');
+    selectWithPointer('debrief', 'pointerdown', 'pen');
+    selectWithPointer('prepare', 'pointerover', 'mouse');
+  });
 });
