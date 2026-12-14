@@ -37,4 +37,21 @@ describe('landing workspace showcase texture', () => {
     expect(page.querySelectorAll('#clear .duo li')).toHaveLength(8);
   });
 
+  it('uses the same grain more softly behind the closing section', () => {
+    const showcase = landingHtml.match(/\.vox-landing-redesign #showcase::before\{([^}]*)\}/)?.[1] ?? '';
+    const final = landingHtml.match(/\.vox-landing-redesign \.final::before\{([^}]*)\}/)?.[1] ?? '';
+    const image = (rule: string) => rule.match(/background-image:(url\(.*?\));background-size/)?.[1];
+    expect(image(showcase)).toBeDefined();
+    expect(image(final)).toBe(image(showcase));
+    expect(final).toContain('background-size:512px 512px');
+    expect(final).toContain('opacity:.4;mix-blend-mode:soft-light');
+    expect(final).toContain('position:absolute');
+    expect(final).toContain('pointer-events:none');
+    expect(landingHtml).toContain('.final{text-align:center;background:var(--night)');
+    const page = new DOMParser().parseFromString(landingHtml, 'text/html');
+    expect(page.querySelector('.final h2')?.textContent).toContain('Your craft.');
+    expect(page.querySelector('.final a.btn')?.getAttribute('href')).toBe('/login?mode=signup&returnTo=/app');
+    expect(page.querySelector('.final .vr-end-mark__svg')).not.toBeNull();
+  });
+
 });
