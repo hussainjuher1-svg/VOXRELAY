@@ -52,21 +52,33 @@ function LandingRedesign() {
       }
     };
     const selectTarget = (event: PointerEvent) => {
-      if (!(event.target instanceof Element)) return;
+      if (!(event.target instanceof Element) || !workflow.contains(event.target)) return;
       const label = event.target.closest<HTMLLabelElement>('.workflow__step');
-      if (label && workflow.contains(label)) selectLabel(label);
+      if (label) selectLabel(label);
     };
     let mousePosition: { x: number; y: number } | null = null;
+    let keyboardActive = false;
     const onPointerOver = (event: PointerEvent) => {
-      if (event.pointerType === 'mouse') selectTarget(event);
+      if (event.pointerType === 'mouse' && !keyboardActive) selectTarget(event);
     };
     const onPointerMove = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse') return;
+      if (keyboardActive && !event.movementX && !event.movementY) return;
+      keyboardActive = false;
       mousePosition = { x: event.clientX, y: event.clientY };
       selectTarget(event);
     };
     const onPointerLeave = () => { mousePosition = null; };
-    const onKeyDown = () => { mousePosition = null; };
+    const onKeyDown = (event: KeyboardEvent) => {
+      mousePosition = null;
+      if (event.target instanceof HTMLInputElement && workflow.contains(event.target)
+        && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', ' '].includes(event.key)) {
+        keyboardActive = true;
+      } else if (['PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
+        keyboardActive = false;
+      }
+    };
+    const onUserScrollIntent = () => { keyboardActive = false; };
     const onPointerDown = (event: PointerEvent) => {
       if (event.pointerType === 'touch' || event.pointerType === 'pen') selectTarget(event);
     };
@@ -75,7 +87,9 @@ function LandingRedesign() {
       if (frame) return;
       frame = window.requestAnimationFrame(() => {
         frame = 0;
-        if (!list) return;
+        if (!list || keyboardActive) return;
+        const workflowBounds = workflow.getBoundingClientRect();
+        if (workflowBounds.bottom < 0 || workflowBounds.top > window.innerHeight) return;
         // The word under the cursor takes priority over the scroll reading line.
         const underMouse = mousePosition && document.elementFromPoint(mousePosition.x, mousePosition.y);
         const hoveredLabel = underMouse?.closest<HTMLLabelElement>('.workflow__step');
@@ -99,6 +113,8 @@ function LandingRedesign() {
     workflow.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerleave', onPointerLeave);
+    window.addEventListener('pointerdown', onUserScrollIntent, { passive: true });
+    window.addEventListener('wheel', onUserScrollIntent, { passive: true });
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
@@ -106,6 +122,8 @@ function LandingRedesign() {
       workflow.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerleave', onPointerLeave);
+      window.removeEventListener('pointerdown', onUserScrollIntent);
+      window.removeEventListener('wheel', onUserScrollIntent);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('scroll', onScroll);
       if (frame) window.cancelAnimationFrame(frame);

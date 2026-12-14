@@ -19,6 +19,7 @@ describe('Landing session workflow', () => {
     expect(choices[0]).toBeChecked();
     for (const [index, name] of ['Prepare', 'Check', 'Coordinate', 'Debrief'].entries()) {
       const choice = within(group).getByRole('radio', { name: new RegExp(name) });
+      expect(choice.closest('label')).toHaveAttribute('for', `workflow-${name.toLowerCase()}`);
       fireEvent.click(choice);
       expect(choice).toBeChecked();
       const figure = container.querySelector(`.workflow__figure--${name.toLowerCase()}`);
@@ -88,6 +89,27 @@ describe('Landing session workflow', () => {
     } finally {
       Object.defineProperty(document, 'elementFromPoint', { configurable: true, value: original });
     }
+  });
+
+  it('does not let a stationary pointer or a pending scroll override a keyboard choice', async () => {
+    const { container } = render(<HomePage />);
+    const prepare = container.querySelector<HTMLInputElement>('#workflow-prepare')!;
+    const check = container.querySelector<HTMLInputElement>('#workflow-check')!;
+    const prepareLabel = prepare.closest('label')!;
+    fireEvent.keyDown(prepare, { key: 'ArrowRight' });
+    fireEvent.click(check); // Native keyboard selection in a real browser.
+    const pointerOver = () => {
+      const event = new Event('pointerover', { bubbles: true });
+      Object.defineProperty(event, 'pointerType', { value: 'mouse' });
+      fireEvent(prepareLabel, event);
+    };
+    pointerOver();
+    fireEvent.scroll(window);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(check).toBeChecked();
+    fireEvent.wheel(window);
+    pointerOver();
+    expect(prepare).toBeChecked();
   });
 
 });
