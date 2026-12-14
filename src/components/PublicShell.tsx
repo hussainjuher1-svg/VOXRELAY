@@ -1,8 +1,8 @@
 import { type ReactNode, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useAuth, useLocale } from '../context/hooks';
 import { AssistantDock } from './AssistantSheet';
-import { BrandWordmark } from './BrandLogo';
+import { PublicHeader } from './PublicHeader';
 import { CommandPalette } from './ui/CommandPalette';
 import footerStyles from './PublicFooter.module.css';
 
@@ -21,31 +21,15 @@ export function PublicShell({
   assistantPrompt?: string | null;
   onClearAssistantPrompt?: () => void;
 }) {
-  const { locale, setLocale } = useLocale();
+  const { locale } = useLocale();
   const { user } = useAuth();
   const { pathname } = useLocation();
-  const [menuPath, setMenuPath] = useState<string | null>(null);
-  const menuOpen = menuPath === pathname;
   const [internalPaletteOpen, setInternalPaletteOpen] = useState(false);
   const [internalAssistantOpen, setInternalAssistantOpen] = useState(false);
   const isAr = locale === 'ar';
 
   const assistantOpen = controlledAssistantOpen ?? internalAssistantOpen;
   const setAssistantOpen = onAssistantOpenChange ?? setInternalAssistantOpen;
-
-  const navItems = isAr
-    ? [
-        { to: '/how-it-works', label: 'آلية العمل' },
-        { to: '/interpreters', label: 'للمترجمين' },
-        { to: '/organizations', label: 'للمؤسسات' },
-        { to: '/privacy', label: 'الثقة' },
-      ]
-    : [
-        { to: '/how-it-works', label: 'How it works' },
-        { to: '/interpreters', label: 'For interpreters' },
-        { to: '/organizations', label: 'For organizations' },
-        { to: '/privacy', label: 'Trust' },
-      ];
 
   // Landing redesign is full-page (has its own nav/footer) — render it unwrapped.
   if (pathname === '/') {
@@ -58,74 +42,7 @@ export function PublicShell({
         {isAr ? 'تخطي إلى المحتوى الرئيسي' : 'Skip to main content'}
       </a>
 
-      <header className="pub-header">
-        <div className="pub-header-inner">
-          <Link to="/" className="brand-wordmark-link" aria-label="VoxRelay home">
-            <BrandWordmark size={28} />
-          </Link>
-
-          <nav className="pub-nav" aria-label={isAr ? 'التنقل الرئيسي' : 'Primary'}>
-            {navItems.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) => `pub-nav-link${isActive ? ' is-active' : ''}`}
-              >
-                {item.label}
-              </NavLink>
-            ))}
-          </nav>
-
-          <div className="pub-actions">
-            <button
-              type="button"
-              className="hdr-lang-btn"
-              onClick={() => setLocale(isAr ? 'en' : 'ar')}
-              aria-label={isAr ? 'Switch to English' : 'التبديل إلى العربية'}
-            >
-              {isAr ? 'EN' : 'العربية'}
-            </button>
-
-            <Link to={user ? '/app' : '/login'} className="hdr-signin-link">
-              {user ? (isAr ? 'مساحة العمل' : 'Workspace') : isAr ? 'تسجيل الدخول' : 'Sign in'}
-            </Link>
-
-            <button
-              type="button"
-              className="mobile-menu-btn"
-              aria-expanded={menuOpen}
-              aria-controls={menuOpen ? 'mobile-nav-drawer' : undefined}
-              onClick={() => setMenuPath((prev) => (prev === pathname ? null : pathname))}
-            >
-              {menuOpen ? (isAr ? 'إغلاق' : 'Close') : isAr ? 'القائمة' : 'Menu'}
-            </button>
-          </div>
-        </div>
-
-        {menuOpen && (
-          <div id="mobile-nav-drawer" className="mobile-nav-sheet">
-            <nav aria-label={isAr ? 'قائمة الجوال' : 'Mobile navigation'}>
-              {navItems.map((item) => (
-                <Link key={item.to} to={item.to} className="mobile-nav-item">
-                  {item.label}
-                </Link>
-              ))}
-              <Link to="/faq" className="mobile-nav-item">
-                {isAr ? 'الأسئلة الشائعة' : 'FAQ'}
-              </Link>
-              <Link to="/status" className="mobile-nav-item">
-                {isAr ? 'حالة النظام' : 'System status'}
-              </Link>
-              <Link to="/contact" className="mobile-nav-item">
-                {isAr ? 'تواصل معنا' : 'Contact'}
-              </Link>
-              <Link to={user ? '/app' : '/login'} className="mobile-nav-cta">
-                {user ? (isAr ? 'مساحة العمل' : 'Workspace') : isAr ? 'تسجيل الدخول' : 'Sign in'}
-              </Link>
-            </nav>
-          </div>
-        )}
-      </header>
+      <PublicHeader key={pathname} />
 
       <main id="main-content" className="pub-main">
         {children}
