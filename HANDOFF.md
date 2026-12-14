@@ -40,6 +40,11 @@ Real Supabase auth, server authorization, membership/role routing, policies, red
 - Shared routing: `src/pages/WorkspaceGate.tsx`, `src/pages/OrgWorkspace.tsx`, `src/pages/InterpreterWorkspace.tsx`, `src/pages/Auth.tsx`; existing routes and sign-out must continue working. Actual Supabase organization membership routing has not been fully verified.
 - Static assets (including editorial images, textures and licensed fonts) are tracked under `public/images/` and `public/fonts/`. Do not replace them with screenshot-as-UI or lose their licenses.
 
+## Privacy masthead typography checkpoint
+
+- Strengthened only the privacy masthead typography: heavier and larger forest-green Instrument Sans headline, clearer label and darker, more comfortably spaced introductory copy. The existing headline and privacy text remain unchanged. Arabic uses the existing 600-weight IBM Plex Sans Arabic with script-appropriate spacing and line height. Container-relative sizes adapt to narrow split panels as well as viewport widths.
+- Verified English and Arabic at 1440, 1024, 768, 540, 390 and 320 pixels and split-width shells at 768, 540, 390 and 320. Production build and 21 focused privacy, editorial and loader tests passed. No changes to the separate request-access illustration.
+
 ## Latest assistant illustration checkpoint
 
 - Replaced the privacy page's eyeglasses-like assistant illustration with an original generated, hand-inked listening profile and speech bubble with a question mark. The paper color, existing caption and privacy text remain. Artwork is `public/images/privacy-thoughtful-assistance.webp`; only the assistant card gets contained positioning; the artwork is not mirrored in RTL so the question mark remains readable. The previous artwork remains in the repository. The visual is a design proposal for the user to review, not evidence of a human-operated assistant.
