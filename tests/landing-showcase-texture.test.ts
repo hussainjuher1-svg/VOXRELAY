@@ -12,7 +12,9 @@ describe('landing workspace showcase texture', () => {
     expect(rule).toContain('position:absolute');
     expect(rule).toContain('feTurbulence');
     expect(rule).toContain('feComponentTransfer');
-    expect(rule).toContain("baseFrequency='.25'");
+    expect(rule).toContain("baseFrequency='.22'");
+    expect(rule).toContain("baseFrequency='.05'");
+    expect(rule).toContain('feComposite');
     const page = new DOMParser().parseFromString(landingHtml, 'text/html');
     expect(page.querySelector('#showcase .workspace-switcher')).not.toBeNull();
     expect(page.querySelectorAll('#showcase input[name="workspace-feature"]')).toHaveLength(4);
