@@ -39,7 +39,7 @@
 /* An actual layered book and coffee, not a flattened image. */
 .public-shell .crafted-figure { width: 100%; max-width: 440px; margin: 0; justify-self: end; }
 .public-shell .hero-illustration-wrap { display: flex; justify-content: flex-end; }
-.public-shell .crafted-desk { position: relative; container: craft / inline-size; isolation: isolate; overflow: hidden; width: 100%; aspect-ratio: 1.17; border-radius: 18px; background: #ebe9e0; border: 1px solid #d7d8cd; }
+.public-shell .crafted-desk { position: relative; container: craft / inline-size; isolation: isolate; overflow: hidden; width: 100%; aspect-ratio: 1.17; border-radius: 18px; background: #fbf4e4; border: 1px solid #e9decc; }
 .public-shell .crafted-desk::before { content: ''; position: absolute; inset: 0; background: url('/images/paper-texture.png') center / 350px; mix-blend-mode: multiply; opacity: .14; pointer-events: none; }
 .public-shell .crafted-desk__paper { position: absolute; background: #d2dacc; }
 .public-shell .crafted-desk__paper--back { inset: 11% 10% 11% 11%; transform: rotate(5deg); background: #c6d1c2; }
@@ -86,7 +86,7 @@
 .public-shell .public-page--workflow .editorial-checklist { margin-top: 20px; padding-inline-start: 17px; gap: 8px; font-size: 14px; line-height: 1.5; }
 /* Original ink studies: restrained color, paper, and a small hand-drawn moving mark. */
 .public-shell .chapter-illustration { width: 100%; max-width: 440px; margin: 0; }
-.public-shell .chapter-illustration__art { position: relative; overflow: hidden; aspect-ratio: 4 / 3; border-radius: 18px; background: #ebe9e0; }
+.public-shell .chapter-illustration__art { position: relative; overflow: hidden; aspect-ratio: 4 / 3; border-radius: 18px; background: #fbf4e4; }
 .public-shell .chapter-illustration__art img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .public-shell .chapter-illustration__motion { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
 .public-shell .chapter-illustration__motion path { stroke: #456e53; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 420; animation: ink-thought 7s ease-in-out infinite; }
