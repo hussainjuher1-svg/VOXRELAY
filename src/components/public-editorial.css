@@ -342,6 +342,8 @@
 .public-shell .sketch-filter-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
 .public-shell .trust-art { display: block; width: 100%; height: 100%; object-fit: cover; filter: url(#sketch-ink); }
 /* Keep the listening illustration intact, including on narrow cards. */
+.public-shell .trust-panel--boundary .trust-panel__art { z-index: 0; width: 58%; mask-image: none; }
+.public-shell .trust-panel--boundary .trust-panel__caption { position: relative; z-index: 1; width: 46%; pointer-events: none; }
 .public-shell .trust-panel--assistant .trust-panel__art { width: 57%; mask-image: radial-gradient(ellipse 68% 74% at center, #000 50%, transparent 100%); }
 .public-shell .trust-panel--assistant .trust-art { object-fit: contain; }
 .public-shell .trust-panel--assistant .trust-panel__idea {
@@ -373,6 +375,7 @@
 .public-shell .faq-index__intro:has(.trust-panel) .faq-index__note { margin-top: 28px; }
 :root[dir='rtl'] .public-shell .trust-panel__art { mask-image: linear-gradient(to left, transparent 0%, #000 32%); }
 :root[dir='rtl'] .public-shell .trust-panel--assistant .trust-panel__art { mask-image: radial-gradient(ellipse 68% 74% at center, #000 50%, transparent 100%); }
+:root[dir='rtl'] .public-shell .trust-panel--boundary .trust-panel__art { mask-image: none; }
 :root[dir='rtl'] .public-shell .trust-panel__caption strong { letter-spacing: 0; font-family: 'IBM Plex Sans Arabic', sans-serif; }
 
 .public-shell .public-page--privacy .essay-toc { border-top: 2px solid #273e30; padding-top: 18px; }

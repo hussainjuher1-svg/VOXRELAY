@@ -82,7 +82,7 @@ describe('Inner public editorial pages', () => {
   });
   it('keeps the organization principles and access destination', () => {
     const { container } = renderAt('/organizations');
-    expect(container.querySelector('.hero-ink-figure--organization img')).toHaveAttribute('src', '/images/editorial-hero/organization.webp');
+    expect(container.querySelector('.hero-ink-figure--organization .supplied-dialogue')).toBeInTheDocument();
     expect(container.querySelectorAll('.organization-boundaries .index-cell')).toHaveLength(4);
     expect(container.querySelector('.trust-section .section-ink-study img')).toHaveAttribute('src', '/images/editorial-ink/working-together.webp');
     expect(screen.getByRole('link', { name: 'Request organization access' })).toHaveAttribute('href', '/contact');
@@ -91,7 +91,7 @@ describe('Inner public editorial pages', () => {
     expect(within(comparison).getByText(/others using the same browser profile/i)).toBeInTheDocument();
     expect(within(comparison).getByText(/not live team records/i)).toBeInTheDocument();
     expect(within(comparison).getByRole('link', { name: 'Ask about access' })).toHaveAttribute('href', '/contact?audience=organization');
-    expect(comparison.querySelector('img')).toHaveAttribute('src', '/images/editorial-ink/two-perspectives.webp');
+    expect(comparison.querySelector('.supplied-handoff')).toBeInTheDocument();
   });
   it('preselects organization on the request form', () => {
     renderAt('/contact?audience=organization');
@@ -114,6 +114,9 @@ describe('Inner public editorial pages', () => {
     expect(document.getElementById('cookies-sessions')).toBeInTheDocument();
     expect(screen.getByText('Privacy, by design.')).toBeInTheDocument();
     expect(screen.getByText('A clear boundary.')).toBeInTheDocument();
+    const boundary = screen.getByRole('button', { name: 'Animate the boundary illustration' });
+    fireEvent.click(boundary);
+    expect(boundary.querySelector('.supplied-boundary__tap')).toBeInTheDocument();
     expect(screen.getByText('Thoughtful assistance.')).toBeInTheDocument();
   });
   it('retains expandable questions and real support links', () => {

@@ -1,4 +1,5 @@
 import { EditorialMotionArtwork } from './EditorialMotion';
+import { DialogueStudy } from './SuppliedEditorialArt';
 
 type HeroKind = 'interpreter' | 'workflow' | 'organization';
 const heroArtwork: Record<HeroKind, { src: string; paths: readonly [string, string] }> = {
@@ -11,7 +12,7 @@ export function EditorialHero({ kind }: { kind: HeroKind }) {
   const art = heroArtwork[kind];
   return (
     <figure className={`hero-ink-figure hero-ink-figure--${kind}`} aria-hidden="true" dir="ltr">
-      <EditorialMotionArtwork src={art.src} layers={`hero-${kind}`} paths={art.paths} svgClassName="hero-ink-figure__accent" inkOnTop={kind !== 'organization'} />
+      {kind === 'organization' ? <DialogueStudy /> : <EditorialMotionArtwork src={art.src} layers={`hero-${kind}`} paths={art.paths} svgClassName="hero-ink-figure__accent" />}
     </figure>
   );
 }

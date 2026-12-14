@@ -39,6 +39,7 @@
 /* Expressive ink studies, open to the page rather than framed as cards. */
 .public-shell .hero-ink-figure { position: relative; width: 100%; max-width: 480px; margin: 0; justify-self: end; aspect-ratio: 1200 / 896; }
 .public-shell .hero-illustration-wrap { display: flex; justify-content: flex-end; }
+.public-shell .hero-ink-figure--organization { display: flex; align-items: center; }
 .public-shell .hero-ink-figure img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .public-shell .hero-ink-figure__accent { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 /* Chapters look like curated notes, with animated marks instead of drifting pictures. */

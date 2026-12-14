@@ -15,6 +15,7 @@ import { ContactRoleSelect } from '../components/ContactRoleSelect';
 import { RequestAccessScene } from '../components/RequestAccessScene';
 import { EditorialChapter, EditorialHero } from '../components/EditorialDesk';
 import { EditorialMotionArtwork } from '../components/EditorialMotion';
+import { BoundaryStudy, HandoffStudy } from '../components/SuppliedEditorialArt';
 import { useEditorialReveals } from '../components/useEditorialReveals';
 
 
@@ -613,7 +614,7 @@ export function OrganizationsPage() {
               <p>{isAr ? 'نظرة صريحة على ما تعرضه مساحتا العمل اليوم، دون افتراض أكثر مما تتيحه النسخة التجريبية.' : 'An honest look at what each workspace shows today, without assuming more than the current preview supports.'}</p>
             </div>
             <figure className="perspectives-art" aria-hidden="true">
-              <img src="/images/editorial-ink/two-perspectives.webp" alt="" width="1264" height="848" loading="lazy" />
+              <HandoffStudy />
               <figcaption><span>THE HANDOFF</span><span>VOXRELAY / 03</span></figcaption>
             </figure>
           </div>
@@ -725,7 +726,7 @@ function AssistantIdeaOverlay() {
   );
 }
 
-function TrustIllustration({ src, variant, label, title, lazy = false, className = '', animateIdea = false }: {
+function TrustIllustration({ src, variant, label, title, lazy = false, className = '', animateIdea = false, boundaryLabel }: {
   src: string;
   variant: 'hero' | 'section' | 'faq';
   label: string;
@@ -733,11 +734,12 @@ function TrustIllustration({ src, variant, label, title, lazy = false, className
   lazy?: boolean;
   className?: string;
   animateIdea?: boolean;
+  boundaryLabel?: string;
 }) {
   return (
-    <figure className={`trust-panel trust-panel--${variant} ${className}`}>
-      <div className="trust-panel__art" aria-hidden="true">
-        <img className="trust-art" src={src} alt="" loading={lazy ? 'lazy' : 'eager'} />
+    <figure className={`trust-panel trust-panel--${variant} ${boundaryLabel ? 'trust-panel--boundary' : ''} ${className}`}>
+      <div className="trust-panel__art" aria-hidden={boundaryLabel ? undefined : true}>
+        {boundaryLabel ? <BoundaryStudy label={boundaryLabel} /> : <img className="trust-art" src={src} alt="" loading={lazy ? 'lazy' : 'eager'} />}
         {animateIdea && <AssistantIdeaOverlay />}
       </div>
       <figcaption className="trust-panel__caption">
@@ -798,7 +800,7 @@ export function PrivacyPage() {
                   ? '«أفضل وسيلة لحماية سرية الجلسة الطبية هي ألا يمر صوتها عبر خوادمنا مطلقاً.»'
                   : '“The cleanest safeguard for confidential interpreting is ensuring live session speech never touches our servers.”'}
               </blockquote>
-              <TrustIllustration variant="section" src="/images/privacy-platform-art.webp" label={isAr ? 'حدود المنصة' : 'PLATFORM BOUNDARIES'} title={isAr ? 'حدود واضحة.' : 'A clear boundary.'} lazy />
+              <TrustIllustration variant="section" src="/images/privacy-platform-art.webp" label={isAr ? 'حدود المنصة' : 'PLATFORM BOUNDARIES'} title={isAr ? 'حدود واضحة.' : 'A clear boundary.'} boundaryLabel={isAr ? 'حرّك الرسم التوضيحي للحدود' : 'Animate the boundary illustration'} lazy />
             </section>
 
             <section id="ics-hygiene" className="essay-section">
