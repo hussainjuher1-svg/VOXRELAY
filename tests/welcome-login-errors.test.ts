@@ -8,12 +8,17 @@ const script = readFileSync('public/welcome-login.js', 'utf8');
 let dom: JSDOM;
 afterEach(() => dom?.window.close());
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
-function loginPage(status: number, query = '') {
+function loginPage(status: number, query = '', embedded = false) {
   dom = new JSDOM(html, { url: `https://preview.example.test/welcome-login.html${query}`, runScripts: 'outside-only' });
   const fetch = vi.fn(async () => ({ ok: status === 200, status, json: async () => ({}) }));
   dom.window.fetch = fetch as unknown as typeof dom.window.fetch;
+  const parent = { postMessage: vi.fn() };
+  if (embedded) {
+    Object.defineProperty(dom.window, 'frameElement', { value: { hasAttribute: (name: string) => name === 'data-voxrelay-login-frame' } });
+    Object.defineProperty(dom.window, 'parent', { value: parent });
+  }
   dom.window.eval(script);
-  return { doc: dom.window.document, fetch };
+  return { doc: dom.window.document, fetch, parent };
 }
 function submit(doc: Document) { doc.querySelector('form')!.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true })); }
 function fill(doc: Document, selector: string, value: string) { (doc.querySelector(selector) as HTMLInputElement).value = value; }
@@ -77,14 +82,28 @@ describe('welcome sign-in and supplied design', () => {
     expect(doc.querySelector('.auth-card')).not.toBeNull();
     expect(doc.querySelector('.woven-trim')).toBeNull();
   });
-  it('links the wordmark to the top-level homepage without sample-fill controls', () => {
+  it('links the standalone wordmark to the homepage without sample-fill controls', () => {
     const { doc } = loginPage(200);
     const home = doc.querySelector<HTMLAnchorElement>('.wordmark');
     expect(home?.getAttribute('href')).toBe('/');
-    expect(home?.getAttribute('target')).toBe('_top');
+    expect(home?.getAttribute('target')).toBeNull();
     expect(home?.getAttribute('aria-label')).toBe('VoxRelay home');
     expect(doc.querySelector('#demoFillBtn')).toBeNull();
     expect(doc.querySelector('.masthead')?.textContent).not.toContain('Fill sample');
+  });
+  it('asks the app frame to navigate home, while preserving modified link clicks', () => {
+    const { doc, parent } = loginPage(200, '', true);
+    const home = doc.querySelector('.wordmark')!;
+    parent.postMessage.mockClear();
+    const click = new dom.window.MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
+    home.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    expect(parent.postMessage).toHaveBeenCalledWith({ type: 'voxrelay-auth-home' }, 'https://preview.example.test');
+    parent.postMessage.mockClear();
+    const modified = new dom.window.MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true });
+    home.dispatchEvent(modified);
+    expect(modified.defaultPrevented).toBe(false);
+    expect(parent.postMessage).not.toHaveBeenCalled();
   });
   it('does not claim password reset is available', async () => {
     const { doc, fetch } = loginPage(200);

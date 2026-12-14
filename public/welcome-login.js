@@ -1,6 +1,17 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
+  // Leave the sign-in iframe, not a surrounding preview or embedding application.
+  // Standalone sign-in remains a normal same-frame link, including without JS.
+  try {
+    if (window.frameElement?.hasAttribute('data-voxrelay-login-frame')) {
+      document.querySelector('.wordmark').addEventListener('click', event => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        window.parent.postMessage({ type: 'voxrelay-auth-home' }, location.origin);
+      });
+    }
+  } catch { /* A cross-origin embedding parent cannot be inspected. */ }
   const params = new URLSearchParams(location.search);
   const config = {
     interpreter: {

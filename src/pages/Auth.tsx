@@ -31,6 +31,9 @@ export function LoginPage() {
       if (ev.origin !== window.location.origin || ev.source !== frameRef.current?.contentWindow) return;
       const data = ev.data as any;
       if (!data || typeof data !== 'object') return;
+      if (data.type === 'voxrelay-auth-home') {
+        navigate('/');
+      }
       if (data.type === 'voxrelay-auth-loading') {
         if (data.active && !releaseLoading.current) releaseLoading.current = cotton?.begin(data.purpose === 'signup' ? 'signup' : data.purpose === 'create' ? 'create' : 'signin') ?? null;
         if (!data.active) { releaseLoading.current?.(); releaseLoading.current = null; }
@@ -57,6 +60,7 @@ export function LoginPage() {
   return (
     <div style={{ position: 'fixed', inset: 0, background: '#f6f2ea', zIndex: 50 }}>
       <iframe
+        data-voxrelay-login-frame
         ref={frameRef}
         src={src}
         title="VOXRELAY Sign in"
