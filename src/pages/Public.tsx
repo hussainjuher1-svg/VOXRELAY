@@ -37,19 +37,24 @@ function LandingRedesign() {
     }
   }, []);
 
-  // Preview on hover or initial touch, while preserving native click and keyboard behavior.
+  // Preview on hover, touch or scroll, while keeping native click and keyboard behavior.
   useEffect(() => {
     const workflow = document.querySelector<HTMLElement>('.vox-landing-redesign .workflow');
     if (!workflow) return;
-    const selectTarget = (event: PointerEvent) => {
-      if (!(event.target instanceof Element)) return;
-      const label = event.target.closest<HTMLLabelElement>('.workflow__step');
-      if (!label || !workflow.contains(label)) return;
-      const input = label.control;
+    const labels = Array.from(workflow.querySelectorAll<HTMLLabelElement>('.workflow__step'));
+    const list = workflow.querySelector<HTMLElement>('.workflow__list');
+    const art = workflow.querySelector<HTMLElement>('.workflow__art');
+    const selectLabel = (label: HTMLLabelElement | null) => {
+      const input = label?.control;
       if (input instanceof HTMLInputElement && !input.checked) {
         input.checked = true;
         input.dispatchEvent(new Event('change', { bubbles: true }));
       }
+    };
+    const selectTarget = (event: PointerEvent) => {
+      if (!(event.target instanceof Element)) return;
+      const label = event.target.closest<HTMLLabelElement>('.workflow__step');
+      if (label && workflow.contains(label)) selectLabel(label);
     };
     const onPointerOver = (event: PointerEvent) => {
       if (event.pointerType === 'mouse') selectTarget(event);
@@ -57,11 +62,32 @@ function LandingRedesign() {
     const onPointerDown = (event: PointerEvent) => {
       if (event.pointerType === 'touch' || event.pointerType === 'pen') selectTarget(event);
     };
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        if (!list) return;
+        const artBottom = art && getComputedStyle(art).getPropertyValue('--workflow-compact').trim() === '1'
+          ? Math.min(window.innerHeight, 84 + art.offsetHeight) : 0;
+        const line = artBottom + (window.innerHeight - artBottom) * 0.5;
+        const bounds = list.getBoundingClientRect();
+        if (line < bounds.top || line > bounds.bottom) return;
+        const label = labels.find((item) => {
+          const rect = item.getBoundingClientRect();
+          return rect.top <= line && rect.bottom >= line;
+        });
+        if (label) selectLabel(label);
+      });
+    };
     workflow.addEventListener('pointerover', onPointerOver);
     workflow.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       workflow.removeEventListener('pointerover', onPointerOver);
       workflow.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('scroll', onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
     };
   }, []);
 

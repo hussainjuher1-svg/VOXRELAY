@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HomePage } from '../src/pages/Public';
 
 afterEach(cleanup);
@@ -13,13 +13,18 @@ describe('Landing session workflow', () => {
     const choices = within(group).getAllByRole('radio');
     expect(choices).toHaveLength(4);
     expect(group.querySelector('.workflow__head b')).not.toBeInTheDocument();
+    expect(group.querySelector('.workflow__art-meta')).not.toBeInTheDocument();
+    expect(group.querySelector('#workflow-linen')).not.toBeInTheDocument();
     expect(group.querySelector('.workflow__caption')?.textContent).toBe('Preparation is a practice.');
     expect(choices[0]).toBeChecked();
     for (const [index, name] of ['Prepare', 'Check', 'Coordinate', 'Debrief'].entries()) {
       const choice = within(group).getByRole('radio', { name: new RegExp(name) });
       fireEvent.click(choice);
       expect(choice).toBeChecked();
-      expect(container.querySelector(`.workflow__figure--${name.toLowerCase()}`)).toBeInTheDocument();
+      const figure = container.querySelector(`.workflow__figure--${name.toLowerCase()}`);
+      expect(figure).toBeInTheDocument();
+      expect(figure?.querySelector('[fill="#315747"]')).toBeInTheDocument();
+      expect(figure?.querySelector('[fill="#da7757"], [stroke="#da7757"]')).toBeInTheDocument();
       expect(choices.filter((radio) => (radio as HTMLInputElement).checked)).toEqual([choices[index]]);
     }
   });
@@ -38,4 +43,23 @@ describe('Landing session workflow', () => {
     selectWithPointer('debrief', 'pointerdown', 'pen');
     selectWithPointer('prepare', 'pointerover', 'mouse');
   });
+
+  it('selects the word crossing the reading line as the page scrolls in either direction', async () => {
+    const { container } = render(<HomePage />);
+    const labels = Array.from(container.querySelectorAll<HTMLLabelElement>('.workflow__step'));
+    const list = container.querySelector<HTMLElement>('.workflow__list')!;
+    const line = window.innerHeight / 2;
+    let active = 0;
+    const rect = (top: number, bottom: number) => ({ top, bottom } as DOMRect);
+    vi.spyOn(list, 'getBoundingClientRect').mockImplementation(() => rect(line - active * 100 - 50, line + (4 - active) * 100 - 50));
+    labels.forEach((label, index) => {
+      vi.spyOn(label, 'getBoundingClientRect').mockImplementation(() => rect(line + (index - active) * 100 - 50, line + (index - active) * 100 + 50));
+    });
+    for (const index of [1, 2, 3, 2, 0]) {
+      active = index;
+      fireEvent.scroll(window);
+      await waitFor(() => expect(labels[index].control).toBeChecked());
+    }
+  });
+
 });
