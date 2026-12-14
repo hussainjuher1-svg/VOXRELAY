@@ -703,11 +703,11 @@ export function PrivacyPage() {
         <div className="pub-container essay-layout">
           <aside className="essay-toc" aria-label={isAr ? 'فهرس المقال' : 'Essay contents'}>
             <p className="eyebrow">{isAr ? 'المحتويات' : 'Sections'}</p>
-            <a href="#zero-capture">{isAr ? '01 · عدم تسجيل الصوت' : '01 · Zero audio capture'}</a>
-            <a href="#ics-hygiene">{isAr ? '02 · تقليص بيانات المواعيد' : '02 · Timing-only scheduling'}</a>
-            <a href="#pii-redaction">{isAr ? '03 · تنقيح المساعد المعرفي' : '03 · Assistant PII redaction'}</a>
-            <a href="#export-delete">{isAr ? '04 · التصدير والحذف' : '04 · Export & erasure'}</a>
-            <a href="#cookies-sessions">{isAr ? '05 · ملفات تعريف الارتباط والجلسات' : '05 · Cookies & sessions'}</a>
+            <a href="#zero-capture"><span className="privacy-toc-number">01</span>{' '}<span>{isAr ? 'عدم تسجيل الصوت' : 'Zero audio capture'}</span></a>
+            <a href="#ics-hygiene"><span className="privacy-toc-number">02</span>{' '}<span>{isAr ? 'تقليص بيانات المواعيد' : 'Timing-only scheduling'}</span></a>
+            <a href="#pii-redaction"><span className="privacy-toc-number">03</span>{' '}<span>{isAr ? 'تنقيح المساعد المعرفي' : 'Assistant PII redaction'}</span></a>
+            <a href="#export-delete"><span className="privacy-toc-number">04</span>{' '}<span>{isAr ? 'التصدير والحذف' : 'Export & erasure'}</span></a>
+            <a href="#cookies-sessions"><span className="privacy-toc-number">05</span>{' '}<span>{isAr ? 'ملفات تعريف الارتباط والجلسات' : 'Cookies & sessions'}</span></a>
           </aside>
 
           <article className="essay-body">

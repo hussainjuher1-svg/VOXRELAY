@@ -54,12 +54,42 @@
 }
 
 .page :global(.essay-toc a) {
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 1.7;
-  letter-spacing: 0;
-  color: #586052;
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr);
+  align-items: baseline;
+  gap: 14px;
+  min-height: 44px;
+  padding-block: 9px;
+  color: #1b3c31;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
   text-decoration: none;
+}
+
+.page :global(.essay-toc .privacy-toc-number) {
+  color: #a54530;
+  font: 500 12px/1.4 var(--vr-font-mono);
+  letter-spacing: 0;
+  direction: ltr;
+}
+
+.page:global(.public-page--privacy) :global(.privacy-shortcuts a) {
+  color: #1b3c31;
+  font-family: var(--privacy-interface-font);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.page:global(.public-page--privacy) :global(.privacy-shortcuts a:hover) {
+  color: #a8371f;
+}
+
+.page:global(.public-page--privacy) :global(.privacy-shortcuts a span) {
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .page :global(.essay-toc a:hover) {
@@ -73,7 +103,8 @@
 
 :global([dir='rtl']) .page :global(.page-display),
 :global([dir='rtl']) .page :global(.essay-section h2),
-:global([dir='rtl']) .page :global(.eyebrow) {
+:global([dir='rtl']) .page :global(.eyebrow),
+:global([dir='rtl']) .page :global(.essay-toc a) {
   letter-spacing: 0;
 }
 
