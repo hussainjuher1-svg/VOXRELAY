@@ -41,8 +41,6 @@
 .public-shell .hero-illustration-wrap { display: flex; justify-content: flex-end; }
 .public-shell .hero-ink-figure img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .public-shell .hero-ink-figure__accent { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.public-shell .hero-ink-figure__accent path { stroke: #a95039; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 180; animation: hero-ink-draw 7s ease-in-out infinite; }
-@keyframes hero-ink-draw { 0%, 15% { stroke-dashoffset: 180; opacity: 0; } 43%, 75% { stroke-dashoffset: 0; opacity: .75; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
 /* Chapters look like curated notes, with animated marks instead of drifting pictures. */
 .public-shell :is(.public-page--workflow, .public-page--interpreters, .public-page--organizations) :is(.band-vellum, .band-paper) { padding-block: clamp(64px, 7cqi, 98px); }
 .public-shell .public-page--workflow .band-vellum { background: #ebe9e0; }
@@ -59,9 +57,7 @@
 .public-shell .chapter-illustration__art { position: relative; overflow: hidden; aspect-ratio: 4 / 3; border-radius: 18px; background: #f2e8d9; }
 .public-shell .chapter-illustration__art img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .public-shell .chapter-illustration__motion { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
-.public-shell .chapter-illustration__motion path { stroke: #456e53; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 420; animation: ink-thought 7s ease-in-out infinite; }
 .public-shell .chapter-illustration figcaption { display: flex; justify-content: space-between; gap: 14px; padding: 12px 2px 0; color: #72786c; font: 10px/1.4 var(--vr-font-mono); letter-spacing: .08em; }
-@keyframes ink-thought { 0%, 12% { stroke-dashoffset: 420; opacity: 0; } 38%, 74% { stroke-dashoffset: 0; opacity: .72; } 92%, 100% { stroke-dashoffset: 0; opacity: 0; } }
 /* Structured resource and organization indices retain their existing links. */
 .public-shell .public-page--interpreters .band-vellum, .public-shell .public-page--organizations .band-vellum { background: #e9e9df; }
 .public-shell .public-page--interpreters .band-paper { background: #f5f2ea; }
@@ -111,9 +107,6 @@
   .public-shell .public-page--organizations .index-cell, .public-shell .public-page--organizations .index-cell:nth-child(even) { padding: 26px 0; border-inline-end: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .public-shell .hero-ink-figure__accent path, .public-shell .chapter-illustration__motion path { animation: none; }
-  .public-shell .hero-ink-figure__accent path { stroke-dashoffset: 0; opacity: .6; }
-  .public-shell .chapter-illustration__motion path { stroke-dashoffset: 0; opacity: .5; }
   .public-shell .public-page--interpreters .explore-tool-name,
   .public-shell :is(.public-page--interpreters, .public-page--organizations) .cta-primary-pill { transition: none; }
 }
@@ -125,3 +118,36 @@
   background-color: #f2e8d9;
   background-image: none;
 }
+
+/* Existing artwork is split into independent transparent planes; the original is the fallback. */
+.public-shell .motion-art { display: block; position: relative; width: 100%; aspect-ratio: 1200 / 896; overflow: hidden; background: #f2e8d9; }
+.public-shell .motion-art img.motion-art__original { display: block; position: relative; width: 100%; height: 100%; object-fit: fill; }
+.public-shell .motion-art img.motion-art__layer { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: fill; opacity: 0; pointer-events: none; border-radius: 0; }
+.public-shell .motion-art__center { z-index: 1; }
+.public-shell .motion-art__outer-a, .public-shell .motion-art__outer-b { z-index: 2; }
+.public-shell .motion-art--ink-on-top .motion-art__center { z-index: 3; }
+.public-shell .motion-art__svg { display: block; position: absolute; z-index: 4; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+.public-shell .motion-art__strokes path { stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
+.public-shell .motion-art__dot { fill: currentColor; opacity: 0; offset-rotate: 0deg; }
+@media (prefers-reduced-motion: no-preference) {
+  .public-shell .motion-art[data-motion-ready='true'] img.motion-art__original { opacity: 0; }
+  .public-shell .motion-art[data-motion-ready='true'] img.motion-art__layer { opacity: 1; }
+  .public-shell .motion-art__center { animation: editorial-center 5.8s cubic-bezier(.45, 0, .55, 1) infinite; }
+  .public-shell .motion-art__outer-a { animation: editorial-breathe 5.2s cubic-bezier(.45, 0, .55, 1) -1.5s infinite; }
+  .public-shell .motion-art__outer-b { animation: editorial-breathe 5.8s cubic-bezier(.45, 0, .55, 1) -3s infinite reverse; }
+  @supports (offset-path: path('M0 0 L1 1')) {
+    .public-shell .motion-art__dot { animation: editorial-dot-travel 4.5s linear infinite, editorial-dot-fade 4.5s linear infinite; }
+    .public-shell .motion-art__dot--1 { animation-delay: -.6s, -.6s; }
+    .public-shell .motion-art__dot--2 { animation-delay: -2.5s, -2.5s; }
+  }
+  .public-shell .motion-art[data-motion-active='false'] :is(.motion-art__layer, .motion-art__dot) { animation-play-state: paused; }
+  .public-shell .editorial-reveal { transition: opacity 650ms cubic-bezier(.22, 1, .36, 1), transform 650ms cubic-bezier(.22, 1, .36, 1); }
+  .public-shell .editorial-reveal--pending:not(:focus-within) { opacity: 0; transform: translateY(16px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-shell .motion-art__strokes { filter: none; }
+}
+@keyframes editorial-breathe { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(.8deg); } }
+@keyframes editorial-center { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(1px); } }
+@keyframes editorial-dot-travel { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes editorial-dot-fade { 0%, 100% { opacity: 0; } 12%, 88% { opacity: 1; } }

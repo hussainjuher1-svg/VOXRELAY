@@ -14,6 +14,8 @@ import { Badge, Skeleton } from '../components/ui/Primitives';
 import { ContactRoleSelect } from '../components/ContactRoleSelect';
 import { RequestAccessScene } from '../components/RequestAccessScene';
 import { EditorialChapter, EditorialHero } from '../components/EditorialDesk';
+import { EditorialMotionArtwork } from '../components/EditorialMotion';
+import { useEditorialReveals } from '../components/useEditorialReveals';
 
 
 
@@ -339,6 +341,7 @@ function LandingRedesign() {
 }
 
 export function HowItWorksPage() {
+  const motionRoot = useEditorialReveals();
   const { locale } = useLocale();
   const isAr = locale === 'ar';
 
@@ -379,7 +382,7 @@ export function HowItWorksPage() {
   ];
 
   return (
-    <div className="pub-page public-page--workflow">
+    <div ref={motionRoot} className="pub-page public-page--workflow">
       <section className="page-header-band">
         <div className="pub-container public-intro">
           <div className="public-intro__copy">
@@ -401,7 +404,7 @@ export function HowItWorksPage() {
         <div className="pub-container chapters-stack">
           {chapters.map((ch) => (
             <article key={ch.num} className="chapter-row">
-              <div className="chapter-copy">
+              <div className="chapter-copy editorial-reveal">
                 <span className="chapter-num">{ch.num}</span>
                 <h2>{ch.title}</h2>
                 <p className="editorial-prose">{ch.lead}</p>
@@ -421,6 +424,7 @@ export function HowItWorksPage() {
 }
 
 export function InterpretersPage() {
+  const motionRoot = useEditorialReveals();
   const { locale } = useLocale();
   const isAr = locale === 'ar';
 
@@ -441,7 +445,7 @@ export function InterpretersPage() {
       ];
 
   return (
-    <div className="pub-page public-page--interpreters">
+    <div ref={motionRoot} className="pub-page public-page--interpreters">
       <section className="page-header-band">
         <div className="pub-container hero-split-enterprise">
           <div>
@@ -472,11 +476,12 @@ export function InterpretersPage() {
             <p className="eyebrow">{isAr ? 'مصمم للعمل اليومي' : 'Built for the work'}</p>
             <h2 className="section-display">{isAr ? 'موثوقية يومية' : 'Built for daily reliability'}</h2>
             <figure className="section-ink-study" aria-hidden="true">
-              <img src="/images/editorial-ink/interpreter-at-work.webp" alt="" width="1200" height="900" loading="lazy" />
+              <EditorialMotionArtwork src="/images/editorial-ink/interpreter-at-work.webp" layers="study-interpreter"
+                paths={['M202 175c26-23 55-36 87-40', 'M217 202c21-17 44-25 70-28']} lazy />
               <figcaption><span>THE PRACTICE / 01</span><span>VOXRELAY</span></figcaption>
             </figure>
           </div>
-          <div className="ruled-statement-list">
+          <div className="ruled-statement-list editorial-reveal">
             <div className="ruled-statement-row">
               <div>
                 <h3>{isAr ? 'استيراد تقويم .ics بنقرة' : 'Clean .ics calendar intake'}</h3>
@@ -533,11 +538,12 @@ export function InterpretersPage() {
 }
 
 export function OrganizationsPage() {
+  const motionRoot = useEditorialReveals();
   const { locale } = useLocale();
   const isAr = locale === 'ar';
 
   return (
-    <div className="pub-page public-page--organizations">
+    <div ref={motionRoot} className="pub-page public-page--organizations">
       <section className="page-header-band">
         <div className="pub-container hero-split-enterprise">
           <div>
@@ -568,11 +574,12 @@ export function OrganizationsPage() {
             <p className="eyebrow">{isAr ? 'تنسيق بعناية' : 'THE SHAPE OF TRUST'}</p>
             <h2>{isAr ? 'مساحة للعمل معاً، بحدود واضحة.' : <>A clearer way<br />to work <em>together.</em></>}</h2>
             <figure className="section-ink-study" aria-hidden="true">
-              <img src="/images/editorial-ink/working-together.webp" alt="" width="1200" height="900" loading="lazy" />
+              <EditorialMotionArtwork src="/images/editorial-ink/working-together.webp" layers="study-organization"
+                paths={['M470 210c39-12 75-15 108-11', 'M482 235c26-7 52-8 77-5']} lazy />
               <figcaption><span>THE PRACTICE / 02</span><span>VOXRELAY</span></figcaption>
             </figure>
           </div>
-          <div className="index-grid-4">
+          <div className="index-grid-4 editorial-reveal">
           <div className="index-cell">
             <span className="index-kicker">{isAr ? 'الصلاحيات' : 'RBAC'}</span>
             <h3>{isAr ? 'أربعة أدوار واضحة' : 'Scoped roles'}</h3>
