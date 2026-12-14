@@ -5,6 +5,7 @@ import { BrandMark } from './BrandLogo';
 import { Button } from './ui/Button';
 import { Badge } from './ui/Primitives';
 import '../workspace.css';
+import { publicAssistantReply } from './publicAssistantReply';
 
 interface Citation {
   id: string;
@@ -143,12 +144,14 @@ export function AssistantDock({
   externalPrompt,
   onClearExternalPrompt,
   returnFocusToRef,
+  publicMode = false,
 }: {
   open: boolean;
   onOpenChange: (next: boolean) => void;
   externalPrompt?: string | null;
   onClearExternalPrompt?: () => void;
   returnFocusToRef?: React.RefObject<HTMLButtonElement | null>;
+  publicMode?: boolean;
 }) {
   const { locale } = useLocale();
   const { pathname } = useLocation();
@@ -168,7 +171,11 @@ export function AssistantDock({
 
   const faqChips = useMemo(
     () =>
-      isAr
+      publicMode
+        ? isAr
+          ? ['كيف أطلب الوصول؟', 'كيف أتحقق من جهازي؟', 'ما هو VoxRelay؟']
+          : ['How do I request access?', 'How do I run a device check?', 'What is VoxRelay?']
+        : isAr
         ? [
             'كيف يعمل الجدول واستيراد .ics؟',
             'كيف تعمل الخصوصية وعدم التسجيل؟',
@@ -181,7 +188,7 @@ export function AssistantDock({
             'What are T0–T3 operational tiers?',
             'How do I run a device check?',
           ],
-    [isAr]
+    [isAr, publicMode]
   );
 
   const researchSuggestions = useMemo(
@@ -199,7 +206,8 @@ export function AssistantDock({
   useEffect(() => {
     if (open) {
       wasOpen.current = true;
-      window.setTimeout(() => inputRef.current?.focus(), 60);
+      const timer = window.setTimeout(() => inputRef.current?.focus(), 60);
+      return () => window.clearTimeout(timer);
     } else if (wasOpen.current) {
       wasOpen.current = false;
       returnFocusToRef?.current?.focus();
@@ -242,11 +250,12 @@ export function AssistantDock({
           'Content-Type': 'application/json',
           Accept: 'text/event-stream',
         };
-        if (session?.access_token) {
+        if (!publicMode && session?.access_token) {
           headers.Authorization = `Bearer ${session.access_token}`;
         }
         const res = await fetch('/api/assistant', {
           method: 'POST',
+          credentials: publicMode ? 'omit' : 'same-origin',
           headers,
           body: JSON.stringify({
             question: q,
@@ -263,6 +272,8 @@ export function AssistantDock({
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
         let buffer = '';
+        let publicAnswer = '';
+        let publicError = false;
 
         while (true) {
           const { done, value } = await reader.read();
@@ -279,7 +290,8 @@ export function AssistantDock({
             if (evt.type === 'step') {
               setActiveSteps((prev) => [...prev, evt.label]);
             } else if (evt.type === 'delta') {
-              setMessages((prev) =>
+              if (publicMode) publicAnswer += evt.text;
+              else setMessages((prev) =>
                 prev.map((m) => (m.id === assistantId ? { ...m, text: m.text + evt.text } : m))
               );
             } else if (evt.type === 'citations') {
@@ -299,9 +311,10 @@ export function AssistantDock({
                 prev.map((m) => (m.id === assistantId ? { ...m, showFaqChips: true } : m))
               );
             } else if (evt.type === 'error') {
+              publicError = true;
               setMessages((prev) =>
                 prev.map((m) =>
-                  m.id === assistantId ? { ...m, text: m.text || evt.message || 'Unable to process request.' } : m
+                  m.id === assistantId ? { ...m, text: publicMode ? (isAr ? 'تعذر الاتصال بالمساعد. يُرجى المحاولة مجدداً أو التواصل مع الدعم.' : 'Unable to reach the assistant. Please try again or contact support.') : m.text || evt.message || 'Unable to process request.', escalate: publicMode || m.escalate } : m
                 )
               );
             } else if (evt.type === 'done') {
@@ -321,6 +334,9 @@ export function AssistantDock({
             }
           }
         }
+        if (publicMode && !publicError) {
+          setMessages((prev) => prev.map((m) => m.id === assistantId ? { ...m, text: publicAssistantReply(publicAnswer, isAr) } : m));
+        }
       } catch {
         setMessages((prev) =>
           prev.map((m) =>
@@ -328,8 +344,8 @@ export function AssistantDock({
               ? {
                   ...m,
                   text: isAr
-                    ? 'تعذر الاتصال بالمساعد حالياً. يمكنك فتح تذكرة دعم بشري مباشرة.'
-                    : 'Unable to reach the assistant right now. You can open a human support ticket directly.',
+                    ? publicMode ? 'تعذر الاتصال بالمساعد. يُرجى المحاولة مجدداً أو التواصل مع الدعم.' : 'تعذر الاتصال بالمساعد حالياً. يمكنك فتح تذكرة دعم بشري مباشرة.'
+                    : publicMode ? 'Unable to reach the assistant right now. Please try again or contact us.' : 'Unable to reach the assistant right now. You can open a human support ticket directly.',
                   escalate: true,
                 }
               : m
@@ -340,7 +356,7 @@ export function AssistantDock({
         setActiveSteps([]);
       }
     },
-    [isAr, locale, mode, pathname, session, streaming]
+    [isAr, locale, mode, pathname, publicMode, session, streaming]
   );
 
   useEffect(() => {
@@ -417,7 +433,7 @@ export function AssistantDock({
   return (
     <aside
       id="assistant-panel"
-      className="assistant-drawer"
+      className={`assistant-drawer${publicMode ? ' floating-assistant-drawer' : ''}`}
       role="dialog"
       aria-modal="false"
       aria-label={isAr ? 'مساعد VOXRELAY' : 'VOXRELAY Work Assistant'}
@@ -426,10 +442,10 @@ export function AssistantDock({
         <div className="assistant-drawer-title">
           <span className="assistant-title-row">
             <BrandMark size={18} pulsing={streaming} />
-            <strong>{isAr ? 'مساعد العمل' : 'Work assistant'}</strong>
+            <strong>{publicMode ? (isAr ? 'مساعد VoxRelay' : 'VoxRelay assistant') : (isAr ? 'مساعد العمل' : 'Work assistant')}</strong>
           </span>
           <span className="assistant-drawer-sub">
-            {isAr ? 'قاعدة المعرفة الموثقة · بدون تسجيل' : 'Grounded KB · zero recording'}
+            {publicMode ? (isAr ? 'مساعد قاعدة المعرفة · إجابات محدودة' : 'Knowledge-base helper · limited answers') : (isAr ? 'قاعدة المعرفة الموثقة · بدون تسجيل' : 'Grounded KB · zero recording')}
           </span>
         </div>
         <button
@@ -442,7 +458,7 @@ export function AssistantDock({
         </button>
       </div>
 
-      <div className="assistant-mode-bar" role="tablist" aria-label={isAr ? 'وضع المساعد' : 'Assistant mode'}>
+      {publicMode ? <p className="floating-assistant-notice">{isAr ? 'تُرسل الأسئلة إلى VoxRelay وقد تكون الإجابات غير مكتملة. لا تشارك معلومات حساسة أو بيانات المرضى.' : 'Questions are sent to VoxRelay. Answers may be incomplete; don’t share sensitive or patient information.'}</p> : <div className="assistant-mode-bar" role="tablist" aria-label={isAr ? 'وضع المساعد' : 'Assistant mode'}>
         <button
           type="button"
           role="tab"
@@ -461,9 +477,9 @@ export function AssistantDock({
         >
           {isAr ? 'بحث تحضيري' : 'Research Prep'}
         </button>
-      </div>
+      </div>}
 
-      <div className="assistant-messages">
+      <div className="assistant-messages" aria-live="polite" aria-relevant="additions text">
         {messages.length === 0 ? (
           <div className="assistant-empty">
             <p className="assistant-greeting">
@@ -471,9 +487,11 @@ export function AssistantDock({
                 ? isAr
                   ? 'أدخل موضوع الجلسة أو اختر موضوعاً أدناه لتحضير قائمة مصطلحات.'
                   : 'Enter a session domain or pick a topic below to generate a grounded terminology prep brief.'
-                : isAr
-                  ? 'مرحباً! اسأل عن الجدولة واستيراد .ics، الخصوصية وعدم التسجيل، فحص الجهاز، أو مستويات T0–T3.'
-                  : 'Hi! Ask about scheduling & .ics import, zero-recording privacy, device checks, or T0–T3 operational tiers.'}
+                : publicMode
+                  ? isAr ? 'مرحباً! اسألني عن VoxRelay أو اختر أحد الأسئلة التالية.' : 'Hello! Ask me about VoxRelay or choose a question below.'
+                  : isAr
+                    ? 'مرحباً! اسأل عن الجدولة واستيراد .ics، الخصوصية وعدم التسجيل، فحص الجهاز، أو مستويات T0–T3.'
+                    : 'Hi! Ask about scheduling & .ics import, zero-recording privacy, device checks, or T0–T3 operational tiers.'}
             </p>
             <div className="assistant-chips">
               {(mode === 'research' ? researchSuggestions : faqChips).map((chip) => (
@@ -579,7 +597,7 @@ export function AssistantDock({
                     >
                       {isAr ? 'نسخ' : 'Copy'}
                     </button>
-                    <button
+                    {!publicMode && <><button
                       type="button"
                       aria-pressed={msg.feedback === 'up'}
                       onClick={() => void submitFeedback(msg.id, 'up')}
@@ -592,8 +610,9 @@ export function AssistantDock({
                       onClick={() => void submitFeedback(msg.id, 'down')}
                     >
                       {isAr ? 'غير كافٍ' : 'Needs work'}
-                    </button>
-                    {msg.escalate && (
+                    </button></>}
+                    {msg.escalate && publicMode && <Link to="/contact">{isAr ? 'تواصل مع الدعم' : 'Contact support'}</Link>}
+                    {msg.escalate && !publicMode && (
                       <button
                         type="button"
                         className="is-escalate"
@@ -637,6 +656,7 @@ export function AssistantDock({
           ref={inputRef}
           type="text"
           dir="auto"
+          maxLength={publicMode ? 400 : undefined}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {

@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { PublicShell } from '../components/PublicShell';
 import { useCottonLoading, useCottonPending } from '../components/CottonLoading';
 import { Button } from '../components/ui/Button';
+import { FloatingAssistant } from '../components/FloatingAssistant';
 import { Field, Input } from '../components/ui/Field';
 import { useAuth } from '../context/hooks';
 import { sanitizeReturnTo } from '../lib/returnTo';
@@ -67,6 +68,7 @@ export function LoginPage() {
         onLoad={() => setFrameLoading(false)}
         style={{ width: '100%', height: '100%', border: 0, display: 'block' }}
       />
+      <FloatingAssistant />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth, useLocale } from '../context/hooks';
-import { AssistantDock } from './AssistantSheet';
+import { FloatingAssistant } from './FloatingAssistant';
 import { PublicHeader } from './PublicHeader';
 import { CommandPalette } from './ui/CommandPalette';
 import footerStyles from './PublicFooter.module.css';
@@ -31,9 +31,11 @@ export function PublicShell({
   const assistantOpen = controlledAssistantOpen ?? internalAssistantOpen;
   const setAssistantOpen = onAssistantOpenChange ?? setInternalAssistantOpen;
 
+  const assistant = <FloatingAssistant open={assistantOpen} onOpenChange={setAssistantOpen} externalPrompt={assistantPrompt} onClearExternalPrompt={onClearAssistantPrompt} />;
+
   // Landing redesign is full-page (has its own nav/footer) — render it unwrapped.
   if (pathname === '/') {
-    return <>{children}</>;
+    return <>{children}{assistant}</>;
   }
 
   return (
@@ -108,14 +110,7 @@ export function PublicShell({
         />
       )}
 
-      {assistantOpen && (
-        <AssistantDock
-          open={assistantOpen}
-          onOpenChange={setAssistantOpen}
-          externalPrompt={assistantPrompt}
-          onClearExternalPrompt={onClearAssistantPrompt}
-        />
-      )}
+      {assistant}
     </div>
   );
 }
