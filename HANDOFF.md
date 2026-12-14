@@ -42,7 +42,7 @@ Real Supabase auth, server authorization, membership/role routing, policies, red
 
 ## Latest assistant illustration checkpoint
 
-- Replaced the privacy page's eyeglasses-like assistant illustration with an original generated, hand-inked listening profile and speech bubble. The paper color, existing caption and privacy text remain. Artwork is `public/images/privacy-thoughtful-assistance.webp`; only the assistant card gets contained positioning and a mirrored RTL version. The previous artwork remains in the repository. The visual is a design proposal for the user to review, not evidence of a human-operated assistant.
+- Replaced the privacy page's eyeglasses-like assistant illustration with an original generated, hand-inked listening profile and speech bubble with a question mark. The paper color, existing caption and privacy text remain. Artwork is `public/images/privacy-thoughtful-assistance.webp`; only the assistant card gets contained positioning; the artwork is not mirrored in RTL so the question mark remains readable. The previous artwork remains in the repository. The visual is a design proposal for the user to review, not evidence of a human-operated assistant.
 - Verified the privacy card at 1440, 1024, 768, 390 and 320 pixels, including Arabic RTL at 1440, 390 and 320. Production build and focused privacy/editorial tests passed. This change does not address the separate request-access hand illustration issue.
 
 ## Latest cotton loader, privacy and footer checkpoint
