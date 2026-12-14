@@ -98,6 +98,11 @@
 .public-shell .public-page--interpreters .split-editorial-rows, .public-shell .organization-boundaries { display: grid; grid-template-columns: minmax(0,.72fr) minmax(0,1.28fr); gap: clamp(46px, 7cqi, 92px); }
 .public-shell .public-page--interpreters .section-display, .public-shell .organization-boundaries__intro h2 { max-width: 12ch; margin: 0; color: #1b4332; font: 400 clamp(38px, 4cqi, 56px)/1.05 var(--vr-font-serif); letter-spacing: -.02em; }
 .public-shell .public-page--interpreters .split-editorial-lead .editorial-prose { max-width: 29ch; font: 400 19px/1.45 'Newsreader', Georgia, serif; }
+/* Illustrated editorial leads anchor the two feature sections without adding UI. */
+.public-shell :is(.reliability-section, .trust-section) .section-ink-study { width: 100%; max-width: 390px; margin: 34px 0 0; }
+.public-shell .section-ink-study img { display: block; width: 100%; height: auto; border-radius: 12px; mix-blend-mode: multiply; }
+.public-shell .section-ink-study figcaption { display: flex; justify-content: space-between; gap: 16px; margin-top: 10px; color: #687569; font: 10px/1.4 var(--vr-font-mono); letter-spacing: .08em; direction: ltr; }
+.public-shell .reliability-section .split-editorial-rows, .public-shell .trust-section .organization-boundaries { align-items: start; }
 .public-shell .public-page--interpreters .ruled-statement-list { border-color: #95a294; counter-reset: reliability; }
 .public-shell .public-page--interpreters .ruled-statement-row { position: relative; padding: 26px 0 26px 46px; border-color: #c8cbbd; counter-increment: reliability; }
 .public-shell .public-page--interpreters .ruled-statement-row::before { content: '0' counter(reliability); position: absolute; inset-inline-start: 0; top: 33px; color: #a85640; font: 11px/1.2 var(--vr-font-mono); }
@@ -123,6 +128,7 @@
   .public-shell .public-page--workflow .chapter-row:nth-child(2) .chapter-copy { order: initial; }
   .public-shell .crafted-figure { justify-self: center; }
   .public-shell .hero-illustration-wrap { justify-content: center; }
+  .public-shell :is(.reliability-section, .trust-section) .section-ink-study { max-width: 430px; }
 }
 @container public-page (max-width: 600px) {
   .public-shell :is(.public-page--workflow, .public-page--interpreters, .public-page--organizations) :is(.hero-split-enterprise, .public-intro) { width: calc(100% - 32px); gap: 36px; }

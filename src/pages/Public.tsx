@@ -466,11 +466,15 @@ export function InterpretersPage() {
         </div>
       </section>
 
-      <section className="band-vellum">
+      <section className="band-vellum reliability-section">
         <div className="pub-container split-editorial-rows">
           <div className="split-editorial-lead">
             <p className="eyebrow">{isAr ? 'مصمم للعمل اليومي' : 'Built for the work'}</p>
             <h2 className="section-display">{isAr ? 'موثوقية يومية' : 'Built for daily reliability'}</h2>
+            <figure className="section-ink-study" aria-hidden="true">
+              <img src="/images/editorial-ink/interpreter-at-work.webp" alt="" width="1200" height="900" loading="lazy" />
+              <figcaption><span>THE PRACTICE / 01</span><span>VOXRELAY</span></figcaption>
+            </figure>
           </div>
           <div className="ruled-statement-list">
             <div className="ruled-statement-row">
@@ -558,9 +562,16 @@ export function OrganizationsPage() {
         </div>
       </section>
 
-      <section className="band-vellum">
+      <section className="band-vellum trust-section">
         <div className="pub-container organization-boundaries">
-          <div className="organization-boundaries__intro"><p className="eyebrow">{isAr ? 'تنسيق بعناية' : 'THE SHAPE OF TRUST'}</p><h2>{isAr ? 'مساحة للعمل معاً، بحدود واضحة.' : <>A clearer way<br />to work <em>together.</em></>}</h2></div>
+          <div className="organization-boundaries__intro">
+            <p className="eyebrow">{isAr ? 'تنسيق بعناية' : 'THE SHAPE OF TRUST'}</p>
+            <h2>{isAr ? 'مساحة للعمل معاً، بحدود واضحة.' : <>A clearer way<br />to work <em>together.</em></>}</h2>
+            <figure className="section-ink-study" aria-hidden="true">
+              <img src="/images/editorial-ink/working-together.webp" alt="" width="1200" height="900" loading="lazy" />
+              <figcaption><span>THE PRACTICE / 02</span><span>VOXRELAY</span></figcaption>
+            </figure>
+          </div>
           <div className="index-grid-4">
           <div className="index-cell">
             <span className="index-kicker">{isAr ? 'الصلاحيات' : 'RBAC'}</span>

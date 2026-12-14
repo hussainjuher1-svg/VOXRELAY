@@ -64,6 +64,8 @@ describe('Inner public editorial pages', () => {
     const { container } = renderAt('/interpreters');
     expect(container.querySelector('.crafted-figure--interpreter .crafted-book__turn')).toBeInTheDocument();
     expect(container.querySelector('.crafted-figure--interpreter .crafted-cup__steam')).toBeInTheDocument();
+    expect(container.querySelector('.reliability-section .section-ink-study img')).toHaveAttribute('src', '/images/editorial-ink/interpreter-at-work.webp');
+    expect(container.querySelectorAll('.reliability-section .ruled-statement-row')).toHaveLength(3);
     const links = container.querySelectorAll('.explore-tool-row');
     expect([...links].map(link => link.getAttribute('href'))).toEqual([
       '/login?returnTo=/app/device-check', '/login?returnTo=/app/terminology', '/how-it-works', '/app', '/privacy',
@@ -82,6 +84,7 @@ describe('Inner public editorial pages', () => {
     const { container } = renderAt('/organizations');
     expect(container.querySelector('.crafted-figure--organization .crafted-book__turn')).toBeInTheDocument();
     expect(container.querySelectorAll('.organization-boundaries .index-cell')).toHaveLength(4);
+    expect(container.querySelector('.trust-section .section-ink-study img')).toHaveAttribute('src', '/images/editorial-ink/working-together.webp');
     expect(screen.getByRole('link', { name: 'Request organization access' })).toHaveAttribute('href', '/contact');
   });
   it('preselects organization on the request form', () => {
