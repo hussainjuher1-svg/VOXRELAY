@@ -56,9 +56,17 @@ function LandingRedesign() {
       const label = event.target.closest<HTMLLabelElement>('.workflow__step');
       if (label && workflow.contains(label)) selectLabel(label);
     };
+    let mousePosition: { x: number; y: number } | null = null;
     const onPointerOver = (event: PointerEvent) => {
       if (event.pointerType === 'mouse') selectTarget(event);
     };
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      mousePosition = { x: event.clientX, y: event.clientY };
+      selectTarget(event);
+    };
+    const onPointerLeave = () => { mousePosition = null; };
+    const onKeyDown = () => { mousePosition = null; };
     const onPointerDown = (event: PointerEvent) => {
       if (event.pointerType === 'touch' || event.pointerType === 'pen') selectTarget(event);
     };
@@ -68,6 +76,13 @@ function LandingRedesign() {
       frame = window.requestAnimationFrame(() => {
         frame = 0;
         if (!list) return;
+        // The word under the cursor takes priority over the scroll reading line.
+        const underMouse = mousePosition && document.elementFromPoint(mousePosition.x, mousePosition.y);
+        const hoveredLabel = underMouse?.closest<HTMLLabelElement>('.workflow__step');
+        if (hoveredLabel && workflow.contains(hoveredLabel)) {
+          selectLabel(hoveredLabel);
+          return;
+        }
         const artBottom = art && getComputedStyle(art).getPropertyValue('--workflow-compact').trim() === '1'
           ? Math.min(window.innerHeight, 84 + art.offsetHeight) : 0;
         const line = artBottom + (window.innerHeight - artBottom) * 0.5;
@@ -82,10 +97,16 @@ function LandingRedesign() {
     };
     workflow.addEventListener('pointerover', onPointerOver);
     workflow.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerleave', onPointerLeave);
+    window.addEventListener('keydown', onKeyDown);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       workflow.removeEventListener('pointerover', onPointerOver);
       workflow.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerleave', onPointerLeave);
+      window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('scroll', onScroll);
       if (frame) window.cancelAnimationFrame(frame);
     };

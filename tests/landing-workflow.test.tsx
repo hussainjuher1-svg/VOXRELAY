@@ -62,4 +62,32 @@ describe('Landing session workflow', () => {
     }
   });
 
+  it('keeps the hovered choice selected when scrolling would otherwise choose another word', async () => {
+    const { container } = render(<HomePage />);
+    const debrief = container.querySelector<HTMLLabelElement>('label[for="workflow-debrief"]')!;
+    const check = container.querySelector<HTMLLabelElement>('label[for="workflow-check"]')!;
+    const list = container.querySelector<HTMLElement>('.workflow__list')!;
+    const line = window.innerHeight / 2;
+    const rect = (top: number, bottom: number) => ({ top, bottom } as DOMRect);
+    vi.spyOn(list, 'getBoundingClientRect').mockReturnValue(rect(line - 100, line + 100));
+    vi.spyOn(check, 'getBoundingClientRect').mockReturnValue(rect(line - 50, line + 50));
+    const original = document.elementFromPoint;
+    Object.defineProperty(document, 'elementFromPoint', { configurable: true, value: () => debrief });
+    try {
+      const move = new Event('pointermove', { bubbles: true });
+      Object.defineProperties(move, { pointerType: { value: 'mouse' }, clientX: { value: 50 }, clientY: { value: 50 } });
+      fireEvent(debrief, move);
+      expect(debrief.control).toBeChecked();
+      fireEvent.scroll(window);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(debrief.control).toBeChecked();
+      // Keyboard use releases pointer priority; the scroll reading line still works.
+      fireEvent.keyDown(window, { key: 'ArrowDown' });
+      fireEvent.scroll(window);
+      await waitFor(() => expect(check.control).toBeChecked());
+    } finally {
+      Object.defineProperty(document, 'elementFromPoint', { configurable: true, value: original });
+    }
+  });
+
 });
