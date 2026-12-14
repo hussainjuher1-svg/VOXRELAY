@@ -4,6 +4,8 @@ import landingHtml from '../src/pages/landing-redesign-body.html?raw';
 
 describe('landing workspace showcase texture', () => {
   it('confines decorative, non-interactive grain to the showcase background', () => {
+    const backgroundRule = landingHtml.match(/\.vox-landing-redesign #showcase\{([^}]*)\}/)?.[1];
+    expect(backgroundRule).toContain('background-color:#0b0a09');
     const rule = landingHtml.match(/\.vox-landing-redesign #showcase::before\{([^}]*)\}/)?.[1];
     expect(rule).toBeDefined();
     expect(rule).toContain('pointer-events:none');
