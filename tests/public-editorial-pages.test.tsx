@@ -49,6 +49,9 @@ describe('Inner public editorial pages', () => {
     const { container } = renderAt('/contact');
     expect(container.querySelector('.public-art--contact')).not.toBeInTheDocument();
     expect(container.querySelector('.contact-masthead__art img')).toHaveAttribute('alt', '');
+    expect(container.querySelector('.contact-masthead__art img')).toHaveAttribute('src', '/images/contact/request-flat.webp');
+    expect(container.querySelector('.contact-writing')).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelectorAll('.contact-writing__line')).toHaveLength(3);
     expect(screen.getByRole('heading', { name: /request access to voxrelay/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /a little about your work/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/full name/i)).toBeInTheDocument();

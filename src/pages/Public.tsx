@@ -1047,7 +1047,19 @@ export function ContactPage() {
           </p>
           </div>
           <figure className="contact-masthead__art" aria-hidden="true">
-            <img src="/images/contact/request-editorial.webp" alt="" width="1200" height="670" />
+            <div className="contact-masthead__image">
+              <img src="/images/contact/request-flat.webp" alt="" width="1200" height="670" />
+              <svg className="contact-writing" viewBox="0 0 1376 768" preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true">
+                <g className="contact-writing__ink" fill="none" strokeLinecap="round" strokeLinejoin="round">
+                  <path className="contact-writing__line contact-writing__line--one" d="M765 528c8-22 12-27 13-12 1 13 6 11 12 2 4-6 8-5 7 2-1 5 5 4 11-4 5-7 9-7 9-2 0 8 7 3 13-7 4-6 8-5 8 0 0 8 7 4 14-4" />
+                  <path className="contact-writing__line contact-writing__line--two" d="M791 563c7-18 11-20 12-10 1 8 5 7 10 0 5-8 9-9 9-3 0 8 7 3 14-6 5-7 8-6 9 0 1 6 8 1 14-6 5-5 9-5 9-1 0 5 5 4 10-2" />
+                  <path className="contact-writing__line contact-writing__line--accent" d="M891 550c23-12 45-20 70-25" />
+                  <circle className="contact-writing__dot contact-writing__dot--one" cx="871" cy="499" r="2.5" />
+                  <circle className="contact-writing__dot contact-writing__dot--two" cx="887" cy="494" r="2.5" />
+                  <circle className="contact-writing__dot contact-writing__dot--three" cx="903" cy="489" r="2.5" />
+                </g>
+              </svg>
+            </div>
             <figcaption><span>{isAr ? 'مساحة للتحضير' : 'A PLACE TO PREPARE'}</span><span>VOXRELAY / 01</span></figcaption>
           </figure>
         </div>
