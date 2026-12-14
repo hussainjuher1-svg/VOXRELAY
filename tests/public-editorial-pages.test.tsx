@@ -45,14 +45,15 @@ describe('Public footer and organization illustration', () => {
 });
 
 describe('Inner public editorial pages', () => {
-  it('keeps the contact form while removing the decorative envelope', () => {
+  it('keeps the contact form alongside the layered request-access artwork', () => {
     const { container } = renderAt('/contact');
     expect(container.querySelector('.public-art--contact')).not.toBeInTheDocument();
-    expect(container.querySelector('.contact-masthead__art img')).toHaveAttribute('alt', '');
-    expect(container.querySelector('.contact-masthead__art img')).toHaveAttribute('src', '/images/contact/thinking-writing-base.webp');
-    expect(container.querySelector('.contact-writing')).toHaveAttribute('aria-hidden', 'true');
-    expect(container.querySelectorAll('.contact-writing__line')).toHaveLength(3);
-    expect(container.querySelector('.contact-writing__hand image')).toHaveAttribute('href', '/images/contact/thinking-writing-hand.webp');
+    expect(container.querySelector('.contact-masthead__art')).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('.request-scene__base')).toHaveAttribute('src', '/images/contact/request-scene/base.webp');
+    for (const layer of ['head', 'chin', 'pen']) {
+      expect(container.querySelector(`.request-scene__${layer}`)).toHaveAttribute('src', `/images/contact/request-scene/${layer}.webp`);
+    }
+    expect(container.querySelector('.request-scene__notes')).toHaveTextContent('Listen and clarify');
     expect(screen.getByRole('heading', { name: /request access to voxrelay/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /a little about your work/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/full name/i)).toBeInTheDocument();

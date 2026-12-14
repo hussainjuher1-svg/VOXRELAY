@@ -16,6 +16,7 @@ import { Button } from '../components/ui/Button';
 import { Field, Input, Textarea } from '../components/ui/Field';
 import { Badge, Skeleton } from '../components/ui/Primitives';
 import { ContactRoleSelect } from '../components/ContactRoleSelect';
+import { RequestAccessScene } from '../components/RequestAccessScene';
 
 
 
@@ -1072,31 +1073,7 @@ export function ContactPage() {
               : 'Every request enters our review queue. Approved operators receive a single-use invite link and confirmation notice.'}
           </p>
           </div>
-          <figure className="contact-masthead__art" aria-hidden="true">
-            <div className="contact-masthead__image">
-              <img src="/images/contact/thinking-writing-base.webp" alt="" width="1376" height="768" />
-              <svg className="contact-writing" viewBox="188 14 1000 740" focusable="false" aria-hidden="true">
-                <defs>
-                  <clipPath id="contact-writing-hand-clip">
-                    <path d="M550 649 Q553 623 569 609 Q584 606 597 600 Q622 582 640 579 Q658 579 683 587 Q704 591 711 602 L722 619 Q728 628 728 638 Q726 644 718 646 Q719 658 704 665 Q687 675 669 676 Q644 677 618 672 Q597 669 583 664 Q565 659 553 660 Z" />
-                    <path d="M592 517 Q597 512 604 516 L741 660 L743 673 L729 665 L591 531 Q587 524 592 517 Z" />
-                  </clipPath>
-                </defs>
-                <g className="contact-writing__marks" fill="none" strokeLinecap="round" strokeLinejoin="round">
-                  <path className="contact-writing__line" d="M739 671 q4 -8 5 -3 t5 -3 q3 -5 4 -1 t5 -3 q3 -4 5 -3" />
-                  <path className="contact-writing__line contact-writing__line--two" d="M750 687 q5 -8 6 -3 t5 -3 q4 -5 5 -2 t5 -4 q4 -4 6 -2" />
-                  <path className="contact-writing__line contact-writing__line--accent" d="M785 681 q13 -6 25 -8" />
-                  <path className="contact-writing__thought contact-writing__thought--one" d="M510 204 q-11 -4 -17 -12" />
-                  <path className="contact-writing__thought contact-writing__thought--two" d="M525 179 q-7 -10 -8 -19" />
-                  <path className="contact-writing__thought contact-writing__thought--three" d="M546 161 q-2 -10 2 -18" />
-                </g>
-                <g className="contact-writing__hand">
-                  <image href="/images/contact/thinking-writing-hand.webp" width="1376" height="768" clipPath="url(#contact-writing-hand-clip)" />
-                </g>
-              </svg>
-            </div>
-            <figcaption><span>{isAr ? 'مساحة للتحضير' : 'A PLACE TO PREPARE'}</span><span>VOXRELAY / 01</span></figcaption>
-          </figure>
+          <RequestAccessScene isAr={isAr} />
         </div>
       </section>
 
