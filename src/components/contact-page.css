@@ -30,7 +30,7 @@
 .public-shell .public-page--contact .contact-masthead__image {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 1.32;
+  aspect-ratio: 1000 / 740;
   border-radius: 24px;
   background: #eae6db;
 }
@@ -42,26 +42,41 @@
 }
 .public-shell .public-page--contact .contact-masthead__art img { object-fit: cover; object-position: center; }
 .public-shell .public-page--contact .contact-writing { position: absolute; inset: 0; pointer-events: none; }
-.public-shell .public-page--contact .contact-writing__line { stroke: #274b39; stroke-width: 2.7; stroke-dasharray: 180; stroke-dashoffset: 180; animation: contact-ink 11s ease-in-out infinite; }
+/* The pen and hand are a separate illustrated layer: ink appears as she writes. */
+.public-shell .public-page--contact .contact-writing__line { stroke: #274b39; stroke-width: 2.4; stroke-dasharray: 55; stroke-dashoffset: 55; animation: contact-ink 12s ease-in-out infinite; }
 .public-shell .public-page--contact .contact-writing__line--two { animation-delay: 1.2s; }
-.public-shell .public-page--contact .contact-writing__line--accent { stroke: #ad523c; stroke-width: 3.2; animation-delay: 2.4s; }
-.public-shell .public-page--contact .contact-writing__dot { fill: #ad523c; opacity: 0; animation: contact-dot 11s ease-in-out infinite; }
-.public-shell .public-page--contact .contact-writing__dot--two { animation-delay: .2s; }
-.public-shell .public-page--contact .contact-writing__dot--three { animation-delay: .4s; }
+.public-shell .public-page--contact .contact-writing__line--accent { stroke: #ad523c; stroke-width: 2.8; animation-delay: 2.1s; }
+.public-shell .public-page--contact .contact-writing__hand { animation: contact-write 12s ease-in-out infinite; }
+.public-shell .public-page--contact .contact-writing__thought { stroke: #b05b40; stroke-width: 2.8; opacity: 0; animation: contact-think 12s ease-in-out infinite; }
+.public-shell .public-page--contact .contact-writing__thought--two { animation-delay: .3s; }
+.public-shell .public-page--contact .contact-writing__thought--three { animation-delay: .6s; }
 @keyframes contact-ink {
-  0%, 8% { stroke-dashoffset: 180; opacity: 0; }
-  12% { opacity: 1; }
-  38%, 78% { stroke-dashoffset: 0; opacity: 1; }
-  92%, 100% { stroke-dashoffset: 0; opacity: 0; }
+  0%, 8% { stroke-dashoffset: 55; opacity: 0; }
+  11% { opacity: 1; }
+  42%, 78% { stroke-dashoffset: 0; opacity: 1; }
+  95%, 100% { stroke-dashoffset: 0; opacity: 0; }
 }
-@keyframes contact-dot {
-  0%, 35%, 90%, 100% { opacity: 0; }
-  43%, 74% { opacity: .8; }
+@keyframes contact-write {
+  0%, 8%, 86%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(7px, -2px); }
+  32% { transform: translate(13px, -4px); }
+  44% { transform: translate(4px, 10px); }
+  58% { transform: translate(14px, 7px); }
+  73% { transform: translate(20px, 4px); }
+}
+@keyframes contact-think {
+  0%, 48%, 90%, 100% { opacity: 0; }
+  58%, 76% { opacity: .8; }
 }
 @media (prefers-reduced-motion: reduce) {
   .public-shell .public-page--contact .contact-writing__line { animation: none; stroke-dashoffset: 0; }
-  .public-shell .public-page--contact .contact-writing__dot { animation: none; opacity: .8; }
+  .public-shell .public-page--contact .contact-writing__hand { animation: none; }
+  .public-shell .public-page--contact .contact-writing__thought { animation: none; opacity: .65; }
 }
+/* The non-modal menu is portalled outside the page shell. */
+.contact-role-menu { width: var(--radix-dropdown-menu-trigger-width); min-width: 0; max-width: calc(100vw - 24px); }
+.contact-role-menu .ui-select-item { padding: 10px; padding-inline-end: 32px; }
+.contact-role-menu .ui-select-item-label { font-size: 14px; }
 .public-shell .public-page--contact .contact-masthead__art figcaption {
   display: flex;
   justify-content: space-between;
@@ -151,7 +166,7 @@
 }
 @container public-page (max-width: 580px) {
   .public-shell .public-page--contact .page-display { font-size: clamp(48px, 12cqi, 66px); }
-  .public-shell .public-page--contact .contact-masthead__image { aspect-ratio: 1.45; border-radius: 20px; }
+  .public-shell .public-page--contact .contact-masthead__image { border-radius: 20px; }
   .public-shell .public-page--contact .form-two-col { grid-template-columns: 1fr; gap: 24px; }
   .public-shell .public-page--contact .contact-form-intro h2 { font-size: 42px; }
   .public-shell .public-page--contact .editorial-form,

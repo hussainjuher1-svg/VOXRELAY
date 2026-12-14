@@ -15,7 +15,7 @@ import {
 import { Button } from '../components/ui/Button';
 import { Field, Input, Textarea } from '../components/ui/Field';
 import { Badge, Skeleton } from '../components/ui/Primitives';
-import { Select } from '../components/ui/Select';
+import { ContactRoleSelect } from '../components/ContactRoleSelect';
 
 
 
@@ -1048,15 +1048,24 @@ export function ContactPage() {
           </div>
           <figure className="contact-masthead__art" aria-hidden="true">
             <div className="contact-masthead__image">
-              <img src="/images/contact/request-flat.webp" alt="" width="1200" height="670" />
-              <svg className="contact-writing" viewBox="0 0 1376 768" preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true">
-                <g className="contact-writing__ink" fill="none" strokeLinecap="round" strokeLinejoin="round">
-                  <path className="contact-writing__line contact-writing__line--one" d="M765 528c8-22 12-27 13-12 1 13 6 11 12 2 4-6 8-5 7 2-1 5 5 4 11-4 5-7 9-7 9-2 0 8 7 3 13-7 4-6 8-5 8 0 0 8 7 4 14-4" />
-                  <path className="contact-writing__line contact-writing__line--two" d="M791 563c7-18 11-20 12-10 1 8 5 7 10 0 5-8 9-9 9-3 0 8 7 3 14-6 5-7 8-6 9 0 1 6 8 1 14-6 5-5 9-5 9-1 0 5 5 4 10-2" />
-                  <path className="contact-writing__line contact-writing__line--accent" d="M891 550c23-12 45-20 70-25" />
-                  <circle className="contact-writing__dot contact-writing__dot--one" cx="871" cy="499" r="2.5" />
-                  <circle className="contact-writing__dot contact-writing__dot--two" cx="887" cy="494" r="2.5" />
-                  <circle className="contact-writing__dot contact-writing__dot--three" cx="903" cy="489" r="2.5" />
+              <img src="/images/contact/thinking-writing-base.webp" alt="" width="1376" height="768" />
+              <svg className="contact-writing" viewBox="188 14 1000 740" focusable="false" aria-hidden="true">
+                <defs>
+                  <clipPath id="contact-writing-hand-clip">
+                    <path d="M550 649 Q553 623 569 609 Q584 606 597 600 Q622 582 640 579 Q658 579 683 587 Q704 591 711 602 L722 619 Q728 628 728 638 Q726 644 718 646 Q719 658 704 665 Q687 675 669 676 Q644 677 618 672 Q597 669 583 664 Q565 659 553 660 Z" />
+                    <path d="M592 517 Q597 512 604 516 L741 660 L743 673 L729 665 L591 531 Q587 524 592 517 Z" />
+                  </clipPath>
+                </defs>
+                <g className="contact-writing__marks" fill="none" strokeLinecap="round" strokeLinejoin="round">
+                  <path className="contact-writing__line" d="M739 671 q4 -8 5 -3 t5 -3 q3 -5 4 -1 t5 -3 q3 -4 5 -3" />
+                  <path className="contact-writing__line contact-writing__line--two" d="M750 687 q5 -8 6 -3 t5 -3 q4 -5 5 -2 t5 -4 q4 -4 6 -2" />
+                  <path className="contact-writing__line contact-writing__line--accent" d="M785 681 q13 -6 25 -8" />
+                  <path className="contact-writing__thought contact-writing__thought--one" d="M510 204 q-11 -4 -17 -12" />
+                  <path className="contact-writing__thought contact-writing__thought--two" d="M525 179 q-7 -10 -8 -19" />
+                  <path className="contact-writing__thought contact-writing__thought--three" d="M546 161 q-2 -10 2 -18" />
+                </g>
+                <g className="contact-writing__hand">
+                  <image href="/images/contact/thinking-writing-hand.webp" width="1376" height="768" clipPath="url(#contact-writing-hand-clip)" />
                 </g>
               </svg>
             </div>
@@ -1122,17 +1131,7 @@ export function ContactPage() {
 
               <div className="form-two-col">
                 <Field label={isAr ? 'الفئة / الدور' : 'Role'} htmlFor="contact-audience">
-                  <Select
-                    id="contact-audience"
-                    value={audience}
-                    onValueChange={setAudience}
-                    ariaLabel={isAr ? 'الفئة / الدور' : 'Role'}
-                    options={[
-                      { value: 'interpreter', label: isAr ? 'مترجم فوري مستقل' : 'Independent interpreter' },
-                      { value: 'organization', label: isAr ? 'مستشفى أو فريق لغات' : 'Clinic or language team' },
-                      { value: 'support', label: isAr ? 'شريك دعم وتشغيل' : 'Operations / support partner' },
-                    ]}
-                  />
+                  <ContactRoleSelect value={audience} onValueChange={setAudience} isAr={isAr} />
                 </Field>
                 <Field label={isAr ? 'أزواج اللغات' : 'Language pairs'} htmlFor="contact-langs">
                   <Input

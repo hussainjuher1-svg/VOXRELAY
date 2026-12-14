@@ -49,14 +49,28 @@ describe('Inner public editorial pages', () => {
     const { container } = renderAt('/contact');
     expect(container.querySelector('.public-art--contact')).not.toBeInTheDocument();
     expect(container.querySelector('.contact-masthead__art img')).toHaveAttribute('alt', '');
-    expect(container.querySelector('.contact-masthead__art img')).toHaveAttribute('src', '/images/contact/request-flat.webp');
+    expect(container.querySelector('.contact-masthead__art img')).toHaveAttribute('src', '/images/contact/thinking-writing-base.webp');
     expect(container.querySelector('.contact-writing')).toHaveAttribute('aria-hidden', 'true');
     expect(container.querySelectorAll('.contact-writing__line')).toHaveLength(3);
+    expect(container.querySelector('.contact-writing__hand image')).toHaveAttribute('href', '/images/contact/thinking-writing-hand.webp');
     expect(screen.getByRole('heading', { name: /request access to voxrelay/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /a little about your work/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/full name/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/work email/i)).toBeInTheDocument();
     expect(container.querySelector('form')).toBeInTheDocument();
+  });
+  it('preselects organization on the request form', () => {
+    renderAt('/contact?audience=organization');
+    expect(screen.getByRole('button', { name: 'Role' })).toHaveTextContent('Clinic or language team');
+  });
+  it('opens the role menu without locking the page and updates the choice', () => {
+    renderAt('/contact?audience=organization');
+    const trigger = screen.getByRole('button', { name: 'Role' });
+    fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false, pointerType: 'mouse' });
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+    expect(document.body).not.toHaveAttribute('data-scroll-locked');
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Operations / support partner' }));
+    expect(trigger).toHaveTextContent('Operations / support partner');
   });
   it('keeps privacy shortcuts linked to the existing reading sections', () => {
     renderAt('/privacy');
