@@ -2,14 +2,10 @@ import '@fontsource/kalam/700.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import privacyTypography from './PrivacyTypography.module.css';
-import { PublicArtwork } from '../components/PublicArtwork';
 import { StatusSnapshotIllustration, StatusWritingIllustration } from '../components/StatusWritingIllustration';
 import { useLocale } from '../context/hooks';
 import landingRedesignHtml from './landing-redesign-body.html?raw';
 import {
-  ChapterFollowupIllustration,
-  ChapterPrepareIllustration,
-  ChapterSessionIllustration,
   NotFoundIllustration,
 } from '../components/EditorialIllustrations';
 import { Button } from '../components/ui/Button';
@@ -355,7 +351,8 @@ export function HowItWorksPage() {
       bullets: isAr
         ? ['قراءة DTSTART و DTEND فقط', 'تجاهل عناوين الاجتماعات وأسماء المرضى', 'قائمة تحقق متدرجة للجاهزية']
         : ['Reads DTSTART and DTEND only', 'Discards event titles and attendee names', 'Structured pre-session readiness checklist'],
-      illustration: <ChapterPrepareIllustration />,
+      image: '/images/editorial-pages/chapter-prepare.webp',
+      caption: isAr ? 'التحضير' : 'PREPARE',
     },
     {
       num: '02',
@@ -366,7 +363,8 @@ export function HowItWorksPage() {
       bullets: isAr
         ? ['واجهة منخفضة السطوع مريحة للعين', 'وصول سريع للمسرد عبر Cmd+K', 'حماية T3: العمل البشري الحصري']
         : ['Low-glare dark session view', 'Instant Cmd+K glossary lookup', 'Strict T3 human-only runtime seal'],
-      illustration: <ChapterSessionIllustration />,
+      image: '/images/editorial-pages/chapter-session.webp',
+      caption: isAr ? 'الإصغاء' : 'LISTEN',
     },
     {
       num: '03',
@@ -377,7 +375,8 @@ export function HowItWorksPage() {
       bullets: isAr
         ? ['حساب المدة والتعرفة بدقة جدولية', 'ربط تذاكر الدعم البشري عند الحاجة', 'تصدير بياناتك أو حذفها بالكامل']
         : ['Tabular duration and fee summaries', 'Human support escalation thread', 'Full user-controlled export and deletion'],
-      illustration: <ChapterFollowupIllustration />,
+      image: '/images/editorial-pages/chapter-close.webp',
+      caption: isAr ? 'المتابعة' : 'FOLLOW THROUGH',
     },
   ];
 
@@ -397,7 +396,7 @@ export function HowItWorksPage() {
           </p>
           </div>
           <figure className="workflow-folio" aria-hidden="true">
-            <img src="/images/editorial-folio.webp" alt="" />
+            <div className="workflow-folio__image"><img src="/images/editorial-pages/workflow-folio.webp" alt="" fetchPriority="high" /><span className="story-hero-art__light" /></div>
             <figcaption><span>VOXRELAY / FIELD NOTES</span><span>01 — 03</span></figcaption>
           </figure>
         </div>
@@ -417,7 +416,17 @@ export function HowItWorksPage() {
                   ))}
                 </ul>
               </div>
-              <div className="chapter-art">{ch.illustration}</div>
+              <figure className="chapter-art story-chapter-art" aria-hidden="true">
+                <img src={ch.image} alt="" loading="lazy" />
+                <figcaption><span>{ch.num} / {ch.caption}</span><span>VOXRELAY</span></figcaption>
+                <svg className={`story-chapter-art__gesture story-chapter-art__gesture--${ch.num}`} viewBox="0 0 54 54" fill="none" aria-hidden="true">
+                  <circle cx="27" cy="27" r="25" fill="#faf4e8" fillOpacity=".9" />
+                  {ch.num === '01' && <g stroke="#315b43" strokeWidth="1.5" strokeLinecap="round"><path className="story-gesture-line story-gesture-line--one" d="M15 20h22"/><path className="story-gesture-line story-gesture-line--two" d="M15 27h17"/><path className="story-gesture-line story-gesture-line--three" d="M15 34h21"/></g>}
+                  {ch.num === '02' && <g stroke="#315b43" strokeWidth="1.5" strokeLinecap="round"><path className="story-gesture-pulse story-gesture-line--one" d="M20 20c-4 4-4 10 0 14"/><path d="M26 23c-2 2-2 6 0 8"/><path className="story-gesture-pulse story-gesture-line--two" d="M33 20c4 4 4 10 0 14"/></g>}
+                  {ch.num === '03' && <g stroke="#315b43" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path className="story-gesture-line story-gesture-line--one" d="M14 21h15"/><path className="story-gesture-line story-gesture-line--two" d="M14 28h12"/><path className="story-gesture-pulse story-gesture-line--three" d="m29 31 4 4 8-9"/></g>}
+                </svg>
+                <span className="story-chapter-art__ink" />
+              </figure>
             </article>
           ))}
         </div>
@@ -467,7 +476,10 @@ export function InterpretersPage() {
             </div>
           </div>
           <div className="hero-illustration-wrap">
-            <PublicArtwork kind="interpreter" />
+            <figure className="story-hero-art" aria-hidden="true">
+              <div className="story-hero-art__image"><img src="/images/editorial-pages/interpreter-desk.webp" alt="" fetchPriority="high" /><span className="story-hero-art__light" /></div>
+              <figcaption><span>VOXRELAY / 02</span><span>{isAr ? 'العمل وراء الكلمات' : 'THE WORK BEHIND THE WORDS'}</span></figcaption>
+            </figure>
           </div>
         </div>
       </section>
@@ -514,11 +526,11 @@ export function InterpretersPage() {
               </p>
             </div>
             <div className="explore-tools-list">
-              {exploreItems.map((item) => (
+              {exploreItems.map((item, index) => (
                 <Link key={item.title} to={item.to} className="explore-tool-row">
+                  <span className="explore-tool-index" aria-hidden="true">0{index + 1}</span>
                   <span className="explore-tool-name">{item.title}</span>
                   <span className="explore-tool-desc">{item.description}</span>
-                  <span className="explore-tool-arrow" aria-hidden="true">↗</span>
                 </Link>
               ))}
               <div className="explore-tool-cta">
@@ -559,13 +571,18 @@ export function OrganizationsPage() {
             </div>
           </div>
           <div className="hero-illustration-wrap">
-            <PublicArtwork kind="organization" />
+            <figure className="story-hero-art story-hero-art--organization" aria-hidden="true">
+              <div className="story-hero-art__image"><img src="/images/editorial-pages/organization-table.webp" alt="" fetchPriority="high" /><span className="story-hero-art__light" /></div>
+              <figcaption><span>VOXRELAY / 03</span><span>{isAr ? 'تنسيق بعناية' : 'COORDINATION, WITH CARE'}</span></figcaption>
+            </figure>
           </div>
         </div>
       </section>
 
       <section className="band-vellum">
-        <div className="pub-container index-grid-4">
+        <div className="pub-container organization-boundaries">
+          <div className="organization-boundaries__intro"><p className="eyebrow">{isAr ? 'تنسيق بعناية' : 'THE SHAPE OF TRUST'}</p><h2>{isAr ? 'مساحة للعمل معاً، بحدود واضحة.' : <>A clearer way<br />to work <em>together.</em></>}</h2></div>
+          <div className="index-grid-4">
           <div className="index-cell">
             <span className="index-kicker">{isAr ? 'الصلاحيات' : 'RBAC'}</span>
             <h3>{isAr ? 'أربعة أدوار واضحة' : 'Scoped roles'}</h3>
@@ -585,6 +602,7 @@ export function OrganizationsPage() {
             <span className="index-kicker">{isAr ? 'التدقيق' : 'Audit'}</span>
             <h3>{isAr ? 'سجل أحداث قابل للتصدير' : 'Append-only log'}</h3>
             <p>{isAr ? 'تتبع تسجيل الدخول والموافقات والتغييرات الحساسة.' : 'Records approvals, sign-ins, and deletions transparently.'}</p>
+          </div>
           </div>
         </div>
       </section>

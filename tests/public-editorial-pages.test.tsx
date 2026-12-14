@@ -60,6 +60,27 @@ describe('Inner public editorial pages', () => {
     expect(screen.getByLabelText(/work email/i)).toBeInTheDocument();
     expect(container.querySelector('form')).toBeInTheDocument();
   });
+  it('retains the interpreter resource destinations in the redesigned index', () => {
+    const { container } = renderAt('/interpreters');
+    expect(container.querySelector('.story-hero-art img')).toHaveAttribute('src', '/images/editorial-pages/interpreter-desk.webp');
+    const links = container.querySelectorAll('.explore-tool-row');
+    expect([...links].map(link => link.getAttribute('href'))).toEqual([
+      '/login?returnTo=/app/device-check', '/login?returnTo=/app/terminology', '/how-it-works', '/app', '/privacy',
+    ]);
+  });
+  it('keeps all three workflow chapters and distinct decorative illustrations', () => {
+    const { container } = renderAt('/how-it-works');
+    expect(container.querySelectorAll('.chapter-row')).toHaveLength(3);
+    expect([...container.querySelectorAll('.story-chapter-art img')].map(image => image.getAttribute('src'))).toEqual([
+      '/images/editorial-pages/chapter-prepare.webp', '/images/editorial-pages/chapter-session.webp', '/images/editorial-pages/chapter-close.webp',
+    ]);
+  });
+  it('keeps the organization principles and access destination', () => {
+    const { container } = renderAt('/organizations');
+    expect(container.querySelector('.story-hero-art img')).toHaveAttribute('src', '/images/editorial-pages/organization-table.webp');
+    expect(container.querySelectorAll('.organization-boundaries .index-cell')).toHaveLength(4);
+    expect(screen.getByRole('link', { name: 'Request organization access' })).toHaveAttribute('href', '/contact');
+  });
   it('preselects organization on the request form', () => {
     renderAt('/contact?audience=organization');
     expect(screen.getByRole('button', { name: 'Role' })).toHaveTextContent('Clinic or language team');

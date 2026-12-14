@@ -15,3 +15,5 @@ createRoot(rootEl).render(
     <App />
   </StrictMode>
 );
+
+import './components/editorial-stories.css';

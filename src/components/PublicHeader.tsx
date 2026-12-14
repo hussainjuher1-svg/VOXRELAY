@@ -112,7 +112,7 @@ export function PublicHeader() {
           ))}
         </nav>
         <div className="pub-actions">
-          <button type="button" className="hdr-lang-btn" onClick={() => { closeAll(); setLocale(isAr ? 'en' : 'ar'); }} aria-label={isAr ? 'Switch to English' : 'التبديل إلى العربية'}>{isAr ? 'EN' : 'العربية'}</button>
+          <button type="button" className="hdr-lang-btn" onClick={() => { closeAll(); setLocale(isAr ? 'en' : 'ar'); }} aria-label={isAr ? 'Switch to English' : 'التبديل إلى العربية'}>{isAr ? 'EN' : 'AR'}</button>
           {!user && <Link to="/login" className="hdr-signin-link">{isAr ? 'تسجيل الدخول' : 'Sign in'}</Link>}
           <Link to={user ? '/app' : '/login?mode=signup&returnTo=/app'} className="hdr-start-pill">{user ? (isAr ? 'مساحة العمل' : 'Workspace') : (isAr ? 'أنشئ مساحة عمل' : 'Create workspace')}</Link>
           <button type="button" className="mobile-menu-btn" aria-expanded={mobileOpen} aria-controls={mobileOpen ? 'mobile-nav-drawer' : undefined} onClick={() => { setOpenMenu(null); setMobileOpen(current => !current); }}>

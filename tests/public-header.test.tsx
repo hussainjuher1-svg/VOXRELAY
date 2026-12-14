@@ -44,6 +44,14 @@ it('starts the mobile menu closed, keeps trust and account links, and closes on 
   expect(menu).toHaveAttribute('aria-expanded', 'false');
 });
 
+it('uses the compact AR label without removing Arabic switching', () => {
+  renderHeader();
+  const toggle = screen.getByRole('button', { name: 'التبديل إلى العربية' });
+  expect(toggle).toHaveTextContent('AR');
+  fireEvent.click(toggle);
+  expect(state.setLocale).toHaveBeenCalledWith('ar');
+});
+
 it('retains language switching and points signed-in users to their workspace', () => {
   state.locale = 'ar'; state.user = { id: 'test' };
   renderHeader();
