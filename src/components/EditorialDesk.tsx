@@ -1,62 +1,21 @@
-type DeskKind = 'interpreter' | 'workflow' | 'organization';
+type HeroKind = 'interpreter' | 'workflow' | 'organization';
 
-const deskNotes: Record<DeskKind, { label: string; heading: string; first: string; second: string; next: string; note: string }> = {
-  interpreter: { label: 'THE INTERPRETER’S DESK', heading: 'Words, in context.', first: 'Listen before translating.', second: 'Make space for meaning.', next: 'The work behind the words.', note: 'FIELD NOTES / 02' },
-  workflow: { label: 'A SESSION IN THREE PARTS', heading: 'Before the call.', first: 'Prepare with intention.', second: 'Listen with attention.', next: 'Close with care.', note: 'FIELD NOTES / 01' },
-  organization: { label: 'A SHARED PRACTICE', heading: 'Room to coordinate.', first: 'Clear roles, thoughtful work.', second: 'People at the center.', next: 'A little more clarity.', note: 'FIELD NOTES / 03' },
+const heroArtwork: Record<HeroKind, string> = {
+  interpreter: '/images/editorial-hero/interpreter.webp',
+  workflow: '/images/editorial-hero/workflow.webp',
+  organization: '/images/editorial-hero/organization.webp',
 };
 
-/** A deliberately typeset paper scene; all motion belongs to the page and steam, not the panel. */
-export function EditorialDesk({ kind }: { kind: DeskKind }) {
-  const n = deskNotes[kind];
+/** Page-specific, decorative ink artwork with a quietly drawn accent. */
+export function EditorialHero({ kind }: { kind: HeroKind }) {
   return (
-    <figure className={`crafted-figure crafted-figure--${kind}`} aria-hidden="true" dir="ltr">
-      <div className="crafted-desk">
-        <div className="crafted-desk__paper crafted-desk__paper--back" />
-        <div className="crafted-desk__paper crafted-desk__paper--front" />
-        <div className="crafted-book">
-          <div className="crafted-book__page crafted-book__page--left">
-            <span className="crafted-book__eyebrow">{n.label}</span>
-            <span className="crafted-book__title">{n.heading}</span>
-            <span className="crafted-book__rule" />
-            <span className="crafted-book__body">{n.first}<br />{n.second}</span>
-            <span className="crafted-book__hand">In your own words.</span>
-            <span className="crafted-book__number">01 / 03</span>
-          </div>
-          <div className="crafted-book__page crafted-book__page--right">
-            <span className="crafted-book__eyebrow">THOUGHTFUL WORK</span>
-            <span className="crafted-book__title">{n.next}</span>
-            <span className="crafted-book__rule" />
-            <span className="crafted-book__body">A place to prepare.<br />Room for the human<br />conversation.</span>
-            <span className="crafted-book__number">03 / 03</span>
-          </div>
-          <div className="crafted-book__turn">
-            <div className="crafted-book__face crafted-book__face--front">
-              <span className="crafted-book__eyebrow">A NOTE TO SELF</span>
-              <span className="crafted-book__title">Take a<br />moment.</span>
-              <span className="crafted-book__rule" />
-              <span className="crafted-book__body">Good work begins<br />with good preparation.</span>
-              <span className="crafted-book__number">02 / 03</span>
-            </div>
-            <div className="crafted-book__face crafted-book__face--back">
-              <span className="crafted-book__eyebrow">ON THE PAGE</span>
-              <span className="crafted-book__title">The details<br />matter.</span>
-              <span className="crafted-book__rule" />
-              <span className="crafted-book__body">Care, clarity,<br />and a little room<br />to think.</span>
-            </div>
-          </div>
-        </div>
-        <div className="crafted-desk__pencil"><i /></div>
-        <div className="crafted-cup">
-          <svg className="crafted-cup__steam" viewBox="0 0 60 70" fill="none" aria-hidden="true">
-            <path className="crafted-cup__vapor crafted-cup__vapor--one" d="M19 63c-8-11 8-13 1-25s6-13 1-24" />
-            <path className="crafted-cup__vapor crafted-cup__vapor--two" d="M33 62c-8-11 8-13 1-25s6-13 1-24" />
-          </svg>
-          <span className="crafted-cup__handle" /><span className="crafted-cup__coffee" />
-        </div>
-        <div className="crafted-desk__label">{n.note}<span> / VOXRELAY</span></div>
-      </div>
-      <figcaption><span>{n.note}</span><span>VOXRELAY</span></figcaption>
+    <figure className={`hero-ink-figure hero-ink-figure--${kind}`} aria-hidden="true" dir="ltr">
+      <img src={heroArtwork[kind]} alt="" width="1200" height="896" />
+      <svg className="hero-ink-figure__accent" viewBox="0 0 1200 896" fill="none" focusable="false">
+        {kind === 'workflow' && <path d="M930 395c25 9 43 23 54 41m-38-6c16 8 28 18 35 30" />}
+        {kind === 'interpreter' && <path d="M219 243c19-24 43-39 72-45m-57 66c18-16 38-26 61-29" />}
+        {kind === 'organization' && <path d="M548 207c20-11 44-16 68-12m-60 34c17-7 35-8 51-4" />}
+      </svg>
     </figure>
   );
 }

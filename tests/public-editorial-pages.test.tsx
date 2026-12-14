@@ -62,8 +62,8 @@ describe('Inner public editorial pages', () => {
   });
   it('retains the interpreter resource destinations in the redesigned index', () => {
     const { container } = renderAt('/interpreters');
-    expect(container.querySelector('.crafted-figure--interpreter .crafted-book__turn')).toBeInTheDocument();
-    expect(container.querySelector('.crafted-figure--interpreter .crafted-cup__steam')).toBeInTheDocument();
+    expect(container.querySelector('.hero-ink-figure--interpreter img')).toHaveAttribute('src', '/images/editorial-hero/interpreter.webp');
+    expect(container.querySelector('.hero-ink-figure--interpreter .hero-ink-figure__accent path')).toBeInTheDocument();
     expect(container.querySelector('.reliability-section .section-ink-study img')).toHaveAttribute('src', '/images/editorial-ink/interpreter-at-work.webp');
     expect(container.querySelectorAll('.reliability-section .ruled-statement-row')).toHaveLength(3);
     const links = container.querySelectorAll('.explore-tool-row');
@@ -74,7 +74,7 @@ describe('Inner public editorial pages', () => {
   it('keeps all three workflow chapters and distinct decorative illustrations', () => {
     const { container } = renderAt('/how-it-works');
     expect(container.querySelectorAll('.chapter-row')).toHaveLength(3);
-    expect(container.querySelector('.crafted-figure--workflow .crafted-book__turn')).toBeInTheDocument();
+    expect(container.querySelector('.hero-ink-figure--workflow img')).toHaveAttribute('src', '/images/editorial-hero/workflow.webp');
     expect(container.querySelectorAll('.chapter-illustration')).toHaveLength(3);
     expect(container.querySelector('.chapter-illustration--01 img')).toHaveAttribute('src', '/images/editorial-ink/prepare.webp');
     expect(container.querySelector('.chapter-illustration--02 img')).toHaveAttribute('src', '/images/editorial-ink/listen.webp');
@@ -82,7 +82,7 @@ describe('Inner public editorial pages', () => {
   });
   it('keeps the organization principles and access destination', () => {
     const { container } = renderAt('/organizations');
-    expect(container.querySelector('.crafted-figure--organization .crafted-book__turn')).toBeInTheDocument();
+    expect(container.querySelector('.hero-ink-figure--organization img')).toHaveAttribute('src', '/images/editorial-hero/organization.webp');
     expect(container.querySelectorAll('.organization-boundaries .index-cell')).toHaveLength(4);
     expect(container.querySelector('.trust-section .section-ink-study img')).toHaveAttribute('src', '/images/editorial-ink/working-together.webp');
     expect(screen.getByRole('link', { name: 'Request organization access' })).toHaveAttribute('href', '/contact');

@@ -13,7 +13,7 @@ import { Field, Input, Textarea } from '../components/ui/Field';
 import { Badge, Skeleton } from '../components/ui/Primitives';
 import { ContactRoleSelect } from '../components/ContactRoleSelect';
 import { RequestAccessScene } from '../components/RequestAccessScene';
-import { EditorialChapter, EditorialDesk } from '../components/EditorialDesk';
+import { EditorialChapter, EditorialHero } from '../components/EditorialDesk';
 
 
 
@@ -393,7 +393,7 @@ export function HowItWorksPage() {
               : 'Each stage supports what happens before and after your video or telephone interpreting session without touching the audio stream.'}
           </p>
           </div>
-          <EditorialDesk kind="workflow" />
+          <EditorialHero kind="workflow" />
         </div>
       </section>
 
@@ -461,7 +461,7 @@ export function InterpretersPage() {
             </div>
           </div>
           <div className="hero-illustration-wrap">
-            <EditorialDesk kind="interpreter" />
+            <EditorialHero kind="interpreter" />
           </div>
         </div>
       </section>
@@ -557,7 +557,7 @@ export function OrganizationsPage() {
             </div>
           </div>
           <div className="hero-illustration-wrap">
-            <EditorialDesk kind="organization" />
+            <EditorialHero kind="organization" />
           </div>
         </div>
       </section>
