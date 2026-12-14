@@ -170,7 +170,7 @@
 .public-shell .public-page--organizations .index-cell h3 { font-family: var(--vr-font-sans); font-size: 21px; font-weight: 600; }
 .public-shell .public-page--faq .faq-editorial-question { font-weight: 500; }
 /* Consistent four-column footer for inner public pages. */
-.public-shell .editorial-footer { background-color: #f2f0e9; background-image: repeating-linear-gradient(0deg, rgba(80,60,30,.025) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(80,60,30,.025) 0 1px, transparent 1px 4px); }
+.public-shell .editorial-footer { background-color: #f2e8d9; background-image: repeating-linear-gradient(0deg, rgba(80,60,30,.025) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(80,60,30,.025) 0 1px, transparent 1px 4px); }
 .public-shell .editorial-footer .pub-footer-inner { grid-template-columns: minmax(220px,1.35fr) repeat(3,minmax(0,1fr)); gap: 32px; }
 .public-shell .editorial-footer .pub-footer-inner > :first-child { grid-column: auto; border: 0; padding: 0 16px 0 0; }
 .public-shell .editorial-footer .pub-footer-wordmark { font: 400 33px/1 var(--vr-font-serif); color: #1b4332; }
@@ -227,13 +227,6 @@
 :root[dir='rtl'] .public-shell .trust-panel__art { mask-image: linear-gradient(to left, transparent 0%, #000 32%); }
 :root[dir='rtl'] .public-shell .trust-panel__caption strong { letter-spacing: 0; font-family: 'IBM Plex Sans Arabic', sans-serif; }
 
-.public-shell .public-page--privacy .page-header-band { padding-bottom: 0; }
-.public-shell .privacy-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin-top: clamp(50px, 7vw, 96px); border-top: 1px solid #849287; }
-.public-shell .privacy-shortcuts a { display: flex; align-items: baseline; gap: 12px; min-width: 0; padding: 20px 18px 20px 0; color: #233b2e; text-decoration: none; font-size: 14px; font-weight: 600; line-height: 1.4; }
-.public-shell .privacy-shortcuts a + a { border-inline-start: 1px solid #c8ccc0; padding-inline-start: 20px; }
-.public-shell .privacy-shortcuts a span { color: #a54530; font: 11px var(--vr-font-mono); }
-.public-shell .privacy-shortcuts a b { margin-inline-start: auto; font-weight: 400; }
-.public-shell .privacy-shortcuts a:hover { color: #a8371f; }
 .public-shell .public-page--privacy .essay-toc { border-top: 2px solid #273e30; padding-top: 18px; }
 .public-shell .public-page--privacy .essay-section:first-child { border-top: 2px solid #273e30; padding-top: 22px; }
 .public-shell .public-page--privacy .editorial-pullquote { font-family: 'Newsreader', 'Amiri', serif; font-size: clamp(22px,2vw,28px); line-height: 1.35; padding: 18px 24px; background: #e6dfd2; border-radius: 0; }
@@ -259,7 +252,7 @@
 .public-shell .faq-index__help { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 32px; }
 /* Status: a small editorial report, with only data returned by the live check. */
 .public-shell--status .pub-header { background: #f7eedf; }
-.public-shell--status .editorial-footer { background-color: #f1e6d5; }
+.public-shell--status .editorial-footer { background-color: #f2e8d9; }
 .public-shell .status-masthead { padding: clamp(54px, 6vw, 88px) 0 0; background: #f7eedf; }
 .public-shell .status-masthead__index,
 .public-shell .status-masthead__bottom,
@@ -337,8 +330,6 @@
   .public-shell .essay-toc, .public-shell .faq-index__intro { position: static; }
   .public-shell .faq-index__grid { grid-template-columns: 1fr; gap: 52px; }
   .public-shell .faq-index__note { margin-top: 28px; }
-  .public-shell .privacy-shortcuts { grid-template-columns: 1fr; }
-  .public-shell .privacy-shortcuts a + a { border-inline-start: 0; border-top: 1px solid #c8ccc0; padding-inline-start: 0; }
   .public-shell .status-masthead__grid { grid-template-columns: 1fr; gap: 42px; }
   .public-shell .status-snapshot { max-width: 460px; margin-inline-end: 10px; }
   .public-shell .status-detail-grid { grid-template-columns: 1fr; gap: 44px; }

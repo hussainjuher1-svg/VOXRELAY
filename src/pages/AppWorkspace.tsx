@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import {
   Activity,
   AlertTriangle,
@@ -21,6 +21,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
+import { purposeForPath, useCottonLoading, useCottonPending } from '../components/CottonLoading';
 import { EmptyAssignmentsIllustration, EmptyTerminologyIllustration } from '../components/EditorialIllustrations';
 import { Button } from '../components/ui/Button';
 import { Field, Input, Textarea } from '../components/ui/Field';
@@ -640,12 +641,21 @@ export function AssignmentsPage() {
 
 export function SessionFocusPage() {
   const { id } = useParams();
+  const location = useLocation();
+  const cotton = useCottonLoading();
+  const loadingPurpose = purposeForPath(location.pathname);
+  const actionFinishes = useRef(new Set<() => void>());
+  useEffect(() => {
+    const finishes = actionFinishes.current;
+    return () => { finishes.forEach((finish) => finish()); finishes.clear(); };
+  }, []);
   const { session } = useAuth();
   const assignmentId = id || 'preview';
   const [events, setEvents] = useState<Array<{ id?: number; type: string; created_at: string }>>([]);
 
   useEffect(() => {
     let active = true;
+    const finish = cotton?.begin(loadingPurpose);
     fetch(`/api/ops?resource=session_event&assignment_id=${encodeURIComponent(assignmentId)}`, {
       headers: buildHeaders(session?.access_token),
       credentials: 'same-origin',
@@ -654,27 +664,36 @@ export function SessionFocusPage() {
       .then((json) => {
         if (active && json?.data) setEvents(json.data);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => finish?.());
     return () => {
       active = false;
+      finish?.();
     };
-  }, [assignmentId, session?.access_token]);
+  }, [assignmentId, session?.access_token, cotton, loadingPurpose]);
 
   async function logIntervention(type: string) {
-    const res = await fetch('/api/ops?resource=session_event', {
-      method: 'POST',
-      headers: buildHeaders(session?.access_token, true),
-      credentials: 'same-origin',
-      body: JSON.stringify({ assignment_id: assignmentId, type }),
-    });
-    if (res.ok) {
-      const json = await res.json();
-      if (json.data) {
-        setEvents((prev) => [...prev, json.data]);
-        return;
+    const finish = cotton?.begin(loadingPurpose);
+    if (finish) actionFinishes.current.add(finish);
+    try {
+      const res = await fetch('/api/ops?resource=session_event', {
+        method: 'POST',
+        headers: buildHeaders(session?.access_token, true),
+        credentials: 'same-origin',
+        body: JSON.stringify({ assignment_id: assignmentId, type }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json.data) {
+          setEvents((prev) => [...prev, json.data]);
+          return;
+        }
       }
+      setEvents((prev) => [...prev, { type, created_at: new Date().toISOString() }]);
+    } finally {
+      finish?.();
+      if (finish) actionFinishes.current.delete(finish);
     }
-    setEvents((prev) => [...prev, { type, created_at: new Date().toISOString() }]);
   }
 
   return (
@@ -3103,6 +3122,7 @@ export function ReportsPage() {
   }, [session?.access_token, isAuthed, reloadKey]);
 
   const isLoading = isAuthed && loading;
+  useCottonPending(isLoading);
   const visibleError = isAuthed ? error : '';
 
   const pairsList = Object.entries(summary?.byPair || {});
@@ -3279,6 +3299,7 @@ export function OpsDashboardPage() {
   }, [session?.access_token, isAuthed, reloadKey]);
 
   const isLoading = isAuthed && loading;
+  useCottonPending(isLoading);
   const visibleError = isAuthed ? error : '';
   const shown = isAuthed ? counts : { assignments: 0, ready: 0, billing: 0, tickets: 0, checks: 0 };
 
@@ -3520,6 +3541,7 @@ export function QualityPage() {
   }, [session?.access_token, isAuthed, reloadKey]);
 
   const isLoading = isAuthed && loading;
+  useCottonPending(isLoading);
   const visibleError = isAuthed ? error : '';
 
   const defaultMetrics = [

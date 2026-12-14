@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { purposeForPath, useCottonPending } from '../components/CottonLoading';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/hooks';
 
@@ -34,6 +35,8 @@ export function InterpreterWorkspacePage() {
   const navigate = useNavigate();
   const location = useLocation();
   const frameRef = useRef<HTMLIFrameElement | null>(null);
+  const [frameLoading, setFrameLoading] = useState(true);
+  useCottonPending(frameLoading, purposeForPath(location.pathname));
 
   const email =
     (user as any)?.email ||
@@ -100,6 +103,7 @@ export function InterpreterWorkspacePage() {
     <div style={{ position: 'fixed', inset: 0, background: '#e6e1cf' }}>
       <iframe
         ref={frameRef}
+        onLoad={() => setFrameLoading(false)}
         src={initialSrc}
         title="VOXRELAY Interpreter Workspace"
         style={{ width: '100%', height: '100%', border: 0, display: 'block' }}

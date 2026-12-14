@@ -14,7 +14,9 @@
     "e2e:api": "node tests/e2e/acceptance.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.2",
     "@fontsource/amiri": "^5.3.0",
+    "@fontsource/dm-mono": "^5.3.1",
     "@fontsource/fraunces": "^5.3.0",
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@fontsource/ibm-plex-sans": "^5.3.0",

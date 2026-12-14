@@ -72,10 +72,11 @@ describe('Inner public editorial pages', () => {
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Operations / support partner' }));
     expect(trigger).toHaveTextContent('Operations / support partner');
   });
-  it('keeps privacy shortcuts linked to the existing reading sections', () => {
+  it('keeps the privacy contents linked without the duplicate shortcut list', () => {
     renderAt('/privacy');
-    const shortcuts = screen.getByRole('navigation', { name: /jump to privacy sections/i });
-    expect(within(shortcuts).getByRole('link', { name: /cookies & sessions/i })).toHaveAttribute('href', '#cookies-sessions');
+    expect(screen.queryByRole('navigation', { name: /jump to privacy sections/i })).not.toBeInTheDocument();
+    const contents = screen.getByRole('complementary', { name: /essay contents/i });
+    expect(within(contents).getByRole('link', { name: /cookies & sessions/i })).toHaveAttribute('href', '#cookies-sessions');
     expect(document.getElementById('cookies-sessions')).toBeInTheDocument();
     expect(screen.getByText('Privacy, by design.')).toBeInTheDocument();
     expect(screen.getByText('A clear boundary.')).toBeInTheDocument();

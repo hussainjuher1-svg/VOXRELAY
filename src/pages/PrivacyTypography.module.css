@@ -75,23 +75,6 @@
   direction: ltr;
 }
 
-.page:global(.public-page--privacy) :global(.privacy-shortcuts a) {
-  color: #1b3c31;
-  font-family: var(--privacy-interface-font);
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.page:global(.public-page--privacy) :global(.privacy-shortcuts a:hover) {
-  color: #a8371f;
-}
-
-.page:global(.public-page--privacy) :global(.privacy-shortcuts a span) {
-  font-size: 12px;
-  font-weight: 500;
-}
-
 .page :global(.essay-toc a:hover) {
   color: #A8371F;
 }

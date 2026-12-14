@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useCottonPending } from '../CottonLoading';
 
 export function Badge({
   tone = 'neutral',
@@ -40,18 +41,7 @@ export function EmptyState({
   );
 }
 
-export function Skeleton({
-  width = '100%',
-  height = '18px',
-}: {
-  width?: number | string;
-  height?: number | string;
-}) {
-  return (
-    <span
-      className="ui-skeleton"
-      style={{ width, height }}
-      aria-hidden="true"
-    />
-  );
+export function Skeleton(_props: { width?: number | string; height?: number | string }) {
+  useCottonPending(true);
+  return null;
 }

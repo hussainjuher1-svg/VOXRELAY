@@ -692,11 +692,6 @@ export function PrivacyPage() {
             <TrustIllustration variant="hero" src="/images/privacy-overview-art.webp" label={isAr ? 'ميثاق الخصوصية' : 'PRIVACY CHARTER'} title={isAr ? 'الخصوصية من الأساس.' : 'Privacy, by design.'} />
           </div>
         </div>
-        <nav className="pub-container privacy-shortcuts" aria-label={isAr ? 'الانتقال إلى أقسام الخصوصية' : 'Jump to privacy sections'}>
-          <a href="#zero-capture"><span>01</span>{isAr ? 'عدم تسجيل الصوت' : 'Zero audio capture'}<b aria-hidden="true">↗</b></a>
-          <a href="#ics-hygiene"><span>02</span>{isAr ? 'تقليص بيانات المواعيد' : 'Timing-only scheduling'}<b aria-hidden="true">↗</b></a>
-          <a href="#cookies-sessions"><span>05</span>{isAr ? 'ملفات تعريف الارتباط والجلسات' : 'Cookies & sessions'}<b aria-hidden="true">↗</b></a>
-        </nav>
       </section>
 
       <section className="band-vellum">

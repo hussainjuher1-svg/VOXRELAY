@@ -141,6 +141,7 @@
       payload={name:org,email,audience:'organization',organization:org,country:value('countryInput'),languages:value('languagesInput'),message:`Type: ${value('typeInput')}\nMonthly volume: ${value('volumeInput')}\nHow they book today: ${value('howInput') || 'Not specified'}`,consent:true,locale:'en'};
     }
     setBusy(true);
+    if (window.parent !== window) window.parent.postMessage({type:'voxrelay-auth-loading', active:true, purpose:state.mode === 'signup' ? 'signup' : state.mode === 'request' ? 'create' : 'signin'}, location.origin);
     try {
       const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify(payload)});
       const data=await response.json().catch(() => ({}));
@@ -153,7 +154,10 @@
       if (!data.user?.id) {message('The service did not return a signed-in account. Please try again.'); return;}
       entered(data.user);
     } catch {message('Something went wrong. Please try again.');}
-    finally {setBusy(false);}
+    finally {
+      setBusy(false);
+      if (window.parent !== window) window.parent.postMessage({type:'voxrelay-auth-loading', active:false}, location.origin);
+    }
   }
   form.addEventListener('submit', event => {event.preventDefault(); void submit();});
   function changeRole(role) {

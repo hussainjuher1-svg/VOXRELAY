@@ -7,6 +7,7 @@ import { AuthProvider } from './context/AuthContext';
 import { LocaleProvider } from './context/LocaleContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { WorkspaceGate } from './pages/WorkspaceGate';
+import { CottonLoadingProvider, useCottonPending } from './components/CottonLoading';
 import './workspace.css';
 import {
   ContactPage,
@@ -70,11 +71,8 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boole
 }
 
 function RouteFallback() {
-  return (
-    <main className="pub-container" style={{ paddingBlock: '64px' }}>
-      <p className="eyebrow">Loading...</p>
-    </main>
-  );
+  useCottonPending(true);
+  return null;
 }
 
 export function AppRoutes() {
@@ -100,7 +98,7 @@ export function AppRoutes() {
   );
 
   return (
-    <>
+    <CottonLoadingProvider>
       <CommandPalette
         open={paletteOpen}
         onOpenChange={setPaletteOpen}
@@ -146,7 +144,7 @@ export function AppRoutes() {
           <Route path="*" element={wrapPublic(<NotFoundPage />)} />
         </Routes>
       </Suspense>
-    </>
+    </CottonLoadingProvider>
   );
 }
 

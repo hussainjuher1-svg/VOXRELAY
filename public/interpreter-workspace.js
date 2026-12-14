@@ -290,6 +290,7 @@ var T={
 };
 
 function navigateTo(page){
+  if(pageGeneration > 0 && page !== currentPage && window.parent !== window) window.parent.postMessage({type:'voxrelay-loading-navigation', section:page}, location.origin);
   pageGeneration++;
   activeStreams.forEach(function(s){s.getTracks().forEach(function(t){t.stop()})});activeStreams=[];
   if(currentRecognition){currentRecognition.onresult=null;currentRecognition.onerror=null;try{currentRecognition.stop()}catch(e){}currentRecognition=null} clearInterval(tt);tt=null;
