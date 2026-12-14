@@ -41,4 +41,6 @@ it('uses the listening illustration decoratively with the existing assistant cap
   expect(card).toHaveTextContent('Thoughtful assistance.');
   expect(card?.querySelector('img')).toHaveAttribute('src', '/images/privacy-thoughtful-assistance.webp');
   expect(card?.querySelector('.trust-panel__art')).toHaveAttribute('aria-hidden', 'true');
+  expect(card?.querySelector('.trust-panel__idea')).toHaveAttribute('aria-hidden', 'true');
+  expect(card?.querySelector('.trust-panel__idea image')).toHaveAttribute('href', '/images/privacy-assistance-idea-blank.webp');
 });

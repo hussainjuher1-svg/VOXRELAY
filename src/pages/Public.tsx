@@ -648,18 +648,48 @@ function SketchInkFilter() {
   );
 }
 
-function TrustIllustration({ src, variant, label, title, lazy = false, className = '' }: {
+function AssistantIdeaOverlay() {
+  const ref = useRef<SVGSVGElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const target = ref.current;
+    if (!target) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting && entry.intersectionRatio >= 0.3), { threshold: 0.3 });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <svg ref={ref} data-visible={visible} className="trust-panel__idea" viewBox="0 0 800 646" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+      <image href="/images/privacy-assistance-idea-blank.webp" width="800" height="646" />
+      <g fill="none" stroke="#27392f" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M227 154c-17 0-28 12-28 27 0 11 5 17 12 24 4 4 5 8 5 13h22c0-5 2-9 6-13 7-7 12-13 12-24 0-15-12-27-29-27Z" />
+        <path d="M217 226h20m-17 9h14" />
+        <path d="m217 184 10 10 10-10m-10 10v23" stroke="#b3674d" strokeWidth="4" />
+      </g>
+    </svg>
+  );
+}
+
+function TrustIllustration({ src, variant, label, title, lazy = false, className = '', animateIdea = false }: {
   src: string;
   variant: 'hero' | 'section' | 'faq';
   label: string;
   title: string;
   lazy?: boolean;
   className?: string;
+  animateIdea?: boolean;
 }) {
   return (
     <figure className={`trust-panel trust-panel--${variant} ${className}`}>
       <div className="trust-panel__art" aria-hidden="true">
         <img className="trust-art" src={src} alt="" loading={lazy ? 'lazy' : 'eager'} />
+        {animateIdea && <AssistantIdeaOverlay />}
       </div>
       <figcaption className="trust-panel__caption">
         <span>{label}</span>
@@ -738,7 +768,7 @@ export function PrivacyPage() {
                   ? 'يقوم المساعد تلقائياً بتنقيح البريد الإلكتروني وأرقام الهواتف والمعرّفات قبل توليد الإجابة الموثقة، ويرفض أي طلب لترجمة محادثات حية أو تقديم استشارة طبية أو قانونية.'
                   : 'Every question sent to /api/assistant passes a regex redaction filter stripping emails, phone numbers, and government ID patterns before response synthesis, and hard-blocks live translation or clinical/legal advice.'}
               </p>
-              <TrustIllustration variant="section" className="trust-panel--assistant" src="/images/privacy-thoughtful-assistance.webp" label={isAr ? 'حدود المساعد' : 'ASSISTANT BOUNDARIES'} title={isAr ? 'مساعدة مدروسة.' : 'Thoughtful assistance.'} lazy />
+              <TrustIllustration variant="section" className="trust-panel--assistant" animateIdea src="/images/privacy-thoughtful-assistance.webp" label={isAr ? 'حدود المساعد' : 'ASSISTANT BOUNDARIES'} title={isAr ? 'مساعدة مدروسة.' : 'Thoughtful assistance.'} lazy />
             </section>
 
             <section id="export-delete" className="essay-section">

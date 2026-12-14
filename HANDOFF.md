@@ -40,6 +40,11 @@ Real Supabase auth, server authorization, membership/role routing, policies, red
 - Shared routing: `src/pages/WorkspaceGate.tsx`, `src/pages/OrgWorkspace.tsx`, `src/pages/InterpreterWorkspace.tsx`, `src/pages/Auth.tsx`; existing routes and sign-out must continue working. Actual Supabase organization membership routing has not been fully verified.
 - Static assets (including editorial images, textures and licensed fonts) are tracked under `public/images/` and `public/fonts/`. Do not replace them with screenshot-as-UI or lose their licenses.
 
+## Assistant illustration motion checkpoint
+
+- The privacy page assistant illustration now starts with its existing question mark and gently fades to a small ink-drawn idea bulb, then repeats. Animation begins when the card enters view and resets offscreen; reduced-motion preferences keep the question mark static. The overlay is decorative and preserves the existing caption. `public/images/privacy-assistance-idea-blank.webp` is a derived background used to keep the face and bubble stationary during the transition.
+- Verified the question and idea states, offscreen reset, and reduced motion in a real browser; checked English and Arabic at 1440, 1024, 768, 390 and 320 pixels. No other illustration or page content was changed.
+
 ## Privacy masthead typography checkpoint
 
 - Strengthened only the privacy masthead typography: heavier and larger forest-green Instrument Sans headline, clearer label and darker, more comfortably spaced introductory copy. The existing headline and privacy text remain unchanged. Arabic uses the existing 600-weight IBM Plex Sans Arabic with script-appropriate spacing and line height. Container-relative sizes adapt to narrow split panels as well as viewport widths.
