@@ -12,6 +12,8 @@ describe('Landing session workflow', () => {
     const group = screen.getByRole('radiogroup', { name: 'Session workflow' });
     const choices = within(group).getAllByRole('radio');
     expect(choices).toHaveLength(4);
+    expect(group.querySelector('.workflow__head b')).not.toBeInTheDocument();
+    expect(group.querySelector('.workflow__caption')?.textContent).toBe('Preparation is a practice.');
     expect(choices[0]).toBeChecked();
     for (const [index, name] of ['Prepare', 'Check', 'Coordinate', 'Debrief'].entries()) {
       const choice = within(group).getByRole('radio', { name: new RegExp(name) });
