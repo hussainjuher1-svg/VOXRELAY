@@ -277,26 +277,38 @@
 .vox-landing-redesign .session-prep h2{color:#19382f;font:400 clamp(48px,5.3vw,72px)/.99 'Newsreader',Georgia,serif;letter-spacing:-.035em;max-width:640px}
 .vox-landing-redesign .session-prep h2 em{display:block;text-decoration:underline;text-decoration-color:#c96749;text-decoration-thickness:2px;text-underline-offset:10px}
 .vox-landing-redesign .session-prep__description{font:400 clamp(17px,1.6vw,21px)/1.6 var(--sans);color:#4d504d;max-width:650px;min-height:4.8em;margin:22px 0 0}
-.vox-landing-redesign .session-prep .session-prep__choices{display:inline-flex;gap:0;flex-wrap:nowrap;max-width:100%;margin:32px 0 0;padding:4px;border:1px solid #d8d1c4;border-radius:999px;background:#e6e0d4}
+.vox-landing-redesign .session-prep .session-prep__choices{display:inline-flex;gap:2px 0;flex-wrap:wrap;max-width:100%;margin:32px 0 0;padding:4px;border:1px solid #d8d1c4;border-radius:25px;background:#e6e0d4}
 .vox-landing-redesign .session-prep__choice-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
-.vox-landing-redesign .session-prep__choices label{display:block;border:0;border-radius:999px;background:transparent;color:#424440;font:500 16px/1.2 var(--sans);padding:10px 19px;white-space:nowrap;cursor:pointer}
+.vox-landing-redesign .session-prep__choices label{display:block;border:0;border-radius:999px;background:transparent;color:#424440;font:500 16px/1.2 var(--sans);padding:10px 13px;white-space:nowrap;cursor:pointer;transition:background .22s ease,color .22s ease,box-shadow .22s ease}
 .vox-landing-redesign .session-prep__choices label:hover{background:#dcd5c9}
 .vox-landing-redesign #session-medical:checked ~ .session-prep__copy label[for="session-medical"],
 .vox-landing-redesign #session-legal:checked ~ .session-prep__copy label[for="session-legal"],
-.vox-landing-redesign #session-executive:checked ~ .session-prep__copy label[for="session-executive"]{background:#faf8f1;color:#173a32;box-shadow:0 1px 3px #cfc9bd}
+.vox-landing-redesign #session-executive:checked ~ .session-prep__copy label[for="session-executive"],
+.vox-landing-redesign #session-community:checked ~ .session-prep__copy label[for="session-community"],
+.vox-landing-redesign #session-conference:checked ~ .session-prep__copy label[for="session-conference"]{background:#faf8f1;color:#173a32;box-shadow:0 1px 3px #cfc9bd}
 .vox-landing-redesign #session-medical:focus-visible ~ .session-prep__copy label[for="session-medical"],
 .vox-landing-redesign #session-legal:focus-visible ~ .session-prep__copy label[for="session-legal"],
-.vox-landing-redesign #session-executive:focus-visible ~ .session-prep__copy label[for="session-executive"]{outline:3px solid var(--red);outline-offset:3px}
+.vox-landing-redesign #session-executive:focus-visible ~ .session-prep__copy label[for="session-executive"],
+.vox-landing-redesign #session-community:focus-visible ~ .session-prep__copy label[for="session-community"],
+.vox-landing-redesign #session-conference:focus-visible ~ .session-prep__copy label[for="session-conference"]{outline:3px solid var(--red);outline-offset:3px}
 .vox-landing-redesign .session-prep__description,.vox-landing-redesign .session-prep__art > [data-session-art]{display:none}
 .vox-landing-redesign #session-medical:checked ~ .session-prep__copy [data-session-description="0"],
 .vox-landing-redesign #session-legal:checked ~ .session-prep__copy [data-session-description="1"],
 .vox-landing-redesign #session-executive:checked ~ .session-prep__copy [data-session-description="2"],
+.vox-landing-redesign #session-community:checked ~ .session-prep__copy [data-session-description="3"],
+.vox-landing-redesign #session-conference:checked ~ .session-prep__copy [data-session-description="4"],
 .vox-landing-redesign #session-medical:checked ~ .session-prep__art [data-session-art="0"],
 .vox-landing-redesign #session-legal:checked ~ .session-prep__art [data-session-art="1"],
-.vox-landing-redesign #session-executive:checked ~ .session-prep__art [data-session-art="2"]{display:block}
+.vox-landing-redesign #session-executive:checked ~ .session-prep__art [data-session-art="2"],
+.vox-landing-redesign #session-community:checked ~ .session-prep__art [data-session-art="3"],
+.vox-landing-redesign #session-conference:checked ~ .session-prep__art [data-session-art="4"]{display:block}
 .vox-landing-redesign .session-prep__art{display:grid;place-items:center;min-width:0;width:100%;aspect-ratio:1.17;max-width:460px;justify-self:center}
 .vox-landing-redesign .session-prep__art > div{width:100%;height:100%}
 .vox-landing-redesign .session-prep__art svg{display:block;width:100%;height:100%;mask-image:radial-gradient(ellipse 75% 70% at 50% 50%,#000 58%,transparent 100%)}
+.vox-landing-redesign .session-prep__art > [data-session-art="3"] svg,.vox-landing-redesign .session-prep__art > [data-session-art="4"] svg{mask-image:radial-gradient(ellipse 65% 63% at 50% 50%,#000 48%,transparent 98%)}
+.vox-landing-redesign .prep-community-ink,.vox-landing-redesign .prep-conference-ink{stroke-dasharray:1;stroke-dashoffset:0;animation:prep-new-ink 5s ease-in-out infinite}
+.vox-landing-redesign .prep-conference-ink--second{animation-delay:.4s}
+@keyframes prep-new-ink{0%,8%{stroke-dashoffset:1;opacity:0}20%{opacity:1}55%,80%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
 .vox-landing-redesign .prep-medical-pulse{stroke-dasharray:1;stroke-dashoffset:0;animation:prep-medical-draw 4.5s linear infinite}
 .vox-landing-redesign .prep-legal-scales{transform-box:view-box;transform-origin:600px 270px;animation:prep-legal-balance 4.4s ease-in-out infinite}
 .vox-landing-redesign .prep-executive-ink{stroke-dasharray:1;stroke-dashoffset:0;animation:prep-executive-draw 5.5s linear infinite}
@@ -311,7 +323,13 @@
  .vox-landing-redesign .session-prep__description{min-height:0;margin-top:22px}
  .vox-landing-redesign .session-prep__art{max-width:360px}
 }
-@container session-prep (max-width:380px){.vox-landing-redesign .session-prep__choices label{font-size:14px;padding:10px 12px}}
+/* A balanced 3 + 2 arrangement keeps all five choices visible in narrow panels. */
+@container session-prep (max-width:900px){
+ .vox-landing-redesign .session-prep .session-prep__choices{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%}
+ .vox-landing-redesign .session-prep__choices label{grid-column:span 2;text-align:center;padding-inline:6px}
+ .vox-landing-redesign .session-prep__choices label:nth-child(n+4){grid-column:span 3}
+}
+@container session-prep (max-width:380px){.vox-landing-redesign .session-prep__choices label{font-size:14px;padding:10px 6px}}
 
 /* Native navigation and showcase controls remain usable even if another script fails. */
 .vox-landing-redesign > nav{position:sticky;top:calc(14px + env(safe-area-inset-top,0px));left:auto;right:auto;height:0;overflow:visible;container:landing-nav / inline-size}
@@ -469,9 +487,11 @@
    <input class="session-prep__choice-input" type="radio" name="session-preparation" id="session-medical" aria-describedby="session-medical-description" checked>
    <input class="session-prep__choice-input" type="radio" name="session-preparation" id="session-legal" aria-describedby="session-legal-description">
    <input class="session-prep__choice-input" type="radio" name="session-preparation" id="session-executive" aria-describedby="session-executive-description">
+   <input class="session-prep__choice-input" type="radio" name="session-preparation" id="session-community" aria-describedby="session-community-description">
+   <input class="session-prep__choice-input" type="radio" name="session-preparation" id="session-conference" aria-describedby="session-conference-description">
    <div class="session-prep__copy"><p class="session-prep__eyebrow">Session preparation</p><h2>Built for the person <em>carrying the room.</em></h2>
-    <div class="cr session-prep__choices" id="cr"><label for="session-medical">Medical</label><label for="session-legal">Legal</label><label for="session-executive">Executive</label></div>
-    <div id="cx" aria-live="polite"><p class="session-prep__description" id="session-medical-description" data-session-description="0">Review case terminology, confirm assignment details and check your device before a clinical session. Accuracy and professional judgment remain yours.</p><p class="session-prep__description" id="session-legal-description" data-session-description="1">Confirm exhibit lists, review statutory citations, and verify your audio feed before a deposition or hearing. Precision and counsel remain yours.</p><p class="session-prep__description" id="session-executive-description" data-session-description="2">Align briefing terms, verify stakeholder names, and test your room setup before a board session. Clarity and leadership remain yours.</p></div>
+    <div class="cr session-prep__choices" id="cr"><label for="session-medical">Medical</label><label for="session-legal">Legal</label><label for="session-executive">Executive</label><label for="session-community">Community</label><label for="session-conference">Conference</label></div>
+    <div id="cx" aria-live="polite"><p class="session-prep__description" id="session-medical-description" data-session-description="0">Review case terminology, confirm assignment details and check your device before a clinical session. Accuracy and professional judgment remain yours.</p><p class="session-prep__description" id="session-legal-description" data-session-description="1">Confirm exhibit lists, review statutory citations, and verify your audio feed before a deposition or hearing. Precision and counsel remain yours.</p><p class="session-prep__description" id="session-executive-description" data-session-description="2">Align briefing terms, verify stakeholder names, and test your room setup before a board session. Clarity and leadership remain yours.</p><p class="session-prep__description" id="session-community-description" data-session-description="3">Review local service terms, clarify names and prepare your notes before a community meeting. Understanding and human connection remain at the heart of every conversation.</p><p class="session-prep__description" id="session-conference-description" data-session-description="4">Review the agenda, speaker names and key terminology, then check your audio before the conference begins. Your voice and professional judgment carry the conversation.</p></div>
    </div>
    <div class="session-prep__art" aria-hidden="true">
     <div data-session-art="0"><svg viewBox="200 140 820 710" focusable="false">
@@ -486,6 +506,15 @@
      <image href="/images/session-preparation/executive-editorial.webp" x="0" y="0" width="1200" height="896" />
      <path class="prep-executive-ink" d="M 245 383 H 445" pathLength="1" fill="none" stroke="#b6533e" stroke-width="7" stroke-linecap="round" />
      <image class="prep-executive-pen" href="/images/session-preparation/executive-pen.webp" x="195" y="378" width="60" height="180" />
+    </svg></div>
+    <div data-session-art="3"><svg viewBox="270 80 850 610" focusable="false">
+     <image href="/images/session-preparation/community-editorial.webp" x="0" y="0" width="1376" height="768" />
+     <path class="prep-community-ink" d="M 300 220 Q 260 185 284 147 M 307 209 Q 316 171 348 158" pathLength="1" fill="none" stroke="#c85d44" stroke-width="5" stroke-linecap="round" />
+    </svg></div>
+    <div data-session-art="4"><svg viewBox="270 80 850 610" focusable="false">
+     <image href="/images/session-preparation/conference-editorial.webp" x="0" y="0" width="1376" height="768" />
+     <path class="prep-conference-ink" d="M 1025 230 Q 1050 258 1026 288" pathLength="1" fill="none" stroke="#c85d44" stroke-width="5" stroke-linecap="round" />
+     <path class="prep-conference-ink prep-conference-ink--second" d="M 1050 212 Q 1092 257 1051 306" pathLength="1" fill="none" stroke="#c85d44" stroke-width="4" stroke-linecap="round" />
     </svg></div>
    </div>
   </div></div>
