@@ -1033,12 +1033,12 @@ export function ContactPage() {
 
   return (
     <div className="pub-page public-page--contact">
-      <section className="page-header-band">
+      <section className="page-header-band contact-masthead">
         <div className="pub-container public-intro">
           <div className="public-intro__copy">
           <p className="eyebrow">{isAr ? 'طلب الوصول' : 'Request access'}</p>
           <h1 className="page-display">
-            {isAr ? 'ابدأ مساحة عمل VOXRELAY الخاصة بك' : 'Request access to VOXRELAY'}
+            {isAr ? 'ابدأ مساحة عمل VOXRELAY الخاصة بك' : <>Request <em>access</em><br />{' '}to VOXRELAY</>}
           </h1>
           <p className="editorial-prose">
             {isAr
@@ -1046,11 +1046,22 @@ export function ContactPage() {
               : 'Every request enters our review queue. Approved operators receive a single-use invite link and confirmation notice.'}
           </p>
           </div>
+          <figure className="contact-masthead__art" aria-hidden="true">
+            <img src="/images/contact/request-editorial.webp" alt="" width="1200" height="670" />
+            <figcaption><span>{isAr ? 'مساحة للتحضير' : 'A PLACE TO PREPARE'}</span><span>VOXRELAY / 01</span></figcaption>
+          </figure>
         </div>
       </section>
 
-      <section className="band-vellum">
-        <div className="pub-container narrow-measure">
+      <section className="band-vellum contact-form-band">
+        <div className="pub-container contact-form-layout">
+          <aside className="contact-form-intro">
+            <p className="contact-form-intro__index">01 / {isAr ? 'طلبك' : 'YOUR REQUEST'}</p>
+            <h2>{isAr ? 'أخبرنا عن عملك.' : <>A little about <em>your work.</em></>}</h2>
+            <p>{isAr ? 'يرجى عدم إدراج بيانات المرضى أو أي معلومات تعريفية حساسة.' : 'Please leave out patient identifiers and other sensitive details.'}</p>
+            <p className="contact-form-intro__required">{isAr ? 'الحقول المحددة بنجمة مطلوبة.' : 'Fields marked with * are required.'}</p>
+          </aside>
+          <div className="contact-form-content">
           {submittedId ? (
             <div className="editorial-card editorial-card--success" role="status">
               <Badge tone="sage">{isAr ? 'تم استلام الطلب' : 'Request queued'}</Badge>
@@ -1171,6 +1182,7 @@ export function ContactPage() {
               </div>
             </form>
           )}
+          </div>
         </div>
       </section>
     </div>

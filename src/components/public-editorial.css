@@ -97,7 +97,6 @@
 .public-shell .public-art--privacy svg { position: relative; z-index: 1; }
 .public-shell .public-art--privacy .public-art__index,
 .public-shell .public-art--privacy .public-art__foot { display: none; }
-.public-shell .public-page--contact .public-intro { grid-template-columns: minmax(0, 1fr); }
 .public-shell .chapter-art { display: grid; place-items: center; min-height: 260px; background: #e5e7db; }
 .public-shell .chapter-art svg { width: min(72%, 300px); }
 .public-shell .hero-cta-row { margin-top: 30px; gap: 12px; }
@@ -191,7 +190,6 @@
   .public-shell .status-snapshot__body, .public-shell .status-snapshot > p { max-width: 75%; }
   .public-shell .status-snapshot strong { font-size: 24px; }
 }
-.public-shell .public-page--contact .editorial-form { border-top: 3px solid #254d3c; }
 .public-shell .center-stack .page-display { max-width: 18ch; }
 :root[dir='rtl'] .public-shell .page-display,
 :root[dir='rtl'] .public-shell .page-header-band .eyebrow { letter-spacing: 0; }
@@ -318,7 +316,6 @@
 :root[dir='rtl'] .public-shell .status-masthead h1 { font-family: 'IBM Plex Sans Arabic', sans-serif; font-size: clamp(45px, 6vw, 85px); letter-spacing: 0; }
 :root[dir='rtl'] .public-shell .status-writing-art { transform: scaleX(-1); }
 :root[dir='rtl'] .public-shell .status-cover__copy { background: rgba(241, 229, 208, .87); border-radius: 14px; margin: 25px; }
-.public-shell .public-page--contact .editorial-form { box-shadow: 14px 14px 0 #d9dfd0; }
 :root[dir='rtl'] .public-shell .faq-index__intro .page-display em,
 :root[dir='rtl'] .public-shell .faq-index__intro .editorial-prose { font-family: 'Amiri', serif; }
 

@@ -37,12 +37,12 @@ describe('landing workspace showcase texture', () => {
     expect(page.querySelectorAll('#clear .duo li')).toHaveLength(8);
   });
 
-  it('matches the showcase grain and background behind the closing section', () => {
+  it('keeps the closing grain finer while retaining the showcase palette', () => {
     const showcase = landingHtml.match(/\.vox-landing-redesign #showcase::before\{([^}]*)\}/)?.[1] ?? '';
     const final = landingHtml.match(/\.vox-landing-redesign \.final::before\{([^}]*)\}/)?.[1] ?? '';
     const image = (rule: string) => rule.match(/background-image:(url\(.*?\));background-size/)?.[1];
     expect(image(showcase)).toBeDefined();
-    expect(image(final)).toBe(image(showcase));
+    expect(image(final)).toBe(image(showcase)?.replace("baseFrequency='.25'", "baseFrequency='.45'"));
     expect(final).toContain('background-size:512px 512px');
     expect(final).toContain('opacity:.8;mix-blend-mode:soft-light');
     expect(final).toContain('position:absolute');

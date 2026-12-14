@@ -48,6 +48,9 @@ describe('Inner public editorial pages', () => {
   it('keeps the contact form while removing the decorative envelope', () => {
     const { container } = renderAt('/contact');
     expect(container.querySelector('.public-art--contact')).not.toBeInTheDocument();
+    expect(container.querySelector('.contact-masthead__art img')).toHaveAttribute('alt', '');
+    expect(screen.getByRole('heading', { name: /request access to voxrelay/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /a little about your work/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/full name/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/work email/i)).toBeInTheDocument();
     expect(container.querySelector('form')).toBeInTheDocument();
