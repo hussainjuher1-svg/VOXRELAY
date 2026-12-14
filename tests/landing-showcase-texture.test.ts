@@ -1,0 +1,17 @@
+// @vitest-environment jsdom
+import { describe, expect, it } from 'vitest';
+import landingHtml from '../src/pages/landing-redesign-body.html?raw';
+
+describe('landing workspace showcase texture', () => {
+  it('confines decorative, non-interactive grain to the showcase background', () => {
+    const rule = landingHtml.match(/\.vox-landing-redesign #showcase::before\{([^}]*)\}/)?.[1];
+    expect(rule).toBeDefined();
+    expect(rule).toContain('pointer-events:none');
+    expect(rule).toContain('position:absolute');
+    expect(rule).toContain('feTurbulence');
+    const page = new DOMParser().parseFromString(landingHtml, 'text/html');
+    expect(page.querySelector('#showcase .workspace-switcher')).not.toBeNull();
+    expect(page.querySelectorAll('#showcase input[name="workspace-feature"]')).toHaveLength(4);
+    expect(page.querySelectorAll('#showcase .workspace-panel')).toHaveLength(4);
+  });
+});
