@@ -37,6 +37,24 @@ function LandingRedesign() {
     }
   }, []);
 
+  // Match the workflow reference's desktop hover while retaining native radio controls.
+  useEffect(() => {
+    const workflow = document.querySelector<HTMLElement>('.vox-landing-redesign .workflow');
+    if (!workflow) return;
+    const onPointerOver = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' || workflow.clientWidth <= 680 || !(event.target instanceof Element)) return;
+      const label = event.target.closest<HTMLLabelElement>('.workflow__step');
+      if (!label || !workflow.contains(label)) return;
+      const input = label.control;
+      if (input instanceof HTMLInputElement && !input.checked) {
+        input.checked = true;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    };
+    workflow.addEventListener('pointerover', onPointerOver);
+    return () => workflow.removeEventListener('pointerover', onPointerOver);
+  }, []);
+
   // The hero cards link to the corresponding real showcase control.
   useEffect(() => {
     const root = document.querySelector<HTMLElement>('.vox-landing-redesign');
