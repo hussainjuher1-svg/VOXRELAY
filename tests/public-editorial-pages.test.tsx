@@ -86,6 +86,12 @@ describe('Inner public editorial pages', () => {
     expect(container.querySelectorAll('.organization-boundaries .index-cell')).toHaveLength(4);
     expect(container.querySelector('.trust-section .section-ink-study img')).toHaveAttribute('src', '/images/editorial-ink/working-together.webp');
     expect(screen.getByRole('link', { name: 'Request organization access' })).toHaveAttribute('href', '/contact');
+    const comparison = container.querySelector('.perspectives-section')!;
+    expect(within(comparison).getByRole('heading', { name: /different work.*a clearer view/i })).toBeInTheDocument();
+    expect(within(comparison).getByText(/others using the same browser profile/i)).toBeInTheDocument();
+    expect(within(comparison).getByText(/not live team records/i)).toBeInTheDocument();
+    expect(within(comparison).getByRole('link', { name: 'Ask about access' })).toHaveAttribute('href', '/contact?audience=organization');
+    expect(comparison.querySelector('img')).toHaveAttribute('src', '/images/editorial-ink/two-perspectives.webp');
   });
   it('preselects organization on the request form', () => {
     renderAt('/contact?audience=organization');

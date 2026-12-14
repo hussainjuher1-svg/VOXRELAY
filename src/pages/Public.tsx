@@ -603,6 +603,39 @@ export function OrganizationsPage() {
           </div>
         </div>
       </section>
+
+      <section className="perspectives-section" aria-labelledby="perspectives-heading">
+        <div className="pub-container perspectives-inner">
+          <div className="perspectives-intro">
+            <div className="perspectives-heading editorial-reveal">
+              <p className="eyebrow">{isAr ? 'من يرى ماذا' : 'WHO SEES WHAT'}</p>
+              <h2 id="perspectives-heading">{isAr ? <>عمل مختلف.<br /><em>رؤية أوضح.</em></> : <>Different work.<br /><em>A clearer view.</em></>}</h2>
+              <p>{isAr ? 'نظرة صريحة على ما تعرضه مساحتا العمل اليوم، دون افتراض أكثر مما تتيحه النسخة التجريبية.' : 'An honest look at what each workspace shows today, without assuming more than the current preview supports.'}</p>
+            </div>
+            <figure className="perspectives-art" aria-hidden="true">
+              <img src="/images/editorial-ink/two-perspectives.webp" alt="" width="1264" height="848" loading="lazy" />
+              <figcaption><span>THE HANDOFF</span><span>VOXRELAY / 03</span></figcaption>
+            </figure>
+          </div>
+
+          <div className="perspectives-roles editorial-reveal">
+            <article className="perspectives-role">
+              <span className="perspectives-role__number">01 / {isAr ? 'المترجم' : 'INTERPRETER'}</span>
+              <h3>{isAr ? 'ملاحظاتك في هذا المتصفح' : 'Your notes, in this browser'}</h3>
+              <p>{isAr ? 'تُحفظ الملاحظات في هذا المتصفح، وقد يراها من يستخدم ملف المتصفح نفسه. استخدم نصاً تجريبياً فقط ولا تدخل معلومات حساسة.' : 'The notes pad saves to this browser. Others using the same browser profile may be able to read it. Use sample text only; do not enter sensitive information.'}</p>
+            </article>
+            <article className="perspectives-role">
+              <span className="perspectives-role__number">02 / {isAr ? 'المؤسسة' : 'ORGANIZATION'}</span>
+              <h3>{isAr ? 'عرض تنسيق تجريبي' : 'A sample coordination view'}</h3>
+              <p>{isAr ? 'تعرض مساحة المؤسسة أمثلة للمهام والتوافر، وليست سجلات فريق مباشرة. لا تُحفظ التغييرات في النسخة التجريبية.' : 'The organization workspace shows example assignments and availability, not live team records. Changes in this preview are not saved.'}</p>
+            </article>
+          </div>
+          <div className="perspectives-note">
+            <p>{isAr ? 'لا تعرض هذه النسخة صلاحيات المؤسسة المباشرة.' : 'Live organization permissions are not shown in this preview.'}</p>
+            <Link to="/contact?audience=organization">{isAr ? 'اسأل عن الوصول' : 'Ask about access'} <span aria-hidden="true">↗</span></Link>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

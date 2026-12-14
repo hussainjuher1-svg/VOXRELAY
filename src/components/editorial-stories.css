@@ -151,3 +151,35 @@
 @keyframes editorial-center { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(1px); } }
 @keyframes editorial-dot-travel { from { offset-distance: 0%; } to { offset-distance: 100%; } }
 @keyframes editorial-dot-fade { 0%, 100% { opacity: 0; } 12%, 88% { opacity: 1; } }
+
+/* A distinct, page-specific editorial comparison; no simulated permission UI. */
+.public-shell .perspectives-section { padding-block: clamp(80px, 9cqi, 132px); background: #f2e8d9; border-top: 1px solid #c8c5b6; }
+.public-shell .perspectives-inner { max-width: 1100px; }
+.public-shell .perspectives-intro { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); align-items: center; gap: clamp(32px, 5cqi, 80px); }
+.public-shell .perspectives-heading .eyebrow { margin-bottom: 24px; }
+.public-shell .perspectives-heading h2 { margin: 0; color: #173a32; font: 400 clamp(45px, 5.3cqi, 72px)/1.02 var(--vr-font-serif); letter-spacing: -.035em; }
+.public-shell .perspectives-heading h2 em { color: #a85640; font-weight: 400; }
+.public-shell .perspectives-heading > p:last-child { max-width: 33ch; margin: 26px 0 0; color: #526156; font: 400 clamp(18px, 1.65cqi, 21px)/1.48 'Newsreader', Georgia, serif; }
+.public-shell .perspectives-art { width: 100%; min-width: 0; margin: 0; }
+.public-shell .perspectives-art img { display: block; width: 100%; height: auto; }
+.public-shell .perspectives-art figcaption { display: flex; justify-content: space-between; color: #526156; font: 10px/1.4 var(--vr-font-mono); letter-spacing: .08em; direction: ltr; }
+.public-shell .perspectives-roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 6cqi, 90px); margin-top: clamp(55px, 6cqi, 86px); border-top: 1px solid #879888; }
+.public-shell .perspectives-role { padding-top: 28px; min-width: 0; }
+.public-shell .perspectives-role__number { color: #a54e39; font: 10px/1.5 var(--vr-font-mono); letter-spacing: .1em; }
+.public-shell .perspectives-role h3 { margin: 18px 0 12px; color: #173a32; font: 400 clamp(27px, 2.5cqi, 34px)/1.08 var(--vr-font-serif); }
+.public-shell .perspectives-role p { max-width: 47ch; margin: 0; color: #526156; font-size: 16px; line-height: 1.65; }
+.public-shell .perspectives-note { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; margin-top: 46px; padding-top: 22px; border-top: 1px solid #c5c9bd; }
+.public-shell .perspectives-note p { margin: 0; color: #526156; font-size: 13px; line-height: 1.6; }
+.public-shell .perspectives-note a { flex: none; color: #8f3828; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.public-shell .perspectives-note a:focus-visible { outline: 2px solid #173a32; outline-offset: 4px; }
+:root[dir='rtl'] .public-shell .perspectives-heading h2 { font-family: 'Amiri', serif; line-height: 1.25; letter-spacing: 0; }
+:root[dir='rtl'] .public-shell .perspectives-role h3 { font-family: 'Amiri', serif; line-height: 1.25; }
+@container public-page (max-width: 800px) {
+  .public-shell .perspectives-intro { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .public-shell .perspectives-art { max-width: 560px; justify-self: center; }
+}
+@container public-page (max-width: 600px) {
+  .public-shell .perspectives-roles { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .public-shell .perspectives-role + .perspectives-role { margin-top: 28px; border-top: 1px solid #c5c9bd; }
+  .public-shell .perspectives-note { align-items: flex-start; flex-direction: column; }
+}
