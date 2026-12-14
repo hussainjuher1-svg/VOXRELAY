@@ -1,0 +1,47 @@
+@import '@fontsource/inter-tight/400.css';
+@import '@fontsource/inter-tight/500.css';
+@import '@fontsource/inter-tight/600.css';
+@import '@fontsource/inter-tight/700.css';
+.character-lab { min-height: 100vh; padding: 0 clamp(22px,4.2vw,68px) 28px; background: #f1efe9; color: #172a27; font-family: 'Inter Tight', sans-serif; }
+.character-lab * { box-sizing: border-box; }
+.character-lab-header { min-height: 86px; display: flex; align-items: center; gap: 30px; border-bottom: 1px solid #cbcfc6; }
+.character-lab-brand { color: #172a27; text-decoration: none; font-size: 19px; letter-spacing: .08em; font-weight: 700; }
+.character-lab-brand span:not(.character-brand-period) { font-weight: 400; }
+.character-brand-period { color: #ba6849; }
+.character-lab-header-note { color: #7a847c; font-size: 10px; letter-spacing: .13em; font-weight: 600; }
+.character-lab-back { margin-inline-start: auto; display: flex; align-items: center; gap: 8px; color: #263b35; font-size: 12px; text-decoration: none; }
+.character-lab-back:hover { text-decoration: underline; }
+.character-lab-main { display: grid; grid-template-columns: .92fr 1.08fr; min-height: min(700px, calc(100vh - 200px)); gap: clamp(35px,5vw,90px); padding: 30px 0; }
+.character-lab-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 36px 0; }
+.character-lab-eyebrow { display: flex; align-items: center; gap: 9px; margin: 0 0 24px; color: #7c5b4c; font-size: 10px; letter-spacing: .16em; font-weight: 700; }
+.character-lab-eyebrow > span, .character-stage-label > span { width: 7px; height: 7px; border-radius: 50%; background: #bb6a4d; }
+.character-lab h1 { margin: 0; max-width: 13ch; color: #1b2925; font-size: clamp(46px,5.1vw,78px); font-weight: 600; line-height: .99; letter-spacing: -.055em; }
+.character-lab h1 span { color: #8b9d91; }
+.character-lab-intro { max-width: 41ch; margin: 25px 0 0; color: #65716a; font-size: clamp(15px,1.2vw,18px); line-height: 1.6; }
+.character-lab-instruction { display: flex; align-items: center; gap: 11px; margin: 38px 0 13px; }
+.character-lab-instruction > span { display: grid; place-items: center; width: 31px; height: 31px; color: #af6b4e; border-radius: 50%; background: #e8dfd2; }
+.character-lab-instruction p { margin: 0; font-size: 12px; color: #56655d; }
+.character-lab-states { display: flex; flex-wrap: wrap; gap: 6px; }
+.character-lab-states button { min-height: 38px; padding: 8px 14px; border: 1px solid #cdd2c8; border-radius: 8px; background: transparent; color: #52625b; font: 500 12px 'Inter Tight', sans-serif; cursor: pointer; }
+.character-lab-states button:hover { border-color: #6e877a; }
+.character-lab-states button[aria-pressed='true'] { background: #203e36; color: #f5f4ec; border-color: #203e36; }
+.character-lab-disclaimer { max-width: 47ch; margin: 17px 0 0; color: #79847b; font-size: 11px; line-height: 1.55; }
+.character-lab-stage { position: relative; min-height: 520px; overflow: hidden; border: 1px solid #c4d0c6; border-radius: 6px; background: radial-gradient(ellipse at 51% 46%, #f4f5e7 0%, #dee8da 37%, #a8c5b8 100%); }
+.character-stage-glow { position: absolute; inset: 17%; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,243,.7), transparent 70%); filter: blur(20px); }
+.character-stage-orbit { position: absolute; inset: 15% 12%; border: 1px solid rgba(255,255,250,.48); border-radius: 50%; transform: rotate(-18deg); }
+.character-stage-orbit.orbit-two { inset: 21% 7%; border-color: rgba(87,128,112,.2); transform: rotate(22deg); }
+.character-stage-label { position: absolute; top: 25px; inset-inline-start: 27px; display: flex; align-items: center; gap: 8px; color: #49695c; font-size: 10px; font-weight: 600; letter-spacing: .13em; }
+.character-stage-model { position: absolute; inset: 4% 16% 4%; filter: drop-shadow(0 20px 20px rgba(34, 65, 54, .14)); }
+.character-stage-index { position: absolute; inset-inline: 27px; bottom: 25px; display: flex; justify-content: space-between; color: #46685b; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+.character-lab-details { display: grid; grid-template-columns: repeat(3,1fr) .8fr; border-top: 1px solid #cbd0c7; }
+.character-lab-details article { display: flex; gap: 13px; padding: 24px 22px 20px 0; border-inline-end: 1px solid #cbd0c7; }
+.character-lab-details article + article { padding-inline-start: 22px; }
+.character-lab-details article svg { flex: none; color: #b57455; }
+.character-lab-details span, .character-lab-next span { display: block; color: #8c968d; font-size: 9px; font-weight: 700; letter-spacing: .12em; }
+.character-lab-details h2 { margin: 11px 0 6px; font-size: 14px; font-weight: 600; letter-spacing: -.02em; }
+.character-lab-details p { max-width: 27ch; margin: 0; color: #758078; font-size: 12px; line-height: 1.5; }
+.character-lab-next { padding: 24px 0 20px 22px; }
+.character-lab-next a { display: inline-flex; align-items: center; gap: 9px; margin-top: 14px; color: #1c3f35; font-size: 13px; text-decoration: none; }
+.character-lab :is(a,button):focus-visible { outline: 2px solid #b56949; outline-offset: 4px; }
+@media (max-width: 800px) { .character-lab-main { grid-template-columns: 1fr; gap: 20px; } .character-lab-copy { padding: 30px 0 0; } .character-lab-stage { min-height: 430px; } .character-lab-details { grid-template-columns: 1fr 1fr; } .character-lab-details article:nth-child(2) { border-inline-end: 0; } .character-lab-details article:nth-child(3), .character-lab-next { border-top: 1px solid #cbd0c7; } .character-lab-details article:nth-child(3) { padding-inline-start: 0; } }
+@media (max-width: 480px) { .character-lab-header { min-height: 70px; } .character-lab-header-note { display: none; } .character-lab h1 { font-size: 48px; } .character-lab-instruction { margin-top: 26px; } .character-lab-stage { min-height: 380px; } .character-stage-model { inset: 4% 9%; } .character-lab-details { grid-template-columns: 1fr; } .character-lab-details article { border-inline-end: 0; border-bottom: 1px solid #cbd0c7; padding: 20px 0 !important; } .character-lab-details article:nth-child(3), .character-lab-next { border-top: 0; } .character-lab-next { padding: 20px 0; } }

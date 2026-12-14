@@ -21,6 +21,7 @@ import {
   StatusPage,
 } from './pages/Public';
 
+const CharacterLab = lazy(() => import('./pages/CharacterLab').then((m) => ({ default: m.CharacterLab })));
 const DesignSystemPage = lazy(() => import('./pages/DesignSystem').then((m) => ({ default: m.DesignSystemPage })));
 const LoginPage = lazy(() => import('./pages/Auth').then((m) => ({ default: m.LoginPage })));
 const ResetPasswordPage = lazy(() => import('./pages/Auth').then((m) => ({ default: m.ResetPasswordPage })));
@@ -107,6 +108,7 @@ export function AppRoutes() {
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={wrapPublic(<HomePage />)} />
+          <Route path="/character-lab" element={<CharacterLab />} />
           <Route path="/how-it-works" element={wrapPublic(<HowItWorksPage />)} />
           <Route path="/interpreters" element={wrapPublic(<InterpretersPage />)} />
           <Route path="/organizations" element={wrapPublic(<OrganizationsPage />)} />

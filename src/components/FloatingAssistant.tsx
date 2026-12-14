@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { MessageCircle, X } from 'lucide-react';
+import { Companion, type CompanionState } from './companion/Companion';
 import { useLocale } from '../context/hooks';
 import { AssistantDock } from './AssistantSheet';
 import './floating-assistant.css';
@@ -11,6 +11,7 @@ export function FloatingAssistant({ open: controlledOpen, onOpenChange, external
   onClearExternalPrompt?: () => void;
 }) {
   const [internalOpen, setInternalOpen] = useState(false);
+  const [activity, setActivity] = useState<CompanionState>('idle');
   const trigger = useRef<HTMLButtonElement>(null);
   const { locale } = useLocale();
   const isAr = locale === 'ar';
@@ -20,9 +21,8 @@ export function FloatingAssistant({ open: controlledOpen, onOpenChange, external
     <button ref={trigger} className="floating-assistant-trigger" type="button" aria-expanded={open} aria-controls={open ? 'assistant-panel' : undefined}
       aria-label={open ? (isAr ? 'إغلاق مساعد VoxRelay' : 'Close VoxRelay assistant') : (isAr ? 'افتح مساعد VoxRelay' : 'Open VoxRelay assistant')}
       onClick={() => setOpen(!open)}>
-      {open ? <X size={20} aria-hidden="true" /> : <MessageCircle size={20} aria-hidden="true" />}
-      <span>{isAr ? 'اسأل VoxRelay' : 'Ask VoxRelay'}</span>
+      <Companion state={activity} paused={open} />
     </button>
-    <AssistantDock open={open} onOpenChange={setOpen} externalPrompt={externalPrompt} onClearExternalPrompt={onClearExternalPrompt} returnFocusToRef={trigger} publicMode />
+    <AssistantDock open={open} onOpenChange={setOpen} externalPrompt={externalPrompt} onClearExternalPrompt={onClearExternalPrompt} returnFocusToRef={trigger} onActivityChange={setActivity} publicMode />
   </>;
 }
