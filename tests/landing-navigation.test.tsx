@@ -20,6 +20,26 @@ describe('Landing navigation', () => {
     expect(menus[3].querySelectorAll('.nav-mobile__group')).toHaveLength(3);
   });
 
+  it('makes every numbered how-it-works step a real link on desktop and mobile', () => {
+    const page = new DOMParser().parseFromString(landingHtml, 'text/html');
+    const desktop = page.querySelector('.nav-choice .mega')!;
+    const mobile = page.querySelector('.nav-mobile__group .nav-mobile__submenu')!;
+    const expected = [
+      '/login?mode=signup&returnTo=/app', '/login?returnTo=/app/terminology',
+      '/login?returnTo=/app/device-check', '/login?returnTo=/app/assignments',
+      '/contact?audience=organization', '/privacy', '/organizations', '/privacy',
+    ];
+    for (const panel of [desktop, mobile]) {
+      const rows = [...panel.querySelectorAll('.ol li')];
+      expect(rows).toHaveLength(8);
+      expect(rows.map(row => row.querySelector('a')?.getAttribute('href'))).toEqual(expected);
+      rows.forEach(row => {
+        expect(row.querySelector('a b')).not.toBeNull();
+        expect(row.querySelector('a span')).not.toBeNull();
+      });
+    }
+  });
+
   it('opens on mouse hover and keeps the panel open on the first click', async () => {
     const { container } = render(<StrictMode><HomePage /></StrictMode>);
     const choices = [...container.querySelectorAll<HTMLDetailsElement>('.nav-choice')];
