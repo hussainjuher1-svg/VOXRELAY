@@ -77,10 +77,17 @@ describe('welcome sign-in and supplied design', () => {
     expect(doc.querySelector('.auth-card')).not.toBeNull();
     expect(doc.querySelector('.woven-trim')).toBeNull();
   });
-  it('does not claim password reset or sample credentials are real', async () => {
+  it('links the wordmark to the top-level homepage without sample-fill controls', () => {
+    const { doc } = loginPage(200);
+    const home = doc.querySelector<HTMLAnchorElement>('.wordmark');
+    expect(home?.getAttribute('href')).toBe('/');
+    expect(home?.getAttribute('target')).toBe('_top');
+    expect(home?.getAttribute('aria-label')).toBe('VoxRelay home');
+    expect(doc.querySelector('#demoFillBtn')).toBeNull();
+    expect(doc.querySelector('.masthead')?.textContent).not.toContain('Fill sample');
+  });
+  it('does not claim password reset is available', async () => {
     const { doc, fetch } = loginPage(200);
-    (doc.querySelector('#demoFillBtn') as HTMLElement).click();
-    expect(doc.querySelector('#formError')?.textContent).toMatch(/fictional/i);
     [...doc.querySelectorAll<HTMLButtonElement>('.mode-tab')].find(x => x.textContent === 'Forgot password')!.click();
     fill(doc, '#emailInput', 'test@example.test'); submit(doc); await settle();
     expect(fetch).not.toHaveBeenCalled();

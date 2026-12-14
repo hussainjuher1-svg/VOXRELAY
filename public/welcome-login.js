@@ -40,7 +40,7 @@
     state.busy = busy;
     $('submitBtn').disabled = busy;
     $('submitBtnText').textContent = busy ? 'Please wait…' : ({signin:'Sign in',signup:'Create workspace',forgot:'Send reset link',request:'Submit request',sso:'Continue with SSO'}[state.mode]);
-    document.querySelectorAll('.role-btn,.mode-tab,#ssoBtn,#demoFillBtn').forEach(button => { button.disabled = busy; });
+    document.querySelectorAll('.role-btn,.mode-tab,#ssoBtn').forEach(button => { button.disabled = busy; });
   }
   function renderCopy() {
     const c = config[state.role], isInterpreter = state.role === 'interpreter';
@@ -175,14 +175,6 @@
   });
   for (const stage of [$('leftStage'), $('rightStage')]) stage.addEventListener('click', () => {
     stage.classList.add('boost'); setTimeout(() => stage.classList.remove('boost'), 1400);
-  });
-  $('demoFillBtn').addEventListener('click', () => {
-    if ($('emailInput')) $('emailInput').value='example@example.test';
-    if ($('nameInput')) $('nameInput').value='Example Interpreter';
-    if ($('orgNameInput')) $('orgNameInput').value='Example Clinic';
-    if ($('ssoDomainInput')) $('ssoDomainInput').value='example.test';
-    if ($('passwordInput')) $('passwordInput').value='example-password';
-    message('Fictional sample values only; these are not working credentials.', true);
   });
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   function updateMotion() {
