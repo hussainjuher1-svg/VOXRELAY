@@ -61,34 +61,26 @@ export function EditorialDesk({ kind }: { kind: DeskKind }) {
   );
 }
 
-const chapterNotes = {
-  '01': { kicker: '01 / PREPARE', title: 'Before the call', line: 'A little preparation goes a long way.', detail: 'TERMS · CONTEXT · READINESS' },
-  '02': { kicker: '02 / LISTEN', title: 'In the moment', line: 'Attention belongs to the conversation.', detail: 'FOCUS · PRESENCE · CARE' },
-  '03': { kicker: '03 / FOLLOW THROUGH', title: 'Close with care', line: 'Leave the details in good order.', detail: 'REVIEW · RECORD · RESET' },
+const chapterImages = {
+  '01': { src: '/images/editorial-ink/prepare.webp', caption: '01 / PREPARE' },
+  '02': { src: '/images/editorial-ink/listen.webp', caption: '02 / LISTEN' },
+  '03': { src: '/images/editorial-ink/close.webp', caption: '03 / FOLLOW THROUGH' },
 } as const;
 
-export function EditorialChapter({ number }: { number: keyof typeof chapterNotes }) {
-  const n = chapterNotes[number];
+/** Distinct ink studies: the little drawn accent moves; the illustration stays still. */
+export function EditorialChapter({ number }: { number: keyof typeof chapterImages }) {
+  const art = chapterImages[number];
   return (
-    <figure className={`chapter-folio chapter-folio--${number}`} aria-hidden="true" dir="ltr">
-      <div className="chapter-folio__sheet chapter-folio__sheet--back" />
-      <div className="chapter-folio__sheet chapter-folio__sheet--main">
-        <span className="chapter-folio__kicker">{n.kicker}</span>
-        <strong>{n.title}</strong>
-        <p>{n.line}</p>
-        <div className="chapter-folio__mark" aria-hidden="true">
-          {number === '01' && <><span /><span /><span /></>}
-          {number === '02' && <svg viewBox="0 0 90 28" fill="none"><path d="M0 14h14c5 0 5-9 10-9s5 18 10 18 5-18 10-18 5 18 10 18 5-9 10-9h26" /></svg>}
-          {number === '03' && <svg viewBox="0 0 90 28" fill="none"><path d="M3 14l8 8L28 5M40 14h47" /></svg>}
-        </div>
-        <div className="chapter-folio__margin">
-          <span>{number === '01' ? '01 / A GOOD START' : number === '02' ? '02 / STAY PRESENT' : '03 / MAKE SPACE'}</span>
-          <i>{number === '01' ? 'Context gives words meaning.' : number === '02' ? 'Listen. Then listen again.' : 'A clear ending, a fresh page.'}</i>
-          <b>{number === '01' ? 'TERM / CONTEXT' : number === '02' ? 'FOCUS / HUMAN' : 'REVIEW / RESET'}</b>
-        </div>
-        <span className="chapter-folio__detail">{n.detail}</span>
+    <figure className={`chapter-illustration chapter-illustration--${number}`} aria-hidden="true" dir="ltr">
+      <div className="chapter-illustration__art">
+        <img src={art.src} alt="" width="1200" height="900" loading="lazy" />
+        <svg className="chapter-illustration__motion" viewBox="0 0 1200 900" fill="none" focusable="false">
+          {number === '01' && <path d="M475 544c30 10 54 23 77 30m-98-2c20 7 38 15 54 21" />}
+          {number === '02' && <path d="M115 257c-63 96-61 232 7 329" />}
+          {number === '03' && <path d="M555 192c99-5 198-20 283-40" />}
+        </svg>
       </div>
-      <span className="chapter-folio__index">VOXRELAY / {number}</span>
+      <figcaption><span>{art.caption}</span><span>VOXRELAY</span></figcaption>
     </figure>
   );
 }

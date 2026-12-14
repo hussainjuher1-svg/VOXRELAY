@@ -73,10 +73,10 @@ describe('Inner public editorial pages', () => {
     const { container } = renderAt('/how-it-works');
     expect(container.querySelectorAll('.chapter-row')).toHaveLength(3);
     expect(container.querySelector('.crafted-figure--workflow .crafted-book__turn')).toBeInTheDocument();
-    expect(container.querySelectorAll('.chapter-folio')).toHaveLength(3);
-    expect(container.querySelector('.chapter-folio--01')).toHaveTextContent('Before the call');
-    expect(container.querySelector('.chapter-folio--02')).toHaveTextContent('In the moment');
-    expect(container.querySelector('.chapter-folio--03')).toHaveTextContent('Close with care');
+    expect(container.querySelectorAll('.chapter-illustration')).toHaveLength(3);
+    expect(container.querySelector('.chapter-illustration--01 img')).toHaveAttribute('src', '/images/editorial-ink/prepare.webp');
+    expect(container.querySelector('.chapter-illustration--02 img')).toHaveAttribute('src', '/images/editorial-ink/listen.webp');
+    expect(container.querySelector('.chapter-illustration--03 img')).toHaveAttribute('src', '/images/editorial-ink/close.webp');
   });
   it('keeps the organization principles and access destination', () => {
     const { container } = renderAt('/organizations');

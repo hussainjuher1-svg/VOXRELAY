@@ -29,22 +29,21 @@
   line-height: 1.5;
 }
 .public-shell :is(.public-page--interpreters, .public-page--organizations) .hero-cta-row { margin-top: 28px; }
-/* Match the landing's primary and secondary buttons, not the unrelated green pill. */
+/* Quiet, outlined action style, related to the existing landing controls. */
 .public-shell :is(.public-page--interpreters, .public-page--organizations) .cta-primary-pill {
-  min-height: 0; padding: 14px 24px; border: 1px solid #8f2c1b; border-radius: 14px;
-  background: linear-gradient(#b13a25,#8f2c1b); color: #fff; font-size: 16px; font-weight: 500;
-  box-shadow: 0 10px 18px -12px rgba(143,44,27,.9); transition: filter .2s, transform .12s;
+  min-height: 0; padding: 14px 24px; border: 1px solid #252b24; border-radius: 14px;
+  background: transparent; color: #1b2922; font-size: 16px; font-weight: 500;
+  box-shadow: none; transition: background-color .2s ease, color .2s ease;
 }
-.public-shell :is(.public-page--interpreters, .public-page--organizations) .cta-primary-pill:hover { filter: brightness(1.07); }
-.public-shell .public-page--organizations .hero-cta-row .cta-primary-pill { background: #fdfcf5; border-color: #e2dece; color: #173a32; box-shadow: 0 8px 16px -12px rgba(23,58,50,.5); }
+.public-shell :is(.public-page--interpreters, .public-page--organizations) .cta-primary-pill:hover { background: #1b2922; color: #fff; }
 /* An actual layered book and coffee, not a flattened image. */
 .public-shell .crafted-figure { width: 100%; max-width: 440px; margin: 0; justify-self: end; }
 .public-shell .hero-illustration-wrap { display: flex; justify-content: flex-end; }
-.public-shell .crafted-desk { position: relative; container: craft / inline-size; isolation: isolate; overflow: hidden; width: 100%; aspect-ratio: 1.17; border-radius: 18px; background: #e2e6db; border: 1px solid #d3d8cb; }
+.public-shell .crafted-desk { position: relative; container: craft / inline-size; isolation: isolate; overflow: hidden; width: 100%; aspect-ratio: 1.17; border-radius: 18px; background: #e9e4d9; border: 1px solid #ded7ca; }
 .public-shell .crafted-desk::before { content: ''; position: absolute; inset: 0; background: url('/images/paper-texture.png') center / 350px; mix-blend-mode: multiply; opacity: .14; pointer-events: none; }
 .public-shell .crafted-desk__paper { position: absolute; background: #d2dacc; }
-.public-shell .crafted-desk__paper--back { inset: 11% 10% 11% 11%; transform: rotate(5deg); background: #c4d2c5; }
-.public-shell .crafted-desk__paper--front { inset: 13% 12% 13% 9%; transform: rotate(-6deg); background: #ede7da; box-shadow: 0 8px 20px #28453613; }
+.public-shell .crafted-desk__paper--back { inset: 11% 10% 11% 11%; transform: rotate(5deg); background: #c6d1c2; }
+.public-shell .crafted-desk__paper--front { inset: 13% 12% 13% 9%; transform: rotate(-6deg); background: #f0e9dd; box-shadow: 0 8px 20px #28453613; }
 .public-shell .crafted-book { position: absolute; z-index: 2; inset: 23% 19% 19% 10%; transform: rotate(-4deg); display: flex; perspective: 1000px; filter: drop-shadow(0 8px 9px #263c3029); }
 .public-shell .crafted-book::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #b0aa96; opacity: .6; z-index: 4; pointer-events: none; }
 .public-shell .crafted-book__page,
@@ -85,32 +84,14 @@
 .public-shell .public-page--workflow .chapter-copy h2 { max-width: 14ch; margin-bottom: 16px; color: #194532; font: 400 clamp(30px, 3.2cqi, 44px)/1.06 var(--vr-font-serif); letter-spacing: -.02em; }
 .public-shell .public-page--workflow .chapter-copy .editorial-prose { max-width: 38ch; font: 400 19px/1.48 'Newsreader', Georgia, serif; }
 .public-shell .public-page--workflow .editorial-checklist { margin-top: 20px; padding-inline-start: 17px; gap: 8px; font-size: 14px; line-height: 1.5; }
-.public-shell .chapter-folio { position: relative; container: folio / inline-size; overflow: hidden; width: 100%; max-width: 440px; aspect-ratio: 1.5; margin: 0; border-radius: 18px; background: #d8e0d5; border: 1px solid #ccd6c9; }
-.public-shell .chapter-folio--02 { background: #eaded1; border-color: #ded1c2; }
-.public-shell .chapter-folio--03 { background: #e3e1cf; border-color: #d9d7c7; }
-.public-shell .chapter-folio::before { content: ''; position: absolute; inset: 0; background: url('/images/paper-texture.png') center / 350px; mix-blend-mode: multiply; opacity: .12; }
-.public-shell .chapter-folio__sheet { position: absolute; inset: 13% 14% 15%; background: #f8f4e9; }
-.public-shell .chapter-folio__sheet--back { transform: rotate(5deg); background: #c3d1c2; }
-.public-shell .chapter-folio--02 .chapter-folio__sheet--back { background: #d3b9a8; }
-.public-shell .chapter-folio--03 .chapter-folio__sheet--back { background: #b7c6ae; }
-.public-shell .chapter-folio__sheet--main { display: flex; flex-direction: column; align-items: flex-start; padding: 5cqi 6cqi; transform: rotate(-3deg); box-shadow: 0 6px 15px #28453616; }
-.public-shell .chapter-folio__kicker, .public-shell .chapter-folio__detail, .public-shell .chapter-folio__index { color: #a1573e; font: 1.8cqi/1.3 var(--vr-font-mono); letter-spacing: .07em; }
-.public-shell .chapter-folio__sheet strong { display: block; max-width: 62%; margin-top: 2.5cqi; color: #254938; font: 400 6.1cqi/1 var(--vr-font-serif); }
-.public-shell .chapter-folio__sheet p { max-width: 62%; margin: 1.8cqi 0 0; color: #596b5d; font: 400 2.5cqi/1.3 'Newsreader', Georgia, serif; }
-.public-shell .chapter-folio__detail { margin-top: auto; color: #728072; }
-.public-shell .chapter-folio__index { position: absolute; bottom: 5%; right: 7%; color: #62776a; }
-.public-shell .chapter-folio__mark { display: flex; flex-direction: column; gap: 1.2cqi; width: 24%; margin-top: 3cqi; color: #3a6a4f; }
-.public-shell .chapter-folio__mark span { height: 1px; background: #699078; transform-origin: left center; animation: note-write 5.5s ease-in-out infinite; }
-.public-shell .chapter-folio__mark span:nth-child(2) { width: 75%; animation-delay: .35s; }
-.public-shell .chapter-folio__mark span:nth-child(3) { width: 90%; animation-delay: .7s; }
-.public-shell .chapter-folio__mark svg { width: 100%; height: auto; stroke: #507d60; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.public-shell .chapter-folio__mark svg path { stroke-dasharray: 170; animation: note-stroke 6s ease-in-out infinite; }
-.public-shell .chapter-folio__margin { position: absolute; right: 7%; top: 21%; width: 29%; display: flex; flex-direction: column; gap: 2cqi; padding-inline-start: 3cqi; border-inline-start: 1px solid #cbd4c4; }
-.public-shell .chapter-folio__margin span, .public-shell .chapter-folio__margin b { color: #a55a42; font: 1.35cqi/1.4 var(--vr-font-mono); letter-spacing: .05em; }
-.public-shell .chapter-folio__margin i { color: #677a68; font: italic 2.4cqi/1.2 'Newsreader', Georgia, serif; }
-.public-shell .chapter-folio__margin b { color: #829083; }
-@keyframes note-write { 0%, 8%, 100% { transform: scaleX(.05); opacity: .2; } 35%, 80% { transform: scaleX(1); opacity: 1; } }
-@keyframes note-stroke { 0%, 12% { stroke-dashoffset: 170; opacity: .25; } 48%, 82% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: .3; } }
+/* Original ink studies: restrained color, paper, and a small hand-drawn moving mark. */
+.public-shell .chapter-illustration { width: 100%; max-width: 440px; margin: 0; }
+.public-shell .chapter-illustration__art { position: relative; overflow: hidden; aspect-ratio: 4 / 3; border-radius: 18px; background: #f1ede3; }
+.public-shell .chapter-illustration__art img { display: block; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
+.public-shell .chapter-illustration__motion { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.public-shell .chapter-illustration__motion path { stroke: #456e53; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 420; animation: ink-thought 7s ease-in-out infinite; }
+.public-shell .chapter-illustration figcaption { display: flex; justify-content: space-between; gap: 14px; padding: 12px 2px 0; color: #72786c; font: 10px/1.4 var(--vr-font-mono); letter-spacing: .08em; }
+@keyframes ink-thought { 0%, 12% { stroke-dashoffset: 420; opacity: 0; } 38%, 74% { stroke-dashoffset: 0; opacity: .72; } 92%, 100% { stroke-dashoffset: 0; opacity: 0; } }
 /* Structured resource and organization indices retain their existing links. */
 .public-shell .public-page--interpreters .band-vellum, .public-shell .public-page--organizations .band-vellum { background: #e9e9df; }
 .public-shell .public-page--interpreters .band-paper { background: #f5f2ea; }
@@ -154,9 +135,10 @@
   .public-shell .public-page--organizations .index-cell, .public-shell .public-page--organizations .index-cell:nth-child(even) { padding: 26px 0; border-inline-end: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .public-shell .crafted-book__turn, .public-shell .crafted-cup__vapor, .public-shell .chapter-folio__mark span, .public-shell .chapter-folio__mark svg path { animation: none; }
+  .public-shell .crafted-book__turn, .public-shell .crafted-cup__vapor, .public-shell .chapter-illustration__motion path { animation: none; }
   .public-shell .crafted-book__turn { transform: none; }
   .public-shell .crafted-cup__vapor { opacity: .4; }
-  .public-shell .chapter-folio__mark span { transform: none; opacity: 1; }
-  .public-shell .public-page--interpreters .explore-tool-name { transition: none; }
+  .public-shell .chapter-illustration__motion path { stroke-dashoffset: 0; opacity: .5; }
+  .public-shell .public-page--interpreters .explore-tool-name,
+  .public-shell :is(.public-page--interpreters, .public-page--organizations) .cta-primary-pill { transition: none; }
 }
