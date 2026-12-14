@@ -44,7 +44,7 @@ describe('landing workspace showcase texture', () => {
     expect(image(showcase)).toBeDefined();
     expect(image(final)).toBe(image(showcase));
     expect(final).toContain('background-size:512px 512px');
-    expect(final).toContain('opacity:.4;mix-blend-mode:soft-light');
+    expect(final).toContain('opacity:.1;mix-blend-mode:soft-light');
     expect(final).toContain('position:absolute');
     expect(final).toContain('pointer-events:none');
     expect(landingHtml).toContain('.final{text-align:center;background:var(--night)');
