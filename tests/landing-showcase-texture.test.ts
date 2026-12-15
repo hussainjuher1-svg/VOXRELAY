@@ -34,6 +34,12 @@ describe('landing workspace showcase texture', () => {
     expect(page.querySelectorAll('#clear .bounds .bwin li')).toHaveLength(8);
     expect(page.querySelector('#clear .bounds__cta')?.getAttribute('href')).toBe('/privacy');
     expect(page.querySelectorAll('#clear .bounds__links a')).toHaveLength(4);
+    expect(page.querySelector('#clear .bounds__panel .bounds__panel-head span')?.textContent).toBe('Read the specifics');
+    const pill = landingHtml.match(/\.vox-landing-redesign \.bounds__links a\{([^}]*)\}/)?.[1] ?? '';
+    expect(pill).toContain('background:#cfe0d9');
+    expect(pill).toContain('border-radius:14px');
+    expect(landingHtml).toContain('.vox-landing-redesign .bounds__links{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px');
+    expect(landingHtml).toContain('@media (max-width:400px){.vox-landing-redesign .bounds__links{grid-template-columns:1fr}');
   });
 
   it('keeps the closing grain finer while retaining the showcase palette', () => {

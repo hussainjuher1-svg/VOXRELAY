@@ -717,10 +717,10 @@ function AssistantIdeaOverlay() {
   return (
     <svg ref={ref} data-visible={visible} className="trust-panel__idea" viewBox="0 0 800 646" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
       <image href="/images/privacy-assistance-idea-blank.webp" width="800" height="646" />
-      <g fill="none" stroke="#27392f" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M227 154c-17 0-28 12-28 27 0 11 5 17 12 24 4 4 5 8 5 13h22c0-5 2-9 6-13 7-7 12-13 12-24 0-15-12-27-29-27Z" />
-        <path d="M217 226h20m-17 9h14" />
-        <path d="m217 184 10 10 10-10m-10 10v23" stroke="#b3674d" strokeWidth="4" />
+      <g className="trust-panel__idea-mark" fill="none" stroke="#27392f" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+        <path className="trust-panel__idea-stroke" pathLength="1" d="M227 154c-17 0-28 12-28 27 0 11 5 17 12 24 4 4 5 8 5 13h22c0-5 2-9 6-13 7-7 12-13 12-24 0-15-12-27-29-27Z" />
+        <path className="trust-panel__idea-stroke trust-panel__idea-stroke--dot" pathLength="1" d="M217 226h20m-17 9h14" />
+        <path className="trust-panel__idea-stroke trust-panel__idea-stroke--clay" pathLength="1" d="m217 184 10 10 10-10m-10 10v23" stroke="#b3674d" strokeWidth="4" />
       </g>
     </svg>
   );

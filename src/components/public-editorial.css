@@ -358,13 +358,38 @@
 .public-shell .trust-panel--assistant .trust-panel__idea[data-visible='true'] {
   animation: privacy-assistance-thought 11s ease-in-out infinite;
 }
+/* The question mark sketches itself inside the bubble, then settles with a small breath. */
+.public-shell .trust-panel--assistant .trust-panel__idea-mark { transform-box: view-box; transform-origin: 233px 196px; }
+.public-shell .trust-panel--assistant .trust-panel__idea-stroke { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.public-shell .trust-panel--assistant .trust-panel__idea[data-visible='true'] .trust-panel__idea-mark {
+  animation: privacy-assistance-pop 11s cubic-bezier(.22, 1, .36, 1) infinite;
+}
+.public-shell .trust-panel--assistant .trust-panel__idea[data-visible='true'] .trust-panel__idea-stroke {
+  animation: privacy-assistance-draw 11s cubic-bezier(.45, 0, .3, 1) infinite;
+}
+.public-shell .trust-panel--assistant .trust-panel__idea[data-visible='true'] .trust-panel__idea-stroke--dot { animation-delay: .5s; }
+.public-shell .trust-panel--assistant .trust-panel__idea[data-visible='true'] .trust-panel__idea-stroke--clay { animation-delay: .25s; }
 @keyframes privacy-assistance-thought {
   0%, 30% { opacity: 0; }
   40%, 72% { opacity: 1; }
   82%, 100% { opacity: 0; }
 }
+@keyframes privacy-assistance-pop {
+  0%, 34% { transform: scale(.72) rotate(-6deg); opacity: 0; }
+  44% { transform: scale(1.06) rotate(1.5deg); opacity: 1; }
+  52%, 72% { transform: scale(1) rotate(0deg); opacity: 1; }
+  82%, 100% { transform: scale(1) rotate(0deg); opacity: 0; }
+}
+@keyframes privacy-assistance-draw {
+  0%, 36% { stroke-dashoffset: 1; }
+  52%, 72% { stroke-dashoffset: 0; }
+  82%, 100% { stroke-dashoffset: 0; }
+}
 @media (prefers-reduced-motion: reduce) {
   .public-shell .trust-panel--assistant .trust-panel__idea[data-visible='true'] { animation: none; opacity: 0; }
+  .public-shell .trust-panel--assistant .trust-panel__idea-mark,
+  .public-shell .trust-panel--assistant .trust-panel__idea-stroke { animation: none; }
+  .public-shell .trust-panel--assistant .trust-panel__idea-stroke { stroke-dashoffset: 0; }
 }
 
 .public-shell .trust-panel__caption { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: 53%; padding: clamp(20px, 2.4vw, 34px); color: #22231f; }
