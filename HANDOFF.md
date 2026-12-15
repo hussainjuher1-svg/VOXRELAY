@@ -1,5 +1,15 @@
 # VoxRelay handoff and reproducibility
 
+## Recovery note (2026-12-15, branch `arena/ba862dbf-voxrelay`)
+
+This workspace was a fresh shallow clone at `main` (`3898916`); the previous session's workspace snapshot was **not** restored and no uncommitted files, stash entries, or dangling objects were present.
+
+**Recovered and merged here:** all work pushed up to `b6a86ca` on `arena/641c2348-voxrelay` (80 commits: landing/editorial redesign, floating question assistant, procedural companion character, `/character-lab`, workspace previews, cotton loader, sign-in redesign), merged onto `main` in commit `e2c069c`. PR #12's hosted Supabase sign-in bridge (`main`) was ported onto the redesigned sign-in page (`src/pages/Auth.tsx`, `public/welcome-login.js`); `tests/auth-login-bridge.test.tsx` now wraps `LoginPage` in `LocaleProvider`.
+
+**NOT recovered (unverified, absent from Git and this workspace):** the post-`b6a86ca` uncommitted work — security/debugging changes (hosted sign-in/invite-token handling, docs authorization, cross-user isolation, request-size/origin checks, rate-limit handling, stale-write checks, local terminology/support transactions, `docs/DEBUGGING.md`, security regression tests), and the landing "boundaries" overlapping-card redesign with the latest texture/typography request. Its reference images `image-265.png` / `image-266.png` are also absent. Recover via an Arena snapshot of the previous session if available, otherwise redo. Do not claim those changes are present or deployed.
+
+**Verified in this session:** `npm ci` and `npm run build` pass; full test suite `245 passed / 7 failed` (4 old inline-login `tests/auth-page-fallback.test.tsx` + 3 old-copy `tests/landing-a11y.test.tsx`, both superseded by the approved redesigns); dev server serves `/`, `/login`, `/character-lab`, workspace previews, public pages and `/api/health`. `npm run lint` reports 18 pre-existing errors (unchanged from `b6a86ca`). Real Supabase auth/backend is still unverified end-to-end; local SQLite mode was exercised only.
+
 ## Instruction for the next agent
 
 Clone this repository and use the exact branch and commit supplied in the accompanying checkpoint report, **not automatically `main`**. Follow this setup. Do not redesign or modify anything first. Start the app and verify it matches the saved preview. Confirm your actual commit with `git rev-parse HEAD`. This document deliberately does not embed its own commit SHA, which would change when the document is committed.
