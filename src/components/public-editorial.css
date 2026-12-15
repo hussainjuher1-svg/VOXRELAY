@@ -67,17 +67,18 @@
   max-height: min(70vh, 520px);
   overflow: auto;
   padding: 20px;
-  border: 1px solid rgba(255,255,255,.85);
+  border: 1px solid rgba(23,58,50,.1);
   border-radius: 26px;
-  background: #fdfcf5;
-  box-shadow: 0 40px 70px -30px rgba(23,58,50,.55);
+  background-color: #fdfcf5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='pg'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 .12'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23pg)'/%3E%3C/svg%3E");
+  box-shadow: 0 44px 84px -34px rgba(23,58,50,.6), inset 0 1px 0 rgba(255,255,255,.8);
   animation: public-menu-fade .18s ease-out both;
 }
 @keyframes public-menu-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .public-shell .pub-nav-panel { animation: none; } }
 .public-shell .pub-nav-panel-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px 24px; }
-.public-shell .pub-nav-panel-grid a { display: block; padding: 14px 16px; border-radius: 16px; color: #173a32; text-decoration: none; }
-.public-shell .pub-nav-panel-grid a:hover { background: #f0eee4; }
+.public-shell .pub-nav-panel-grid a { display: block; padding: 14px 16px; border-radius: 16px; color: #173a32; text-decoration: none; background: #f7f3e8; border: 1px solid rgba(23,58,50,.08); transition: background .2s ease, transform .2s ease, box-shadow .2s ease; }
+.public-shell .pub-nav-panel-grid a:hover { background: #fff; transform: translateY(-1px); box-shadow: 0 14px 26px -20px rgba(23,58,50,.55); }
 .public-shell .pub-nav-panel-grid b { display: block; font-size: 16px; font-weight: 500; }
 .public-shell .pub-nav-panel-grid span { display: block; margin-top: 3px; color: #4e5d50; font-size: 14px; line-height: 1.45; }
 .public-shell .pub-actions { display: flex; align-items: center; gap: 4px; flex: none; }
@@ -94,10 +95,11 @@
   overflow: auto;
   margin: 10px auto 0;
   padding: 18px;
-  border: 1px solid rgba(255,255,255,.85);
+  border: 1px solid rgba(23,58,50,.1);
   border-radius: 26px;
-  background: #fdfcf5;
-  box-shadow: 0 40px 70px -30px rgba(23,58,50,.55);
+  background-color: #fdfcf5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='mg2'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 .12'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23mg2)'/%3E%3C/svg%3E");
+  box-shadow: 0 44px 84px -34px rgba(23,58,50,.6), inset 0 1px 0 rgba(255,255,255,.8);
   pointer-events: auto;
 }
 .public-shell .pub-mobile-group > summary { list-style: none; cursor: pointer; padding: 12px 4px; color: #173a32; font-weight: 500; }
@@ -128,6 +130,40 @@
   position: relative;
   padding: clamp(68px, 8vw, 112px) 0 clamp(68px, 8vw, 104px);
   background: #f4f1ea;
+}
+/* Privacy masthead: a matted blue plate that carries the landing's boundary family. */
+.public-shell .public-page--privacy .page-header-band {
+  overflow: hidden;
+  padding: clamp(56px, 6vw, 88px) 0 clamp(72px, 8vw, 112px);
+  background: #f6eee1;
+}
+.public-shell .public-page--privacy .page-header-band::before {
+  content: '';
+  position: absolute;
+  inset: clamp(64px, 7vw, 104px) max(16px, calc(50% - 640px)) clamp(20px, 2.6vw, 34px);
+  border-radius: 46px;
+  background:
+    radial-gradient(95% 120% at 6% 0%, rgba(255,255,255,.62), transparent 55%),
+    linear-gradient(158deg, #d4e4ea 0%, #c3d6e1 46%, #ccdde2 78%, #c8d9df 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.45),
+    inset 0 -70px 90px -80px rgba(23,58,50,.4),
+    0 44px 74px -62px rgba(23,58,50,.55);
+}
+.public-shell .public-page--privacy .page-header-band::after {
+  content: '';
+  position: absolute;
+  inset: clamp(80px, 8.6vw, 126px) max(32px, calc(50% - 624px)) clamp(36px, 4vw, 52px);
+  border-radius: 32px;
+  border: 1px solid rgba(255,255,255,.42);
+  box-shadow: inset 0 0 0 1px rgba(23,58,50,.05);
+  pointer-events: none;
+}
+.public-shell .public-page--privacy .page-header-band > .pub-container {
+  z-index: 1;
+  padding-top: clamp(22px, 2.6vw, 38px);
+  padding-bottom: clamp(22px, 2.6vw, 38px);
+  padding-inline: clamp(28px, 4vw, 56px);
 }
 .public-shell .page-header-band > .pub-container { position: relative; }
 .public-shell .page-header-band .eyebrow {
@@ -261,17 +297,20 @@
 }
 .public-shell .public-page--privacy .page-header-band .page-display {
   max-width: 14ch;
-  margin-bottom: 28px;
-  font-family: var(--vr-font-sans);
+  margin-bottom: 26px;
+  font-family: 'Newsreader', var(--vr-font-serif), Georgia, serif;
   font-size: clamp(44px, 5.25cqw, 76px);
-  font-weight: 700;
-  line-height: 1.04;
-  letter-spacing: -.035em;
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -.03em;
   color: #153a2e;
+  text-wrap: balance;
 }
 .public-shell .public-page--privacy .page-header-band .editorial-prose {
   max-width: 46ch;
   color: #344b40;
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: clamp(19px, 1.65vw, 23px);
   line-height: 1.45;
 }
 :root[dir='rtl'] .public-shell .public-page--privacy .page-header-band .eyebrow { letter-spacing: 0; }
@@ -332,10 +371,18 @@
 .public-shell--status { background: #f7eedf; }
 .public-shell .public-page--privacy .page-header-band,
 .public-shell .public-page--faq .faq-index { background: #f6eee1; }
-.public-shell .public-page--privacy .band-vellum { background: #f0e6d8; }
+.public-shell .public-page--privacy .band-vellum {
+  background-color: #f0e6d8;
+  background-image:
+    radial-gradient(70% 90% at 100% 0%, rgba(255,255,255,.42), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='vg'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='21' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23vg)' opacity='.5'/%3E%3C/svg%3E");
+  background-size: auto, 240px 240px;
+  mix-blend-mode: normal;
+}
 .public-shell .public-page--privacy .editorial-pullquote { background: #e9dac5; }
-.public-shell .trust-panel { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-end; margin: 0; min-height: 220px; background: #f1e2cd; border-radius: 12px; }
-.public-shell .trust-panel--hero { width: 100%; min-height: clamp(260px, 25vw, 350px); }
+.public-shell .trust-panel { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-end; margin: 0; min-height: 220px; background: #f1e2cd; border-radius: 14px; box-shadow: 0 24px 44px -30px rgba(23,58,50,.5), 0 0 0 1px rgba(23,58,50,.06); }
+.public-shell .trust-panel--hero { width: 100%; min-height: clamp(260px, 25vw, 350px); box-shadow: 10px 12px 0 -2px rgba(253,252,245,.62), 20px 24px 0 -6px rgba(253,252,245,.34), 0 28px 48px -26px rgba(23,58,50,.42), 0 0 0 1px rgba(23,58,50,.06); }
+.public-shell .trust-panel--hero::before { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.5); }
 .public-shell .trust-panel--section { width: min(100%, 460px); margin-top: 28px; }
 .public-shell .trust-panel--faq { width: min(100%, 400px); margin-top: 38px; }
 .public-shell .trust-panel__art { position: absolute; z-index: -1; inset-block: 0; inset-inline-end: 0; width: 70%; overflow: hidden; mask-image: linear-gradient(to right, transparent 0%, #000 32%); }
@@ -403,9 +450,28 @@
 :root[dir='rtl'] .public-shell .trust-panel--boundary .trust-panel__art { mask-image: none; }
 :root[dir='rtl'] .public-shell .trust-panel__caption strong { letter-spacing: 0; font-family: 'IBM Plex Sans Arabic', sans-serif; }
 
-.public-shell .public-page--privacy .essay-toc { border-top: 2px solid #273e30; padding-top: 18px; }
-.public-shell .public-page--privacy .essay-section:first-child { border-top: 2px solid #273e30; padding-top: 22px; }
-.public-shell .public-page--privacy .editorial-pullquote { font-family: 'Newsreader', 'Amiri', serif; font-size: clamp(22px,2vw,28px); line-height: 1.35; padding: 18px 24px; background: #e6dfd2; border-radius: 0; }
+.public-shell .public-page--privacy .essay-toc {
+  position: sticky;
+  inset-block-start: 108px;
+  display: grid;
+  gap: 0;
+  padding: 20px 20px 14px;
+  border-top: 0;
+  border-radius: 22px;
+  background: rgba(253,252,245,.72);
+  box-shadow: inset 0 0 0 1px rgba(23,58,50,.09), 0 22px 40px -34px rgba(23,58,50,.5);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.public-shell .public-page--privacy .essay-toc .eyebrow { margin-bottom: 12px; }
+.public-shell .public-page--privacy .essay-toc a { border-bottom: 1px solid rgba(23,58,50,.14); transition: color .2s ease, padding-left .2s ease; }
+.public-shell .public-page--privacy .essay-toc a:last-of-type { border-bottom: 0; }
+.public-shell .public-page--privacy .essay-toc a:hover { padding-left: 4px; }
+.public-shell .public-page--privacy .essay-section:first-child { border-top: 0; padding-top: 0; }
+.public-shell .public-page--privacy .essay-section { position: relative; }
+.public-shell .public-page--privacy .essay-section h2 { font-family: 'Newsreader', var(--vr-font-serif), Georgia, serif; font-size: clamp(30px, 3vw, 40px); font-weight: 500; line-height: 1.1; letter-spacing: -.02em; }
+.public-shell .public-page--privacy .essay-section h2::before { content: ''; display: block; width: 34px; height: 2px; margin-bottom: 18px; background: #a8371f; }
+.public-shell .public-page--privacy .editorial-pullquote { position: relative; font-family: 'Newsreader', 'Amiri', serif; font-size: clamp(22px,2vw,28px); line-height: 1.35; padding: 24px 28px 24px 30px; background: #f6efe3; border-left: 3px solid #a8371f; border-radius: 0 18px 18px 0; box-shadow: inset 0 0 0 1px rgba(23,58,50,.06), 0 18px 34px -30px rgba(23,58,50,.5); }
 .public-shell .faq-index { padding: clamp(76px,9vw,128px) 0 clamp(90px,10vw,140px); background: #f4f1ea; }
 .public-shell .faq-index__grid { display: grid; grid-template-columns: minmax(0,.78fr) minmax(0,1.22fr); gap: clamp(55px,8vw,120px); align-items: start; }
 .public-shell .faq-index__intro { position: sticky; top: 32px; }
@@ -519,6 +585,10 @@
   .public-shell .page-header-band { padding-block: 60px; }
   .public-shell .page-display { font-size: clamp(39px, 9vw, 54px); }
   .public-shell .public-page--privacy .page-header-band .page-display { font-size: clamp(38px, 7.3cqw, 44px); }
+  .public-shell .public-page--privacy .page-header-band::before { inset: 54px 12px 16px; border-radius: 30px; }
+  .public-shell .public-page--privacy .page-header-band::after { inset: 62px 22px 26px; border-radius: 22px; }
+  .public-shell .public-page--privacy .page-header-band > .pub-container { padding: 20px 20px 26px; }
+  .public-shell .public-page--privacy .essay-toc { position: static; inset-block-start: auto; }
   :root[dir='rtl'] .public-shell .public-page--privacy .page-header-band .page-display { font-size: clamp(36px, 6.5cqw, 39px); }
   .public-shell .public-art { min-height: 200px; padding: 16px; }
   .public-shell .public-art--privacy { min-height: 0; padding: 0; }
