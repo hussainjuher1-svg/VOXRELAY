@@ -19,22 +19,21 @@ describe('landing workspace showcase texture', () => {
     expect(page.querySelectorAll('#showcase .workspace-panel')).toHaveLength(4);
   });
 
-  it('reuses the exact showcase grain on both boundary cards without changing the cream base', () => {
-    const showcase = landingHtml.match(/\.vox-landing-redesign #showcase::before\{([^}]*)\}/)?.[1] ?? '';
-    const cards = landingHtml.match(/\.vox-landing-redesign #clear \.duo>div::before\{([^}]*)\}/)?.[1] ?? '';
-    const image = (rule: string) => rule.match(/background-image:(url\(.*?\));background-size/)?.[1];
-    expect(image(showcase)).toBeDefined();
-    expect(image(cards)).toBe(image(showcase));
-    expect(cards).toContain('background-size:512px 512px');
-    expect(cards).toContain('pointer-events:none');
-    expect(cards).toContain('border-radius:inherit');
-    expect(cards).toContain('opacity:.8;mix-blend-mode:soft-light');
-    expect(landingHtml).toContain('.vox-landing-redesign .do{background:#fdfcf5}');
-    expect(landingHtml).toContain('.vox-landing-redesign .dont{background:#0b0a09');
-    expect(landingHtml).toContain('.vox-landing-redesign #clear .duo>.do::before{mix-blend-mode:multiply;opacity:.07}');
+  it('gives the layered boundaries panel a fine tactile grain and keeps both lists', () => {
+    const panel = landingHtml.match(/\.vox-landing-redesign #clear \.bounds::before\{([^}]*)\}/)?.[1] ?? '';
+    expect(panel).toContain('pointer-events:none');
+    expect(panel).toContain('position:absolute');
+    expect(panel).toContain('feTurbulence');
+    expect(panel).toContain('opacity:.72;mix-blend-mode:soft-light');
+    expect(panel).toContain('background-size:240px 240px');
+    expect(landingHtml).toContain('.vox-landing-redesign .bounds__stage{grid-area:stage');
+    expect(landingHtml).toContain('.vox-landing-redesign .bwin--do{width:78%;background:#fdfcf5');
+    expect(landingHtml).toContain('.vox-landing-redesign .bwin--never{width:78%;margin:clamp(-150px,-9.5vw,-84px) 0 0 auto;background:#12110f');
     const page = new DOMParser().parseFromString(landingHtml, 'text/html');
-    expect(page.querySelectorAll('#clear .duo > div')).toHaveLength(2);
-    expect(page.querySelectorAll('#clear .duo li')).toHaveLength(8);
+    expect(page.querySelectorAll('#clear .bounds .bwin')).toHaveLength(2);
+    expect(page.querySelectorAll('#clear .bounds .bwin li')).toHaveLength(8);
+    expect(page.querySelector('#clear .bounds__cta')?.getAttribute('href')).toBe('/privacy');
+    expect(page.querySelectorAll('#clear .bounds__links a')).toHaveLength(4);
   });
 
   it('keeps the closing grain finer while retaining the showcase palette', () => {
