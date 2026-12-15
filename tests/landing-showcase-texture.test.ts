@@ -33,10 +33,13 @@ describe('landing workspace showcase texture', () => {
     expect(page.querySelectorAll('#clear .bounds .bwin')).toHaveLength(2);
     expect(page.querySelectorAll('#clear .bounds .bwin li')).toHaveLength(8);
     expect(page.querySelector('#clear .bounds__cta')?.getAttribute('href')).toBe('/privacy');
-    expect(page.querySelectorAll('#clear .bounds__links a')).toHaveLength(4);
+    const links = [...page.querySelectorAll<HTMLAnchorElement>('#clear .bounds__links a')];
+    expect(links).toHaveLength(4);
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/login', '/login', '/login', '/login']);
     expect(page.querySelector('#clear .bounds__panel .bounds__panel-head span')?.textContent).toBe('Read the specifics');
+    expect(landingHtml).toContain('.vox-landing-redesign .bounds__panel{margin-top:30px;padding:clamp(14px,1.5vw,18px) clamp(14px,1.5vw,18px) clamp(16px,1.7vw,20px);border-radius:26px;background:rgba(243,249,251,.58)');
     const pill = landingHtml.match(/\.vox-landing-redesign \.bounds__links a\{([^}]*)\}/)?.[1] ?? '';
-    expect(pill).toContain('background:#cfe0d9');
+    expect(pill).toContain('background:#cfe0e8');
     expect(pill).toContain('border-radius:14px');
     expect(landingHtml).toContain('.vox-landing-redesign .bounds__links{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px');
     expect(landingHtml).toContain('@media (max-width:400px){.vox-landing-redesign .bounds__links{grid-template-columns:1fr}');

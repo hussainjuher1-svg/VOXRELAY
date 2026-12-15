@@ -182,12 +182,12 @@
 .vox-landing-redesign .bounds__cta{display:inline-flex;align-items:center;margin-top:26px;padding:13px 26px;border-radius:999px;background:#fdfcf5;color:var(--ink);font-size:15.5px;font-weight:500;text-decoration:none;box-shadow:0 14px 26px -18px rgba(23,58,50,.6),0 0 0 1px rgba(255,255,255,.7);transition:transform .15s ease,box-shadow .2s ease,background .2s ease}
 .vox-landing-redesign .bounds__cta:hover{background:#fff;transform:translateY(-1px);box-shadow:0 18px 30px -18px rgba(23,58,50,.65),0 0 0 1px #fff}
 .vox-landing-redesign .bounds__cta:active{transform:translateY(0)}
-.vox-landing-redesign .bounds__panel{margin-top:30px;padding:clamp(14px,1.5vw,18px) clamp(14px,1.5vw,18px) clamp(16px,1.7vw,20px);border-radius:26px;background:rgba(253,252,245,.82);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 22px 40px -34px rgba(23,58,50,.6)}
+.vox-landing-redesign .bounds__panel{margin-top:30px;padding:clamp(14px,1.5vw,18px) clamp(14px,1.5vw,18px) clamp(16px,1.7vw,20px);border-radius:26px;background:rgba(243,249,251,.58);box-shadow:inset 0 0 0 1px rgba(255,255,255,.78),0 22px 40px -34px rgba(23,58,50,.55)}
 .vox-landing-redesign .bounds__panel-head{display:flex;align-items:center;gap:10px;margin:2px 4px 12px}
 .vox-landing-redesign .bounds__panel-head svg{flex:none;width:21px;height:21px;fill:none;stroke:#173a32;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .vox-landing-redesign .bounds__panel-head span{font-size:14.5px;font-weight:600;letter-spacing:-.01em;color:#173a32}
 .vox-landing-redesign .bounds__links{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;padding:0}
-.vox-landing-redesign .bounds__links a{display:flex;align-items:center;gap:8px;min-height:46px;padding:10px 12px;border-radius:14px;background:#cfe0d9;color:#14342c;font-size:13.5px;font-weight:600;letter-spacing:-.01em;line-height:1.22;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(23,58,50,.07);transition:background-color .2s ease,color .2s ease,transform .15s ease}
+.vox-landing-redesign .bounds__links a{display:flex;align-items:center;gap:8px;min-height:46px;padding:10px 12px;border-radius:14px;background:#cfe0e8;color:#14342c;font-size:13.5px;font-weight:600;letter-spacing:-.01em;line-height:1.22;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(23,58,50,.07);transition:background-color .2s ease,color .2s ease,transform .15s ease}
 .vox-landing-redesign .bounds__links a:hover{background:#173a32;color:#fdfcf5;transform:translateY(-1px)}
 .vox-landing-redesign .bounds__links a:active{transform:translateY(0)}
 .vox-landing-redesign .bounds__links svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
@@ -324,71 +324,134 @@
   .vox-landing-redesign .vr-end-mark__svg .vr-threshold{animation:none !important}
 }
 
-/* Session preparation: keep this composition isolated from the organization panel. */
+/* Session preparation: periwinkle panel with two overlapping document windows and native context choices. */
 .vox-landing-redesign .session-prep-wrap{container:session-prep / inline-size}
-.vox-landing-redesign .pn.pa.session-prep{grid-template-columns:minmax(0,1.5fr) minmax(220px,.75fr);gap:clamp(30px,5vw,80px);padding:72px 0 76px;margin:0;border-radius:0;border-bottom:1px solid #dfdbd1;background:transparent;align-items:center}
-.vox-landing-redesign .session-prep__eyebrow{margin:0 0 13px;color:#c76145;font:600 15px/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase}
-.vox-landing-redesign .session-prep h2{color:#19382f;font:400 clamp(48px,5.3vw,72px)/.99 'Newsreader',Georgia,serif;letter-spacing:-.035em;max-width:640px}
-.vox-landing-redesign .session-prep h2 em{display:block;text-decoration:underline;text-decoration-color:#c96749;text-decoration-thickness:2px;text-underline-offset:10px}
-.vox-landing-redesign .session-prep__description{font:400 clamp(17px,1.6vw,21px)/1.6 var(--sans);color:#4d504d;max-width:650px;min-height:4.8em;margin:22px 0 0}
-.vox-landing-redesign .session-prep .session-prep__choices{display:inline-flex;gap:2px 0;flex-wrap:wrap;max-width:100%;margin:32px 0 0;padding:4px;border:1px solid #d8d1c4;border-radius:25px;background:#e6e0d4}
-.vox-landing-redesign .session-prep__choice-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
-.vox-landing-redesign .session-prep__choices label{display:block;border:0;border-radius:999px;background:transparent;color:#424440;font:500 16px/1.2 var(--sans);padding:10px 13px;white-space:nowrap;cursor:pointer;transition:background .22s ease,color .22s ease,box-shadow .22s ease}
-.vox-landing-redesign .session-prep__choices label:hover{background:#dcd5c9}
-.vox-landing-redesign #session-medical:checked ~ .session-prep__copy label[for="session-medical"],
-.vox-landing-redesign #session-legal:checked ~ .session-prep__copy label[for="session-legal"],
-.vox-landing-redesign #session-executive:checked ~ .session-prep__copy label[for="session-executive"],
-.vox-landing-redesign #session-community:checked ~ .session-prep__copy label[for="session-community"],
-.vox-landing-redesign #session-conference:checked ~ .session-prep__copy label[for="session-conference"]{background:#faf8f1;color:#173a32;box-shadow:0 1px 3px #cfc9bd}
-.vox-landing-redesign #session-medical:focus-visible ~ .session-prep__copy label[for="session-medical"],
-.vox-landing-redesign #session-legal:focus-visible ~ .session-prep__copy label[for="session-legal"],
-.vox-landing-redesign #session-executive:focus-visible ~ .session-prep__copy label[for="session-executive"],
-.vox-landing-redesign #session-community:focus-visible ~ .session-prep__copy label[for="session-community"],
-.vox-landing-redesign #session-conference:focus-visible ~ .session-prep__copy label[for="session-conference"]{outline:3px solid var(--red);outline-offset:3px}
-.vox-landing-redesign .session-prep__description,.vox-landing-redesign .session-prep__art > [data-session-art]{display:none}
-.vox-landing-redesign #session-medical:checked ~ .session-prep__copy [data-session-description="0"],
-.vox-landing-redesign #session-legal:checked ~ .session-prep__copy [data-session-description="1"],
-.vox-landing-redesign #session-executive:checked ~ .session-prep__copy [data-session-description="2"],
-.vox-landing-redesign #session-community:checked ~ .session-prep__copy [data-session-description="3"],
-.vox-landing-redesign #session-conference:checked ~ .session-prep__copy [data-session-description="4"],
-.vox-landing-redesign #session-medical:checked ~ .session-prep__art [data-session-art="0"],
-.vox-landing-redesign #session-legal:checked ~ .session-prep__art [data-session-art="1"],
-.vox-landing-redesign #session-executive:checked ~ .session-prep__art [data-session-art="2"],
-.vox-landing-redesign #session-community:checked ~ .session-prep__art [data-session-art="3"],
-.vox-landing-redesign #session-conference:checked ~ .session-prep__art [data-session-art="4"]{display:block}
-.vox-landing-redesign .session-prep__art{display:grid;place-items:center;min-width:0;width:100%;aspect-ratio:1.17;max-width:460px;justify-self:center}
-.vox-landing-redesign .session-prep__art > div{width:100%;height:100%}
-.vox-landing-redesign .session-prep__art svg{display:block;width:100%;height:100%;mask-image:radial-gradient(ellipse 75% 70% at 50% 50%,#000 58%,transparent 100%)}
-.vox-landing-redesign .session-prep__art > [data-session-art="3"] svg,.vox-landing-redesign .session-prep__art > [data-session-art="4"] svg{mask-image:radial-gradient(ellipse 65% 63% at 50% 50%,#000 48%,transparent 98%)}
-.vox-landing-redesign .prep-community-ink,.vox-landing-redesign .prep-conference-ink{stroke-dasharray:1;stroke-dashoffset:0;animation:prep-new-ink 5s ease-in-out infinite}
-.vox-landing-redesign .prep-conference-ink--second{animation-delay:.4s}
-@keyframes prep-new-ink{0%,8%{stroke-dashoffset:1;opacity:0}20%{opacity:1}55%,80%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
-.vox-landing-redesign .prep-medical-pulse{stroke-dasharray:1;stroke-dashoffset:0;animation:prep-medical-draw 4.5s linear infinite}
-.vox-landing-redesign .prep-legal-scales{transform-box:view-box;transform-origin:600px 270px;animation:prep-legal-balance 4.4s ease-in-out infinite}
-.vox-landing-redesign .prep-executive-ink{stroke-dasharray:1;stroke-dashoffset:0;animation:prep-executive-draw 5.5s linear infinite}
-.vox-landing-redesign .prep-executive-pen{transform:translate(200px,0);animation:prep-executive-write 5.5s linear infinite}
-@keyframes prep-medical-draw{0%{stroke-dashoffset:1;opacity:0}5%{opacity:1}65%,85%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
-@keyframes prep-legal-balance{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
-@keyframes prep-executive-draw{0%{stroke-dashoffset:1;opacity:0}5%{opacity:1}65%,85%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
-@keyframes prep-executive-write{0%{transform:translate(0,0);opacity:0}5%{transform:translate(0,0);opacity:1}65%,85%{transform:translate(200px,0);opacity:1}100%{transform:translate(200px,0);opacity:0}}
-@container session-prep (max-width:700px){
- .vox-landing-redesign .pn.pa.session-prep{grid-template-columns:minmax(0,1fr);gap:20px;padding:50px 0 55px}
- .vox-landing-redesign .session-prep h2{font-size:clamp(43px,9cqi,62px)}
- .vox-landing-redesign .session-prep__description{min-height:0;margin-top:22px}
- .vox-landing-redesign .session-prep__art{max-width:360px}
-}
-/* A balanced 3 + 2 arrangement keeps all five choices visible in narrow panels. */
+.vox-landing-redesign .prep-panel{position:relative;width:100%;border-radius:32px;overflow:hidden;padding:clamp(32px,5vw,68px) clamp(24px,4.8vw,64px);margin:0 0 20px;background:radial-gradient(62% 58% at 22% 24%,rgba(255,255,255,.54) 0%,rgba(255,255,255,0) 68%),radial-gradient(48% 52% at 86% 82%,rgba(255,255,255,.36) 0%,rgba(255,255,255,0) 70%),linear-gradient(152deg,#b6c7ee 0%,#cbd9f6 52%,#dfeafc 100%);box-shadow:0 28px 68px -28px rgba(23,58,50,.22),inset 0 1px 0 rgba(255,255,255,.72)}
+.vox-landing-redesign .prep-panel::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.068;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='pn'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23pn)'/%3E%3C/svg%3E")}
+.vox-landing-redesign .prep-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:clamp(32px,5vw,64px);align-items:center}
+.vox-landing-redesign .prep-stage{position:relative;min-width:0;min-height:468px;display:flex;align-items:flex-start;justify-content:flex-start}
+.vox-landing-redesign .prep-win{border-radius:22px}
+.vox-landing-redesign .prep-win--back{position:relative;width:80%;z-index:1;padding:18px 18px 104px;background:rgba(255,255,255,.96);border:1px solid rgba(255,255,255,.9);box-shadow:0 20px 44px -18px rgba(23,58,50,.16),0 2px 6px rgba(23,58,50,.04)}
+.vox-landing-redesign .prep-win--front{position:absolute;right:0;bottom:0;width:80%;z-index:2;padding:14px;background:#fdece3;border:1px solid #f3cfc0;box-shadow:0 28px 56px -18px rgba(23,58,50,.22),0 6px 16px -4px rgba(23,58,50,.06)}
+.vox-landing-redesign .prep-win--front[data-theme="medical"]{background:#fdece3;border-color:#f3cfc0}
+.vox-landing-redesign .prep-win--front[data-theme="legal"]{background:#f7eedb;border-color:#e7d2a7}
+.vox-landing-redesign .prep-win--front[data-theme="executive"]{background:#e9f0fc;border-color:#c5d7f4}
+.vox-landing-redesign .prep-win--front[data-theme="community"]{background:#e6f2ea;border-color:#bcdac6}
+.vox-landing-redesign .prep-win--front[data-theme="conference"]{background:#f8eae6;border-color:#e8c6bd}
+.vox-landing-redesign .prep-bar{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:0 2px}
+.vox-landing-redesign .prep-dots{display:inline-flex;align-items:center;gap:5px;flex:none}
+.vox-landing-redesign .prep-dots i{width:8px;height:8px;border-radius:50%;background:rgba(23,58,50,.14)}
+.vox-landing-redesign .prep-crumb{display:inline-flex;align-items:center;gap:6px;margin-left:4px;min-width:0}
+.vox-landing-redesign .prep-home{width:24px;height:24px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;flex:none;background:rgba(23,58,50,.055);color:var(--muted)}
+.vox-landing-redesign .prep-pill{font-size:12px;font-weight:500;color:var(--ink);background:rgba(23,58,50,.055);padding:4px 10px;border-radius:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vox-landing-redesign .prep-badge{margin-left:auto;flex:none;font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.06em;color:var(--muted);background:rgba(255,255,255,.65);padding:4px 9px;border-radius:999px;white-space:nowrap}
+.vox-landing-redesign .prep-check{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:10px;border:1px solid transparent;font-size:12.5px;color:var(--ink);cursor:pointer;transition:background .16s ease,border-color .16s ease}
+.vox-landing-redesign .prep-check input{position:absolute;width:1px;height:1px;opacity:0;margin:0;pointer-events:none}
+.vox-landing-redesign .prep-check:hover{background:#f7f8fb;border-color:rgba(23,58,50,.06)}
+.vox-landing-redesign .prep-box{width:16px;height:16px;border-radius:5px;border:1.5px solid rgba(23,58,50,.24);display:inline-flex;align-items:center;justify-content:center;flex:none;background:#fff;transition:background .16s ease,border-color .16s ease}
+.vox-landing-redesign .prep-box svg{opacity:0;color:#fff;transition:opacity .16s ease}
+.vox-landing-redesign .prep-check input:checked + .prep-box{background:#1b3b36;border-color:#1b3b36}
+.vox-landing-redesign .prep-check input:checked + .prep-box svg{opacity:1}
+.vox-landing-redesign .prep-check input:focus-visible + .prep-box{outline:3px solid var(--red);outline-offset:2px}
+.vox-landing-redesign .prep-check-label{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vox-landing-redesign .prep-check input:checked ~ .prep-check-label{color:var(--muted)}
+.vox-landing-redesign .prep-tag{flex:none;font-size:11px;font-weight:500;color:#4e5d50;background:#f1f3f8;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.vox-landing-redesign .prep-sheet{background:#fff;border-radius:15px;border:1px solid rgba(23,58,50,.06);box-shadow:0 2px 10px rgba(23,58,50,.04);padding:18px 16px 16px}
+.vox-landing-redesign .prep-doc-title{font-family:'Newsreader',Georgia,serif;font-weight:400;font-size:24px;letter-spacing:-.02em;line-height:1.15;color:var(--ink);padding-bottom:14px;margin:0 0 12px;border-bottom:1px solid rgba(23,58,50,.08)}
+.vox-landing-redesign .prep-terms{position:relative}
+.vox-landing-redesign .prep-term-input{position:absolute;width:1px;height:1px;opacity:0;margin:0;pointer-events:none}
+.vox-landing-redesign .prep-term-list{display:flex;flex-direction:column;gap:6px}
+.vox-landing-redesign .prep-term{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:9px 10px;border-radius:10px;border:1px solid rgba(23,58,50,.07);background:#fafbfd;font-size:12.5px;cursor:pointer;text-align:left;transition:background .16s ease,border-color .16s ease,box-shadow .16s ease}
+.vox-landing-redesign .prep-term:hover{background:#f3f5fa;border-color:rgba(23,58,50,.14)}
+.vox-landing-redesign .prep-term-src{font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vox-landing-redesign .prep-term-tgt{flex:none;font-weight:500;color:var(--red);white-space:nowrap}
+.vox-landing-redesign .prep-notes{margin-top:14px;padding-top:12px;border-top:1px dashed rgba(23,58,50,.10);min-height:3.1em}
+.vox-landing-redesign .prep-note{display:none;align-items:flex-start;gap:8px;margin:0;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.vox-landing-redesign .prep-note::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--red);flex:none;margin-top:.45em}
+.vox-landing-redesign #prep-term-medical-0:checked ~ .prep-term-list .prep-term[for="prep-term-medical-0"],
+.vox-landing-redesign #prep-term-medical-1:checked ~ .prep-term-list .prep-term[for="prep-term-medical-1"],
+.vox-landing-redesign #prep-term-medical-2:checked ~ .prep-term-list .prep-term[for="prep-term-medical-2"],
+.vox-landing-redesign #prep-term-legal-0:checked ~ .prep-term-list .prep-term[for="prep-term-legal-0"],
+.vox-landing-redesign #prep-term-legal-1:checked ~ .prep-term-list .prep-term[for="prep-term-legal-1"],
+.vox-landing-redesign #prep-term-legal-2:checked ~ .prep-term-list .prep-term[for="prep-term-legal-2"],
+.vox-landing-redesign #prep-term-executive-0:checked ~ .prep-term-list .prep-term[for="prep-term-executive-0"],
+.vox-landing-redesign #prep-term-executive-1:checked ~ .prep-term-list .prep-term[for="prep-term-executive-1"],
+.vox-landing-redesign #prep-term-executive-2:checked ~ .prep-term-list .prep-term[for="prep-term-executive-2"],
+.vox-landing-redesign #prep-term-community-0:checked ~ .prep-term-list .prep-term[for="prep-term-community-0"],
+.vox-landing-redesign #prep-term-community-1:checked ~ .prep-term-list .prep-term[for="prep-term-community-1"],
+.vox-landing-redesign #prep-term-community-2:checked ~ .prep-term-list .prep-term[for="prep-term-community-2"],
+.vox-landing-redesign #prep-term-conference-0:checked ~ .prep-term-list .prep-term[for="prep-term-conference-0"],
+.vox-landing-redesign #prep-term-conference-1:checked ~ .prep-term-list .prep-term[for="prep-term-conference-1"],
+.vox-landing-redesign #prep-term-conference-2:checked ~ .prep-term-list .prep-term[for="prep-term-conference-2"]{background:#fff9f6;border-color:rgba(162,54,36,.35);box-shadow:0 2px 8px -2px rgba(162,54,36,.10)}
+.vox-landing-redesign #prep-term-medical-0:checked ~ .prep-notes .prep-note:nth-child(1),
+.vox-landing-redesign #prep-term-medical-1:checked ~ .prep-notes .prep-note:nth-child(2),
+.vox-landing-redesign #prep-term-medical-2:checked ~ .prep-notes .prep-note:nth-child(3),
+.vox-landing-redesign #prep-term-legal-0:checked ~ .prep-notes .prep-note:nth-child(1),
+.vox-landing-redesign #prep-term-legal-1:checked ~ .prep-notes .prep-note:nth-child(2),
+.vox-landing-redesign #prep-term-legal-2:checked ~ .prep-notes .prep-note:nth-child(3),
+.vox-landing-redesign #prep-term-executive-0:checked ~ .prep-notes .prep-note:nth-child(1),
+.vox-landing-redesign #prep-term-executive-1:checked ~ .prep-notes .prep-note:nth-child(2),
+.vox-landing-redesign #prep-term-executive-2:checked ~ .prep-notes .prep-note:nth-child(3),
+.vox-landing-redesign #prep-term-community-0:checked ~ .prep-notes .prep-note:nth-child(1),
+.vox-landing-redesign #prep-term-community-1:checked ~ .prep-notes .prep-note:nth-child(2),
+.vox-landing-redesign #prep-term-community-2:checked ~ .prep-notes .prep-note:nth-child(3),
+.vox-landing-redesign #prep-term-conference-0:checked ~ .prep-notes .prep-note:nth-child(1),
+.vox-landing-redesign #prep-term-conference-1:checked ~ .prep-notes .prep-note:nth-child(2),
+.vox-landing-redesign #prep-term-conference-2:checked ~ .prep-notes .prep-note:nth-child(3){display:flex}
+.vox-landing-redesign #prep-term-medical-0:focus-visible ~ .prep-term-list .prep-term[for="prep-term-medical-0"],
+.vox-landing-redesign #prep-term-medical-1:focus-visible ~ .prep-term-list .prep-term[for="prep-term-medical-1"],
+.vox-landing-redesign #prep-term-medical-2:focus-visible ~ .prep-term-list .prep-term[for="prep-term-medical-2"],
+.vox-landing-redesign #prep-term-legal-0:focus-visible ~ .prep-term-list .prep-term[for="prep-term-legal-0"],
+.vox-landing-redesign #prep-term-legal-1:focus-visible ~ .prep-term-list .prep-term[for="prep-term-legal-1"],
+.vox-landing-redesign #prep-term-legal-2:focus-visible ~ .prep-term-list .prep-term[for="prep-term-legal-2"],
+.vox-landing-redesign #prep-term-executive-0:focus-visible ~ .prep-term-list .prep-term[for="prep-term-executive-0"],
+.vox-landing-redesign #prep-term-executive-1:focus-visible ~ .prep-term-list .prep-term[for="prep-term-executive-1"],
+.vox-landing-redesign #prep-term-executive-2:focus-visible ~ .prep-term-list .prep-term[for="prep-term-executive-2"],
+.vox-landing-redesign #prep-term-community-0:focus-visible ~ .prep-term-list .prep-term[for="prep-term-community-0"],
+.vox-landing-redesign #prep-term-community-1:focus-visible ~ .prep-term-list .prep-term[for="prep-term-community-1"],
+.vox-landing-redesign #prep-term-community-2:focus-visible ~ .prep-term-list .prep-term[for="prep-term-community-2"],
+.vox-landing-redesign #prep-term-conference-0:focus-visible ~ .prep-term-list .prep-term[for="prep-term-conference-0"],
+.vox-landing-redesign #prep-term-conference-1:focus-visible ~ .prep-term-list .prep-term[for="prep-term-conference-1"],
+.vox-landing-redesign #prep-term-conference-2:focus-visible ~ .prep-term-list .prep-term[for="prep-term-conference-2"]{outline:3px solid var(--red);outline-offset:2px}
+.vox-landing-redesign .prep-win--front,.vox-landing-redesign .prep-checkset,.vox-landing-redesign .prep-desc{display:none}
+.vox-landing-redesign .prep-panel:has(#session-medical:checked) :is([data-session-checks="0"],[data-session-doc="0"],[data-session-desc="0"]){display:block}
+.vox-landing-redesign .prep-panel:has(#session-legal:checked) :is([data-session-checks="1"],[data-session-doc="1"],[data-session-desc="1"]){display:block}
+.vox-landing-redesign .prep-panel:has(#session-executive:checked) :is([data-session-checks="2"],[data-session-doc="2"],[data-session-desc="2"]){display:block}
+.vox-landing-redesign .prep-panel:has(#session-community:checked) :is([data-session-checks="3"],[data-session-doc="3"],[data-session-desc="3"]){display:block}
+.vox-landing-redesign .prep-panel:has(#session-conference:checked) :is([data-session-checks="4"],[data-session-doc="4"],[data-session-desc="4"]){display:block}
+.vox-landing-redesign .prep-win--front,.vox-landing-redesign .prep-desc{animation:prep-in .28s ease both}
+@keyframes prep-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.vox-landing-redesign .prep-copy{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.vox-landing-redesign .prep-eyebrow{margin:0 0 14px;font:500 11px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.vox-landing-redesign .prep-title{font-family:'Newsreader',Georgia,serif;font-size:clamp(38px,4.3vw,56px);font-weight:400;font-style:normal;line-height:1.07;letter-spacing:-.025em;color:var(--ink);margin:0 0 24px}
+.vox-landing-redesign .prep-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.vox-landing-redesign .prep-tab{position:relative;display:inline-flex;align-items:center;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.72);color:var(--ink);font:500 13.5px/1.2 var(--sans);cursor:pointer;box-shadow:0 2px 8px -4px rgba(23,58,50,.12);transition:background .18s ease,transform .18s ease,box-shadow .18s ease}
+.vox-landing-redesign .prep-tab input{position:absolute;width:1px;height:1px;opacity:0;margin:0;pointer-events:none}
+.vox-landing-redesign .prep-tab:hover{background:#fff;transform:translateY(-1px)}
+.vox-landing-redesign .prep-tab:has(input:checked){background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 8px 20px -6px rgba(23,58,50,.34)}
+.vox-landing-redesign .prep-tab:has(input:checked):hover{background:var(--ink);color:#fff}
+.vox-landing-redesign .prep-tab:has(input:focus-visible){outline:3px solid var(--red);outline-offset:3px}
+.vox-landing-redesign .prep-desc-wrap{width:100%;min-height:5.2em;margin:0 0 30px}
+.vox-landing-redesign .prep-desc{margin:0;max-width:470px;font:400 16px/1.62 var(--sans);color:var(--muted)}
+.vox-landing-redesign .prep-features{width:100%;max-width:440px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 26px}
+.vox-landing-redesign .prep-feature{display:flex;align-items:center;gap:11px;border-radius:12px;font-size:14px;font-weight:500;color:var(--ink);text-decoration:none;transition:color .2s ease}
+.vox-landing-redesign .prep-feature:hover{color:var(--red)}
+.vox-landing-redesign .prep-feature-icon{width:34px;height:34px;border-radius:10px;flex:none;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.95);box-shadow:0 4px 12px -6px rgba(23,58,50,.16);color:var(--ink);transition:transform .2s ease}
+.vox-landing-redesign .prep-feature:hover .prep-feature-icon{transform:translateY(-1px)}
 @container session-prep (max-width:900px){
- .vox-landing-redesign .session-prep .session-prep__choices{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%}
- .vox-landing-redesign .session-prep__choices label{grid-column:span 2;text-align:center;padding-inline:6px}
- .vox-landing-redesign .session-prep__choices label:nth-child(n+4){grid-column:span 3}
+ .vox-landing-redesign .prep-grid{grid-template-columns:minmax(0,1fr);gap:40px}
+ .vox-landing-redesign .prep-stage{min-height:440px}
+ .vox-landing-redesign .prep-win--back,.vox-landing-redesign .prep-win--front{width:84%}
 }
-@container session-prep (max-width:380px){.vox-landing-redesign .session-prep__choices label{font-size:14px;padding:10px 6px}}
-
-
-/* A soft halo gives the solid selector depth without glass or blurred text. */
-.vox-landing-redesign .session-prep__choices label{background:#e9e4da;box-shadow:0 2px 9px rgba(62,53,40,.14)}
-.vox-landing-redesign .session-prep__choices label:hover{background:#f1ede4;box-shadow:0 3px 12px rgba(62,53,40,.2)}
+@container session-prep (max-width:560px){
+ .vox-landing-redesign .prep-panel{border-radius:24px;padding:24px 18px}
+ .vox-landing-redesign .prep-stage{min-height:0;flex-direction:column;gap:16px}
+ .vox-landing-redesign .prep-win--back{width:100%;padding-bottom:18px}
+ .vox-landing-redesign .prep-win--front{position:relative;width:100%}
+ .vox-landing-redesign .prep-features{grid-template-columns:minmax(0,1fr)}
+ .vox-landing-redesign .prep-term{align-items:flex-start;flex-direction:column;gap:2px}
+ .vox-landing-redesign .prep-term-src,.vox-landing-redesign .prep-term-tgt{white-space:normal;overflow:visible;text-overflow:clip}
+}
 /* The workflow is intentionally scoped to the existing purpose section. */
 .vox-landing-redesign .workflow{margin-top:80px;container:workflow / inline-size}
 .vox-landing-redesign .workflow__input{position:absolute;top:50%;left:0;width:1px;height:1px;opacity:0;overflow:hidden}
@@ -585,42 +648,177 @@
   </div></div></section>
 
 <section class="paper grain" id="interpreters" style="padding-top:0"><div class="in">
-  <div class="session-prep-wrap"><div class="pn pa session-prep" role="radiogroup" aria-label="Session type">
-   <input class="session-prep__choice-input" type="radio" name="session-preparation" id="session-medical" aria-describedby="session-medical-description" checked>
-   <input class="session-prep__choice-input" type="radio" name="session-preparation" id="session-legal" aria-describedby="session-legal-description">
-   <input class="session-prep__choice-input" type="radio" name="session-preparation" id="session-executive" aria-describedby="session-executive-description">
-   <input class="session-prep__choice-input" type="radio" name="session-preparation" id="session-community" aria-describedby="session-community-description">
-   <input class="session-prep__choice-input" type="radio" name="session-preparation" id="session-conference" aria-describedby="session-conference-description">
-   <div class="session-prep__copy"><p class="session-prep__eyebrow">Session preparation</p><h2>Built for the person <em>carrying the room.</em></h2>
-    <div class="cr session-prep__choices" id="cr"><label for="session-medical">Medical</label><label for="session-legal">Legal</label><label for="session-executive">Executive</label><label for="session-community">Community</label><label for="session-conference">Conference</label></div>
-    <div id="cx" aria-live="polite"><p class="session-prep__description" id="session-medical-description" data-session-description="0">Review case terminology, confirm assignment details and check your device before a clinical session. Accuracy and professional judgment remain yours.</p><p class="session-prep__description" id="session-legal-description" data-session-description="1">Confirm exhibit lists, review statutory citations, and verify your audio feed before a deposition or hearing. Precision and counsel remain yours.</p><p class="session-prep__description" id="session-executive-description" data-session-description="2">Align briefing terms, verify stakeholder names, and test your room setup before a board session. Clarity and leadership remain yours.</p><p class="session-prep__description" id="session-community-description" data-session-description="3">Review local service terms, clarify names and prepare your notes before a community meeting. Understanding and human connection remain at the heart of every conversation.</p><p class="session-prep__description" id="session-conference-description" data-session-description="4">Review the agenda, speaker names and key terminology, then check your audio before the conference begins. Your voice and professional judgment carry the conversation.</p></div>
-   </div>
-   <div class="session-prep__art" aria-hidden="true">
-    <div data-session-art="0"><svg viewBox="200 140 820 710" focusable="false">
-     <image href="/images/session-preparation/medical-editorial.webp" x="0" y="0" width="1200" height="896" />
-     <path class="prep-medical-pulse" d="M 440 204 H 525 l 24 -3 22 -48 27 102 28 -78 19 27 h 120" pathLength="1" fill="none" stroke="#c85d44" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
-    </svg></div>
-    <div data-session-art="1"><svg viewBox="205 65 790 755" focusable="false">
-     <image href="/images/session-preparation/legal-editorial.webp" x="0" y="0" width="1200" height="896" />
-     <g class="prep-legal-scales"><image href="/images/session-preparation/legal-left.webp" x="320" y="250" width="261" height="335" /><image href="/images/session-preparation/legal-right.webp" x="619" y="250" width="261" height="335" /></g>
-    </svg></div>
-    <div data-session-art="2"><svg viewBox="60 140 1050 710" focusable="false">
-     <image href="/images/session-preparation/executive-editorial.webp" x="0" y="0" width="1200" height="896" />
-     <path class="prep-executive-ink" d="M 245 383 H 445" pathLength="1" fill="none" stroke="#b6533e" stroke-width="7" stroke-linecap="round" />
-     <image class="prep-executive-pen" href="/images/session-preparation/executive-pen.webp" x="195" y="378" width="60" height="180" />
-    </svg></div>
-    <div data-session-art="3"><svg viewBox="270 80 850 610" focusable="false">
-     <image href="/images/session-preparation/community-editorial.webp" x="0" y="0" width="1376" height="768" />
-     <path class="prep-community-ink" d="M 300 220 Q 260 185 284 147 M 307 209 Q 316 171 348 158" pathLength="1" fill="none" stroke="#c85d44" stroke-width="5" stroke-linecap="round" />
-    </svg></div>
-    <div data-session-art="4"><svg viewBox="270 80 850 610" focusable="false">
-     <image href="/images/session-preparation/conference-editorial.webp" x="0" y="0" width="1376" height="768" />
-     <path class="prep-conference-ink" d="M 1025 230 Q 1050 258 1026 288" pathLength="1" fill="none" stroke="#c85d44" stroke-width="5" stroke-linecap="round" />
-     <path class="prep-conference-ink prep-conference-ink--second" d="M 1050 212 Q 1092 257 1051 306" pathLength="1" fill="none" stroke="#c85d44" stroke-width="4" stroke-linecap="round" />
-    </svg></div>
+  <div class="session-prep-wrap"><div class="prep-panel">
+   <div class="prep-grid">
+    <div class="prep-stage">
+     <div class="prep-win prep-win--back">
+      <div class="prep-bar"><span class="prep-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="prep-crumb"><span class="prep-home" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg></span><span class="prep-pill">Pre-Session Checklist</span></span></div>
+      <div class="prep-checks">
+       <div class="prep-checkset" data-session-checks="0">
+        <label class="prep-check"><input type="checkbox" checked><span class="prep-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></span><span class="prep-check-label">Review informed consent</span><span class="prep-tag">Glossary</span></label>
+        <label class="prep-check"><input type="checkbox" checked><span class="prep-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></span><span class="prep-check-label">Confirm HIPAA rules</span><span class="prep-tag">Privacy</span></label>
+        <label class="prep-check"><input type="checkbox"><span class="prep-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></span><span class="prep-check-label">Run local mic check</span><span class="prep-tag">Audio</span></label>
+        <label class="prep-check"><input type="checkbox"><span class="prep-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></span><span class="prep-check-label">Verify triage handoff</span><span class="prep-tag">Brief</span></label>
+       </div>
+       <div class="prep-checkset" data-session-checks="1">
+        <label class="prep-check"><input type="checkbox" checked><span class="prep-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></span><span class="prep-check-label">Verify sworn oath wording</span><span class="prep-tag">Protocol</span></label>
+        <label class="prep-check"><input type="checkbox" checked><span class="prep-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></span><span class="prep-check-label">Review case exhibits</span><span class="prep-tag">Glossary</span></label>
+        <label class="prep-check"><input type="checkbox"><span class="prep-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></span><span class="prep-check-label">Confirm zero-recording rule</span><span class="prep-tag">Privacy</span></label>
+        <label class="prep-check"><input type="checkbox"><span class="prep-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></span><span class="prep-check-label">Test consecutive audio</span><span class="prep-tag">Audio</span></label>
+       </div>
+       <div class="prep-checkset" data-session-checks="2">
+        <label class="prep-check"><input type="checkbox" checked><span class="prep-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></span><span class="prep-check-label">Review NDA &amp; data boundary</span><span class="prep-tag">Privacy</span></label>
+        <label class="prep-check"><input type="checkbox" checked><span class="prep-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></span><span class="prep-check-label">Confirm board titles</span><span class="prep-tag">Protocol</span></label>
+        <label class="prep-check"><input type="checkbox"><span class="prep-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></span><span class="prep-check-label">Sync Q4 glossary</span><span class="prep-tag">Glossary</span></label>
+        <label class="prep-check"><input type="checkbox"><span class="prep-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></span><span class="prep-check-label">Test dual-channel headset</span><span class="prep-tag">Audio</span></label>
+       </div>
+       <div class="prep-checkset" data-session-checks="3">
+        <label class="prep-check"><input type="checkbox" checked><span class="prep-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></span><span class="prep-check-label">Check regional dialect</span><span class="prep-tag">Context</span></label>
+        <label class="prep-check"><input type="checkbox" checked><span class="prep-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></span><span class="prep-check-label">Review IEP meeting notes</span><span class="prep-tag">Brief</span></label>
+        <label class="prep-check"><input type="checkbox"><span class="prep-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></span><span class="prep-check-label">Confirm local mic signal</span><span class="prep-tag">Audio</span></label>
+        <label class="prep-check"><input type="checkbox"><span class="prep-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></span><span class="prep-check-label">Verify support contacts</span><span class="prep-tag">Care</span></label>
+       </div>
+       <div class="prep-checkset" data-session-checks="4">
+        <label class="prep-check"><input type="checkbox" checked><span class="prep-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></span><span class="prep-check-label">Review keynote slide deck</span><span class="prep-tag">Prep</span></label>
+        <label class="prep-check"><input type="checkbox" checked><span class="prep-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></span><span class="prep-check-label">Confirm 20-min booth handoff</span><span class="prep-tag">Relay</span></label>
+        <label class="prep-check"><input type="checkbox"><span class="prep-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></span><span class="prep-check-label">Test booth console mic</span><span class="prep-tag">Audio</span></label>
+        <label class="prep-check"><input type="checkbox"><span class="prep-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></span><span class="prep-check-label">Check floor channel</span><span class="prep-tag">Relay</span></label>
+       </div>
+      </div>
+     </div>
+     <div class="prep-win prep-win--front" data-theme="medical" data-session-doc="0">
+      <div class="prep-bar"><span class="prep-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="prep-crumb"><span class="prep-home" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span class="prep-pill">Clinical Brief</span></span><span class="prep-badge">EN ↔ ES</span></div>
+      <div class="prep-sheet">
+       <h3 class="prep-doc-title">Cardiology &amp; Triage</h3>
+       <div class="prep-terms">
+        <input class="prep-term-input" type="radio" name="prep-terms-medical" id="prep-term-medical-0" checked>
+        <input class="prep-term-input" type="radio" name="prep-terms-medical" id="prep-term-medical-1">
+        <input class="prep-term-input" type="radio" name="prep-terms-medical" id="prep-term-medical-2">
+        <div class="prep-term-list">
+         <label class="prep-term" for="prep-term-medical-0"><span class="prep-term-src">Informed consent</span><span class="prep-term-tgt">Consentimiento informado</span></label>
+         <label class="prep-term" for="prep-term-medical-1"><span class="prep-term-src">Outpatient referral</span><span class="prep-term-tgt">Derivación ambulatoria</span></label>
+         <label class="prep-term" for="prep-term-medical-2"><span class="prep-term-src">Acute chest pain</span><span class="prep-term-tgt">Dolor torácico agudo</span></label>
+        </div>
+        <div class="prep-notes">
+         <p class="prep-note">Formal register (usted) · Verified before patient intake.</p>
+         <p class="prep-note">Standard clinical discharge &amp; specialist routing term.</p>
+         <p class="prep-note">Immediate triage priority · Preserve exact onset timing.</p>
+        </div>
+       </div>
+      </div>
+     </div>
+     <div class="prep-win prep-win--front" data-theme="legal" data-session-doc="1">
+      <div class="prep-bar"><span class="prep-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="prep-crumb"><span class="prep-home" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span class="prep-pill">Evidentiary Brief</span></span><span class="prep-badge">EN ↔ BN</span></div>
+      <div class="prep-sheet">
+       <h3 class="prep-doc-title">Deposition &amp; Hearing</h3>
+       <div class="prep-terms">
+        <input class="prep-term-input" type="radio" name="prep-terms-legal" id="prep-term-legal-0" checked>
+        <input class="prep-term-input" type="radio" name="prep-terms-legal" id="prep-term-legal-1">
+        <input class="prep-term-input" type="radio" name="prep-terms-legal" id="prep-term-legal-2">
+        <div class="prep-term-list">
+         <label class="prep-term" for="prep-term-legal-0"><span class="prep-term-src">Under penalty of perjury</span><span class="prep-term-tgt">মিথ্যা সাক্ষ্যের দণ্ডাধীনে</span></label>
+         <label class="prep-term" for="prep-term-legal-1"><span class="prep-term-src">Stipulated exhibit</span><span class="prep-term-tgt">সম্মত প্রদর্শনী নথি</span></label>
+         <label class="prep-term" for="prep-term-legal-2"><span class="prep-term-src">Sustained objection</span><span class="prep-term-tgt">আপত্তি গৃহীত হয়েছে</span></label>
+        </div>
+        <div class="prep-notes">
+         <p class="prep-note">Exact evidentiary modality preserved · Do not paraphrase.</p>
+         <p class="prep-note">Agreed court record entered jointly by counsel.</p>
+         <p class="prep-note">Ruling from the bench · Pause before resuming.</p>
+        </div>
+       </div>
+      </div>
+     </div>
+     <div class="prep-win prep-win--front" data-theme="executive" data-session-doc="2">
+      <div class="prep-bar"><span class="prep-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="prep-crumb"><span class="prep-home" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span class="prep-pill">Boardroom Brief</span></span><span class="prep-badge">EN ↔ ZH</span></div>
+      <div class="prep-sheet">
+       <h3 class="prep-doc-title">Governance &amp; M&amp;A</h3>
+       <div class="prep-terms">
+        <input class="prep-term-input" type="radio" name="prep-terms-executive" id="prep-term-executive-0" checked>
+        <input class="prep-term-input" type="radio" name="prep-terms-executive" id="prep-term-executive-1">
+        <input class="prep-term-input" type="radio" name="prep-terms-executive" id="prep-term-executive-2">
+        <div class="prep-term-list">
+         <label class="prep-term" for="prep-term-executive-0"><span class="prep-term-src">Fiduciary duty</span><span class="prep-term-tgt">受托责任</span></label>
+         <label class="prep-term" for="prep-term-executive-1"><span class="prep-term-src">Earn-out milestone</span><span class="prep-term-tgt">对赌业绩里程碑</span></label>
+         <label class="prep-term" for="prep-term-executive-2"><span class="prep-term-src">Consensus framing</span><span class="prep-term-tgt">达成共识表述</span></label>
+        </div>
+        <div class="prep-notes">
+         <p class="prep-note">Statutory board obligation · Keep formal legal register.</p>
+         <p class="prep-note">Post-closing contingent payment benchmark.</p>
+         <p class="prep-note">Preserves diplomatic tone across executive counterparts.</p>
+        </div>
+       </div>
+      </div>
+     </div>
+     <div class="prep-win prep-win--front" data-theme="community" data-session-doc="3">
+      <div class="prep-bar"><span class="prep-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="prep-crumb"><span class="prep-home" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span class="prep-pill">Community Brief</span></span><span class="prep-badge">EN ↔ AR</span></div>
+      <div class="prep-sheet">
+       <h3 class="prep-doc-title">Education &amp; Housing</h3>
+       <div class="prep-terms">
+        <input class="prep-term-input" type="radio" name="prep-terms-community" id="prep-term-community-0" checked>
+        <input class="prep-term-input" type="radio" name="prep-terms-community" id="prep-term-community-1">
+        <input class="prep-term-input" type="radio" name="prep-terms-community" id="prep-term-community-2">
+        <div class="prep-term-list">
+         <label class="prep-term" for="prep-term-community-0"><span class="prep-term-src">Individualized plan</span><span class="prep-term-tgt">الخطة التعليمية الفردية</span></label>
+         <label class="prep-term" for="prep-term-community-1"><span class="prep-term-src">Tenant mediation</span><span class="prep-term-tgt">الوساطة السكنية</span></label>
+         <label class="prep-term" for="prep-term-community-2"><span class="prep-term-src">Fee waiver eligibility</span><span class="prep-term-tgt">أهلية الإعفاء من الرسوم</span></label>
+        </div>
+        <div class="prep-notes">
+         <p class="prep-note">Used in school district family support conferences.</p>
+         <p class="prep-note">Neutral municipal housing resolution process.</p>
+         <p class="prep-note">Plain-language phrasing preferred for clarity.</p>
+        </div>
+       </div>
+      </div>
+     </div>
+     <div class="prep-win prep-win--front" data-theme="conference" data-session-doc="4">
+      <div class="prep-bar"><span class="prep-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="prep-crumb"><span class="prep-home" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span class="prep-pill">Booth Brief</span></span><span class="prep-badge">EN ↔ FR</span></div>
+      <div class="prep-sheet">
+       <h3 class="prep-doc-title">Multilateral &amp; Keynote</h3>
+       <div class="prep-terms">
+        <input class="prep-term-input" type="radio" name="prep-terms-conference" id="prep-term-conference-0" checked>
+        <input class="prep-term-input" type="radio" name="prep-terms-conference" id="prep-term-conference-1">
+        <input class="prep-term-input" type="radio" name="prep-terms-conference" id="prep-term-conference-2">
+        <div class="prep-term-list">
+         <label class="prep-term" for="prep-term-conference-0"><span class="prep-term-src">Joint communiqué</span><span class="prep-term-tgt">Communiqué conjoint</span></label>
+         <label class="prep-term" for="prep-term-conference-1"><span class="prep-term-src">Floor channel</span><span class="prep-term-tgt">Canal de salle</span></label>
+         <label class="prep-term" for="prep-term-conference-2"><span class="prep-term-src">Booth handoff</span><span class="prep-term-tgt">Relais en cabine</span></label>
+        </div>
+        <div class="prep-notes">
+         <p class="prep-note">Official agreed multilateral closing statement.</p>
+         <p class="prep-note">Direct un-interpreted feed from the main podium.</p>
+         <p class="prep-note">Seamless 20-minute partner transition cue.</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+    <div class="prep-copy">
+     <p class="prep-eyebrow">Session preparation</p>
+     <h2 class="prep-title">Built for the person<br>carrying the room.</h2>
+     <div class="prep-tabs" role="radiogroup" aria-label="Session type">
+      <label class="prep-tab"><input type="radio" name="session-preparation" id="session-medical" aria-describedby="session-medical-description" checked><span>Medical</span></label>
+      <label class="prep-tab"><input type="radio" name="session-preparation" id="session-legal" aria-describedby="session-legal-description"><span>Legal</span></label>
+      <label class="prep-tab"><input type="radio" name="session-preparation" id="session-executive" aria-describedby="session-executive-description"><span>Executive</span></label>
+      <label class="prep-tab"><input type="radio" name="session-preparation" id="session-community" aria-describedby="session-community-description"><span>Community</span></label>
+      <label class="prep-tab"><input type="radio" name="session-preparation" id="session-conference" aria-describedby="session-conference-description"><span>Conference</span></label>
+     </div>
+     <div class="prep-desc-wrap" aria-live="polite">
+      <p class="prep-desc" data-session-desc="0" id="session-medical-description">Review case terminology, confirm assignment details and check your device before a clinical session. Accuracy and professional judgment remain yours.</p>
+      <p class="prep-desc" data-session-desc="1" id="session-legal-description">Lock in sworn-testimony phrasing, statutory terms and confidentiality boundaries before entering the hearing room or virtual bench.</p>
+      <p class="prep-desc" data-session-desc="2" id="session-executive-description">Align financial disclosures, board titles and diplomatic nuance ahead of cross-border negotiations without exposing sensitive deal files.</p>
+      <p class="prep-desc" data-session-desc="3" id="session-community-description">Prepare culturally accurate civic, school and social-service terminology so families are heard clearly without institutional jargon.</p>
+      <p class="prep-desc" data-session-desc="4" id="session-conference-description">Review speaker decks, floor-channel protocols and booth partner handoffs so simultaneous relay stays effortless.</p>
+     </div>
+     <div class="prep-features">
+      <a class="prep-feature" href="/login?returnTo=/app/terminology"><span class="prep-feature-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span><span>Private Glossaries</span></a>
+      <a class="prep-feature" href="/login?returnTo=/app/device-check"><span class="prep-feature-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></span><span>Local Mic Check</span></a>
+      <a class="prep-feature" href="/login?returnTo=/app/assignments"><span class="prep-feature-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></span><span>Assignment Briefs</span></a>
+      <a class="prep-feature" href="/login?returnTo=/app"><span class="prep-feature-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></span><span>Human Judgment</span></a>
+     </div>
+    </div>
    </div>
   </div></div>
-  <div class="pn pb" id="organizations"><div><p class="mono">02 / For organizations</p><h2>For teams that <em>coordinate interpreters.</em></h2>
+  <div class="pn pb" id="organizations"><div><p class="mono">02 / For organizations</p><h2>For teams that coordinate interpreters.</h2>
    <p class="sp" style="font-size:20px">Set confidentiality rules, share briefings without identifiers and see availability at a glance. Interpreters see your rules before they start.</p><a class="ob" href="/contact?audience=organization">Request organization access</a></div>
    <svg class="dd2" viewBox="0 0 200 160" fill="none" stroke="#141413" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><filter id="landing-org-sketch" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence class="landing-org-noise" type="turbulence" baseFrequency="0.025" numOctaves="2" seed="1" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2"/></filter></defs><g class="dd2-ink"><path class="dd2-stroke" pathLength="1" d="M18 140V74a46 46 0 0 1 92 0v66"/><path class="dd2-stroke dd2-stroke--second" pathLength="1" d="M90 140V90a46 46 0 0 1 92 0v50"/><circle class="dd2-dot" cx="100" cy="54" r="15" fill="#d9795a" stroke="none"/></g></svg></div>
 </div></section>
@@ -655,16 +853,16 @@
   <div class="bounds">
     <div class="bounds__copy">
       <p class="mono">04 / Boundaries</p>
-      <h2>Clear about<br><em>what we do.</em></h2>
+      <h2>Clear about<br>what we do.</h2>
       <p class="lead2">Interpreting contexts, not integrated calling services.</p>
       <a class="bounds__cta" href="/privacy">Explore our boundaries</a>
       <div class="bounds__panel">
         <p class="bounds__panel-head"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5 5-2z"/></svg><span>Read the specifics</span></p>
         <ul class="bounds__links">
-          <li><a href="/privacy#zero-capture"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3M8.5 21h7"/><path d="M3.5 3.5l17 17"/></svg><span>Zero audio capture</span></a></li>
-          <li><a href="/privacy#ics-hygiene"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M9.5 15h5"/></svg><span>Timing-only intake</span></a></li>
-          <li><a href="/privacy#pii-redaction"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l1.8 4.3L17 9l-4.2 1.7L11 15l-1.8-4.3L5 9l4.2-1.7L11 3z"/><path d="M18 14l.9 2.2 2.1.8-2.1.9L18 20l-1-2.1-2-.9 2-.8L18 14z"/></svg><span>Assistant redaction</span></a></li>
-          <li><a href="/privacy#export-delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 19h14"/></svg><span>Export &amp; erasure</span></a></li>
+          <li><a href="/login"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3M8.5 21h7"/><path d="M3.5 3.5l17 17"/></svg><span>Zero audio capture</span></a></li>
+          <li><a href="/login"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M9.5 15h5"/></svg><span>Timing-only intake</span></a></li>
+          <li><a href="/login"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l1.8 4.3L17 9l-4.2 1.7L11 15l-1.8-4.3L5 9l4.2-1.7L11 3z"/><path d="M18 14l.9 2.2 2.1.8-2.1.9L18 20l-1-2.1-2-.9 2-.8L18 14z"/></svg><span>Assistant redaction</span></a></li>
+          <li><a href="/login"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 19h14"/></svg><span>Export &amp; erasure</span></a></li>
         </ul>
       </div>
     </div>
