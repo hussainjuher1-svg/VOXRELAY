@@ -1,4 +1,5 @@
 import { useAuth } from '../context/hooks';
+import { FloatingAssistant } from '../components/FloatingAssistant';
 import { InterpreterWorkspacePage } from './InterpreterWorkspace';
 import { OrgWorkspacePage } from './OrgWorkspace';
 
@@ -11,6 +12,5 @@ function isInterpreterRole(role?: string) {
 export function WorkspaceGate() {
   const { user } = useAuth();
   const role = (user as any)?.role || (user as any)?.app_metadata?.role || 'interpreter';
-  if (isInterpreterRole(role)) return <InterpreterWorkspacePage />;
-  return <OrgWorkspacePage />;
+  return <>{isInterpreterRole(role) ? <InterpreterWorkspacePage /> : <OrgWorkspacePage />}<FloatingAssistant /></>;
 }

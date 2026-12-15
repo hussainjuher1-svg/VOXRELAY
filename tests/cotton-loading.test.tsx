@@ -1,0 +1,54 @@
+// @vitest-environment jsdom
+import '@testing-library/jest-dom/vitest';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, Link } from 'react-router-dom';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CottonLoadingProvider, purposeForPath, useCottonPending } from '../src/components/CottonLoading';
+
+function Pending({ active }: { active: boolean }) {
+  useCottonPending(active, 'glossary');
+  return <button>Content</button>;
+}
+afterEach(() => { cleanup(); vi.useRealTimers(); });
+describe('cotton loading overlay', () => {
+  it('maps the relevant routes and keeps generic pages neutral', () => {
+    expect(purposeForPath('/login?mode=signup')).toBe('signup');
+    expect(purposeForPath('/app/session/123')).toBe('session');
+    expect(purposeForPath('/app/terminology')).toBe('glossary');
+    expect(purposeForPath('/app/assignments/1/close')).toBe('debrief');
+    expect(purposeForPath('/privacy')).toBe('navigation');
+  });
+  it('keeps genuine pending work visible and holds at least the minimum after it starts', () => {
+    vi.useFakeTimers();
+    const view = (active: boolean) => <MemoryRouter><CottonLoadingProvider><Pending active={active} /></CottonLoadingProvider></MemoryRouter>;
+    const { rerender, container } = render(view(true));
+    expect(screen.getByRole('status')).toHaveAccessibleName(/terminology/i);
+    expect(container.querySelector('.cotton-loader button')).not.toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(3000); });
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    rerender(view(false));
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+  it('waits for overlapping tasks rather than hiding when the first finishes', () => {
+    vi.useFakeTimers();
+    const view = (a: boolean, b: boolean) => <MemoryRouter><CottonLoadingProvider><Pending active={a} /><Pending active={b} /></CottonLoadingProvider></MemoryRouter>;
+    const { rerender } = render(view(true, true));
+    rerender(view(false, true));
+    act(() => { vi.advanceTimersByTime(2500); });
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    rerender(view(false, false));
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+  it('shows a temporary overlay on client-side navigation', () => {
+    vi.useFakeTimers();
+    render(<MemoryRouter initialEntries={['/']}><CottonLoadingProvider><Link to="/app/terminology">Open</Link></CottonLoadingProvider></MemoryRouter>);
+    fireEvent.click(screen.getByRole('link', { name: 'Open' }));
+    expect(screen.getByRole('status')).toHaveAccessibleName(/terminology/i);
+    act(() => { vi.advanceTimersByTime(900); });
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(1101); });
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+});

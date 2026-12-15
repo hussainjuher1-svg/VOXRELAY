@@ -73,15 +73,15 @@ describe('Public homepage layout, accessibility, Radix primitives, and routing',
     expect(document.getElementById('mobile-nav-drawer')).toBeInTheDocument();
   });
 
-  it('renders /contact with custom Radix role combobox instead of visible native select', () => {
+  it('renders /contact with a custom non-modal role menu instead of a visible native select', () => {
     const { container } = renderAt('/contact');
     expect(container.querySelector('select:not([aria-hidden="true"])')).toBeNull();
-    expect(screen.getByRole('combobox', { name: /role/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /role/i })).toBeInTheDocument();
   });
 
   it('prefills organization requests through the hero CTA destination', () => {
     renderAt('/contact?audience=organization');
-    expect(screen.getByRole('combobox', { name: /role/i })).toHaveTextContent('Clinic or language team');
+    expect(screen.getByRole('button', { name: /role/i })).toHaveTextContent('Clinic or language team');
   });
 
   it('routes /privacy, /faq, /design, and unknown routes cleanly and populates KB rows on /faq', async () => {

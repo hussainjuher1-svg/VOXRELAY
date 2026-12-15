@@ -17,6 +17,9 @@ it('scopes the reading typography to the privacy page and retains all five live 
   const contents = screen.getByRole('complementary', { name: 'Essay contents' });
   const links = within(contents).getAllByRole('link');
   expect(links).toHaveLength(5);
+  expect(links.map(link => within(link).getByText(/^0[1-5]$/).textContent)).toEqual(['01', '02', '03', '04', '05']);
+  expect(within(contents).getByRole('link', { name: /01.*zero audio capture/i })).toHaveAttribute('href', '#zero-capture');
+  expect(within(contents).getByRole('link', { name: /05.*cookies & sessions/i })).toHaveAttribute('href', '#cookies-sessions');
   for (const link of links) {
     const id = link.getAttribute('href')!.slice(1);
     expect(document.getElementById(id)).toBeInTheDocument();
@@ -30,4 +33,14 @@ it('retains Arabic headings and navigation without replacing their text', () => 
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('البيانات التي لا نجمعها هي خط الدفاع الأول');
   expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(5);
   expect(screen.getByRole('complementary', { name: 'فهرس المقال' })).toBeInTheDocument();
+});
+
+it('uses the listening illustration decoratively with the existing assistant caption', () => {
+  const { container } = render(<MemoryRouter><PrivacyPage /></MemoryRouter>);
+  const card = container.querySelector('#pii-redaction .trust-panel--assistant');
+  expect(card).toHaveTextContent('Thoughtful assistance.');
+  expect(card?.querySelector('img')).toHaveAttribute('src', '/images/privacy-thoughtful-assistance.webp');
+  expect(card?.querySelector('.trust-panel__art')).toHaveAttribute('aria-hidden', 'true');
+  expect(card?.querySelector('.trust-panel__idea')).toHaveAttribute('aria-hidden', 'true');
+  expect(card?.querySelector('.trust-panel__idea image')).toHaveAttribute('href', '/images/privacy-assistance-idea-blank.webp');
 });

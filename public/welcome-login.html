@@ -1,248 +1,1182 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>VoxRelay · Welcome</title>
-<meta name="claude:search" content="A shared sign-in and sign-up front door for VoxRelay, a preparation workspace for interpreters and the organizations that book them. One page with an interpreter or organization switch, a cream paper texture, deep green ink, a terracotta button and a serif headline. Interpreters sign in or create an account; organizations sign in or request access.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{--paper:#f6f2ea;--card:#fdfcf5;--tabs:#eeece2;--tab-on:#fffef8;--ink:#173a32;--muted:#4e5d50;--line:#c8c6b8;--eyebrow:#a8371f;
-  --b1:#d54f26;--b2:#c03f1d;--serif:"Newsreader",Georgia,serif;--sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-  color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*,*::before,*::after{box-sizing:inherit}
-body{margin:0;min-height:100vh;font-family:var(--sans);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;
-  background-image:radial-gradient(90% 420px at 50% 0,#dbe6ec,transparent 75%)}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .1  0 0 0 0 .15  0 0 0 0 .1  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
-.wrap{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:36px 20px 64px;text-align:center;transition:max-width .3s ease}
-.wrap.wide{max-width:980px}.wide h1{max-width:760px;margin-inline:auto}.wide .tabs{max-width:420px}.wide .card{padding:40px}
-.logo{font-family:var(--serif);font-size:32px;letter-spacing:-.01em}.logo b{color:var(--eyebrow);font-weight:400}
-.who{display:inline-flex;gap:4px;padding:4px;margin:26px 0 0;background:var(--tabs);border:1px solid #e1ddcc;border-radius:999px}
-.who button{font:inherit;font-size:14px;font-weight:500;padding:8px 18px;border:0;border-radius:999px;background:none;color:var(--muted);cursor:pointer;transition:background .2s,color .2s}
-.who button[aria-pressed="true"]{background:var(--ink);color:#f6f2ea}
-h1{font-family:var(--serif);font-weight:400;font-size:clamp(38px,8vw,60px);line-height:1.04;letter-spacing:-.02em;margin:34px 0 10px;text-wrap:balance}
-h1 em{display:block;font-style:italic}
-.tag{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 30px}
-.card{text-align:left;background:var(--card);border:1px solid #e8e4d4;border-radius:28px;padding:34px;box-shadow:0 28px 50px -32px rgba(23,58,50,.45)}
-.eyebrow{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--eyebrow);margin:0 0 14px}
-h2{font-family:var(--serif);font-weight:400;font-size:clamp(34px,6vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px}
-.sub{margin:0 0 24px;color:var(--muted);font-size:16px}
-.tabs{display:flex;gap:4px;padding:5px;background:var(--tabs);border:1px solid #e1ddcc;border-radius:16px;margin-bottom:24px}
-.tabs button{flex:1;font:inherit;font-size:15px;padding:12px 6px;border:0;border-radius:11px;background:none;color:var(--muted);cursor:pointer;transition:background .2s,color .2s}
-.tabs button[aria-selected="true"]{background:var(--tab-on);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(23,58,50,.12)}
-.f{margin-bottom:18px}.g{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
-label{display:block;font-size:15px;font-weight:600;margin-bottom:8px}
-textarea{width:100%;min-height:96px;padding:14px 18px;font:inherit;font-size:17px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:16px;resize:vertical;transition:border-color .2s,box-shadow .2s}
-input,select{width:100%;height:54px;padding:0 18px;font:inherit;font-size:17px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:16px;transition:border-color .2s,box-shadow .2s}
-input::placeholder{color:#8a948b}
-input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;border-color:var(--b1);box-shadow:0 0 0 3px rgba(213,79,38,.22)}
-.hint{font-size:14px;color:var(--muted);margin:8px 0 0}
-.sso{width:100%;height:52px;margin:0 0 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:500;cursor:pointer}
-.go{width:100%;height:58px;margin-top:6px;border:1px solid var(--b2);border-radius:14px;background:linear-gradient(var(--b1),var(--b2));color:#fff;font:inherit;font-size:17px;font-weight:600;cursor:pointer;box-shadow:0 10px 18px -12px rgba(192,63,29,.8);transition:filter .2s,transform .12s}
-.go:hover{filter:brightness(1.05)}.go:active{transform:translateY(1px)}
-button:focus-visible,a:focus-visible{outline:3px solid var(--b1);outline-offset:3px;border-radius:10px}
-.rem{display:flex;gap:10px;align-items:center;font-weight:400;margin:2px 0 18px}.rem input{width:20px;height:20px;accent-color:var(--b1)}
-.foot{margin-top:26px;font-size:14px;color:var(--muted);line-height:1.9}a{color:inherit;text-underline-offset:3px}
-.swap{animation:in .35s cubic-bezier(.2,.7,.2,1) both}@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media (max-width:520px){.card{padding:24px 20px}.g{grid-template-columns:1fr}.tabs button{font-size:14px}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.msg{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.5;display:none}
-.msg.show{display:block}
-.msg.err{background:#fde9e4;color:#8a2f1a;border:1px solid #f2c8bb}
-.msg.info{background:#eef5ef;color:#1f4a3f;border:1px solid #c9ddd0}
-.msg a{color:inherit;font-weight:600}
-.go[disabled]{opacity:.65;cursor:wait}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoxRelay — Sign in</title>
+  <style>
+    @font-face{font-family:'Instrument Serif';src:url('/fonts/organization-workspace/serif-regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+    @font-face{font-family:'Instrument Serif';src:url('/fonts/organization-workspace/serif-italic.woff2') format('woff2');font-weight:400;font-style:italic;font-display:swap}
+    @font-face{font-family:'Instrument Sans';src:url('/fonts/organization-workspace/sans-regular.woff2') format('woff2');font-weight:400;font-display:swap}
+    @font-face{font-family:'Instrument Sans';src:url('/fonts/organization-workspace/sans-medium.woff2') format('woff2');font-weight:500;font-display:swap}
+    @font-face{font-family:'Instrument Sans';src:url('/fonts/organization-workspace/sans-semibold.woff2') format('woff2');font-weight:600;font-display:swap}
+    @font-face{font-family:'Sign-in Ethiopic';src:url('/fonts/sign-in/ethiopic.woff2') format('woff2');font-weight:400;font-display:swap}
+    @font-face{font-family:'Sign-in Arabic';src:url('/fonts/sign-in/arabic.woff2') format('woff2');font-weight:400;font-display:swap}
+    @font-face{font-family:'DM Mono';src:url('/fonts/organization-workspace/mono-regular.woff2') format('woff2');font-weight:400 500;font-display:swap}
+  </style>
+  <style>
+    :root {
+      --paper: #f3efe6;
+      --paper-soft: #f7f4ec;
+      --oat: #e8e2d2;
+      --card: #faf7f0;
+      --ink: #1c352d;
+      --ink-deep: #152721;
+      --mut: #6a665b;
+      --line: #ddd7c6;
+      --line-strong: #c8c0ac;
+      --clay: #c96442;
+      --clay-hover: #b35434;
+      --ochre: #c8923a;
+      --slate: #5d7d96;
+      --sage-soft: #dce8e0;
+      --red: #a23624;
+      --accent-cta: #c96442;
+      --accent-cta-hover: #b35434;
+      --shadow-card: 0 18px 42px -24px rgba(28, 53, 45, 0.22), 0 2px 8px -2px rgba(28, 53, 45, 0.06);
+    }
+
+    body.org-mode {
+      --paper: #ebe4d5;
+      --paper-soft: #f3ede0;
+      --oat: #dfd6c3;
+      --card: #f8f4ea;
+      --line: #cfc5af;
+      --line-strong: #bdb198;
+      --accent-cta: #1c352d;
+      --accent-cta-hover: #13251f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color 0.4s ease;
+    }
+
+    body {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% 0%, rgba(250, 247, 240, 0.78) 0%, rgba(243, 239, 230, 0) 70%);
+    }
+
+    /* Subtle tactile paper grain */
+    .paper-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .page-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 24px 36px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Masthead */
+    .masthead {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 18px;
+      position: relative;
+      transition: border-color 0.35s ease;
+    }
+
+    .wordmark {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 28px;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      user-select: none;
+      display: inline-flex;
+      align-items: baseline;
+      text-decoration: none;
+    }
+
+    .wordmark:focus-visible {
+      outline: 2px solid var(--clay);
+      outline-offset: 5px;
+      border-radius: 2px;
+    }
+
+    .wordmark-quote {
+      color: var(--ink);
+      margin-right: 1px;
+    }
+
+    .wordmark-relay {
+      color: var(--clay);
+    }
+
+    /* Top Role Toggle */
+    .role-toggle-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .role-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: var(--oat);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+      transition: background-color 0.35s ease, border-color 0.35s ease;
+    }
+
+    .role-btn {
+      border: none;
+      background: transparent;
+      color: var(--mut);
+      font-family: 'Instrument Sans', sans-serif;
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 8px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+    }
+
+    .role-btn:hover:not(.active) {
+      color: var(--ink);
+    }
+
+    .role-btn.active {
+      background: var(--ink);
+      color: #faf7f0;
+      box-shadow: 0 2px 6px rgba(28, 53, 45, 0.18);
+    }
+
+    /* Hero Header */
+    .hero-header {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 20px;
+      transition: opacity 0.2s ease;
+    }
+
+    .hero-title {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: clamp(32px, 4.2vw, 48px);
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+      font-weight: 400;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      display: block;
+    }
+
+    .hero-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--mut);
+    }
+
+    /* Main Stage with Flanking Animated Illustrations */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1fr minmax(320px, 440px) 1fr;
+      align-items: center;
+      gap: 24px;
+      flex: 1;
+      margin-top: 2px;
+    }
+
+    .illustration-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 4px;
+    }
+
+    .illus-stage {
+      position: relative;
+      width: 100%;
+      max-width: 310px;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .scene-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      display: none;
+      animation: sceneEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .scene-svg.active {
+      display: block;
+    }
+
+    .illus-stage.boost .wave-flow,
+    .illus-stage.boost .route-flow {
+      animation-duration: 1.1s !important;
+    }
+
+    .illus-caption {
+      margin-top: 4px;
+      font-family: 'DM Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--mut);
+      text-align: center;
+      opacity: 0.88;
+    }
+
+    @keyframes sceneEnter {
+      from { opacity: 0; transform: scale(0.96) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* === SVG ANIMATIONS === */
+    .interp-head-bob {
+      transform-origin: 150px 185px;
+      animation: headBob 5.2s ease-in-out infinite;
+    }
+
+    @keyframes headBob {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(-1.2deg); }
+    }
+
+    .wave-flow {
+      stroke-dasharray: 12 8;
+      animation: waveDash 2.4s linear infinite;
+    }
+
+    .wave-flow-slow {
+      stroke-dasharray: 18 10;
+      animation: waveDashReverse 3.6s linear infinite;
+    }
+
+    @keyframes waveDash {
+      to { stroke-dashoffset: -40; }
+    }
+
+    @keyframes waveDashReverse {
+      to { stroke-dashoffset: 56; }
+    }
+
+    .voice-pulse-1 {
+      transform-origin: 96px 186px;
+      animation: voiceRing 2.6s ease-out infinite;
+    }
+
+    .voice-pulse-2 {
+      transform-origin: 96px 186px;
+      animation: voiceRing 2.6s ease-out 0.85s infinite;
+    }
+
+    .voice-pulse-3 {
+      transform-origin: 96px 186px;
+      animation: voiceRing 2.6s ease-out 1.7s infinite;
+    }
+
+    @keyframes voiceRing {
+      0% { transform: scale(0.72); opacity: 0.85; }
+      100% { transform: scale(1.48); opacity: 0; }
+    }
+
+    .orb-drift-1 {
+      animation: orbFloat1 4.2s ease-in-out infinite;
+    }
+
+    .orb-drift-2 {
+      animation: orbFloat2 4.8s ease-in-out infinite;
+    }
+
+    @keyframes orbFloat1 {
+      0%, 100% { transform: translate(0px, 0px); }
+      50% { transform: translate(6px, -8px); }
+    }
+
+    @keyframes orbFloat2 {
+      0%, 100% { transform: translate(0px, 0px); }
+      50% { transform: translate(-7px, 6px); }
+    }
+
+    .glyph-drift {
+      font-family:'Sign-in Ethiopic','Sign-in Arabic',sans-serif;
+      animation: glyphFloat 5.4s ease-in-out infinite;
+    }
+
+    .glyph-drift.alt {
+      animation-delay: 1.8s;
+    }
+
+    @keyframes glyphFloat {
+      0%, 100% { transform: translateY(0px); opacity: 0.45; }
+      50% { transform: translateY(-7px); opacity: 0.92; }
+    }
+
+    .bubble-clay {
+      animation: bubbleLeft 4.6s ease-in-out infinite;
+    }
+
+    .bubble-ink {
+      animation: bubbleRight 4.6s ease-in-out infinite;
+    }
+
+    @keyframes bubbleLeft {
+      0%, 100% { transform: translate(0px, 0px); }
+      50% { transform: translate(5px, -5px); }
+    }
+
+    @keyframes bubbleRight {
+      0%, 100% { transform: translate(0px, 0px); }
+      50% { transform: translate(-5px, 4px); }
+    }
+
+    .pen-write {
+      transform-origin: 215px 190px;
+      animation: penGlide 3.8s ease-in-out infinite;
+    }
+
+    @keyframes penGlide {
+      0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+      25% { transform: translate(12px, -3px) rotate(2deg); }
+      50% { transform: translate(22px, 0px) rotate(-1deg); }
+      75% { transform: translate(10px, 2px) rotate(1deg); }
+    }
+
+    .ink-draw-line {
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      animation: drawStroke 3.8s ease-in-out infinite;
+    }
+
+    @keyframes drawStroke {
+      0%, 15% { stroke-dashoffset: 48; opacity: 0.3; }
+      55%, 85% { stroke-dashoffset: 0; opacity: 1; }
+      100% { stroke-dashoffset: 0; opacity: 0.3; }
+    }
+
+    .steam-curl {
+      stroke-dasharray: 24;
+      animation: steamRise 3.4s ease-in-out infinite;
+    }
+
+    @keyframes steamRise {
+      0% { stroke-dashoffset: 24; opacity: 0; transform: translateY(3px); }
+      50% { opacity: 0.7; }
+      100% { stroke-dashoffset: -24; opacity: 0; transform: translateY(-5px); }
+    }
+
+    .star-spin {
+      transform-origin: center;
+      animation: starTwinkle 5s ease-in-out infinite;
+    }
+
+    @keyframes starTwinkle {
+      0%, 100% { transform: scale(0.9) rotate(0deg); opacity: 0.7; }
+      50% { transform: scale(1.12) rotate(25deg); opacity: 1; }
+    }
+
+    .route-flow {
+      stroke-dasharray: 7 5;
+      animation: routeDash 2.2s linear infinite;
+    }
+
+    @keyframes routeDash {
+      to { stroke-dashoffset: -24; }
+    }
+
+    .cell-pulse-a {
+      animation: cellFadeA 4s ease-in-out infinite;
+    }
+
+    .cell-pulse-b {
+      animation: cellFadeB 4s ease-in-out 2s infinite;
+    }
+
+    @keyframes cellFadeA {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 0.95; }
+    }
+
+    @keyframes cellFadeB {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 0.9; }
+    }
+
+    .clock-hand {
+      transform-origin: 224px 146px;
+      animation: clockTick 8s linear infinite;
+    }
+
+    @keyframes clockTick {
+      to { transform: rotate(360deg); }
+    }
+
+    .hand-tile-top {
+      animation: placeTileTop 4.8s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+    }
+
+    .hand-tile-bottom {
+      animation: placeTileBottom 4.8s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+    }
+
+    @keyframes placeTileTop {
+      0%, 15% { transform: translate(-12px, -12px); }
+      45%, 75% { transform: translate(0px, 0px); }
+      100% { transform: translate(-12px, -12px); }
+    }
+
+    @keyframes placeTileBottom {
+      0%, 15% { transform: translate(10px, 10px); }
+      45%, 75% { transform: translate(0px, 0px); }
+      100% { transform: translate(10px, 10px); }
+    }
+
+    /* Sign-In Card with Subtle Woven Heritage Trim */
+    .auth-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 26px 28px 24px;
+      box-shadow: var(--shadow-card);
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      transition: background-color 0.35s ease, border-color 0.35s ease;
+    }
+
+    .woven-trim {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background-image: repeating-linear-gradient(
+        135deg,
+        var(--clay) 0px,
+        var(--clay) 8px,
+        var(--ink) 8px,
+        var(--ink) 16px,
+        var(--ochre) 16px,
+        var(--ochre) 20px,
+        transparent 20px,
+        transparent 24px
+      );
+      opacity: 0.85;
+      transition: opacity 0.3s ease;
+    }
+
+    body.org-mode .woven-trim {
+      background-image: repeating-linear-gradient(
+        135deg,
+        var(--ink) 0px,
+        var(--ink) 10px,
+        var(--slate) 10px,
+        var(--slate) 18px,
+        var(--clay) 18px,
+        var(--clay) 24px
+      );
+    }
+
+    .card-kicker {
+      font-family: 'DM Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--clay);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    body.org-mode .card-kicker {
+      color: var(--ink);
+    }
+
+    .card-title {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 32px;
+      line-height: 1.08;
+      letter-spacing: -0.015em;
+      font-weight: 400;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .card-sub {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--mut);
+      margin-bottom: 18px;
+    }
+
+    /* Mode Tabs inside card */
+    .mode-tabs {
+      display: flex;
+      background: var(--oat);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+      margin-bottom: 18px;
+    }
+
+    .mode-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--mut);
+      font-family: 'Instrument Sans', sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .mode-tab:hover:not(.active) {
+      color: var(--ink);
+    }
+
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(28, 53, 45, 0.1);
+    }
+
+    /* Form Controls */
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .field-input,
+    .field-select {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: 'Instrument Sans', sans-serif;
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .field-input::placeholder {
+      color: #a29c8e;
+    }
+
+    .field-input:focus,
+    .field-select:focus {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 3px rgba(28, 53, 45, 0.08);
+    }
+
+    .field-input.has-toggle {
+      padding-right: 48px;
+    }
+
+    .pw-toggle {
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--mut);
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .pw-toggle:hover {
+      color: var(--ink);
+      background: var(--oat);
+    }
+
+    .remember-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--ink);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .form-error {
+      background: #fdf0ed;
+      border: 1px solid #ecc6be;
+      color: var(--red);
+      font-size: 12.5px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      display: none;
+    }
+
+    .form-error.visible {
+      display: block;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      background: var(--accent-cta);
+      color: #faf7f0;
+      border: none;
+      border-radius: 11px;
+      padding: 12px 16px;
+      font-family: 'Instrument Sans', sans-serif;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.22s ease, transform 0.12s ease;
+      margin-top: 2px;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-cta-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .sso-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 4px 0;
+      color: var(--mut);
+      font-size: 11.5px;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .sso-divider::before,
+    .sso-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+
+    .btn-sso {
+      width: 100%;
+      background: #ffffff;
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: 11px;
+      padding: 10.5px 14px;
+      font-family: 'Instrument Sans', sans-serif;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .btn-sso:hover {
+      border-color: var(--ink);
+      background: var(--paper-soft);
+    }
+
+    .trust-line {
+      margin-top: 14px;
+      text-align: center;
+      font-family: 'DM Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.04em;
+      color: var(--mut);
+    }
+
+    /* Signed-in / Submitted confirmation state inside card */
+    .status-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeSlideIn 0.28s ease;
+    }
+
+    .status-panel.visible {
+      display: flex;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      align-self: flex-start;
+      background: var(--sage-soft);
+      color: var(--ink);
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #2e7d57;
+    }
+
+    .status-summary {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px dashed var(--line);
+      padding-bottom: 6px;
+    }
+
+    .status-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .status-key {
+      color: var(--mut);
+      font-size: 12px;
+    }
+
+    .status-val {
+      color: var(--ink);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .btn-ghost {
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: 'Instrument Sans', sans-serif;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn-ghost:hover {
+      background: var(--oat);
+      border-color: var(--ink);
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Mobile & Tablet Responsive */
+    @media (max-width: 1023px) {
+      .stage-grid {
+        grid-template-columns: 1fr;
+        max-width: 460px;
+        margin: 0 auto;
+        width: 100%;
+        gap: 16px;
+      }
+
+      .illustration-col.right {
+        display: none;
+      }
+
+      .illustration-col.left {
+        order: -1;
+        padding: 0;
+      }
+
+      .illus-stage {
+        max-width: 190px;
+      }
+
+    }
+
+    @media (max-width: 480px) {
+      .page-shell {
+        padding: 14px 16px 28px;
+      }
+
+      .auth-card {
+        padding: 22px 18px 20px;
+        border-radius: 18px;
+      }
+
+      .field-row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    body{min-height:100vh}
+    .form-error.info{color:#1c4d35;background:#e6efe6;border-color:#c2d7c5}
+    .form-note{font-size:12px;line-height:1.5;color:var(--mut)}
+    .btn-primary:disabled{opacity:.65;cursor:wait}
+    .field-group textarea{resize:vertical;min-height:72px}
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+    @media (max-width:360px){.role-btn{font-size:12px;padding:8px 11px}.mode-tab{font-size:11px;padding:8px 5px}.hero-eyebrow{line-height:1.5}}
+  </style>
 </head>
 <body>
-<main class="wrap">
-  <div class="logo">“ Vox<b>Relay</b></div>
-  <div class="who" role="group" aria-label="I am"><button id="r1">I’m an interpreter</button><button id="r2">I’m an organization</button></div>
-  <h1 id="h1"></h1>
-  <p class="tag" id="tag"></p>
-  <section class="card swap" id="card"></section>
-  <p class="foot" id="foot"></p>
-</main>
-<script>
-var R={
- interpreter:{h:'A little preparation.<em>More room for the human conversation.</em>',tag:'Your craft. Your judgment. Your workspace.',eb:'Your interpreting workspace',
-  tabs:[['in','Sign in'],['up','Create account'],['fx','Forgot password']],
-  foot:'Need an invite? <a href="#interpreter">Request access</a><br>Here for your team? <a href="#organization">Switch to organization</a>'},
- organization:{h:'The right interpreter.<em>Ready before the appointment.</em>',tag:'Your team. Your policies. Your interpreters.',eb:'Your organization’s workspace',
-  tabs:[['up','Request access'],['in','Sign in']],
-  foot:'Are you an interpreter? <a href="#interpreter">Switch to interpreter</a><br>Every request is reviewed. Approved teams receive a single-use invite link.'}
-};
-function fld(id,lab,ph,type,extra){return '<div class="f"><label for="'+id+'">'+lab+'</label><input id="'+id+'" type="'+(type||'text')+'" placeholder="'+(ph||'')+'"'+(extra||'')+'>'+'</div>'}
-function sel(id,lab,o){return '<div class="f"><label for="'+id+'">'+lab+'</label><select id="'+id+'">'+o.map(function(x){return '<option>'+x+'</option>'}).join('')+'</select></div>'}
-var role='interpreter',tab='in';
-var busy=false;
-function showMsg(kind,text){
-  var m=document.getElementById('msg'); if(!m) return;
-  m.className='msg show '+(kind==='error'?'err':'info');
-  m.textContent=text;
-}
-function clearMsg(){var m=document.getElementById('msg'); if(m){m.className='msg';m.textContent='';}}
-function setBusy(v){
-  busy=v; var b=document.getElementById('go'); if(!b) return;
-  b.disabled=v; b.textContent = v ? 'Please wait…' : currentLabel();
-}
-function currentLabel(){ return body().b; }
-function val(id){var el=document.getElementById(id); return el?el.value.trim():'';}
-function checked(id){var el=document.getElementById(id); return !!(el&&el.checked);}
-function requestHostedSignIn(email,password,remember){
-  if(!window.parent||window.parent===window) return Promise.resolve(null);
-  return new Promise(function(resolve){
-    var requestId=String(Date.now())+'-'+Math.random().toString(36).slice(2);
-    var settled=false;
-    var timer=window.setTimeout(function(){
-      finish({handled:true,error:'Sign-in is taking too long. Please try again.'});
-    },30000);
-    function finish(result){
-      if(settled) return;
-      settled=true;
-      window.clearTimeout(timer);
-      window.removeEventListener('message',onMessage);
-      resolve(result);
-    }
-    function onMessage(ev){
-      if(ev.origin!==window.location.origin||ev.source!==window.parent) return;
-      var d=ev.data;
-      if(!d||d.type!=='voxrelay-auth-signin-result'||d.requestId!==requestId) return;
-      finish({handled:d.handled===true,error:typeof d.error==='string'?d.error:''});
-    }
-    window.addEventListener('message',onMessage);
-    try{
-      window.parent.postMessage({
-        type:'voxrelay-auth-signin-request',
-        requestId:requestId,
-        email:email,
-        password:password,
-        rememberMe:remember
-      },window.location.origin);
-    }catch(e){
-      finish({handled:true,error:'Sign-in service is unavailable. Please try again.'});
-    }
-  });
-}
+  <div class="paper-grain" aria-hidden="true"></div>
 
-function body(){
- var em=fld('em','Work email','you@domain.com','email',' autocomplete="email" required');
- if(tab==='in')return {t:role==='organization'?'Welcome back':'Welcome back',s:role==='organization'?'Sign in to manage requests and your team.':'Sign in to continue to your workspace.',
-  f:em+fld('pw','Password','','password',' autocomplete="current-password" required')+'<label class="rem"><input type="checkbox" id="remember"> Remember me on this device</label>'+(role==='organization'?'<button type="button" class="sso" id="sso-btn">Sign in with your organization (SSO)</button>':''),b:'Sign in'};
- if(tab==='fx')return {t:'Reset your password',s:'We’ll email you a link to choose a new one.',f:em,b:'Send reset link'};
- if(role==='interpreter')return {t:'Create your account',s:'Set up your personal interpreting workspace.',
-  f:fld('nm','Full name','Your name','text',' autocomplete="name" required')+em+fld('pw','Password','','password',' autocomplete="new-password" required')+'<p class="hint" style="margin:-8px 0 18px">Minimum 12 characters, breached passwords blocked.</p>',b:'Create account'};
- return {t:'Request access',s:'Tell us about your team. We review every request.',
-  f:'<div class="g">'+fld('on','Organization name','e.g. Riverside Community Clinic','text',' autocomplete="organization" required')+em+'</div><div class="g">'+sel('ty','Type of organization',['Clinic or hospital','Language team','Agency','Court or public service'])+sel('vo','Interpreters you book each month',['1–10','11–50','51–200','200+'])+'</div>'+'<div class="g">'+fld('lg','Main languages you need','e.g. Arabic, French')+fld('co','Country / region','','text',' autocomplete="country-name"')+'</div><p class="hint" style="margin:-8px 0 18px">Just the main languages. You’ll choose exact language pairs for each request after sign-in.</p><div class="f"><label for="hw">How do you book interpreters today?</label><textarea id="hw" rows="3" placeholder="e.g. We call an agency, use a spreadsheet, or have staff interpreters"></textarea><p class="hint">Please leave out patient or client identifiers.</p></div>',b:'Submit access request'};
-}
+  <div class="page-shell">
+    <!-- Editorial Masthead -->
+    <header class="masthead">
+      <a class="wordmark" href="/" aria-label="VoxRelay home">
+        <span class="wordmark-quote">“Vox</span><span class="wordmark-relay">Relay</span>
+      </a>
+    </header>
 
-async function onSubmit(){
-  if(busy) return;
-  clearMsg();
-  var email=val('em');
-  var password=val('pw');
-  var remember=checked('remember');
-  try{
-    if(tab==='fx'){
-      if(!email){showMsg('error','Enter your work email first.'); return;}
-      setBusy(true);
-      var r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify({action:'forgot_password',email:email})});
-      var d=await r.json().catch(function(){return{};});
-      if(!r.ok){showMsg('error',d.error||'Unable to send reset link.');}
-      else {showMsg('info',d.message||'If an account exists, a password reset link has been sent.');}
-      return;
-    }
-    if(tab==='in'){
-      if(!email||!password){showMsg('error','Enter your email and password.'); return;}
-      setBusy(true);
-      var hosted=await requestHostedSignIn(email,password,remember);
-      if(hosted&&hosted.handled){
-        if(hosted.error) showMsg('error',hosted.error);
-        return;
-      }
-      var r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify({action:'signin',email:email,password:password,rememberMe:remember})});
-      var d=await r.json().catch(function(){return{};});
-      if(r.ok && d.requiresConfirmation){
-        showMsg('info','Please confirm your email before signing in. Check your inbox and spam folder.');
-        return;
-      }
-      if(!r.ok){
-        showMsg('error',d.error||'Invalid email or password.');
-        return;
-      }
-      try{ if(window.parent && window.parent!==window) window.parent.postMessage({type:'voxrelay-auth-success',user:d.user,role:role}, window.location.origin); }catch(e){}
-      var params=new URLSearchParams(window.location.search);
-      var returnTo=params.get('returnTo') || '/app';
-      if(!(window.parent && window.parent!==window)) window.location.href = returnTo;
-      return;
-    }
-    if(role==='interpreter' && tab==='up'){
-      var fullName=val('nm');
-      if(!fullName||!email||!password){showMsg('error','Please fill in your name, email, and password.'); return;}
-      if(password.length<12){showMsg('error','Use at least 12 characters for your password.'); return;}
-      setBusy(true);
-      var r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify({action:'signup',email:email,password:password,fullName:fullName,rememberMe:remember})});
-      var d=await r.json().catch(function(){return{};});
-      if(!r.ok){showMsg('error',d.error||'Unable to create account.'); return;}
-      if(d.requiresConfirmation){
-        showMsg('info','Account created. Check your inbox to confirm your email before signing in.');
-        return;
-      }
-      try{ if(window.parent && window.parent!==window) window.parent.postMessage({type:'voxrelay-auth-success',user:d.user,role:role}, window.location.origin); }catch(e){}
-      var params=new URLSearchParams(window.location.search);
-      var returnTo=params.get('returnTo') || '/app';
-      if(!(window.parent && window.parent!==window)) window.location.href = returnTo;
-      return;
-    }
-    if(role==='organization' && tab==='up'){
-      var org=val('on');
-      if(!org||!email){showMsg('error','Please enter your organization name and work email.'); return;}
-      var type=val('ty'); var volume=val('vo'); var languages=val('lg'); var country=val('co'); var how=val('hw');
-      setBusy(true);
-      var r=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:org,email:email,audience:'organization',organization:org,country:country,languages:languages,message:('Type: '+type+'\nMonthly volume: '+volume+'\nHow they book today: '+(how||'Not specified')),consent:true,locale:'en'})});
-      var d=await r.json().catch(function(){return{};});
-      if(!r.ok){showMsg('error',d.error||'Unable to submit request right now.'); return;}
-      showMsg('info','Request received. We’ll review it and follow up by email.');
-      var form=document.querySelector('form'); if(form) form.reset();
-      return;
-    }
-  }catch(err){
-    showMsg('error','Something went wrong. Please try again.');
-  }finally{
-    setBusy(false);
-  }
-}
+    <!-- Role Toggle -->
+    <div class="role-toggle-wrap">
+      <div class="role-toggle" role="tablist" aria-label="Workspace type">
+        <button type="button" class="role-btn active" id="roleInterpreterBtn" role="tab" aria-selected="true">
+          I’m an interpreter
+        </button>
+        <button type="button" class="role-btn" id="roleOrgBtn" role="tab" aria-selected="false">
+          I’m an organization
+        </button>
+      </div>
+    </div>
 
-function render(){
- var c=R[role],x=body(),card=document.getElementById('card');
- document.getElementById('h1').innerHTML=c.h;document.getElementById('tag').textContent=c.tag;document.getElementById('foot').innerHTML=c.foot;
- card.innerHTML='<p class="eyebrow">'+c.eb+'</p><h2>'+x.t+'</h2><p class="sub">'+x.s+'</p><div class="tabs" role="tablist">'+c.tabs.map(function(t){return '<button role="tab" data-t="'+t[0]+'" aria-selected="'+(t[0]===tab)+'">'+t[1]+'</button>'}).join('')+'</div><form novalidate>'+x.f+'<button class="go" type="submit" id="go">'+x.b+'</button><div class="msg" id="msg" role="status" aria-live="polite"></div></form>';
- card.classList.remove('swap');void card.offsetWidth;card.classList.add('swap');document.querySelector('.wrap').classList.toggle('wide',role==='organization'&&tab==='up');
- card.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){tab=b.dataset.t;render()}});
- card.querySelector('form').onsubmit=function(e){e.preventDefault(); onSubmit();};
- var sso=document.getElementById('sso-btn'); if(sso){sso.onclick=function(){showMsg('info','SSO is not enabled for this workspace yet. Please sign in with your email and password.');};}
- document.getElementById('r1').setAttribute('aria-pressed',role==='interpreter');document.getElementById('r2').setAttribute('aria-pressed',role==='organization');
-}
-function fromHash(){
-  var h=location.hash.slice(1);
-  if(h==='organization'){role='organization'; if(tab==='fx') tab='up'; if(tab!=='in'&&tab!=='up') tab='up';}
-  else {role='interpreter'; if(tab!=='in'&&tab!=='up'&&tab!=='fx') tab='in';}
-  render();
-}
-document.getElementById('r1').onclick=function(){location.hash='interpreter'};document.getElementById('r2').onclick=function(){location.hash='organization'};
-window.addEventListener('hashchange',fromHash);
-window.addEventListener('message',function(ev){
-  if(ev.origin!==window.location.origin||ev.source!==window.parent) return;
-  var d=ev&&ev.data; if(!d||typeof d!=='object') return;
-  if(d.type==='voxrelay-auth-error'){ showMsg('error', d.message||'Sign-in failed.'); setBusy(false); }
-  if(d.type==='voxrelay-auth-info'){ showMsg('info', d.message||''); setBusy(false); }
-});
-try{ if(window.parent && window.parent!==window) window.parent.postMessage({type:'voxrelay-auth-ready'}, window.location.origin); }catch(e){}
-fromHash();
-</script>
+    <!-- Hero Header -->
+    <section class="hero-header" aria-live="polite">
+      <h1 class="hero-title" id="heroTitle">
+        A little preparation.
+        <em>More room for the human conversation.</em>
+      </h1>
+      <p class="hero-eyebrow" id="heroEyebrow">
+        YOUR CRAFT. YOUR JUDGMENT. YOUR WORKSPACE.
+      </p>
+    </section>
+
+    <!-- Main 3-Column Stage -->
+    <main class="stage-grid">
+      <!-- Left Animated Editorial Illustration -->
+      <aside class="illustration-col left" aria-hidden="true">
+        <div class="illus-stage" id="leftStage" title="Click to pulse animation">
+          <!-- INTERPRETER LEFT: Interpreter wearing headphones + boom mic + multilingual soundwave -->
+          <svg class="scene-svg active" id="sceneInterpreterLeft" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="inkBoil1" x="-10%" y="-10%" width="120%" height="120%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" seed="3" result="noise">
+                  <animate attributeName="seed" values="1;2;3;4;1" dur="0.7s" repeatCount="indefinite" />
+                </feTurbulence>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.4" />
+              </filter>
+            </defs>
+
+            <!-- Flowing acoustic wave ribbons -->
+            <path class="wave-flow" d="M 18 158 C 46 116, 74 192, 102 150 C 122 122, 184 122, 206 152 C 232 188, 258 122, 286 146" stroke="#c96442" stroke-width="2" stroke-linecap="round" opacity="0.82" />
+            <path class="wave-flow-slow" d="M 14 176 C 48 208, 78 138, 112 168 C 142 194, 174 190, 208 164 C 238 140, 264 178, 288 162" stroke="#5d7d96" stroke-width="1.6" stroke-linecap="round" opacity="0.65" />
+
+            <!-- Drifting multilingual bridge glyphs (Tigrinya/Ge'ez, Arabic, Latin) -->
+            <text class="glyph-drift" x="34" y="122" font-size="18" fill="#1c352d" opacity="0.7">ሀ</text>
+            <text class="glyph-drift alt" x="242" y="108" font-size="18" fill="#c96442" opacity="0.75">ሰ</text>
+            <text class="glyph-drift" x="252" y="198" font-size="15" fill="#5d7d96" opacity="0.7">ا</text>
+
+            <!-- Floating acoustic resonance orbs -->
+            <circle class="orb-drift-1" cx="72" cy="100" r="5" fill="#c96442" />
+            <circle class="orb-drift-2" cx="228" cy="126" r="4.5" fill="#5d7d96" />
+            <circle class="orb-drift-1" cx="44" cy="202" r="3.5" fill="#c8923a" />
+
+            <!-- Pulsing voice rings at boom mic -->
+            <circle class="voice-pulse-1" cx="96" cy="186" r="12" stroke="#c96442" stroke-width="1.6" />
+            <circle class="voice-pulse-2" cx="96" cy="186" r="12" stroke="#c96442" stroke-width="1.4" />
+            <circle class="voice-pulse-3" cx="96" cy="186" r="12" stroke="#5d7d96" stroke-width="1.2" />
+
+            <!-- Interpreter + Headphones -->
+            <g class="interp-head-bob" filter="url(#inkBoil1)">
+              <path d="M 78 264 C 84 226, 116 212, 152 212 C 188 212, 220 226, 226 264" fill="#faf7f0" stroke="#1c352d" stroke-width="2.4" stroke-linecap="round" />
+              <path d="M 128 214 L 152 234 L 176 214" stroke="#1c352d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M 138 190 L 138 214 M 166 190 L 166 214" stroke="#1c352d" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M 114 146 C 110 112, 130 88, 156 88 C 184 88, 200 108, 198 140 C 196 168, 178 192, 150 192 C 128 192, 117 172, 114 146 Z" fill="#faf7f0" stroke="#1c352d" stroke-width="2.4" stroke-linejoin="round" />
+              <path d="M 113 136 C 110 106, 130 82, 160 82 C 184 82, 202 98, 201 124 C 190 110, 172 104, 150 106 C 132 108, 120 118, 113 136 Z" fill="#1c352d" />
+              <path d="M 129 140 Q 134 138 139 140" stroke="#1c352d" stroke-width="2" stroke-linecap="round" />
+              <path d="M 118 144 L 112 154 L 120 156" stroke="#1c352d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M 121 167 Q 127 170 133 167" stroke="#1c352d" stroke-width="1.9" stroke-linecap="round" />
+              <path d="M 112 126 C 112 72, 198 72, 198 126" stroke="#1c352d" stroke-width="6.5" stroke-linecap="round" />
+              <path d="M 112 126 C 112 72, 198 72, 198 126" stroke="#e8e2d2" stroke-width="2.5" stroke-linecap="round" />
+              <rect x="104" y="130" width="12" height="32" rx="6" fill="#e8e2d2" stroke="#1c352d" stroke-width="2.2" />
+              <ellipse cx="182" cy="148" rx="18" ry="25" fill="#e8e2d2" stroke="#1c352d" stroke-width="2.4" />
+              <ellipse cx="185" cy="148" rx="11" ry="17" fill="#faf7f0" stroke="#1c352d" stroke-width="2" />
+              <circle cx="186" cy="148" r="4" fill="#c96442" />
+              <path d="M 176 168 Q 146 194 104 186" stroke="#1c352d" stroke-width="2.6" stroke-linecap="round" />
+              <rect x="88" y="180" width="17" height="11" rx="5.5" fill="#c96442" stroke="#1c352d" stroke-width="2" />
+              <path d="M 182 173 C 182 204, 192 222, 192 260" stroke="#1c352d" stroke-width="1.8" stroke-linecap="round" />
+            </g>
+          </svg>
+
+          <!-- INTERPRETER RIGHT: Open Prep Notebook + Writing Pen + Bridging Speech Bubbles + Warm Cup -->
+          <svg class="scene-svg active" id="sceneInterpreterRight" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="inkBoil2" x="-10%" y="-10%" width="120%" height="120%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" seed="2" result="noise">
+                  <animate attributeName="seed" values="2;3;4;1;2" dur="0.75s" repeatCount="indefinite" />
+                </feTurbulence>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.3" />
+              </filter>
+            </defs>
+
+            <!-- Interlocking Speech / Translation Bubbles -->
+            <g class="bubble-clay">
+              <path d="M 74 96 C 74 74, 96 60, 122 60 C 148 60, 168 74, 168 96 C 168 118, 148 132, 122 132 C 114 132, 106 130, 99 127 L 82 136 L 88 119 C 79 113, 74 105, 74 96 Z" fill="#c96442" opacity="0.92" />
+              <line x1="98" y1="90" x2="144" y2="90" stroke="#faf7f0" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="98" y1="102" x2="132" y2="102" stroke="#faf7f0" stroke-width="2.2" stroke-linecap="round" />
+            </g>
+
+            <g class="bubble-ink">
+              <path d="M 134 114 C 134 92, 156 78, 182 78 C 208 78, 228 92, 228 114 C 228 123, 223 131, 214 137 L 220 154 L 203 145 C 196 148, 189 150, 182 150 C 156 150, 134 136, 134 114 Z" fill="#1c352d" stroke="#f3efe6" stroke-width="2.5" />
+              <line x1="158" y1="108" x2="204" y2="108" stroke="#faf7f0" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="170" y1="120" x2="204" y2="120" stroke="#faf7f0" stroke-width="2.2" stroke-linecap="round" />
+            </g>
+
+            <path class="star-spin" d="M 232 62 L 235 70 L 243 73 L 235 76 L 232 84 L 229 76 L 221 73 L 229 70 Z" fill="#c8923a" />
+
+            <!-- Small ceramic cup (hospitality / calm focus) with animated steam -->
+            <g filter="url(#inkBoil2)">
+              <path d="M 42 232 C 42 246, 66 246, 66 232 L 66 222 L 42 222 Z" fill="#c96442" stroke="#1c352d" stroke-width="2" />
+              <path class="steam-curl" d="M 50 216 Q 46 206 53 198" stroke="#6a665b" stroke-width="1.6" stroke-linecap="round" />
+              <path class="steam-curl" d="M 59 216 Q 63 206 57 196" stroke="#6a665b" stroke-width="1.6" stroke-linecap="round" style="animation-delay:1.1s" />
+            </g>
+
+            <!-- Open Notebook -->
+            <g filter="url(#inkBoil2)">
+              <path d="M 56 184 L 152 164 L 248 184 L 226 248 L 152 232 L 76 248 Z" fill="#faf7f0" stroke="#1c352d" stroke-width="2.4" stroke-linejoin="round" />
+              <path d="M 152 164 L 152 232" stroke="#1c352d" stroke-width="2.2" />
+              <path d="M 82 192 L 138 181 M 86 206 L 138 195 M 90 220 L 138 209" stroke="#c8c0ac" stroke-width="1.6" stroke-linecap="round" />
+              <path d="M 166 181 L 222 192 M 166 195 L 218 206" stroke="#c8c0ac" stroke-width="1.6" stroke-linecap="round" />
+              <path class="ink-draw-line" d="M 166 212 L 212 220" stroke="#c96442" stroke-width="2.2" stroke-linecap="round" />
+            </g>
+
+            <!-- Animated Writing Fountain Pen -->
+            <g class="pen-write" filter="url(#inkBoil2)">
+              <path d="M 196 214 L 234 148 L 246 155 L 208 221 L 193 226 Z" fill="#1c352d" stroke="#faf7f0" stroke-width="1.5" stroke-linejoin="round" />
+              <path d="M 193 226 L 198 214 L 207 220 Z" fill="#c96442" />
+            </g>
+          </svg>
+
+          <!-- ORGANIZATION LEFT: Live Coverage Grid & Routing Nodes -->
+          <svg class="scene-svg" id="sceneOrgLeft" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="inkBoil3" x="-10%" y="-10%" width="120%" height="120%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" seed="5" result="noise">
+                  <animate attributeName="seed" values="5;6;7;8;5" dur="0.8s" repeatCount="indefinite" />
+                </feTurbulence>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.2" />
+              </filter>
+            </defs>
+
+            <path class="route-flow" d="M 96 96 L 96 132 L 118 132" stroke="#1c352d" stroke-width="1.8" stroke-linecap="round" />
+            <path class="route-flow" d="M 196 152 L 224 152" stroke="#1c352d" stroke-width="1.8" stroke-linecap="round" />
+            <path class="route-flow" d="M 150 186 L 150 222 L 182 222" stroke="#1c352d" stroke-width="1.8" stroke-linecap="round" />
+            <path class="route-flow" d="M 110 176 L 78 206" stroke="#c96442" stroke-width="1.8" stroke-linecap="round" />
+
+            <g filter="url(#inkBoil3)">
+              <rect x="98" y="106" width="100" height="80" rx="8" fill="#faf7f0" stroke="#1c352d" stroke-width="2.3" />
+              <path d="M 98 122 L 198 122" stroke="#1c352d" stroke-width="2.2" />
+              <rect x="98" y="106" width="100" height="16" rx="6" fill="#5d7d96" opacity="0.85" />
+              <path d="M 123 122 L 123 186 M 148 122 L 148 186 M 173 122 L 173 186" stroke="#ddd7c6" stroke-width="1.5" />
+              <path d="M 98 143 L 198 143 M 98 164 L 198 164" stroke="#ddd7c6" stroke-width="1.5" />
+
+              <rect class="cell-pulse-a" x="125" y="124" width="21" height="17" rx="2" fill="#c96442" />
+              <rect class="cell-pulse-b" x="150" y="145" width="21" height="17" rx="2" fill="#5d7d96" />
+              <rect class="cell-pulse-a" x="100" y="166" width="21" height="18" rx="2" fill="#1c352d" opacity="0.7" />
+              <rect class="cell-pulse-b" x="175" y="166" width="21" height="18" rx="2" fill="#c96442" />
+
+              <rect x="52" y="54" width="66" height="44" rx="6" fill="#faf7f0" stroke="#1c352d" stroke-width="2" />
+              <rect x="52" y="54" width="66" height="11" rx="4" fill="#c96442" />
+              <circle cx="68" cy="78" r="3" fill="#1c352d" />
+              <circle cx="84" cy="78" r="3" fill="#5d7d96" />
+              <circle cx="100" cy="78" r="3" fill="#c96442" />
+
+              <circle cx="224" cy="146" r="18" fill="#faf7f0" stroke="#1c352d" stroke-width="2.1" />
+              <line x1="224" y1="146" x2="224" y2="136" stroke="#1c352d" stroke-width="2" stroke-linecap="round" />
+              <line class="clock-hand" x1="224" y1="146" x2="233" y2="146" stroke="#c96442" stroke-width="2" stroke-linecap="round" />
+
+              <circle class="orb-drift-1" cx="72" cy="216" r="12" fill="#faf7f0" stroke="#1c352d" stroke-width="2" />
+              <circle class="orb-drift-1" cx="72" cy="213" r="4" fill="#c96442" />
+              <circle class="orb-drift-2" cx="204" cy="222" r="12" fill="#faf7f0" stroke="#1c352d" stroke-width="2" />
+              <circle class="orb-drift-2" cx="204" cy="219" r="4" fill="#5d7d96" />
+              <circle class="orb-drift-1" cx="192" cy="78" r="9" fill="#c96442" />
+            </g>
+          </svg>
+
+          <!-- ORGANIZATION RIGHT: Two Hands Fitting Woven Geometric Tiles -->
+          <svg class="scene-svg" id="sceneOrgRight" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="inkBoil4" x="-10%" y="-10%" width="120%" height="120%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" seed="4" result="noise">
+                  <animate attributeName="seed" values="4;5;6;7;4" dur="0.8s" repeatCount="indefinite" />
+                </feTurbulence>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.2" />
+              </filter>
+            </defs>
+
+            <g filter="url(#inkBoil4)">
+              <rect x="86" y="96" width="128" height="128" rx="6" fill="#faf7f0" stroke="#1c352d" stroke-width="2.2" />
+              <polygon points="88,98 144,98 88,154" fill="#1c352d" />
+              <polygon points="148,98 212,98 212,162" fill="#c96442" />
+              <polygon points="88,160 152,222 88,222" fill="#5d7d96" opacity="0.85" />
+              <rect x="132" y="140" width="38" height="38" rx="4" fill="#1c352d" />
+
+              <g class="hand-tile-top">
+                <polygon points="104,126 146,126 125,160" fill="#c96442" stroke="#1c352d" stroke-width="2" stroke-linejoin="round" />
+                <path d="M 32 142 C 56 128, 76 112, 102 104 C 118 100, 128 106, 124 114 C 116 118, 106 118, 98 122 C 112 122, 122 128, 118 135 C 110 138, 98 136, 86 140 C 70 146, 54 162, 36 172" fill="#faf7f0" stroke="#1c352d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+
+              <g class="hand-tile-bottom">
+                <polygon points="164,186 206,186 206,220 164,220" fill="#1c352d" stroke="#faf7f0" stroke-width="1.5" />
+                <path d="M 264 258 C 242 238, 226 220, 206 206 C 194 198, 184 202, 188 212 C 194 218, 204 220, 210 226 C 198 228, 190 234, 196 242 C 208 248, 224 256, 240 274" fill="#faf7f0" stroke="#1c352d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+            </g>
+          </svg>
+        </div>
+        <div class="illus-caption" id="leftIllusCaption">Acoustic clarity · Live readiness</div>
+      </aside>
+
+      <!-- Center Auth Card -->
+      <section class="auth-card" aria-label="Sign in form">
+        <div class="card-kicker" id="cardKicker">YOUR INTERPRETING WORKSPACE</div>
+        <h2 class="card-title" id="cardTitle">Welcome back</h2>
+        <p class="card-sub" id="cardSub">Sign in to review your terms, check your audio, and enter your session.</p>
+
+        <!-- Mode Tabs -->
+        <div class="mode-tabs" id="modeTabs" role="tablist"></div>
+
+        <!-- Dynamic Form -->
+        <form id="authForm" class="form-stack" novalidate>
+          <div id="dynamicFields" class="form-stack"></div>
+
+          <div class="form-error" id="formError" role="alert"></div>
+
+          <button type="submit" class="btn-primary" id="submitBtn">
+            <span id="submitBtnText">Sign in</span>
+            <span aria-hidden="true">→</span>
+          </button>
+
+          <div id="ssoBlock" style="display:none;">
+            <div class="sso-divider">or</div>
+            <button type="button" class="btn-sso" id="ssoBtn">
+              Sign in with your organization (SSO)
+            </button>
+          </div>
+        </form>
+
+        <div class="trust-line" id="trustLine">
+          A workspace for preparation and coordination
+        </div>
+      </section>
+
+      <!-- Right Animated Editorial Illustration -->
+      <aside class="illustration-col right" aria-hidden="true">
+        <div class="illus-stage" id="rightStage" title="Click to pulse animation"></div>
+        <div class="illus-caption" id="rightIllusCaption">Preparation · Two-way understanding</div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="/welcome-login.js" defer></script>
 </body>
 </html>

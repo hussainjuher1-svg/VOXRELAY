@@ -1,21 +1,22 @@
-import { useCallback, useEffect, useState } from 'react';
+import '@fontsource/kalam/700.css';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import privacyTypography from './PrivacyTypography.module.css';
+import { StatusSnapshotIllustration, StatusWritingIllustration } from '../components/StatusWritingIllustration';
 import { useLocale } from '../context/hooks';
 import landingRedesignHtml from './landing-redesign-body.html?raw';
 import {
-  ChapterFollowupIllustration,
-  ChapterPrepareIllustration,
-  ChapterSessionIllustration,
-  InterpretersIllustration,
   NotFoundIllustration,
-  OrganizationsIllustration,
-  PrivacyVaultIllustration,
 } from '../components/EditorialIllustrations';
 import { Button } from '../components/ui/Button';
 import { Field, Input, Textarea } from '../components/ui/Field';
 import { Badge, Skeleton } from '../components/ui/Primitives';
-import { Select } from '../components/ui/Select';
+import { ContactRoleSelect } from '../components/ContactRoleSelect';
+import { RequestAccessScene } from '../components/RequestAccessScene';
+import { EditorialChapter, EditorialHero } from '../components/EditorialDesk';
+import { EditorialMotionArtwork } from '../components/EditorialMotion';
+import { BoundaryStudy, HandoffStudy } from '../components/SuppliedEditorialArt';
+import { useEditorialReveals } from '../components/useEditorialReveals';
 
 
 
@@ -24,284 +25,316 @@ export function HomePage() {
   return <LandingRedesign />;
 }
 
+
 function LandingRedesign() {
   useEffect(() => {
-    const id = 'voxrelay-landing-fonts';
+    const id = 'voxrelay-landing-fonts-v2';
     if (!document.getElementById(id)) {
       const link = document.createElement('link');
       link.id = id;
       link.rel = 'stylesheet';
-      link.href = 'https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap';
+      link.href = 'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap';
       document.head.appendChild(link);
     }
   }, []);
 
+  // Preview on hover, touch or scroll, while keeping native click and keyboard behavior.
   useEffect(() => {
-    const root = document.querySelector('.vox-landing-redesign');
-    if (!root) return;
-
-    // Multilingual rotating word in hero headline (demo behavior, preserved).
-    const rotateWord = root.querySelector<HTMLElement>('[data-vx-rotate-word]');
-    const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-    let rotateTimer: number | undefined;
-    let rotateTransitionTimer: number | undefined;
-    if (rotateWord) {
-      const words = [
-        { text: 'languages', lang: 'en', dir: 'ltr' },
-        { text: 'زبانوں', lang: 'ur', dir: 'rtl' },
-        { text: 'idiomas', lang: 'es', dir: 'ltr' },
-        { text: 'اللغات', lang: 'ar', dir: 'rtl' },
-        { text: 'भाषाओं', lang: 'hi', dir: 'ltr' },
-      ];
-      let idx = 0;
-      const setWord = (item: { text: string; lang: string; dir: string }) => {
-        rotateWord.textContent = item.text;
-        rotateWord.setAttribute('lang', item.lang);
-        rotateWord.setAttribute('dir', item.dir);
-      };
-      const stopRotate = () => {
-        if (rotateTimer) window.clearTimeout(rotateTimer);
-        if (rotateTransitionTimer) window.clearTimeout(rotateTransitionTimer);
-        rotateWord.classList.remove('is-changing');
-      };
-      const scheduleRotate = () => {
-        if ((reduceMotion && reduceMotion.matches) || document.hidden) return;
-        rotateTimer = window.setTimeout(() => {
-          rotateWord.classList.add('is-changing');
-          rotateTransitionTimer = window.setTimeout(() => {
-            idx = (idx + 1) % words.length;
-            setWord(words[idx]);
-            rotateWord.classList.remove('is-changing');
-            scheduleRotate();
-          }, 320);
-        }, 2700);
-      };
-      const restartRotate = () => {
-        stopRotate();
-        if (reduceMotion && reduceMotion.matches) {
-          idx = 0;
-          setWord(words[0]);
-        }
-        scheduleRotate();
-      };
-      const onMotionChange = () => restartRotate();
-      const onVisibility = () => restartRotate();
-      reduceMotion?.addEventListener('change', onMotionChange);
-      document.addEventListener('visibilitychange', onVisibility);
-      restartRotate();
-      // store cleanup refs on element dataset isn't needed; we'll clean up below
-      (rotateWord as any).__cleanupRotate = () => {
-        stopRotate();
-        reduceMotion?.removeEventListener('change', onMotionChange);
-        document.removeEventListener('visibilitychange', onVisibility);
-      };
-    }
-
-    // Mobile nav menu toggle
-    const menuBtn = root.querySelector<HTMLElement>('[data-vx-menu-toggle]');
-    const navLinks = root.querySelector<HTMLElement>('[data-vx-nav-links]');
-    const menuCleanups: Array<() => void> = [];
-    if (menuBtn && navLinks) {
-      const setOpen = (open: boolean) => {
-        menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        navLinks.setAttribute('data-open', open ? 'true' : 'false');
-        menuBtn.textContent = open ? 'Close' : 'Menu';
-      };
-      setOpen(false);
-      const onToggle = () => {
-        const open = menuBtn.getAttribute('aria-expanded') === 'true';
-        setOpen(!open);
-      };
-      menuBtn.addEventListener('click', onToggle);
-      menuCleanups.push(() => menuBtn.removeEventListener('click', onToggle));
-
-      // Close menu when a nav link is clicked (for in-page anchors / navigation)
-      navLinks.querySelectorAll('a').forEach((a) => {
-        const onClick = () => { if (window.matchMedia('(max-width: 980px)').matches) setOpen(false); };
-        a.addEventListener('click', onClick);
-        menuCleanups.push(() => a.removeEventListener('click', onClick));
-      });
-    }
-
-    // Context tabs (Medical / Legal / Executive) - matches reference markup
-    const pillCleanups: Array<() => void> = [];
-    const sections = Array.from(root.querySelectorAll<HTMLElement>('.interpreter-section'));
-    sections.forEach((section) => {
-      const tabs = Array.from(section.querySelectorAll<HTMLElement>('[role="tab"]'));
-      const activate = (nextTab: HTMLElement, moveFocus = false) => {
-        tabs.forEach((tab) => {
-          const selected = tab === nextTab;
-          tab.setAttribute('aria-selected', String(selected));
-          tab.tabIndex = selected ? 0 : -1;
-          const panelId = tab.getAttribute('aria-controls');
-          if (panelId) {
-            const panel = section.querySelector<HTMLElement>('#' + panelId);
-            if (panel) panel.hidden = !selected;
-          }
-        });
-        if (moveFocus) nextTab.focus();
-      };
-      tabs.forEach((tab, index) => {
-        const onClick = () => activate(tab);
-        const onKeyDown = (event: KeyboardEvent) => {
-          let nextIndex: number | undefined;
-          if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
-          else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
-          else if (event.key === 'Home') nextIndex = 0;
-          else if (event.key === 'End') nextIndex = tabs.length - 1;
-          else return;
-          event.preventDefault();
-          const nextTab = tabs[nextIndex];
-          if (nextTab) activate(nextTab, true);
-        };
-        tab.addEventListener('click', onClick);
-        tab.addEventListener('keydown', onKeyDown);
-        pillCleanups.push(() => {
-          tab.removeEventListener('click', onClick);
-          tab.removeEventListener('keydown', onKeyDown);
-        });
-      });
-    });
-
-    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-nav-item]'));
-
-    const panelTransforms = () => {
-      const mobile = window.matchMedia('(max-width: 980px)').matches;
-      return {
-        mobile,
-        hidden: mobile ? 'translateY(-6px)' : 'translateX(-50%) translateY(-8px)',
-        visible: mobile ? 'translateY(0)' : 'translateX(-50%) translateY(0)',
-      };
-    };
-
-    const closeAll = (except?: HTMLElement) => {
-      const t = panelTransforms();
-      items.forEach((item) => {
-        if (except && item === except) return;
-        const trigger = item.querySelector<HTMLElement>('[data-nav-trigger]');
-        const panel = item.querySelector<HTMLElement>('[data-nav-panel]');
-        if (trigger) trigger.setAttribute('aria-expanded', 'false');
-        if (panel) {
-          panel.style.opacity = '0';
-          panel.style.transform = t.hidden;
-          panel.style.pointerEvents = 'none';
-          window.setTimeout(() => {
-            if (trigger?.getAttribute('aria-expanded') !== 'true') {
-              panel.style.display = 'none';
-            }
-          }, 220);
-        }
-      });
-    };
-
-    const openItem = (item: HTMLElement) => {
-      const t = panelTransforms();
-      closeAll(item);
-      const trigger = item.querySelector<HTMLElement>('[data-nav-trigger]');
-      const panel = item.querySelector<HTMLElement>('[data-nav-panel]');
-      if (trigger) trigger.setAttribute('aria-expanded', 'true');
-      if (panel) {
-        panel.style.display = 'block';
-        panel.style.opacity = '0';
-        panel.style.pointerEvents = 'none';
-        panel.style.transform = t.hidden;
-        requestAnimationFrame(() => {
-          panel.style.opacity = '1';
-          panel.style.pointerEvents = 'auto';
-          panel.style.transform = t.visible;
-        });
+    const workflow = document.querySelector<HTMLElement>('.vox-landing-redesign .workflow');
+    if (!workflow) return;
+    const labels = Array.from(workflow.querySelectorAll<HTMLLabelElement>('.workflow__step'));
+    const list = workflow.querySelector<HTMLElement>('.workflow__list');
+    const art = workflow.querySelector<HTMLElement>('.workflow__art');
+    const selectLabel = (label: HTMLLabelElement | null) => {
+      const input = label?.control;
+      if (input instanceof HTMLInputElement && !input.checked) {
+        input.checked = true;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
       }
     };
-
-    const toggleItem = (item: HTMLElement) => {
-      const trigger = item.querySelector<HTMLElement>('[data-nav-trigger]');
-      const isOpen = trigger?.getAttribute('aria-expanded') === 'true';
-      if (isOpen) closeAll();
-      else openItem(item);
+    const selectTarget = (event: PointerEvent) => {
+      if (!(event.target instanceof Element) || !workflow.contains(event.target)) return;
+      const label = event.target.closest<HTMLLabelElement>('.workflow__step');
+      if (label) selectLabel(label);
     };
+    let mousePosition: { x: number; y: number } | null = null;
+    let keyboardActive = false;
+    const onPointerOver = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse' && !keyboardActive) selectTarget(event);
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      if (keyboardActive && !event.movementX && !event.movementY) return;
+      keyboardActive = false;
+      mousePosition = { x: event.clientX, y: event.clientY };
+      selectTarget(event);
+    };
+    const onPointerLeave = () => { mousePosition = null; };
+    const onKeyDown = (event: KeyboardEvent) => {
+      mousePosition = null;
+      if (event.target instanceof HTMLInputElement && workflow.contains(event.target)
+        && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', ' '].includes(event.key)) {
+        keyboardActive = true;
+      } else if (['PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
+        keyboardActive = false;
+      }
+    };
+    const onUserScrollIntent = () => { keyboardActive = false; };
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.pointerType === 'touch' || event.pointerType === 'pen') selectTarget(event);
+    };
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        if (!list || keyboardActive) return;
+        const workflowBounds = workflow.getBoundingClientRect();
+        if (workflowBounds.bottom < 0 || workflowBounds.top > window.innerHeight) return;
+        // The word under the cursor takes priority over the scroll reading line.
+        const underMouse = mousePosition && document.elementFromPoint(mousePosition.x, mousePosition.y);
+        const hoveredLabel = underMouse?.closest<HTMLLabelElement>('.workflow__step');
+        if (hoveredLabel && workflow.contains(hoveredLabel)) {
+          selectLabel(hoveredLabel);
+          return;
+        }
+        const artBottom = art && getComputedStyle(art).getPropertyValue('--workflow-compact').trim() === '1'
+          ? Math.min(window.innerHeight, 84 + art.offsetHeight) : 0;
+        const line = artBottom + (window.innerHeight - artBottom) * 0.5;
+        const bounds = list.getBoundingClientRect();
+        if (line < bounds.top || line > bounds.bottom) return;
+        const label = labels.find((item) => {
+          const rect = item.getBoundingClientRect();
+          return rect.top <= line && rect.bottom >= line;
+        });
+        if (label) selectLabel(label);
+      });
+    };
+    workflow.addEventListener('pointerover', onPointerOver);
+    workflow.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerleave', onPointerLeave);
+    window.addEventListener('pointerdown', onUserScrollIntent, { passive: true });
+    window.addEventListener('wheel', onUserScrollIntent, { passive: true });
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      workflow.removeEventListener('pointerover', onPointerOver);
+      workflow.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerleave', onPointerLeave);
+      window.removeEventListener('pointerdown', onUserScrollIntent);
+      window.removeEventListener('wheel', onUserScrollIntent);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('scroll', onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
 
+  // The hero cards link to the corresponding real showcase control.
+  useEffect(() => {
+    const root = document.querySelector<HTMLElement>('.vox-landing-redesign');
+    if (!root) return;
+    const onClick = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const link = target.closest<HTMLAnchorElement>('a[data-workspace-feature]');
+      if (!link || !root.contains(link)) return;
+      const key = link.dataset.workspaceFeature;
+      if (!key || !['terms', 'device', 'assignments', 'availability'].includes(key)) return;
+      const choice = root.querySelector<HTMLInputElement>(`#workspace-${key}`);
+      if (choice) choice.checked = true;
+    };
+    root.addEventListener('click', onClick);
+    return () => root.removeEventListener('click', onClick);
+  }, []);
+
+  // Keep native tap/keyboard behavior, and add desktop hover and dismissal.
+  useEffect(() => {
+    const nav = document.querySelector<HTMLElement>('.vox-landing-redesign > nav');
+    if (!nav) return;
+    const details = Array.from(nav.querySelectorAll<HTMLDetailsElement>('.nav-choice, .nav-mobile'));
+    const choices = Array.from(nav.querySelectorAll<HTMLDetailsElement>('.nav-choice'));
+    const navWrap = nav.querySelector<HTMLElement>('.navw');
+    let hoverOpened: HTMLDetailsElement | null = null;
+    let closeTimer: number | undefined;
+    const cancelClose = () => { if (closeTimer !== undefined) window.clearTimeout(closeTimer); closeTimer = undefined; };
+    const onChoiceEnter = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      delete nav.dataset.pointerMode;
+      cancelClose();
+      const choice = event.currentTarget as HTMLDetailsElement;
+      if (!choice.open) {
+        details.forEach((item) => { if (item !== choice) item.open = false; });
+        choice.open = true;
+        hoverOpened = choice;
+      }
+    };
+    const onNavLeave = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      cancelClose();
+      closeTimer = window.setTimeout(() => {
+        if (hoverOpened) hoverOpened.open = false;
+        hoverOpened = null;
+      }, 220);
+    };
+    const onNavEnter = (event: PointerEvent) => { if (event.pointerType === 'mouse') cancelClose(); };
+    const onSummaryClick = (event: MouseEvent) => {
+      if (event.detail === 0 || !(event.target instanceof Element)) return;
+      const summary = event.target.closest('summary');
+      const choice = summary?.parentElement;
+      // A click following hover pins the panel instead of immediately closing it.
+      if (choice && choice === hoverOpened) { event.preventDefault(); hoverOpened = null; }
+    };
+    choices.forEach((choice) => choice.addEventListener('pointerenter', onChoiceEnter));
+    navWrap?.addEventListener('pointerenter', onNavEnter);
+    navWrap?.addEventListener('pointerleave', onNavLeave);
+    nav.addEventListener('click', onSummaryClick);
+    const onToggle = (event: Event) => {
+      const opened = event.target;
+      if (!(opened instanceof HTMLDetailsElement) || !opened.open || !details.includes(opened)) return;
+      details.forEach((item) => { if (item !== opened) item.open = false; });
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && nav.contains(event.target)) {
+        if (event.pointerType === 'touch' || event.pointerType === 'pen') nav.dataset.pointerMode = 'touch';
+        else if (event.pointerType === 'mouse') delete nav.dataset.pointerMode;
+      }
+      if (event.target instanceof Node && !nav.contains(event.target)) {
+        details.forEach((item) => { item.open = false; });
+        hoverOpened = null;
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      const open = details.find((item) => item.open);
+      if (open) { open.open = false; hoverOpened = null; open.querySelector<HTMLElement>('summary')?.focus(); }
+    };
+    nav.addEventListener('toggle', onToggle, true);
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      cancelClose();
+      choices.forEach((choice) => choice.removeEventListener('pointerenter', onChoiceEnter));
+      navWrap?.removeEventListener('pointerenter', onNavEnter);
+      navWrap?.removeEventListener('pointerleave', onNavLeave);
+      nav.removeEventListener('click', onSummaryClick);
+      nav.removeEventListener('toggle', onToggle, true);
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
+
+  useEffect(() => {
+    const root = document.querySelector<HTMLElement>('.vox-landing-redesign');
+    if (!root) return;
     const cleanups: Array<() => void> = [];
 
-    items.forEach((item) => {
-      const trigger = item.querySelector<HTMLElement>('[data-nav-trigger]');
-      const panel = item.querySelector<HTMLElement>('[data-nav-panel]');
-      if (!trigger || !panel) return;
-      let closeTimer: number | undefined;
+    // Marquee languages
+    const tr = root.querySelector<HTMLElement>('#tr');
+    if (tr && !tr.dataset.ready) {
+      const L = ['বাংলা','Español','Français','العربية','Português','हिन्दी','中文','Kiswahili','Русский','Tagalog'];
+      const h = L.map((x) => `<span>${x}</span>`).join('');
+      tr.innerHTML = h + h;
+      tr.dataset.ready = 'true';
+    }
 
-      const cancelClose = () => {
-        if (closeTimer) { window.clearTimeout(closeTimer); closeTimer = undefined; }
+    // Rotating word in hero headline (spec: #w, .o class)
+    const w = root.querySelector<HTMLElement>('#w');
+    const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    if (w) {
+      const W = ['زبانوں','langues','idiomas','ভাষার','भाषाओं','lenguas'];
+      let wi = 0;
+      let timer: number | undefined;
+      let fade: number | undefined;
+      const stop = () => { if (timer) window.clearTimeout(timer); if (fade) window.clearTimeout(fade); w.classList.remove('o'); };
+      const run = () => {
+        stop();
+        if (reduceMotion && reduceMotion.matches) { w.textContent = 'languages'; return; }
+        timer = window.setTimeout(function tick() {
+          if (document.hidden) { timer = window.setTimeout(tick, 2600); return; }
+          w.classList.add('o');
+          fade = window.setTimeout(() => {
+            wi = (wi + 1) % W.length;
+            w.textContent = W[wi];
+            w.classList.remove('o');
+            timer = window.setTimeout(tick, 2600);
+          }, 350);
+        }, 2600);
       };
-      const scheduleClose = () => {
-        cancelClose();
-        closeTimer = window.setTimeout(() => closeAll(), 180);
-      };
+      const onVis = () => { if (!document.hidden) { /* keep running */ } };
+      const onMotion = () => run();
+      reduceMotion?.addEventListener?.('change', onMotion);
+      document.addEventListener('visibilitychange', onVis);
+      run();
+      cleanups.push(() => { stop(); reduceMotion?.removeEventListener?.('change', onMotion); document.removeEventListener('visibilitychange', onVis); });
+    }
 
-      const onTriggerClick = (e: Event) => {
-        e.preventDefault();
-        e.stopPropagation();
-        cancelClose();
-        toggleItem(item);
+    // Give the organization illustration the same subtle hand-drawn ink treatment.
+    const orgArt = root.querySelector<SVGSVGElement>('#organizations .dd2');
+    const orgNoise = orgArt?.querySelector<SVGFETurbulenceElement>('.landing-org-noise');
+    if (orgArt && orgNoise) {
+      let seed = 1;
+      let timer: number | undefined;
+      let visible = typeof IntersectionObserver === 'undefined';
+      const update = () => {
+        if (timer !== undefined) window.clearInterval(timer);
+        timer = undefined;
+        if (reduceMotion?.matches || document.hidden || !visible) {
+          orgNoise.setAttribute('seed', '1');
+          return;
+        }
+        timer = window.setInterval(() => {
+          seed = seed % 4 + 1;
+          orgNoise.setAttribute('seed', String(seed));
+        }, 160);
       };
-      const onEnter = (e: Event) => {
-        const pe = e as PointerEvent;
-        if (pe.pointerType === 'touch') return;
-        cancelClose();
-        openItem(item);
-      };
-      const onLeave = (e: Event) => {
-        const pe = e as PointerEvent;
-        if (pe.pointerType === 'touch') return;
-        const next = (e as MouseEvent).relatedTarget as Node | null;
-        if (next && item.contains(next)) return;
-        scheduleClose();
-      };
-      const onFocusIn = () => { cancelClose(); openItem(item); };
-      const onFocusOut = (e: Event) => {
-        const next = (e as FocusEvent).relatedTarget as Node | null;
-        if (next && item.contains(next)) return;
-        scheduleClose();
-      };
-
-      trigger.addEventListener('click', onTriggerClick);
-      item.addEventListener('pointerenter', onEnter);
-      item.addEventListener('pointerleave', onLeave);
-      item.addEventListener('focusin', onFocusIn);
-      item.addEventListener('focusout', onFocusOut);
+      const observer = typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); })
+        : null;
+      observer?.observe(orgArt);
+      reduceMotion?.addEventListener?.('change', update);
+      document.addEventListener('visibilitychange', update);
+      update();
       cleanups.push(() => {
-        trigger.removeEventListener('click', onTriggerClick);
-        item.removeEventListener('pointerenter', onEnter);
-        item.removeEventListener('pointerleave', onLeave);
-        item.removeEventListener('focusin', onFocusIn);
-        item.removeEventListener('focusout', onFocusOut);
+        if (timer !== undefined) window.clearInterval(timer);
+        observer?.disconnect();
+        reduceMotion?.removeEventListener?.('change', update);
+        document.removeEventListener('visibilitychange', update);
       });
+    }
+
+    // FAQ accordion
+    root.querySelectorAll<HTMLButtonElement>('.q button').forEach((b) => {
+      const onClick = () => {
+        const parent = b.parentElement;
+        if (!parent) return;
+        const o = parent.classList.toggle('open');
+        b.setAttribute('aria-expanded', o ? 'true' : 'false');
+      };
+      b.addEventListener('click', onClick);
+      cleanups.push(() => b.removeEventListener('click', onClick));
     });
 
-    const onDocClick = (e: Event) => {
-      const target = e.target as Node | null;
-      if (!target) return;
-      if (!items.some((item) => item.contains(target))) closeAll();
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeAll();
-    };
-    document.addEventListener('click', onDocClick);
-    document.addEventListener('keydown', onKey);
-    cleanups.push(() => {
-      document.removeEventListener('click', onDocClick);
-      document.removeEventListener('keydown', onKey);
-    });
+    // Scroll reveal
+    const reduce = reduceMotion && reduceMotion.matches;
+    if (!reduce && typeof IntersectionObserver === 'function') {
+      const io = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { (e.target as HTMLElement).classList.add('on'); io.unobserve(e.target); } });
+      }, { threshold: 0.12 });
+      root.querySelectorAll('section h2,section .mono,.three>div,.fc,.pane,.q,.fg>div,.two>div').forEach((el) => {
+        el.classList.add('rv');
+        io.observe(el);
+      });
+      cleanups.push(() => io.disconnect());
+    }
 
-    return () => {
-      const rw = root.querySelector<HTMLElement>('[data-vx-rotate-word]') as any;
-      if (rw && rw.__cleanupRotate) rw.__cleanupRotate();
-      menuCleanups.forEach((fn) => fn());
-      pillCleanups.forEach((fn) => fn());
-      cleanups.forEach((fn) => fn());
-    };
+    return () => { cleanups.forEach((fn) => fn()); };
   }, []);
 
   return (
     <div
+      id="landing-redesign-root"
       className="vox-landing-redesign"
       dangerouslySetInnerHTML={{ __html: landingRedesignHtml }}
     />
@@ -309,6 +342,7 @@ function LandingRedesign() {
 }
 
 export function HowItWorksPage() {
+  const motionRoot = useEditorialReveals();
   const { locale } = useLocale();
   const isAr = locale === 'ar';
 
@@ -322,7 +356,7 @@ export function HowItWorksPage() {
       bullets: isAr
         ? ['قراءة DTSTART و DTEND فقط', 'تجاهل عناوين الاجتماعات وأسماء المرضى', 'قائمة تحقق متدرجة للجاهزية']
         : ['Reads DTSTART and DTEND only', 'Discards event titles and attendee names', 'Structured pre-session readiness checklist'],
-      illustration: <ChapterPrepareIllustration />,
+
     },
     {
       num: '02',
@@ -333,7 +367,7 @@ export function HowItWorksPage() {
       bullets: isAr
         ? ['واجهة منخفضة السطوع مريحة للعين', 'وصول سريع للمسرد عبر Cmd+K', 'حماية T3: العمل البشري الحصري']
         : ['Low-glare dark session view', 'Instant Cmd+K glossary lookup', 'Strict T3 human-only runtime seal'],
-      illustration: <ChapterSessionIllustration />,
+
     },
     {
       num: '03',
@@ -344,14 +378,15 @@ export function HowItWorksPage() {
       bullets: isAr
         ? ['حساب المدة والتعرفة بدقة جدولية', 'ربط تذاكر الدعم البشري عند الحاجة', 'تصدير بياناتك أو حذفها بالكامل']
         : ['Tabular duration and fee summaries', 'Human support escalation thread', 'Full user-controlled export and deletion'],
-      illustration: <ChapterFollowupIllustration />,
+
     },
   ];
 
   return (
-    <div className="pub-page">
+    <div ref={motionRoot} className="pub-page public-page--workflow">
       <section className="page-header-band">
-        <div className="pub-container narrow-measure">
+        <div className="pub-container public-intro">
+          <div className="public-intro__copy">
           <p className="eyebrow">{isAr ? 'فصول سير العمل' : 'Workflow'}</p>
           <h1 className="page-display">
             {isAr ? 'ثلاث مراحل تحترم تركيز المترجم' : 'Three operational stages around every session'}
@@ -361,6 +396,8 @@ export function HowItWorksPage() {
               ? 'صُممت كل مرحلة لتعمل مع أي منصة اتصال مرئية أو هاتفية دون لمس القناة الصوتية.'
               : 'Each stage supports what happens before and after your video or telephone interpreting session without touching the audio stream.'}
           </p>
+          </div>
+          <EditorialHero kind="workflow" />
         </div>
       </section>
 
@@ -368,7 +405,7 @@ export function HowItWorksPage() {
         <div className="pub-container chapters-stack">
           {chapters.map((ch) => (
             <article key={ch.num} className="chapter-row">
-              <div className="chapter-copy">
+              <div className="chapter-copy editorial-reveal">
                 <span className="chapter-num">{ch.num}</span>
                 <h2>{ch.title}</h2>
                 <p className="editorial-prose">{ch.lead}</p>
@@ -378,7 +415,7 @@ export function HowItWorksPage() {
                   ))}
                 </ul>
               </div>
-              <div className="chapter-art">{ch.illustration}</div>
+              <EditorialChapter number={ch.num as '01' | '02' | '03'} />
             </article>
           ))}
         </div>
@@ -388,6 +425,7 @@ export function HowItWorksPage() {
 }
 
 export function InterpretersPage() {
+  const motionRoot = useEditorialReveals();
   const { locale } = useLocale();
   const isAr = locale === 'ar';
 
@@ -408,7 +446,7 @@ export function InterpretersPage() {
       ];
 
   return (
-    <div className="pub-page">
+    <div ref={motionRoot} className="pub-page public-page--interpreters">
       <section className="page-header-band">
         <div className="pub-container hero-split-enterprise">
           <div>
@@ -428,18 +466,23 @@ export function InterpretersPage() {
             </div>
           </div>
           <div className="hero-illustration-wrap">
-            <InterpretersIllustration />
+            <EditorialHero kind="interpreter" />
           </div>
         </div>
       </section>
 
-      <section className="band-vellum">
+      <section className="band-vellum reliability-section">
         <div className="pub-container split-editorial-rows">
           <div className="split-editorial-lead">
             <p className="eyebrow">{isAr ? 'مصمم للعمل اليومي' : 'Built for the work'}</p>
             <h2 className="section-display">{isAr ? 'موثوقية يومية' : 'Built for daily reliability'}</h2>
+            <figure className="section-ink-study" aria-hidden="true">
+              <EditorialMotionArtwork src="/images/editorial-ink/interpreter-at-work.webp" layers="study-interpreter"
+                paths={['M202 175c26-23 55-36 87-40', 'M217 202c21-17 44-25 70-28']} lazy />
+              <figcaption><span>THE PRACTICE / 01</span><span>VOXRELAY</span></figcaption>
+            </figure>
           </div>
-          <div className="ruled-statement-list">
+          <div className="ruled-statement-list editorial-reveal">
             <div className="ruled-statement-row">
               <div>
                 <h3>{isAr ? 'استيراد تقويم .ics بنقرة' : 'Clean .ics calendar intake'}</h3>
@@ -475,11 +518,11 @@ export function InterpretersPage() {
               </p>
             </div>
             <div className="explore-tools-list">
-              {exploreItems.map((item) => (
+              {exploreItems.map((item, index) => (
                 <Link key={item.title} to={item.to} className="explore-tool-row">
+                  <span className="explore-tool-index" aria-hidden="true">0{index + 1}</span>
                   <span className="explore-tool-name">{item.title}</span>
                   <span className="explore-tool-desc">{item.description}</span>
-                  <span className="explore-tool-arrow" aria-hidden="true">↗</span>
                 </Link>
               ))}
               <div className="explore-tool-cta">
@@ -496,11 +539,12 @@ export function InterpretersPage() {
 }
 
 export function OrganizationsPage() {
+  const motionRoot = useEditorialReveals();
   const { locale } = useLocale();
   const isAr = locale === 'ar';
 
   return (
-    <div className="pub-page">
+    <div ref={motionRoot} className="pub-page public-page--organizations">
       <section className="page-header-band">
         <div className="pub-container hero-split-enterprise">
           <div>
@@ -520,13 +564,23 @@ export function OrganizationsPage() {
             </div>
           </div>
           <div className="hero-illustration-wrap">
-            <OrganizationsIllustration />
+            <EditorialHero kind="organization" />
           </div>
         </div>
       </section>
 
-      <section className="band-vellum">
-        <div className="pub-container index-grid-4">
+      <section className="band-vellum trust-section">
+        <div className="pub-container organization-boundaries">
+          <div className="organization-boundaries__intro">
+            <p className="eyebrow">{isAr ? 'تنسيق بعناية' : 'THE SHAPE OF TRUST'}</p>
+            <h2>{isAr ? 'مساحة للعمل معاً، بحدود واضحة.' : <>A clearer way<br />to work <em>together.</em></>}</h2>
+            <figure className="section-ink-study" aria-hidden="true">
+              <EditorialMotionArtwork src="/images/editorial-ink/working-together.webp" layers="study-organization"
+                paths={['M470 210c39-12 75-15 108-11', 'M482 235c26-7 52-8 77-5']} lazy />
+              <figcaption><span>THE PRACTICE / 02</span><span>VOXRELAY</span></figcaption>
+            </figure>
+          </div>
+          <div className="index-grid-4 editorial-reveal">
           <div className="index-cell">
             <span className="index-kicker">{isAr ? 'الصلاحيات' : 'RBAC'}</span>
             <h3>{isAr ? 'أربعة أدوار واضحة' : 'Scoped roles'}</h3>
@@ -547,9 +601,152 @@ export function OrganizationsPage() {
             <h3>{isAr ? 'سجل أحداث قابل للتصدير' : 'Append-only log'}</h3>
             <p>{isAr ? 'تتبع تسجيل الدخول والموافقات والتغييرات الحساسة.' : 'Records approvals, sign-ins, and deletions transparently.'}</p>
           </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="perspectives-section" aria-labelledby="perspectives-heading">
+        <div className="pub-container perspectives-inner">
+          <div className="perspectives-intro">
+            <div className="perspectives-heading editorial-reveal">
+              <p className="eyebrow">{isAr ? 'من يرى ماذا' : 'WHO SEES WHAT'}</p>
+              <h2 id="perspectives-heading">{isAr ? <>عمل مختلف.<br /><em>رؤية أوضح.</em></> : <>Different work.<br /><em>A clearer view.</em></>}</h2>
+              <p>{isAr ? 'نظرة صريحة على ما تعرضه مساحتا العمل اليوم، دون افتراض أكثر مما تتيحه النسخة التجريبية.' : 'An honest look at what each workspace shows today, without assuming more than the current preview supports.'}</p>
+            </div>
+            <figure className="perspectives-art" aria-hidden="true">
+              <HandoffStudy />
+              <figcaption><span>THE HANDOFF</span><span>VOXRELAY / 03</span></figcaption>
+            </figure>
+          </div>
+
+          <div className="perspectives-roles editorial-reveal">
+            <article className="perspectives-role">
+              <span className="perspectives-role__number">01 / {isAr ? 'المترجم' : 'INTERPRETER'}</span>
+              <h3>{isAr ? 'ملاحظاتك في هذا المتصفح' : 'Your notes, in this browser'}</h3>
+              <p>{isAr ? 'تُحفظ الملاحظات في هذا المتصفح، وقد يراها من يستخدم ملف المتصفح نفسه. استخدم نصاً تجريبياً فقط ولا تدخل معلومات حساسة.' : 'The notes pad saves to this browser. Others using the same browser profile may be able to read it. Use sample text only; do not enter sensitive information.'}</p>
+            </article>
+            <article className="perspectives-role">
+              <span className="perspectives-role__number">02 / {isAr ? 'المؤسسة' : 'ORGANIZATION'}</span>
+              <h3>{isAr ? 'عرض تنسيق تجريبي' : 'A sample coordination view'}</h3>
+              <p>{isAr ? 'تعرض مساحة المؤسسة أمثلة للمهام والتوافر، وليست سجلات فريق مباشرة. لا تُحفظ التغييرات في النسخة التجريبية.' : 'The organization workspace shows example assignments and availability, not live team records. Changes in this preview are not saved.'}</p>
+            </article>
+          </div>
+          <div className="perspectives-note">
+            <p>{isAr ? 'لا تعرض هذه النسخة صلاحيات المؤسسة المباشرة.' : 'Live organization permissions are not shown in this preview.'}</p>
+            <Link to="/contact?audience=organization">{isAr ? 'اسأل عن الوصول' : 'Ask about access'} <span aria-hidden="true">↗</span></Link>
+          </div>
         </div>
       </section>
     </div>
+  );
+}
+
+// A shared filter lets the artwork's ink gently change shape without moving the panel or its text.
+function SketchInkFilter() {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const noiseRef = useRef<SVGFETurbulenceElement>(null);
+
+  useEffect(() => {
+    const root = svgRef.current?.parentElement;
+    if (!root) return;
+    const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const targets = root.querySelectorAll('.trust-panel__art, .status-cover, .status-snapshot');
+    const visible = new Set<Element>();
+    let seed = 1;
+    let timer: number | undefined;
+    let isVisible = typeof IntersectionObserver === 'undefined';
+    const update = () => {
+      if (timer !== undefined) window.clearInterval(timer);
+      timer = undefined;
+      if (media?.matches || document.hidden || !isVisible) {
+        noiseRef.current?.setAttribute('seed', '1');
+        return;
+      }
+      timer = window.setInterval(() => {
+        seed = seed % 4 + 1;
+        noiseRef.current?.setAttribute('seed', String(seed));
+      }, 160);
+    };
+    const observer = typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver((entries) => {
+          entries.forEach((entry) => entry.isIntersecting ? visible.add(entry.target) : visible.delete(entry.target));
+          isVisible = visible.size > 0;
+          update();
+        })
+      : null;
+    targets.forEach((target) => observer?.observe(target));
+    media?.addEventListener?.('change', update);
+    document.addEventListener('visibilitychange', update);
+    update();
+    return () => {
+      if (timer !== undefined) window.clearInterval(timer);
+      observer?.disconnect();
+      media?.removeEventListener?.('change', update);
+      document.removeEventListener('visibilitychange', update);
+    };
+  }, []);
+
+  return (
+    <svg ref={svgRef} className="sketch-filter-defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        <filter id="sketch-ink" x="-3%" y="-3%" width="106%" height="106%">
+          <feTurbulence ref={noiseRef} type="turbulence" baseFrequency="0.025" numOctaves="2" seed="1" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" />
+        </filter>
+      </defs>
+    </svg>
+  );
+}
+
+function AssistantIdeaOverlay() {
+  const ref = useRef<SVGSVGElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const target = ref.current;
+    if (!target) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting && entry.intersectionRatio >= 0.3), { threshold: 0.3 });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <svg ref={ref} data-visible={visible} className="trust-panel__idea" viewBox="0 0 800 646" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+      <image href="/images/privacy-assistance-idea-blank.webp" width="800" height="646" />
+      <g fill="none" stroke="#27392f" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M227 154c-17 0-28 12-28 27 0 11 5 17 12 24 4 4 5 8 5 13h22c0-5 2-9 6-13 7-7 12-13 12-24 0-15-12-27-29-27Z" />
+        <path d="M217 226h20m-17 9h14" />
+        <path d="m217 184 10 10 10-10m-10 10v23" stroke="#b3674d" strokeWidth="4" />
+      </g>
+    </svg>
+  );
+}
+
+function TrustIllustration({ src, variant, label, title, lazy = false, className = '', animateIdea = false, boundaryLabel }: {
+  src: string;
+  variant: 'hero' | 'section' | 'faq';
+  label: string;
+  title: string;
+  lazy?: boolean;
+  className?: string;
+  animateIdea?: boolean;
+  boundaryLabel?: string;
+}) {
+  return (
+    <figure className={`trust-panel trust-panel--${variant} ${boundaryLabel ? 'trust-panel--boundary' : ''} ${className}`}>
+      <div className="trust-panel__art" aria-hidden={boundaryLabel ? undefined : true}>
+        {boundaryLabel ? <BoundaryStudy label={boundaryLabel} /> : <img className="trust-art" src={src} alt="" loading={lazy ? 'lazy' : 'eager'} />}
+        {animateIdea && <AssistantIdeaOverlay />}
+      </div>
+      <figcaption className="trust-panel__caption">
+        <span>{label}</span>
+        <strong>{title}</strong>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -558,7 +755,8 @@ export function PrivacyPage() {
   const isAr = locale === 'ar';
 
   return (
-    <div className={`pub-page ${privacyTypography.page}`}>
+    <div className={`pub-page public-page--privacy ${privacyTypography.page}`}>
+      <SketchInkFilter />
       <section className="page-header-band">
         <div className="pub-container hero-split-enterprise">
           <div>
@@ -573,7 +771,7 @@ export function PrivacyPage() {
             </p>
           </div>
           <div className="hero-illustration-wrap">
-            <PrivacyVaultIllustration />
+            <TrustIllustration variant="hero" src="/images/privacy-overview-art.webp" label={isAr ? 'ميثاق الخصوصية' : 'PRIVACY CHARTER'} title={isAr ? 'الخصوصية من الأساس.' : 'Privacy, by design.'} />
           </div>
         </div>
       </section>
@@ -582,11 +780,11 @@ export function PrivacyPage() {
         <div className="pub-container essay-layout">
           <aside className="essay-toc" aria-label={isAr ? 'فهرس المقال' : 'Essay contents'}>
             <p className="eyebrow">{isAr ? 'المحتويات' : 'Sections'}</p>
-            <a href="#zero-capture">{isAr ? '01 · عدم تسجيل الصوت' : '01 · Zero audio capture'}</a>
-            <a href="#ics-hygiene">{isAr ? '02 · تقليص بيانات المواعيد' : '02 · Timing-only scheduling'}</a>
-            <a href="#pii-redaction">{isAr ? '03 · تنقيح المساعد المعرفي' : '03 · Assistant PII redaction'}</a>
-            <a href="#export-delete">{isAr ? '04 · التصدير والحذف' : '04 · Export & erasure'}</a>
-            <a href="#cookies-sessions">{isAr ? '05 · ملفات تعريف الارتباط والجلسات' : '05 · Cookies & sessions'}</a>
+            <a href="#zero-capture"><span className="privacy-toc-number">01</span>{' '}<span>{isAr ? 'عدم تسجيل الصوت' : 'Zero audio capture'}</span></a>
+            <a href="#ics-hygiene"><span className="privacy-toc-number">02</span>{' '}<span>{isAr ? 'تقليص بيانات المواعيد' : 'Timing-only scheduling'}</span></a>
+            <a href="#pii-redaction"><span className="privacy-toc-number">03</span>{' '}<span>{isAr ? 'تنقيح المساعد المعرفي' : 'Assistant PII redaction'}</span></a>
+            <a href="#export-delete"><span className="privacy-toc-number">04</span>{' '}<span>{isAr ? 'التصدير والحذف' : 'Export & erasure'}</span></a>
+            <a href="#cookies-sessions"><span className="privacy-toc-number">05</span>{' '}<span>{isAr ? 'ملفات تعريف الارتباط والجلسات' : 'Cookies & sessions'}</span></a>
           </aside>
 
           <article className="essay-body">
@@ -602,6 +800,7 @@ export function PrivacyPage() {
                   ? '«أفضل وسيلة لحماية سرية الجلسة الطبية هي ألا يمر صوتها عبر خوادمنا مطلقاً.»'
                   : '“The cleanest safeguard for confidential interpreting is ensuring live session speech never touches our servers.”'}
               </blockquote>
+              <TrustIllustration variant="section" src="/images/privacy-platform-art.webp" label={isAr ? 'حدود المنصة' : 'PLATFORM BOUNDARIES'} title={isAr ? 'حدود واضحة.' : 'A clear boundary.'} boundaryLabel={isAr ? 'حرّك الرسم التوضيحي للحدود' : 'Animate the boundary illustration'} lazy />
             </section>
 
             <section id="ics-hygiene" className="essay-section">
@@ -620,6 +819,7 @@ export function PrivacyPage() {
                   ? 'يقوم المساعد تلقائياً بتنقيح البريد الإلكتروني وأرقام الهواتف والمعرّفات قبل توليد الإجابة الموثقة، ويرفض أي طلب لترجمة محادثات حية أو تقديم استشارة طبية أو قانونية.'
                   : 'Every question sent to /api/assistant passes a regex redaction filter stripping emails, phone numbers, and government ID patterns before response synthesis, and hard-blocks live translation or clinical/legal advice.'}
               </p>
+              <TrustIllustration variant="section" className="trust-panel--assistant" animateIdea src="/images/privacy-thoughtful-assistance.webp" label={isAr ? 'حدود المساعد' : 'ASSISTANT BOUNDARIES'} title={isAr ? 'مساعدة مدروسة.' : 'Thoughtful assistance.'} lazy />
             </section>
 
             <section id="export-delete" className="essay-section">
@@ -660,6 +860,7 @@ export function PrivacyPage() {
     </div>
   );
 }
+
 
 export function FaqPage({ onOpenAssistant }: { onOpenAssistant?: (q?: string) => void }) {
   const { locale } = useLocale();
@@ -712,57 +913,42 @@ export function FaqPage({ onOpenAssistant }: { onOpenAssistant?: (q?: string) =>
       ];
 
   return (
-    <div className="pub-page">
-      <section className="page-header-band">
-        <div className="pub-container narrow-measure">
-          <p className="eyebrow">{isAr ? 'الأسئلة الشائعة' : 'FAQ'}</p>
-          <h1 className="page-display" style={{ fontSize: 'clamp(40px, 5vw, 68px)', lineHeight: 0.98, letterSpacing: '-0.02em', marginBottom: 18 }}>
-            {isAr ? (
-              <>قليل من <em style={{ fontStyle: 'italic' }}>الوضوح</em>.</>
-            ) : (
-              <>A little <em style={{ fontStyle: 'italic' }}>clarity</em>.</>
-            )}
-          </h1>
-          <p className="editorial-prose" style={{ fontSize: 18, maxWidth: '34ch' }}>
-            {isAr ? 'الأساسيات، قبل أن تبدأ.' : 'The essentials, before you get started.'}
-          </p>
-        </div>
-      </section>
-
-      <section className="band-paper" style={{ paddingTop: 24, paddingBottom: 88 }}>
-        <div className="pub-container narrow-measure">
-          <div className="faq-editorial">
-            {items.map((item) => (
-              <details key={item.q} className="faq-editorial-row">
-                <summary className="faq-editorial-summary">
-                  <span className="faq-editorial-question">{item.q}</span>
-                </summary>
-                <div className="faq-editorial-answer">
-                  <p className="editorial-prose" style={{ maxWidth: '62ch' }}>{item.a}</p>
-                </div>
-              </details>
-            ))}
+    <div className="pub-page public-page--faq">
+      <SketchInkFilter />
+      <section className="faq-index">
+        <div className="pub-container faq-index__grid">
+          <div className="faq-index__intro">
+            <p className="eyebrow">{isAr ? 'الأسئلة الشائعة' : 'Frequently asked questions'}</p>
+            <h1 className="page-display">{isAr ? <>قليل من <em>الوضوح</em>.</> : <>A little <em>clarity</em>.</>}</h1>
+            <p className="editorial-prose">{isAr ? 'الأساسيات، قبل أن تبدأ.' : 'The essentials, before you get started.'}</p>
+            <TrustIllustration variant="faq" src="/images/faq-art.webp" label={isAr ? 'الأسئلة الشائعة' : 'FREQUENTLY ASKED'} title={isAr ? 'إجابات واضحة.' : 'Questions, answered.'} />
+            <div className="faq-index__note" aria-hidden="true"><span>✳</span><small>VOXRELAY<br />FIELD NOTES / 05</small></div>
           </div>
-
-          <div style={{ marginTop: 40, paddingTop: 24, borderTop: '1px solid rgba(25,26,22,0.14)', display: 'flex', gap: 18, flexWrap: 'wrap', alignItems: 'center' }}>
-            <Link to="/contact" className="editorial-inline-link">
-              {isAr ? 'تواصل معنا' : 'Contact us'}
-            </Link>
-            {onOpenAssistant && (
-              <button
-                type="button"
-                className="editorial-inline-link"
-                onClick={() => onOpenAssistant(isAr ? 'كيف يمكنني البدء؟' : 'How do I get started?')}
-              >
-                {isAr ? 'اسأل المساعد' : 'Ask the assistant'}
-              </button>
-            )}
+          <div className="faq-index__content">
+            <div className="faq-index__label"><span>{isAr ? 'الأسئلة' : 'THE QUESTIONS'}</span><span>01 — 05</span></div>
+            <div className="faq-editorial">
+              {items.map((item, index) => (
+                <details key={item.q} className="faq-editorial-row">
+                  <summary className="faq-editorial-summary">
+                    <span className="faq-index__number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                    <span className="faq-editorial-question">{item.q}</span>
+                    <span className="faq-index__toggle" aria-hidden="true"></span>
+                  </summary>
+                  <div className="faq-editorial-answer"><p className="editorial-prose">{item.a}</p></div>
+                </details>
+              ))}
+            </div>
+            <div className="faq-index__help">
+              <Link to="/contact" className="editorial-inline-link">{isAr ? 'تواصل معنا' : 'Contact us'}</Link>
+              {onOpenAssistant && <button type="button" className="editorial-inline-link" onClick={() => onOpenAssistant(isAr ? 'كيف يمكنني البدء؟' : 'How do I get started?')}>{isAr ? 'اسأل المساعد' : 'Ask the assistant'}</button>}
+            </div>
           </div>
         </div>
       </section>
     </div>
   );
 }
+
 
 export function StatusPage() {
   const { locale } = useLocale();
@@ -799,70 +985,79 @@ export function StatusPage() {
   }, [fetchStatus]);
 
   return (
-    <div className="pub-page">
-      <section className="page-header-band">
-        <div className="pub-container narrow-measure">
-          <p className="eyebrow">{isAr ? 'حالة النظام الحية' : 'Live diagnostics'}</p>
-          <h1 className="page-display">{isAr ? 'حالة المنصة والجاهزية' : 'System status'}</h1>
-          <div style={{ marginTop: 14 }}>
-            <button
-              type="button"
-              className="vx-filter-chip is-active"
-              onClick={() => {
-                setLoading(true);
-                void fetchStatus();
-              }}
-            >
+    <div className="pub-page public-page--status">
+      <section className="status-masthead">
+        <div className="pub-container">
+          <div className="status-masthead__index">
+            <span>{isAr ? 'فحص الخدمة' : 'SERVICE CHECK'}</span>
+            <span>{isAr ? 'حالة المنصة' : 'VOXRELAY / STATUS'}</span>
+          </div>
+          <div className="status-cover">
+            <StatusWritingIllustration />
+            <div className="status-cover__copy">
+              <p className="status-kicker">{isAr ? 'حالة النظام الحية' : 'Live diagnostics'}</p>
+              <h1>{isAr ? 'حالة المنصة والجاهزية' : <>System<br />status</>}</h1>
+            </div>
+          </div>
+          <div className="status-masthead__grid">
+            <div className="status-masthead__copy">
+              <p>{isAr ? 'نظرة على نتائج فحص الخدمة الحالية.' : 'A current view of the service checks.'}</p>
+            </div>
+            <div className="status-snapshot" aria-live="polite" aria-atomic="true">
+              <StatusSnapshotIllustration />
+              <div className="status-snapshot__top"><span>{isAr ? 'لقطة مباشرة' : 'CURRENT SNAPSHOT'}</span></div>
+              <div className="status-snapshot__body">
+                <span className={`status-indicator ${loading ? 'is-checking' : statusData?.ok ? 'is-operational' : 'is-unavailable'}`} aria-hidden="true"><span /></span>
+                <div>
+                  <span className="status-snapshot__label">{isAr ? 'صحة واجهة البرمجة' : 'API health'}</span>
+                  <strong>{loading ? (isAr ? 'جارٍ الفحص' : 'Checking') : statusData ? (statusData.ok ? (isAr ? 'متصل' : 'Operational') : (isAr ? 'متعثر' : 'Degraded')) : (isAr ? 'غير متاح' : 'Unavailable')}</strong>
+                </div>
+              </div>
+              <p>{loading ? (isAr ? 'جارٍ فحص الخدمة الآن.' : 'Checking the service now.') : statusData ? (isAr ? 'نتيجة آخر فحص للخدمة.' : 'Result of the latest service check.') : (isAr ? 'تعذر الوصول إلى فحص الحالة.' : 'Unable to reach the status check.')}</p>
+            </div>
+          </div>
+          <div className="status-masthead__bottom">
+            <span>{isAr ? 'عرض حالة الخدمة' : 'SERVICE OVERVIEW'}</span>
+            <button type="button" className="status-refresh" onClick={() => { setLoading(true); void fetchStatus(); }}>
+              <span aria-hidden="true">↻</span>
               {isAr ? 'إعادة فحص الآن' : 'Run live re-check'}
-              {latencyMs !== null ? ` · ${latencyMs} ms` : ''}
+              {!loading && statusData && latencyMs !== null ? ` · ${latencyMs} ms` : ''}
             </button>
           </div>
         </div>
       </section>
 
-      <section className="band-vellum">
-        <div className="pub-container narrow-measure">
-          {loading ? (
-            <div className="status-skeletons">
-              <Skeleton height="44px" />
-              <Skeleton height="44px" />
-              <Skeleton height="44px" />
-            </div>
-          ) : statusData ? (
-            <div className="ruled-ledger status-ledger">
-              <div className="ruled-ledger-row">
-                <span>{isAr ? 'صحة واجهة البرمجة (/api/health)' : 'API Health (/api/health)'}</span>
-                <Badge tone={statusData.ok ? 'sage' : 'danger'}>
-                  {statusData.ok ? (isAr ? 'متصل' : 'Operational') : (isAr ? 'متعثر' : 'Degraded')}
-                </Badge>
+      <section className="status-detail-section">
+        <div className="pub-container status-detail-grid">
+          <div className="status-detail-intro">
+            <p className="status-kicker">{isAr ? 'تفاصيل الفحص' : 'THE DETAILS'}</p>
+            <h2>{isAr ? 'فحوص الخدمة' : 'Service checks'}</h2>
+            <p>{isAr ? 'تعكس هذه النتائج أحدث فحص، وليست سجلاً لتاريخ تشغيل الخدمة.' : 'These results reflect the latest check, not a history of uptime.'}</p>
+          </div>
+          <div className="status-results">
+            <div className="status-results__heading"><span>{isAr ? 'مكونات الخدمة' : 'SERVICE COMPONENTS'}</span><span>{isAr ? 'آخر نتيجة' : 'LATEST RESULT'}</span></div>
+            {loading ? (
+              <div className="status-skeletons" role="status" aria-label={isAr ? 'جارٍ فحص الحالة' : 'Checking status'}>
+                <Skeleton height="44px" /><Skeleton height="44px" /><Skeleton height="44px" />
               </div>
-              <div className="ruled-ledger-row">
-                <span>{isAr ? 'محرك التخزين الفعلي' : 'Persistence backend'}</span>
-                <code>{statusData.storageMode}</code>
-              </div>
-              <div className="ruled-ledger-row">
-                <span>{isAr ? 'عزل قاعدة البيانات المباشرة' : 'Public DB RLS lock'}</span>
-                <code>{statusData.directDatabaseAccess}</code>
-              </div>
-              <div className="ruled-ledger-row">
-                <span>{isAr ? 'محرك المساعد المعرفي' : 'Assistant engine'}</span>
-                <code>{statusData.aiProviderEnabled ? 'Anthropic + Grounded KB' : 'Grounded KB + Research'}</code>
-              </div>
-              <div className="ruled-ledger-row">
-                <span>{isAr ? 'وقت الفحص (UTC)' : 'Checked at (UTC)'}</span>
-                <code>{statusData.checkedAt}</code>
-              </div>
-            </div>
-          ) : (
-            <p className="editorial-prose">
-              {isAr ? 'تعذر الوصول إلى نقطة فحص الحالة.' : 'Unable to reach /api/status.'}
-            </p>
-          )}
+            ) : statusData ? (
+              <dl className="status-ledger">
+                <div className="status-result-row"><dt>{isAr ? 'صحة واجهة البرمجة (/api/health)' : 'API Health (/api/health)'}</dt><dd><Badge tone={statusData.ok ? 'sage' : 'danger'}>{statusData.ok ? (isAr ? 'متصل' : 'Operational') : (isAr ? 'متعثر' : 'Degraded')}</Badge></dd></div>
+                <div className="status-result-row"><dt>{isAr ? 'محرك التخزين الفعلي' : 'Persistence backend'}</dt><dd><code>{statusData.storageMode}</code></dd></div>
+                <div className="status-result-row"><dt>{isAr ? 'عزل قاعدة البيانات المباشرة' : 'Public DB RLS lock'}</dt><dd><code>{statusData.directDatabaseAccess}</code></dd></div>
+                <div className="status-result-row"><dt>{isAr ? 'محرك المساعد المعرفي' : 'Assistant engine'}</dt><dd><code>{statusData.aiProviderEnabled ? 'Anthropic + Grounded KB' : 'Grounded KB + Research'}</code></dd></div>
+                <div className="status-result-row"><dt>{isAr ? 'وقت الفحص (UTC)' : 'Checked at (UTC)'}</dt><dd><code>{statusData.checkedAt}</code></dd></div>
+              </dl>
+            ) : (
+              <p className="status-error" role="status">{isAr ? 'تعذر الوصول إلى نقطة فحص الحالة.' : 'Unable to reach /api/status.'}</p>
+            )}
+          </div>
         </div>
       </section>
     </div>
   );
 }
+
 
 export function ContactPage() {
   const [searchParams] = useSearchParams();
@@ -914,23 +1109,33 @@ export function ContactPage() {
   }
 
   return (
-    <div className="pub-page">
-      <section className="page-header-band">
-        <div className="pub-container narrow-measure">
+    <div className="pub-page public-page--contact">
+      <section className="page-header-band contact-masthead">
+        <div className="pub-container public-intro">
+          <div className="public-intro__copy">
           <p className="eyebrow">{isAr ? 'طلب الوصول' : 'Request access'}</p>
           <h1 className="page-display">
-            {isAr ? 'ابدأ مساحة عمل VOXRELAY الخاصة بك' : 'Request access to VOXRELAY'}
+            {isAr ? 'ابدأ مساحة عمل VOXRELAY الخاصة بك' : <>Request <em>access</em><br />{' '}to VOXRELAY</>}
           </h1>
           <p className="editorial-prose">
             {isAr
               ? 'يراجع فريقنا الطلبات ويصدر رابط دعوة لمرة واحدة مع تأكيد بريدي مباشر.'
               : 'Every request enters our review queue. Approved operators receive a single-use invite link and confirmation notice.'}
           </p>
+          </div>
+          <RequestAccessScene isAr={isAr} />
         </div>
       </section>
 
-      <section className="band-vellum">
-        <div className="pub-container narrow-measure">
+      <section className="band-vellum contact-form-band">
+        <div className="pub-container contact-form-layout">
+          <aside className="contact-form-intro">
+            <p className="contact-form-intro__index">01 / {isAr ? 'طلبك' : 'YOUR REQUEST'}</p>
+            <h2>{isAr ? 'أخبرنا عن عملك.' : <>A little about <em>your work.</em></>}</h2>
+            <p>{isAr ? 'يرجى عدم إدراج بيانات المرضى أو أي معلومات تعريفية حساسة.' : 'Please leave out patient identifiers and other sensitive details.'}</p>
+            <p className="contact-form-intro__required">{isAr ? 'الحقول المحددة بنجمة مطلوبة.' : 'Fields marked with * are required.'}</p>
+          </aside>
+          <div className="contact-form-content">
           {submittedId ? (
             <div className="editorial-card editorial-card--success" role="status">
               <Badge tone="sage">{isAr ? 'تم استلام الطلب' : 'Request queued'}</Badge>
@@ -979,17 +1184,7 @@ export function ContactPage() {
 
               <div className="form-two-col">
                 <Field label={isAr ? 'الفئة / الدور' : 'Role'} htmlFor="contact-audience">
-                  <Select
-                    id="contact-audience"
-                    value={audience}
-                    onValueChange={setAudience}
-                    ariaLabel={isAr ? 'الفئة / الدور' : 'Role'}
-                    options={[
-                      { value: 'interpreter', label: isAr ? 'مترجم فوري مستقل' : 'Independent interpreter' },
-                      { value: 'organization', label: isAr ? 'مستشفى أو فريق لغات' : 'Clinic or language team' },
-                      { value: 'support', label: isAr ? 'شريك دعم وتشغيل' : 'Operations / support partner' },
-                    ]}
-                  />
+                  <ContactRoleSelect value={audience} onValueChange={setAudience} isAr={isAr} />
                 </Field>
                 <Field label={isAr ? 'أزواج اللغات' : 'Language pairs'} htmlFor="contact-langs">
                   <Input
@@ -1051,6 +1246,7 @@ export function ContactPage() {
               </div>
             </form>
           )}
+          </div>
         </div>
       </section>
     </div>

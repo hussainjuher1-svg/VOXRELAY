@@ -7,6 +7,7 @@ import { AuthProvider } from './context/AuthContext';
 import { LocaleProvider } from './context/LocaleContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { WorkspaceGate } from './pages/WorkspaceGate';
+import { CottonLoadingProvider, useCottonPending } from './components/CottonLoading';
 import './workspace.css';
 import {
   ContactPage,
@@ -20,6 +21,7 @@ import {
   StatusPage,
 } from './pages/Public';
 
+const CharacterLab = lazy(() => import('./pages/CharacterLab').then((m) => ({ default: m.CharacterLab })));
 const DesignSystemPage = lazy(() => import('./pages/DesignSystem').then((m) => ({ default: m.DesignSystemPage })));
 const LoginPage = lazy(() => import('./pages/Auth').then((m) => ({ default: m.LoginPage })));
 const ResetPasswordPage = lazy(() => import('./pages/Auth').then((m) => ({ default: m.ResetPasswordPage })));
@@ -70,11 +72,8 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boole
 }
 
 function RouteFallback() {
-  return (
-    <main className="pub-container" style={{ paddingBlock: '64px' }}>
-      <p className="eyebrow">Loading...</p>
-    </main>
-  );
+  useCottonPending(true);
+  return null;
 }
 
 export function AppRoutes() {
@@ -100,7 +99,7 @@ export function AppRoutes() {
   );
 
   return (
-    <>
+    <CottonLoadingProvider>
       <CommandPalette
         open={paletteOpen}
         onOpenChange={setPaletteOpen}
@@ -109,6 +108,7 @@ export function AppRoutes() {
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={wrapPublic(<HomePage />)} />
+          <Route path="/character-lab" element={<CharacterLab />} />
           <Route path="/how-it-works" element={wrapPublic(<HowItWorksPage />)} />
           <Route path="/interpreters" element={wrapPublic(<InterpretersPage />)} />
           <Route path="/organizations" element={wrapPublic(<OrganizationsPage />)} />
@@ -146,7 +146,7 @@ export function AppRoutes() {
           <Route path="*" element={wrapPublic(<NotFoundPage />)} />
         </Routes>
       </Suspense>
-    </>
+    </CottonLoadingProvider>
   );
 }
 

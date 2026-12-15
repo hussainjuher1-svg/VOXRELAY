@@ -1,0 +1,47 @@
+/* Scoped SVG studies: preserve a complete still illustration without JavaScript. */
+.public-shell .supplied-ink { display: block; width: 100%; height: auto; overflow: visible; }
+.public-shell .supplied-dialogue { width: 100%; max-width: 480px; }
+.public-shell .supplied-handoff { width: 100%; }
+.public-shell .supplied-boundary-button { display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; touch-action: manipulation; }
+.public-shell .supplied-boundary-button:focus-visible { outline: 2px solid #173a32; outline-offset: -4px; }
+.public-shell .supplied-boundary { width: 100%; max-width: 320px; }
+.public-shell .supplied-boundary__arc { fill: none; stroke: #23211e; stroke-width: 2.2; stroke-linecap: round; transition: transform .25s ease; }
+.public-shell .supplied-boundary__arc--a { transform: translate(var(--boundary-x, 0px), var(--boundary-y, 0px)); }
+.public-shell .supplied-boundary__arc--b { transform: translate(calc(var(--boundary-x, 0px) * -.65), calc(var(--boundary-y, 0px) * -.65)); }
+.public-shell .supplied-boundary__core { transform-origin: 174px 126px; }
+.public-shell .supplied-boundary__wave, .public-shell .supplied-boundary__tap { fill: none; opacity: 0; transform-origin: 176px 126px; }
+.public-shell .supplied-boundary__tracer { opacity: 0; offset-path: path('M 44 192 C 76 116, 138 60, 236 44'); }
+.public-shell .supplied-boundary__guardian { opacity: 0; offset-path: path('M 152 94 C 172 79, 200 86, 206 109 C 212 132, 190 154, 165 149 C 142 145, 134 113, 152 94 Z'); }
+.public-shell .supplied-boundary__signal { opacity: .55; }
+@media (prefers-reduced-motion: no-preference) {
+  .public-shell .supplied-ink[data-art-active='true'] .supplied-dialogue__left,
+  .public-shell .supplied-ink[data-art-active='true'] .supplied-handoff__left-paper { animation: supplied-drift-a 5.6s cubic-bezier(.45,0,.55,1) -1.3s infinite; }
+  .public-shell .supplied-ink[data-art-active='true'] .supplied-dialogue__right,
+  .public-shell .supplied-ink[data-art-active='true'] .supplied-handoff__right-paper { animation: supplied-drift-b 5.9s cubic-bezier(.45,0,.55,1) -3s infinite; }
+  .public-shell .supplied-ink[data-art-active='true'] .supplied-handoff__left-hand { animation: supplied-drift-a 5.2s cubic-bezier(.45,0,.55,1) -2s infinite; }
+  .public-shell .supplied-ink[data-art-active='true'] .supplied-handoff__right-hand { animation: supplied-drift-b 5.7s cubic-bezier(.45,0,.55,1) -4s infinite; }
+  .public-shell .supplied-ink[data-art-active='true'] .supplied-handoff__cards,
+  .public-shell .supplied-ink[data-art-active='true'] .supplied-boundary__core { animation: supplied-center 5.8s cubic-bezier(.45,0,.55,1) infinite; }
+  .public-shell .supplied-ink[data-art-active='true'] .supplied-dialogue__accents { animation: supplied-fade 4.6s ease-in-out -1s infinite; }
+  .public-shell .supplied-ink[data-art-active='true'] .supplied-boundary__wave { animation: supplied-wave 4.8s cubic-bezier(.22,1,.36,1) infinite; }
+  .public-shell .supplied-ink[data-art-active='true'] .supplied-boundary__wave--second { animation-delay: -2.4s; }
+  .public-shell .supplied-ink[data-art-active='true'] .supplied-boundary__tap { animation: supplied-wave 1.1s cubic-bezier(.22,1,.36,1) forwards; }
+  .public-shell .supplied-ink[data-art-active='true'] .supplied-boundary__signal { animation: supplied-signal 4.8s ease-in-out infinite; }
+  .public-shell .supplied-ink[data-art-active='true'] .supplied-boundary__signal--b { animation-delay: -2.4s; }
+  @supports (offset-path: path('M0 0 L1 1')) {
+    .public-shell .supplied-ink[data-art-active='true'] .supplied-boundary__tracer { animation: supplied-trace 5s linear infinite, supplied-trace-fade 5s linear infinite; }
+    .public-shell .supplied-ink[data-art-active='true'] .supplied-boundary__guardian { animation: supplied-trace 4.7s linear infinite, supplied-trace-fade 4.7s linear infinite; animation-delay: -1.3s; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-shell .supplied-boundary__arc { transform: none; transition: none; }
+}
+@keyframes supplied-drift-a { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes supplied-drift-b { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+@keyframes supplied-center { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(1px); } }
+@keyframes supplied-fade { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+@keyframes supplied-wave { 0% { transform: scale(.85); opacity: .6; } 100% { transform: scale(1.45); opacity: 0; } }
+@keyframes supplied-trace { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes supplied-trace-fade { 0%, 100% { opacity: 0; } 12%, 88% { opacity: .85; } }
+
+@keyframes supplied-signal { 0%, 100% { transform: translate(0, 0); opacity: .35; } 50% { transform: translate(-5px, 3px); opacity: .9; } }

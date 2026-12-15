@@ -1,0 +1,547 @@
+var I={
+  ov:'<path d="M4 11l8-7 8 7v9H4z"/>',
+  se:'<rect x="5" y="4" width="14" height="16" rx="3"/><path d="M9 9h6M9 13h6"/>',
+  sc:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+  tm:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
+  dv:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/>',
+  nt:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>',
+  hl:'<path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H4zM17 14h3v5h-3z"/>',
+  cam:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>',
+  net:'<path d="M4 18h2M9 18h2v-4M14 18h2V9M19 18V5"/>',
+  wifi:'<path d="M3 9a14 14 0 0 1 18 0M6 12.5a9 9 0 0 1 12 0M9 16a4 4 0 0 1 6 0"/><circle cx="12" cy="19" r="1"/>',
+  dev:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>'
+};
+
+var NAV=[
+  ['overview','Overview','ov'],
+  ['sessions','My sessions','se',4],
+  ['rates','Schedule & rates','sc'],
+  'Personal toolkit',
+  ['terminology','Terminology','tm',103],
+  ['device','Device check','dv'],
+  ['notes','Private notes','nt']
+];
+
+var $=function(x){return document.getElementById(x)};
+function ic(k,c,t){return '<span class="pc"><i style="background:var(--'+c+')"><svg viewBox="0 0 24 24">'+I[k]+'</svg></i>'+t+'</span>'}
+
+var currentPage='overview';
+var activeStreams=[]; var currentRecognition=null; var pageGeneration=0;
+var signedInEmail='Signed-in interpreter';
+var signedInRole='Signed in · interpreter';
+
+function renderSidebar(){
+  $('side').innerHTML=
+    '<button type="button" class="side-close" aria-label="Close menu">Close</button><div class="lg">“ Vox<b>Relay</b></div>'+
+    '<div class="org"><i>I</i><div><b>Independent Practice</b><span>Solo interpreter</span></div></div>'+
+    NAV.map(function(n){
+      if(typeof n==='string')return '<div class="gl">'+n+'</div>';
+      var cnt=n[0]==='sessions'?SESSIONS.length:n[3];
+      return '<button type="button" class="nv" data-r="'+n[0]+'"'+(n[0]===currentPage?' aria-current="page"':'')+'><svg viewBox="0 0 24 24">'+I[n[2]]+'</svg>'+n[1]+(cnt?'<span class="ct">'+cnt+'</span>':'')+'</button>';
+    }).join('')+
+    '<button type="button" class="nv" data-d="sup" style="margin-top:8px"><svg viewBox="0 0 24 24">'+I.hl+'</svg>Privacy &amp; help</button>'+
+    '<div class="me"><div class="av">I</div><div><b id="who-email"></b><span id="who-role"></span>'+(window.parent!==window?'<button id="signout-btn" type="button">Sign out</button>':'')+'</div></div>';
+  $('who-email').textContent=signedInEmail; $('who-role').textContent=signedInRole;
+}
+
+/* Independent Interpreter Data (Distinct from Organization Admin) */
+var SESSIONS=[
+  {t:"Cardiology follow-up",p:"English ↔ Urdu",d:"Tue 10:00",dt:"Tue 16 Dec · 10:00",m:45,rate:68,type:"Direct client",mode:"Video",s:"Confirmed",st:"ok",f:"Private patient · Dr. Rahman",n:"Medication changes since last visit. Patient prefers short sentences."},
+  {t:"Pharmacy counseling",p:"English ↔ Bengali",d:"Wed 14:30",dt:"Wed 17 Dec · 14:30",m:30,rate:45,type:"Direct client",mode:"Video",s:"Confirmed",st:"ok",f:"Northgate Pharmacy",n:"New prescription counseling. Review dosage and side-effect terms."},
+  {t:"Pediatric intake",p:"English ↔ Hindi",d:"Fri 16:15",dt:"Fri 19 Dec · 16:15",m:60,rate:85,type:"Clinic invite",mode:"On site",s:"Pending",st:"wr",f:"Lakeview Children's Health",n:"First visit with a parent. Intake forms and vaccination history."},
+  {t:"Telehealth orientation",p:"English ↔ Arabic",d:"Sat 09:00",dt:"Sat 20 Dec · 09:00",m:30,rate:45,type:"Clinic invite",mode:"Video",s:"Pending",st:"wr",f:"Community Health Network",n:"Walkthrough of video visit process for new patients."}
+];
+var sesSel=0,sesFlt="";
+
+var D=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+var avail=[{on:1,s:"09:00",e:"17:00"},{on:1,s:"09:00",e:"17:00"},{on:1,s:"09:00",e:"17:00"},{on:0,s:"09:00",e:"17:00"},{on:1,s:"09:00",e:"17:00"},{on:0,s:"10:00",e:"14:00"},{on:0,s:"10:00",e:"14:00"}];
+var prefs={rate:85,minNotice:"2 hours",buffer:"15 min",currency:"$"};
+
+var LG=`Spanish|Español|C
+Mandarin Chinese|普通话|C
+Cantonese|廣東話|C
+Arabic|العربية|C
+Vietnamese|Tiếng Việt|C
+Korean|한국어|C
+Russian|Русский|C
+Tagalog|Tagalog|C
+Haitian Creole|Kreyòl ayisyen|C
+French|Français|C
+Portuguese|Português|C
+Polish|Polski|C
+German|Deutsch|C
+Japanese|日本語|C
+Italian|Italiano|C
+Persian (Farsi)|فارسی|C
+Punjabi|ਪੰਜਾਬੀ|C
+Gujarati|ગુજરાતી|C
+Urdu|اردو|C
+Hindi|हिन्दी|C
+Bengali|বাংলা|C
+Turkish|Türkçe|C
+Somali|Soomaali|C
+Amharic|አማርኛ|C
+Swahili|Kiswahili|C
+Nepali|नेपाली|R
+Sinhala|සිංහල|R
+Tamil|தமிழ்|R
+Telugu|తెలుగు|R
+Malayalam|മലയാളം|R
+Kannada|ಕನ್ನಡ|R
+Marathi|मराठी|R
+Pashto|پښتو|R
+Dari|دری|R
+Sindhi|سنڌي|R
+Burmese|မြန်မာ|R
+Khmer|ខ្មែរ|R
+Lao|ລາວ|R
+Thai|ไทย|R
+Indonesian|Bahasa Indonesia|R
+Malay|Bahasa Melayu|R
+Hebrew|עברית|R
+Greek|Ελληνικά|R
+Ukrainian|Українська|R
+Romanian|Română|R
+Hmong|Hmoob|R
+Tigrinya|ትግርኛ|R
+Oromo|Afaan Oromoo|R
+Hausa|Hausa|R
+Yoruba|Yorùbá|R
+Igbo|Igbo|R
+Armenian|Հայերեն|R
+Georgian|ქართული|R
+Albanian|Shqip|R
+Serbian|Српски|R
+Croatian|Hrvatski|R
+Bosnian|Bosanski|R
+Bulgarian|Български|R
+Czech|Čeština|R
+Hungarian|Magyar|R
+Dutch|Nederlands|R
+Kurdish (Kurmanji)|Kurmancî|R
+Kurdish (Sorani)|سۆرانی|R
+Uyghur|ئۇيغۇرچە|R
+Tibetan|བོད་སྐད་|R
+Kinyarwanda|Ikinyarwanda|R
+Kirundi|Ikirundi|R
+Lingala|Lingála|R
+Wolof|Wolof|R
+Rohingya|𐴌𐴗𐴥𐴝𐴙𐴚𐴒𐴙𐴝 · Ruáingga|X
+Chittagonian|চাটগাঁইয়া|X
+Sylheti|ꠍꠤꠟꠐꠤ|X
+Hazaragi|هزارگی|X
+Balochi|بلوچی|X
+Brahui|براہوئی|X
+Dzongkha|རྫོང་ཁ་|X
+Karen (S'gaw)||X
+Karenni (Kayah)||X
+Chin (Hakha)|Hakha Lai|X
+Kachin (Jingpho)|Jingpho|X
+Mon|ဘာသာမန်|X
+Shan|တႆး|X
+Mien|Iu Mien|X
+Mam|Qyol Mam|X
+K'iche'|K'iche'|X
+Q'anjob'al|Q'anjob'al|X
+Mixtec||X
+Zapotec||X
+Navajo|Diné bizaad|X
+Yup'ik|Yugtun|X
+Chuukese|Chuuk|X
+Marshallese|Kajin M̧ajeļ|X
+Samoan|Gagana Sāmoa|X
+Tongan|Lea faka-Tonga|X
+Hawaiian|ʻŌlelo Hawaiʻi|X
+Chamorro|Chamoru|X
+Tok Pisin|Tok Pisin|X
+Dinka|Thuɔŋjäŋ|X
+Nuer|Naath|X
+Afar|Qafár af|X
+Fulani|Pulaar|X
+Krio|Krio|X
+Twi|Twi|X`.split("\n").map(function(x){return x.split("|")});
+var curLang="Urdu",og={C:1,R:0,X:0},GN={C:"Common",R:"Regional",X:"Rare and low-resource"};
+var TERMS={
+  Urdu:[["Arrhythmia","بے قاعدہ دھڑکن"],["Blood thinner","خون پتلا کرنے والی دوا"],["Follow-up","دوبارہ معائنہ"]],
+  Bengali:[["Arrhythmia","অনিয়মিত হৃদস্পন্দন"],["Blood thinner","রক্ত পাতলা করার ওষুধ"],["Follow-up","ফলো-আপ"]],
+  Hindi:[["Arrhythmia","अनियमित धड़कन"],["Blood thinner","खून पतला करने की दवा"],["Follow-up","दोबारा जाँच"]]
+};
+
+var RN=["Provider","Patient","Family or other","Interpreter"],curSpk=0,sec=0,tt=null;
+var turns=[
+  {r:0,l:"English",t:"How have you been feeling since we changed your blood thinner?",s:12,a:1},
+  {r:1,l:"Urdu",t:"مجھے سینے میں ہلکا درد رہتا ہے۔",s:21,a:1},
+  {r:3,l:"English",t:"Patient reports mild chest pain.",s:26,a:1},
+  {r:2,l:"Bengali",t:"ও রাতে ঘুমাতে পারে না।",s:38,a:1},
+  {r:3,l:"English",t:"Family member says the patient cannot sleep at night.",s:42,a:1}
+];
+
+function sesRow(a){
+  var p=a.d.split(" ");
+  return '<div class="rw"><div class="tm"><small>'+p[0]+'</small><b>'+p[1]+'</b></div><div class="ti"><b>'+a.t+'</b><small>'+a.f+' · '+a.p+' · '+a.m+' min · '+a.type+'</small></div><span class="ch '+a.st+'">'+a.s+'</span></div>';
+}
+
+var P={
+  overview:function(){
+    var conf=SESSIONS.filter(function(a){return a.s==="Confirmed"}).length;
+    var mins=SESSIONS.filter(function(a){return a.s==="Confirmed"}).reduce(function(acc,a){return acc+a.m},0);
+    var est=SESSIONS.filter(function(a){return a.s==="Confirmed"}).reduce(function(acc,a){return acc+a.rate},0);
+    var hrs=(mins/60).toFixed(1).replace(/\.0$/,'');
+    return '<header class="ph"><h1 class="pt">Welcome back, <em>interpreter.</em></h1>'+
+      '<p class="lead">Your solo practice has '+ic('se','sky','<b data-n="'+conf+'">'+conf+'</b> booked sessions')+', '+ic('sc','peach','<b>'+hrs+' hrs</b> scheduled')+' and '+ic('tm','butter','<b data-n="'+LG.length+'">'+LG.length+'</b> languages')+' in the sample language list.</p></header>'+
+      '<div class="gd">'+
+        '<section class="cd c7"><div class="ch2"><div><h2>Upcoming sessions</h2><p class="sb">Direct client bookings and clinic invitations.</p></div><button type="button" class="bt ol sm" data-go="sessions">View all</button></div>'+
+          SESSIONS.slice(0,3).map(sesRow).join('')+
+        '</section>'+
+        '<section class="cd c5 t-bu"><div class="ch2"><div><h2>Weekly practice</h2><p class="sb">Your independent hours &amp; earnings.</p></div><span class="ch pl">$'+prefs.rate+'/hr</span></div>'+
+          '<p style="font-family:var(--serif);font-size:42px;line-height:1;margin:14px 0 6px">$'+est+'</p>'+
+          '<p class="sb" style="margin-bottom:18px">Estimated from '+conf+' confirmed sessions ('+hrs+' hrs). Standard notice: '+prefs.minNotice+'.</p>'+
+          '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="bt sm" data-d="log">Log session</button><button type="button" class="bt ol sm" data-go="rates">Edit rates</button></div>'+
+        '</section>'+
+        '<section class="cd c7"><div class="ch2"><div><h2>Personal prep toolkit</h2><p class="sb">Explore the sample preparation tools below.</p></div></div>'+
+          '<div class="ni"><div><b>Private terminology</b><small>Explore sample terms in languages including Rohingya and Urdu.</small></div><button type="button" class="bt ol sm" data-go="terminology">Open terms</button></div>'+
+          '<div class="ni"><div><b>Hardware &amp; acoustics</b><small>Check your microphone, headphones, camera, and device.</small></div><button type="button" class="bt ol sm" data-go="device">Run check</button></div>'+
+          '<div class="ni"><div><b>Session shorthand pad</b><small>Try language and speaker notes with sample text.</small></div><button type="button" class="bt ol sm" data-go="notes">Open notes</button></div>'+
+        '</section>'+
+        '<section class="cd c5 t-lav"><div class="ch2"><div><h2>Privacy boundary</h2><p class="sb">Design concept; security integration comes later.</p></div><span class="ch pl">Preview</span></div>'+
+          '<div class="ni"><span>Audio &amp; video checks</span><span class="ch pl">Browser permissions</span></div>'+
+          '<div class="ni"><span>Custom glossaries</span><span class="ch pl">Temporary</span></div>'+
+          '<div class="ni"><span>Booked hours</span><span class="ch pl">Examples</span></div>'+
+        '</section>'+
+      '</div>';
+  },
+  sessions:function(){
+    return '<header class="ph"><h1 class="pt">My <em>sessions.</em></h1><p class="ps" style="margin:0">Track direct client bookings alongside clinic invitations. Example bookings shown for the design preview.</p></header>'+
+      '<div class="fl" id="fl"><button type="button" aria-pressed="true" data-f="">All</button><button type="button" aria-pressed="false" data-f="Confirmed">Confirmed</button><button type="button" aria-pressed="false" data-f="Pending">Pending</button><button type="button" aria-pressed="false" data-f="Direct client">Direct client</button></div>'+
+      '<div class="gd"><div class="c5" id="alist"></div><div class="cd c7 det" id="adet"></div></div>';
+  },
+  rates:function(){
+    return '<header class="ph"><h1 class="pt">Schedule &amp; <em>rates.</em></h1><p class="ps" style="margin:0">Control your working hours, hourly rate, and booking buffer as an independent interpreter.</p></header>'+
+      '<div class="gd">'+
+        '<div class="cd c7"><h2 style="margin-bottom:16px">Weekly open hours</h2><div id="avl"></div><div style="display:flex;gap:12px;align-items:center;margin-top:20px"><button type="button" class="bt" id="sv">Save schedule</button><span id="svm" role="status" style="font-size:14px;color:var(--mut)"></span></div></div>'+
+        '<div class="cd c5 t-bu"><h2 style="margin-bottom:6px">Independent terms</h2><p class="sb" style="margin-bottom:18px">Your personal booking defaults.</p>'+
+          '<div class="f"><label for="pr-rate">Standard hourly rate (USD)</label><input id="pr-rate" type="number" min="20" value="'+prefs.rate+'"></div>'+
+          '<div class="f"><label for="pr-notice">Minimum notice</label><select id="pr-notice"><option'+(prefs.minNotice==='1 hour'?' selected':'')+'>1 hour</option><option'+(prefs.minNotice==='2 hours'?' selected':'')+'>2 hours</option><option'+(prefs.minNotice==='24 hours'?' selected':'')+'>24 hours</option></select></div>'+
+          '<div class="f"><label for="pr-buf">Break between sessions</label><select id="pr-buf"><option'+(prefs.buffer==='10 min'?' selected':'')+'>10 min</option><option'+(prefs.buffer==='15 min'?' selected':'')+'>15 min</option><option'+(prefs.buffer==='30 min'?' selected':'')+'>30 min</option></select></div>'+
+          '<button type="button" class="bt" id="sv-prefs">Update preferences</button><span id="pvm" style="margin-left:10px;font-size:13px;color:var(--mut)"></span>'+
+        '</div>'+
+      '</div>';
+  },
+  terminology:function(){
+    return '<header class="ph"><h1 class="pt">Your <em>terminology.</em></h1><p class="ps" style="margin:0">Explore a sample glossary across '+LG.length+' languages. Edits are temporary and are not saved to your account.</p></header>'+
+      '<div class="gd">'+
+        '<div class="cd c5"><div class="ch2"><div><h2>Languages</h2><p class="sb" id="cnt"></p></div><span class="ch pl" id="sel"></span></div>'+
+          '<input class="inp" id="lq" style="width:100%;margin-top:8px" placeholder="Search '+LG.length+' languages" aria-label="Search languages">'+
+          '<div class="ll" id="ll"></div></div>'+
+        '<div class="cd c7"><div class="ch2"><div><h2 id="lh"></h2><p class="sb">Sample terms and edits last only during this preview.</p></div></div>'+
+          '<input class="inp" id="tq" style="width:100%;margin:12px 0" placeholder="Search your terms" aria-label="Search your terms">'+
+          '<div id="tl"></div>'+
+          '<form id="af" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px solid var(--hair)">'+
+            '<input class="inp" id="te" style="flex:1;min-width:140px" placeholder="English term" aria-label="English term">'+
+            '<input class="inp" id="tt" style="flex:1;min-width:140px" placeholder="Translation" aria-label="Translation">'+
+            '<button class="bt" type="submit">Add term</button></form></div>'+
+      '</div>';
+  },
+  device:function(){
+    return '<header class="ph"><h1 class="pt">Device <em>check.</em></h1><p class="ps" style="margin:0">Try device checks in this browser. Permissions may be requested.</p></header>'+
+      '<div class="cd" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">'+
+        '<div><h2 id="sh">Not checked yet</h2><p class="sb" id="ss">Run all six checks or test individual hardware below.</p></div>'+
+        '<button type="button" class="bt clay" id="all">Run all checks</button></div>'+
+      '<div class="dgrid">'+
+        '<div class="cd dv"><div class="dh"><svg viewBox="0 0 24 24">'+I.dv+'</svg><b>Microphone</b><span class="ch pl" id="s-mic" style="margin-left:auto">Pending</span></div><div class="wave" id="wave" aria-hidden="true"></div><p class="sb" id="r-mic">Speak and watch the bars move.</p><button type="button" class="bt ol sm" id="b-mic" style="align-self:flex-start;margin-top:auto">Test microphone</button></div>'+
+        '<div class="cd dv"><div class="dh"><svg viewBox="0 0 24 24">'+I.hl+'</svg><b>Headphones</b><span class="ch pl" id="s-hp" style="margin-left:auto">Pending</span></div><p class="sb" id="r-hp">Plays a short tone in your left ear, then your right.</p><div id="hpq" hidden style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="bt sm" id="hy">Heard both</button><button type="button" class="bt ol sm" id="hn">Did not</button></div><button type="button" class="bt ol sm" id="b-hp" style="align-self:flex-start;margin-top:auto">Play test sound</button></div>'+
+        '<div class="cd dv"><div class="dh"><svg viewBox="0 0 24 24">'+I.cam+'</svg><b>Camera</b><span class="ch pl" id="s-cam" style="margin-left:auto">Pending</span></div><video class="cam" id="cam" muted playsinline hidden></video><p class="sb" id="r-cam">Check your framing and front lighting.</p><button type="button" class="bt ol sm" id="b-cam" style="align-self:flex-start;margin-top:auto">Start camera</button></div>'+
+        '<div class="cd dv"><div class="dh"><svg viewBox="0 0 24 24">'+I.net+'</svg><b>Connection</b><span class="ch pl" id="s-net" style="margin-left:auto">Pending</span></div><dl class="mini"><dt>Status</dt><dd id="n-s">–</dd><dt>Delay</dt><dd id="n-d">–</dd><dt>Speed</dt><dd id="n-r">–</dd></dl><button type="button" class="bt ol sm" id="b-net" style="align-self:flex-start;margin-top:auto">Test connection</button></div>'+
+        '<div class="cd dv"><div class="dh"><svg viewBox="0 0 24 24">'+I.wifi+'</svg><b>Wi-Fi or wired</b><span class="ch pl" id="s-wifi" style="margin-left:auto">Pending</span></div><dl class="mini"><dt>Type</dt><dd id="w-t">–</dd></dl><p class="sb" id="w-tip">A wired connection is steadiest. On Wi-Fi, sit near your router.</p></div>'+
+        '<div class="cd dv"><div class="dh"><svg viewBox="0 0 24 24">'+I.dev+'</svg><b>This device</b><span class="ch pl" id="s-dev" style="margin-left:auto">Pending</span></div><dl class="mini"><dt>Browser</dt><dd id="d-b">–</dd><dt>Video calls</dt><dd id="d-v">–</dd><dt>Battery</dt><dd id="d-p">–</dd><dt>Screen</dt><dd id="d-s">–</dd></dl><button type="button" class="bt ol sm" id="b-dev" style="align-self:flex-start;margin-top:auto">Check device</button></div>'+
+      '</div>'+
+      '<div class="cd" style="margin-top:24px"><h2>Before you join</h2><p class="sb" style="margin-bottom:12px">Quick room checklist.</p><div class="chk"><label><input type="checkbox">Quiet room with the door closed</label><label><input type="checkbox">Notifications and other calls silenced</label><label><input type="checkbox">Camera at eye level, light in front of you</label><label><input type="checkbox">Briefing and terminology reviewed</label></div></div>';
+  },
+  notes:function(){
+    return '<header class="ph"><h1 class="pt">Private <em>notes.</em></h1><p class="ps" style="margin:0">Try the notes layout with sample text only. Notes are stored in this browser and may be visible to others using it. Browser dictation may use an external service.</p></header>'+
+      '<div class="gd">'+
+        '<div class="c8" style="display:grid;gap:20px;align-content:start">'+
+          '<div class="cd"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px"><button type="button" class="bt" id="mic" aria-pressed="false"><span id="mictx">Start dictating</span></button><span id="live" style="font-size:14px;color:var(--mut);font-style:italic;flex:1"></span><span id="tm" style="font-family:var(--mono);font-size:14px;color:var(--mut)">00:00</span></div>'+
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div id="who" style="display:flex;gap:6px;flex-wrap:wrap"></div><select class="sel" id="dl" aria-label="Dictation language"><option value="en-US">English</option><option value="ur-PK">Urdu</option><option value="bn-BD">Bengali</option><option value="hi-IN">Hindi</option><option value="ar-SA">Arabic</option><option value="es-US">Spanish</option></select></div>'+
+            '<div class="convo" id="convo"></div>'+
+            '<form id="tf" style="display:flex;gap:8px;margin-top:10px"><input class="inp" id="ti" style="flex:1" placeholder="Type what was said" aria-label="Type what was said"><button class="bt sm" type="submit">Add</button></form>'+
+            '<div id="smp" style="display:flex;align-items:center;gap:10px;margin-top:12px"><span class="ch pl">Sample conversation</span><button class="bt ol sm" id="smc" type="button">Clear sample</button></div></div>'+
+          '<div class="cd"><h2>My shorthand</h2><p class="sb" style="margin-bottom:12px">Browser-stored notes; do not enter sensitive information in this preview.</p><div class="chips" id="sym" style="margin-bottom:12px"></div><textarea class="pad" id="pad" placeholder="Your notes here…"></textarea>'+
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="bt sm" data-ai="label">Label speakers</button><button type="button" class="bt ol sm" data-ai="tidy">Tidy up</button><button type="button" class="bt ol sm" data-ai="summary">Summarize</button><button type="button" class="bt ol sm" data-ai="actions">Action items</button><button type="button" class="bt ol sm" data-ai="debrief">Debrief prompts</button><button type="button" class="bt ol sm" id="cp">Copy all</button><button type="button" class="bt ol sm" id="cl">Clear</button></div></div>'+
+          '<div class="cd" id="out" hidden><h2 id="oh"></h2><pre id="ob" style="white-space:pre-wrap;font-family:var(--sans);font-size:14px;line-height:1.55;margin:12px 0"></pre><div style="display:flex;gap:8px"><button type="button" class="bt sm" id="oa">Add to notes</button><button type="button" class="bt ol sm" id="oc">Copy result</button></div></div>'+
+        '</div>'+
+        '<div class="c4" style="display:grid;gap:20px;align-content:start">'+
+          '<div class="cd"><h2>In this session</h2><p class="sb" style="margin-bottom:10px">Speakers and languages heard.</p><div id="parts"></div></div>'+
+          '<div class="cd"><h2>Languages heard</h2><div class="chips" id="lh2" style="margin-top:12px"></div></div>'+
+          '<div class="cd"><h2>Terms spotted</h2><p class="sb" style="margin-bottom:10px">Matched from your terminology.</p><div class="chips" id="sp"></div></div>'+
+          '<div class="cd"><h2>Quick dictionary</h2><p class="sb" style="margin-bottom:10px">Tap to insert into notes.</p><div class="chips" id="tc"></div></div>'+
+        '</div>'+
+      '</div>';
+  }
+};
+
+var T={
+  overview:['Overview','Log session','log'],
+  sessions:['My sessions','Log session','log'],
+  rates:['Schedule & rates','Log session','log'],
+  terminology:['Terminology','Private notes','notes'],
+  device:['Device check','Overview','overview'],
+  notes:['Private notes','Terminology','terminology']
+};
+
+function navigateTo(page){
+  if(pageGeneration > 0 && page !== currentPage && window.parent !== window) window.parent.postMessage({type:'voxrelay-loading-navigation', section:page}, location.origin);
+  pageGeneration++;
+  activeStreams.forEach(function(s){s.getTracks().forEach(function(t){t.stop()})});activeStreams=[];
+  if(currentRecognition){currentRecognition.onresult=null;currentRecognition.onerror=null;try{currentRecognition.stop()}catch(e){}currentRecognition=null} clearInterval(tt);tt=null;
+  if(!P[page])page='overview';
+  currentPage=page;
+  try{if(location.hash.slice(1)!==page)history.replaceState(null,'','#'+page)}catch(e){}
+  renderSidebar();
+  var pg=$('pg');pg.className='up';pg.innerHTML=P[page]();
+  pg.querySelectorAll('.up>*:not(.gd),.up .gd>*').forEach(function(c,i){c.style.setProperty('--i',i)});
+  $('bc').innerHTML='Independent Practice / <b>'+T[page][0]+'</b>';
+  var act=T[page][2]==='log'
+    ?'<button type="button" class="bt" data-d="log">+ '+T[page][1]+'</button>'
+    :'<button type="button" class="bt" data-go="'+T[page][2]+'">'+T[page][1]+'</button>';
+  $('ta').innerHTML='<button type="button" class="kb" id="kb">Search <span>or jump</span><kbd>Ctrl K</kbd></button>'+act;
+  document.title='VoxRelay · '+T[page][0];
+  document.body.classList.remove('open');
+  window.scrollTo(0,0);
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    pg.querySelectorAll('[data-n]').forEach(function(e){
+      var n=+e.dataset.n,s=null;
+      function f(t){s=s||t;var p=Math.min(1,(t-s)/850);e.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)}
+      e.textContent='0';requestAnimationFrame(f);
+    });
+  }
+  if(page==='sessions')initSessions();
+  if(page==='rates')initRates();
+  if(page==='terminology')initTerminology();
+  if(page==='device')initDevice();
+  if(page==='notes')initNotes();
+}
+
+function initSessions(){
+  function render(){
+    var list=SESSIONS.map(function(a,i){return[a,i]}).filter(function(x){
+      if(!sesFlt)return true;
+      return x[0].s===sesFlt||x[0].type===sesFlt;
+    });
+    if(!list.length){$('alist').innerHTML='<div class="cd">No sessions match this filter.</div>';$('adet').innerHTML='';return}
+    if(!list.some(function(x){return x[1]===sesSel}))sesSel=list[0][1];
+    $('alist').innerHTML=list.map(function(x){
+      var a=x[0];
+      return '<button type="button" class="pick" data-i="'+x[1]+'" aria-pressed="'+(x[1]===sesSel)+'"><div><b>'+a.t+'</b><small>'+a.dt+' · '+a.p+'</small></div><span class="ch '+a.st+'">'+a.s+'</span></button>';
+    }).join('');
+    var a=SESSIONS[sesSel];
+    $('adet').innerHTML='<div class="ch2"><div><h2>'+a.t+'</h2><p class="sb">'+a.f+' · '+a.type+'</p></div><span class="ch '+a.st+'">'+a.s+'</span></div>'+
+      '<dl><dt>When</dt><dd>'+a.dt+'</dd><dt>Language pair</dt><dd>'+a.p+'</dd><dt>Duration &amp; fee</dt><dd>'+a.m+' min · '+a.mode+' · $'+a.rate+'</dd><dt>Session notes</dt><dd>'+a.n+'</dd></dl>'+
+      '<div style="display:flex;gap:10px;flex-wrap:wrap">'+'<button type="button" class="bt" data-go="terminology">Prepare terms</button><button type="button" class="bt ol" data-go="notes">Open notes</button>'+'</div>';
+    document.querySelectorAll('.pick').forEach(function(b){b.onclick=function(){sesSel=+b.dataset.i;render()}});
+  }
+  document.querySelectorAll('#fl button').forEach(function(b){b.onclick=function(){sesFlt=b.dataset.f;document.querySelectorAll('#fl button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});render()}});
+  render();
+}
+
+function initRates(){
+  $('avl').innerHTML=D.map(function(d,i){
+    var x=avail[i];
+    return '<div class="av-row"><b>'+d+'</b><label class="tg"><input type="checkbox" class="sw" data-i="'+i+'" aria-label="'+d+' available"'+(x.on?' checked':'')+'><span></span></label><div class="t'+(x.on?'':' off')+'"><input class="inp" type="time" value="'+x.s+'" aria-label="Start"> <span>to</span> <input class="inp" type="time" value="'+x.e+'" aria-label="End"></div></div>';
+  }).join('');
+  document.querySelectorAll('.sw').forEach(function(s){s.onchange=function(){avail[+s.dataset.i].on=s.checked?1:0;s.closest('.av-row').querySelector('.t').classList.toggle('off',!s.checked)}});
+  $('sv').onclick=function(){$('svm').textContent='Preview only — schedule is not saved.'};
+  $('sv-prefs').onclick=function(){
+    prefs.rate=Math.max(20,Number($('pr-rate').value)||85);
+    prefs.minNotice=$('pr-notice').value;
+    prefs.buffer=$('pr-buf').value;
+    $('pvm').textContent='Preview only — not saved.';
+  };
+}
+
+function initTerminology(){
+  function lr(){
+    var q=$('lq').value.toLowerCase(),box=$('ll'),tot=0;box.innerHTML='';$('sel').textContent=curLang;
+    ['C','R','X'].forEach(function(k){
+      var it=LG.filter(function(l){return l[2]===k&&(!q||(l[0]+' '+l[1]).toLowerCase().indexOf(q)>=0)});
+      if(!it.length)return;tot+=it.length;
+      var d=document.createElement('details');d.className='g2';d.open=!!q||!!og[k];d.ontoggle=function(){if(!q)og[k]=d.open?1:0};
+      var m=document.createElement('summary');m.textContent=GN[k]+' · '+it.length;d.appendChild(m);
+      it.forEach(function(l){
+        var b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',l[0]===curLang);
+        var x=document.createElement('span');x.textContent=l[0];var y=document.createElement('span');y.textContent=l[1];
+        b.appendChild(x);b.appendChild(y);b.onclick=function(){curLang=l[0];lr();tr()};d.appendChild(b);
+      });
+      box.appendChild(d);
+    });
+    $('cnt').textContent=LG.length+' languages';if(!tot)box.innerHTML='<p class="sb">No language found.</p>';
+  }
+  function tr(){
+    var q=$('tq').value.toLowerCase(),all=TERMS[curLang]||[],f=all.filter(function(t){return !q||(t[0]+t[1]).toLowerCase().indexOf(q)>=0});
+    $('lh').textContent='English ↔ '+curLang;$('tl').innerHTML='';
+    f.forEach(function(t){var r=document.createElement('div');r.className='trm';var b=document.createElement('b');b.textContent=t[0];var s=document.createElement('span');s.textContent=t[1];s.dir='auto';r.appendChild(b);r.appendChild(s);$('tl').appendChild(r)});
+    if(!f.length){var p=document.createElement('p');p.className='sb';p.textContent=all.length?'No terms match your search.':'No terms yet for '+curLang+'. Add your first below.';$('tl').appendChild(p)}
+  }
+  $('lq').oninput=lr;$('tq').oninput=tr;
+  $('af').onsubmit=function(e){e.preventDefault();var a=$('te').value.trim(),b=$('tt').value.trim();if(!a||!b)return;(TERMS[curLang]=TERMS[curLang]||[]).push([a,b]);$('te').value='';$('tt').value='';tr()};
+  lr();tr();
+}
+
+function initDevice(){
+  var generation=pageGeneration;
+  function current(){return generation===pageGeneration}
+  var DS={mic:0,hp:0,cam:0,net:0,wifi:0,dev:0},DN={mic:"Microphone",hp:"Headphones",cam:"Camera",net:"Connection",wifi:"Wi-Fi",dev:"Device"};
+  function st(k,v,t){DS[k]=v;var e=$('s-'+k);if(!e)return;e.textContent=t;e.className='ch '+(v===1?'ok':v===2?'wr':'pl');sum()}
+  function sum(){var n=0,w=[],m=[];Object.keys(DS).forEach(function(k){if(DS[k])n++;else m.push(DN[k]);if(DS[k]===2)w.push(DN[k])});
+    $('sh').textContent=!n?'Not checked yet':w.length?'Needs attention':n===6?'Ready to join':n+' of 6 checked';
+    $('ss').textContent=w.length?w.join(', ')+' needs a look.':n===6?'Everything looks steady.':n?'Remaining: '+m.join(', '):'Run all six checks or test individual hardware below.'}
+  var w=$('wave'),mt=null;for(var i=0;i<24;i++)w.appendChild(document.createElement('i'));var bars=w.children;
+  function idle(){for(var i=0;i<bars.length;i++)bars[i].style.height=(6+Math.abs(Math.sin(i*.6))*8)+'px'}idle();
+  var gum=function(c){return navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?navigator.mediaDevices.getUserMedia(c):Promise.reject()};
+  function micTest(){return new Promise(function(res){var b=$('b-mic');b.disabled=true;$('r-mic').textContent='Listening for 3 seconds…';
+    function fin(msg,good){if(!current()){res();return}b.disabled=false;b.textContent='Test again';$('r-mic').textContent=msg;st('mic',good?1:2,good?'Ready':'Blocked');res()}
+    gum({audio:true}).then(function(s){if(!current()){s.getTracks().forEach(function(t){t.stop()});res();return}activeStreams.push(s);var C=window.AudioContext||window.webkitAudioContext;if(!C){s.getTracks().forEach(function(t){t.stop()});fin('Audio analysis is not available in this browser.',false);return}var c=new C(),an=c.createAnalyser();an.fftSize=64;c.createMediaStreamSource(s).connect(an);var d=new Uint8Array(an.frequencyBinCount),pk=0;
+      mt=setInterval(function(){an.getByteFrequencyData(d);for(var i=0;i<bars.length;i++){var v=d[i%d.length];if(v>pk)pk=v;bars[i].style.height=(6+v/255*44)+'px'}},60);
+      setTimeout(function(){clearInterval(mt);s.getTracks().forEach(function(t){t.stop()});c.close();if(current())idle();fin(pk>25?'Voice is coming through clearly.':'Very quiet. Check mic or mute switch.',pk>25)},3000)}).catch(function(){fin('Microphone permission blocked in this browser preview.',false)})})}
+  $('b-mic').onclick=micTest;
+  $('b-hp').onclick=function(){var C=window.AudioContext||window.webkitAudioContext;if(!C){$('r-hp').textContent='Browser cannot play test tone.';return}
+    var c=new C(),o=c.createOscillator(),g=c.createGain(),p=c.createStereoPanner?c.createStereoPanner():null;o.frequency.value=440;g.gain.value=.1;o.connect(g);
+    if(p){g.connect(p);p.connect(c.destination);p.pan.value=-1;setTimeout(function(){p.pan.value=1},650)}else g.connect(c.destination);
+    o.start();$('r-hp').textContent='Playing left, then right.';setTimeout(function(){o.stop();c.close();if(current()){$('hpq').hidden=false;$('r-hp').textContent='Did you hear both sides?'}},1300)};
+  $('hy').onclick=function(){st('hp',1,'Ready');$('hpq').hidden=true;$('r-hp').textContent='Both sides working.'};
+  $('hn').onclick=function(){st('hp',2,'Needs a look');$('hpq').hidden=true;$('r-hp').textContent='Check headset connection and volume.'};
+  var cs=null;
+  function camStart(){return new Promise(function(res){if(cs){cs.getTracks().forEach(function(t){t.stop()});cs=null;$('cam').hidden=true;$('b-cam').textContent='Start camera';res();return}
+    gum({video:{width:640,height:360}}).then(function(s){if(!current()){s.getTracks().forEach(function(t){t.stop()});res();return}activeStreams.push(s);cs=s;var v=$('cam');v.srcObject=s;v.hidden=false;v.play();$('b-cam').textContent='Stop camera';$('r-cam').textContent='Camera active. Check framing and front light.';st('cam',1,'Ready');res()}).catch(function(){if(current()){$('r-cam').textContent='Camera permission blocked in this preview.';st('cam',2,'Blocked')}res()})})}
+  $('b-cam').onclick=camStart;
+  function netGo(){return new Promise(function(res){var b=$('b-net');b.disabled=true;var c=navigator.connection||{},on=navigator.onLine;$('n-s').textContent=on?'Online':'Offline';$('n-d').textContent='Not measured';$('n-r').textContent=c.downlink?c.downlink+' Mbps (browser estimate)':'Unavailable';st('net',on?1:2,on?'Online':'Offline');var t=c.type;$('w-t').textContent=t==='wifi'?'Wi-Fi':t==='ethernet'?'Wired':'Browser default';st('wifi',t==='ethernet'||t==='wifi'?1:0,t==='ethernet'?'Wired':t==='wifi'?'Wi-Fi':'Unknown');b.disabled=false;b.textContent='Test again';res()})}
+  $('b-net').onclick=netGo;
+  function devGo(){return new Promise(function(res){var ua=navigator.userAgent,br=/Edg\//.test(ua)?'Edge':/Firefox\//.test(ua)?'Firefox':/Chrome\//.test(ua)?'Chrome':/Safari\//.test(ua)?'Safari':'Browser',ok=!!(navigator.mediaDevices&&window.RTCPeerConnection);$('d-b').textContent=br;$('d-v').textContent=ok?'Supported':'Limited';$('d-s').textContent=screen.width+' × '+screen.height;$('d-p').textContent='Not checked';st('dev',ok?1:2,ok?'Ready':'Limited');$('b-dev').textContent='Check again';res()})}
+  $('b-dev').onclick=devGo;
+  $('all').onclick=function(){var b=this;b.disabled=true;b.textContent='Checking…';devGo().then(function(){return current()?netGo():null}).then(function(){return current()?micTest():null}).then(function(){if(current()){b.disabled=false;b.textContent='Run again'}})};
+}
+
+function copyText(button,text,label){try{navigator.clipboard.writeText(text).then(function(){button.textContent='Copied'},function(){button.textContent='Copy blocked'})}catch(e){button.textContent='Copy blocked'}setTimeout(function(){button.textContent=label},1500)}
+function initNotes(){
+  var pad=$('pad');try{pad.value=localStorage.getItem('vx-notes')||''}catch(e){}
+  function mmss(n){return('0'+Math.floor(n/60)).slice(-2)+':'+('0'+n%60).slice(-2)}
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+  function ins(s){var a=pad.selectionStart||pad.value.length;pad.value=pad.value.slice(0,a)+s+pad.value.slice(pad.selectionEnd||a);pad.focus();pad.selectionStart=pad.selectionEnd=a+s.length;sv()}
+  function spot(){var t=(turns.map(function(x){return x.t}).join(' ')+' '+pad.value).toLowerCase(),seen={},box=$('sp');box.innerHTML='';Object.keys(TERMS).forEach(function(k){TERMS[k].forEach(function(x){var key=x[0].toLowerCase();if(seen[key]||t.indexOf(key)<0)return;seen[key]=1;box.appendChild(el('span','spt',x[0]+' · '+x[1]))})});if(!box.children.length)box.innerHTML='<span class="sb">Terms appear here as you work.</span>'}
+  function sv(){try{localStorage.setItem('vx-notes',pad.value)}catch(e){}spot()}
+  function rend(){
+    var c=$('convo');c.innerHTML='';
+    if(!turns.length)c.innerHTML='<p class="sb">No conversation yet. Press Start dictating or type a line.</p>';
+    turns.forEach(function(t,i){
+      var d=el('div','turn');d.dataset.r=t.r;var h=el('div','th');
+      var rl=el('button','rl',RN[t.r]);rl.type='button';rl.onclick=function(){t.r=(t.r+1)%4;rend()};
+      var x=el('button','x','×');x.type='button';x.onclick=function(){turns.splice(i,1);rend()};
+      h.appendChild(rl);h.appendChild(el('span','ch pl',t.l));h.appendChild(el('span','ts',mmss(t.s)));h.appendChild(x);
+      var p=el('p','',t.t);p.dir='auto';d.appendChild(h);d.appendChild(p);c.appendChild(d);
+    });
+    c.scrollTop=c.scrollHeight;$('smp').hidden=!turns.some(function(t){return t.a});
+    var pr=$('parts'),by={},lc={};pr.innerHTML='';turns.forEach(function(t){(by[t.r]=by[t.r]||{})[t.l]=1;lc[t.l]=(lc[t.l]||0)+1});
+    Object.keys(by).sort().forEach(function(k){var r=el('div','prt');r.appendChild(el('b','',RN[k]));r.appendChild(el('span','',Object.keys(by[k]).join(', ')));pr.appendChild(r)});
+    var lh=$('lh2');lh.innerHTML='';Object.keys(lc).forEach(function(k){lh.appendChild(el('span','spt',k+' · '+lc[k]))});
+    var tc=$('tc');tc.innerHTML='';(TERMS[curLang]||[]).forEach(function(t){var b=el('button','',t[0]);b.type='button';b.onclick=function(){ins(t[0]+' ')};tc.appendChild(b)});
+    spot();
+  }
+  RN.forEach(function(n,i){var b=el('button','bt ol sm',n);b.type='button';b.setAttribute('aria-pressed',i===curSpk);b.onclick=function(){curSpk=i;document.querySelectorAll('#who button').forEach(function(x,j){x.setAttribute('aria-pressed',j===i)})};$('who').appendChild(b)});
+  ['→','↑','↓','=','≠','✓','?','!'].forEach(function(s){var b=el('button','',s);b.type='button';b.onclick=function(){ins(s+' ')};$('sym').appendChild(b)});
+  $('tf').onsubmit=function(e){e.preventDefault();var v=$('ti').value.trim();if(!v)return;turns.push({r:curSpk,l:$('dl').options[$('dl').selectedIndex].text,t:v,s:sec,a:0});$('ti').value='';rend()};
+  $('smc').onclick=function(){turns=turns.filter(function(t){return !t.a});rend()};
+  pad.oninput=sv;$('cl').onclick=function(){pad.value='';sv()};
+  $('cp').onclick=function(){copyText(this,turns.map(function(t){return '['+mmss(t.s)+'] '+RN[t.r]+' ('+t.l+'): '+t.t}).join('\n')+(pad.value?'\n\nMy notes:\n'+pad.value:''),'Copy all')};
+  $('oc').onclick=function(){copyText(this,$('ob').textContent,'Copy result')};
+
+  /* Working Dictation Toggle */
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,live=false;
+  function stopD(){live=false;if(rec){try{rec.stop()}catch(e){}}clearInterval(tt);tt=null;if($('mic')){$('mic').setAttribute('aria-pressed','false');$('mictx').textContent='Start dictating'}}
+  $('mic').onclick=function(){
+    if(live){stopD();$('live').textContent='';return}
+    if(!SR){
+      live=true;this.setAttribute('aria-pressed','true');$('mictx').textContent='Stop dictating';
+      $('live').textContent='Timer active (browser speech API unavailable here — type lines below).';
+      tt=setInterval(function(){sec++;if($('tm'))$('tm').textContent=mmss(sec)},1000);
+      return;
+    }
+    rec=new SR();currentRecognition=rec;rec.lang=$('dl').value;rec.continuous=true;rec.interimResults=true;
+    rec.onresult=function(e){var im='';for(var i=e.resultIndex;i<e.results.length;i++){var r=e.results[i];if(r.isFinal){turns.push({r:curSpk,l:$('dl').options[$('dl').selectedIndex].text,t:r[0].transcript.trim(),s:sec,a:0});rend()}else im+=r[0].transcript}$('live').textContent=im};
+    rec.onerror=function(){$('live').textContent='Mic blocked — timer active, type lines below.'};
+    try{rec.start();live=true;this.setAttribute('aria-pressed','true');$('mictx').textContent='Stop dictating';$('live').textContent='Listening…';tt=setInterval(function(){sec++;if($('tm'))$('tm').textContent=mmss(sec)},1000)}catch(e){$('live').textContent='Could not start mic.'}
+  };
+
+  /* Working Client-Side Note Helpers */
+  document.querySelectorAll('[data-ai]').forEach(function(b){
+    b.onclick=function(){
+      var k=b.dataset.ai;$('oh').textContent=b.textContent;
+      if(k==='label'){
+        $('ob').textContent=turns.length?turns.map(function(t){return '['+mmss(t.s)+'] '+RN[t.r]+' ('+t.l+'): '+t.t}).join('\n'):'No conversation lines yet.';
+      }else if(k==='tidy'){
+        var raw=pad.value.trim();
+        $('ob').textContent=raw?raw.replace(/\s+/g,' ').replace(/([.!?])\s*/g,'$1\n'):'Write a few shorthand notes above first.';
+      }else if(k==='actions'){
+        var lines=(turns.map(function(t){return t.t}).join('\n')+'\n'+pad.value).split(/\n+/).filter(Boolean);var picked=lines.filter(function(t){return /\b(follow|call|send|schedule|review|confirm|bring|check|book|ask|next|need|must|should|appointment)\b/i.test(t)});$('ob').textContent=(picked.length?picked:lines.slice(-3)).map(function(t,i){return (i+1)+'. '+t}).join('\n')||'No action items yet.';
+      }else if(k==='debrief'){
+        $('ob').textContent='Debrief prompts:\n- What went well?\n- Were there terms or moments needing follow-up?\n- Did any speaker need clarification?\n- Are there terminology updates to add?';
+      }else{
+        var langs={};turns.forEach(function(t){langs[t.l]=1});
+        $('ob').textContent='Session summary ('+turns.length+' turns · Languages: '+Object.keys(langs).join(', ')+'):\n'+(turns.length?turns.map(function(t){return '• '+RN[t.r]+': '+t.t}).join('\n'):'No turns recorded.');
+      }
+      $('out').hidden=false;
+    };
+  });
+  $('oa').onclick=function(){pad.value+=(pad.value?'\n\n':'')+$('ob').textContent;sv()};
+  rend();
+}
+
+/* Slide-in Drawer (Log New Independent Session & Privacy Help) */
+var DR=$('dr'),OV=$('ov');
+function openDrawer(kind){
+  if(kind==='log'){
+    DR.innerHTML='<button type="button" class="x" data-x aria-label="Close">✕</button><h2>Log a session</h2><p class="sb" style="margin:0 0 20px">Preview the form. No session will be saved or sent.</p>'+
+      '<form id="log-form">'+
+        '<div class="f"><label for="lf-title">Session title</label><input id="lf-title" required placeholder="e.g. Orthopedic follow-up"></div>'+
+        '<div class="f"><label for="lf-client">Client or clinic</label><input id="lf-client" required placeholder="e.g. Private patient · Dr. Karim"></div>'+
+        '<div class="f"><label for="lf-lang">Language pair</label><input id="lf-lang" required value="English ↔ Urdu"></div>'+
+        '<div class="f"><label for="lf-dur">Duration (minutes)</label><input id="lf-dur" type="number" min="15" step="15" value="45"></div>'+
+        '<button type="submit" class="bt clay">Preview session</button><p id="log-status" class="sb" role="status"></p>'+
+      '</form>';
+    DR.classList.add('on');OV.classList.add('on');
+    $('log-form').onsubmit=function(e){
+      e.preventDefault();
+      $('log-status').textContent='Preview only — no session was saved.';
+    };
+    return;
+  }
+  DR.innerHTML='<button type="button" class="x" data-x aria-label="Close">✕</button><h2>Privacy &amp; help</h2><p class="sb">This is a design preview, not a live practice workspace.</p>'+
+    '<div class="ni"><div><b>Example data</b><small>Sessions, rates and figures are fictional. Changes are not saved to an account.</small></div></div>'+
+    '<div class="ni"><div><b>Notes</b><small>The shorthand pad is stored in this browser. Do not enter sensitive information. Dictation may use your browser provider’s service.</small></div></div>';
+  DR.classList.add('on');OV.classList.add('on');
+}
+function closeAll(){DR.classList.remove('on');OV.classList.remove('on');pal(false)}
+
+document.addEventListener('click',function(e){
+  if(e.target.closest('.side-close')){document.body.classList.remove('open');return}
+  if(e.target.closest('#signout-btn')){if(window.parent!==window)window.parent.postMessage({type:'voxrelay-signout'},location.origin);return}
+  var navBtn=e.target.closest('.nv[data-r]');if(navBtn){e.preventDefault();navigateTo(navBtn.dataset.r);return}
+  var d=e.target.closest('[data-d]');if(d){e.preventDefault();openDrawer(d.dataset.d);return}
+  var g=e.target.closest('[data-go]');if(g){e.preventDefault();navigateTo(g.dataset.go);return}
+  if(e.target.closest('[data-x]')||e.target===OV){closeAll();return}
+  if(e.target.closest('#kb')){pal(true);return}
+});
+$('burger').onclick=function(){document.body.classList.toggle('open')};
+
+var PL=[['Overview','overview','Page'],['My sessions','sessions','Page'],['Schedule & rates','rates','Page'],['Terminology','terminology','Page'],['Device check','device','Page'],['Private notes','notes','Page'],['Log a session','drawer:log','Action'],['Privacy & help','drawer:sup','Drawer']];
+function pal(o){$('pal').classList.toggle('on',o);if(o){OV.classList.add('on');$('pi').value='';pf('');setTimeout(function(){$('pi').focus()},50)}else if(!DR.classList.contains('on'))OV.classList.remove('on')}
+function pf(q){$('pl').innerHTML=PL.filter(function(x){return x[0].toLowerCase().indexOf(q.toLowerCase())>-1}).map(function(x,i){return '<a'+(i?'':' class="on"')+' data-p="'+x[1]+'">'+x[0]+'<span>'+x[2]+'</span></a>'}).join('')}
+function goPal(t){var v=t.dataset.p;pal(false);if(v.indexOf('drawer:')===0)openDrawer(v.split(':')[1]);else navigateTo(v)}
+$('pi').oninput=function(){pf(this.value)};
+$('pi').onkeydown=function(e){if(e.key==='Enter'){var a=$('pl').querySelector('a');if(a)goPal(a)}};
+$('pl').onclick=function(e){var a=e.target.closest('a');if(a)goPal(a)};
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeAll();document.body.classList.remove('open')}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pal(true)}});
+window.addEventListener('message',function(ev){if(ev.source!==window.parent||ev.origin!==location.origin||!ev.data||ev.data.type!=='voxrelay-user')return;signedInEmail=typeof ev.data.email==='string'?ev.data.email:signedInEmail;signedInRole=typeof ev.data.roleLabel==='string'?ev.data.roleLabel:signedInRole;renderSidebar()});
+function routeHash(){var h=location.hash.slice(1);return ({assignments:'sessions',availability:'rates','device-check':'device','ai-note-taker':'notes'})[h]||h||'overview'}
+window.addEventListener('hashchange',function(){var h=routeHash();if(P[h]&&h!==currentPage)navigateTo(h)});
+navigateTo(routeHash());
+if(window.parent!==window)window.parent.postMessage({type:'voxrelay-ready'},location.origin);

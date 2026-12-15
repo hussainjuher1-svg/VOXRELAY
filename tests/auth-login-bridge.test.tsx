@@ -4,6 +4,7 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthContext, type AuthContextValue } from '../src/context/hooks';
+import { LocaleProvider } from '../src/context/LocaleContext';
 
 const mocks = vi.hoisted(() => ({
   signInWithPassword: vi.fn(),
@@ -35,12 +36,14 @@ function renderLogin(completeSignIn = vi.fn()) {
   };
 
   const view = render(
-    <AuthContext.Provider value={value}>
-      <MemoryRouter initialEntries={['/login?returnTo=%2Fapp']}>
-        <LoginPage />
-        <LocationProbe />
-      </MemoryRouter>
-    </AuthContext.Provider>
+    <LocaleProvider>
+      <AuthContext.Provider value={value}>
+        <MemoryRouter initialEntries={['/login?returnTo=%2Fapp']}>
+          <LoginPage />
+          <LocationProbe />
+        </MemoryRouter>
+      </AuthContext.Provider>
+    </LocaleProvider>
   );
   const frame = view.container.querySelector('iframe');
   if (!frame?.contentWindow) throw new Error('Login iframe did not render');

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { PublicShell } from '../components/PublicShell';
+import { useCottonLoading, useCottonPending } from '../components/CottonLoading';
 import { Button } from '../components/ui/Button';
+import { FloatingAssistant } from '../components/FloatingAssistant';
 import { Field, Input } from '../components/ui/Field';
 import { useAuth } from '../context/hooks';
 import { sanitizeReturnTo } from '../lib/returnTo';
@@ -13,6 +15,10 @@ export function LoginPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const frameRef = useRef<HTMLIFrameElement | null>(null);
+  const releaseLoading = useRef<(() => void) | null>(null);
+  const [frameLoading, setFrameLoading] = useState(true);
+  const cotton = useCottonLoading();
+  useCottonPending(frameLoading, searchParams.get('mode') === 'signup' ? 'signup' : 'signin');
   const returnTo = sanitizeReturnTo(searchParams.get('returnTo'));
 
   useEffect(() => {
@@ -74,6 +80,16 @@ export function LoginPage() {
         })();
         return;
       }
+      if (data.type === 'voxrelay-auth-home') {
+        navigate('/');
+      }
+      if (data.type === 'voxrelay-auth-loading') {
+        if (data.active && !releaseLoading.current) {
+          const purpose = data.purpose === 'signup' ? 'signup' : data.purpose === 'create' ? 'create' : 'signin';
+          releaseLoading.current = cotton?.begin(purpose) ?? null;
+        }
+        if (!data.active) { releaseLoading.current?.(); releaseLoading.current = null; }
+      }
       if (data.type === 'voxrelay-auth-success') {
         void (async () => {
           // The iframe already completed the /api/auth call and the session cookie is set.
@@ -100,8 +116,8 @@ export function LoginPage() {
       }
     }
     window.addEventListener('message', onMessage);
-    return () => window.removeEventListener('message', onMessage);
-  }, [completeSignIn, refreshSession, navigate, returnTo]);
+    return () => { window.removeEventListener('message', onMessage); releaseLoading.current?.(); releaseLoading.current = null; };
+  }, [completeSignIn, refreshSession, navigate, returnTo, cotton]);
 
   // Pass through search params + hash to the welcome page.
   const src = `/welcome-login.html${location.search || ''}${location.hash || ''}`;
@@ -109,11 +125,14 @@ export function LoginPage() {
   return (
     <div style={{ position: 'fixed', inset: 0, background: '#f6f2ea', zIndex: 50 }}>
       <iframe
+        data-voxrelay-login-frame
         ref={frameRef}
         src={src}
         title="VOXRELAY Sign in"
+        onLoad={() => setFrameLoading(false)}
         style={{ width: '100%', height: '100%', border: 0, display: 'block' }}
       />
+      <FloatingAssistant />
     </div>
   );
 }

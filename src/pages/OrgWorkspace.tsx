@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { purposeForPath, useCottonPending } from '../components/CottonLoading';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/hooks';
 
@@ -14,16 +15,17 @@ function roleLabel(role?: string) {
 
 const PATH_TO_HASH: Record<string, string> = {
   '/app': '#overview',
-  '/app/assignments': '#requests',
-  '/app/requests': '#requests',
+  '/app/assignments': '#assignments',
+  '/app/requests': '#assignments',
   '/app/interpreters': '#interpreters',
+  '/app/availability': '#availability',
   '/app/schedule': '#schedule',
   '/app/team': '#team',
-  '/app/policies': '#policies',
+  '/app/policies': '#rules',
   '/app/billing': '#billing',
   '/app/support': '#support',
   '/app/organization': '#overview',
-  '/app/settings': '#policies',
+  '/app/settings': '#rules',
   '/app/admin': '#team',
 };
 
@@ -32,6 +34,8 @@ export function OrgWorkspacePage() {
   const navigate = useNavigate();
   const location = useLocation();
   const frameRef = useRef<HTMLIFrameElement | null>(null);
+  const [frameLoading, setFrameLoading] = useState(true);
+  useCottonPending(frameLoading, location.pathname === '/app' ? 'org' : purposeForPath(location.pathname));
 
   const email =
     (user as any)?.email ||
@@ -92,9 +96,10 @@ export function OrgWorkspacePage() {
   }, [email, role, signOut, navigate, desiredHash]);
 
   return (
-    <div style={{ position: 'fixed', inset: 0, background: '#e2dcca' }}>
+    <div style={{ position: 'fixed', inset: 0, background: '#f4f1ea' }}>
       <iframe
         ref={frameRef}
+        onLoad={() => setFrameLoading(false)}
         src={initialSrc}
         title="VOXRELAY Organization Workspace"
         style={{ width: '100%', height: '100%', border: 0, display: 'block' }}
