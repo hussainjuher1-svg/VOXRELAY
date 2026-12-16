@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { isSupabaseConfigured, supabase } from '../lib/supabaseClient';
+import { markSignOutIntent } from '../lib/signoutIntent';
 import { AuthContext, type AuthUser } from './hooks';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -145,6 +146,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           // Clear provider memory/storage only after the server has revoked the
           // session using the cookies it still needs to verify the request.
           if (supabase) await supabase.auth.signOut({ scope: 'local' });
+          markSignOutIntent();
           setLocalUser(null);
           setSession(null);
         },

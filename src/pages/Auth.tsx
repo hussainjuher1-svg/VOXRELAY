@@ -19,8 +19,22 @@ export function LoginPage() {
   const releaseLoading = useRef<(() => void) | null>(null);
   const [frameLoading, setFrameLoading] = useState(true);
   const cotton = useCottonLoading();
-  useCottonPending(frameLoading, searchParams.get('mode') === 'signup' ? 'signup' : 'signin');
+  // Freeze the purpose we arrived with: the transition out of a workspace was
+  // a sign-out, so the overlay must not relabel it as a sign-in while the
+  // login frame loads.
+  const [arrivingFromSignOut] = useState(
+    () => (location.state as { cottonPurpose?: string } | null)?.cottonPurpose === 'signout'
+  );
+  useCottonPending(frameLoading, arrivingFromSignOut ? 'signout' : searchParams.get('mode') === 'signup' ? 'signup' : 'signin');
   const returnTo = sanitizeReturnTo(searchParams.get('returnTo'));
+
+  useEffect(() => {
+    // Drop the one-shot marker so a reload of /login is a plain sign-in.
+    if ((location.state as { cottonPurpose?: string } | null)?.cottonPurpose) {
+      navigate(location.pathname + location.search, { replace: true, state: null });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (!loading && user) {

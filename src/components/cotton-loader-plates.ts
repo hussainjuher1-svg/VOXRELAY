@@ -77,5 +77,17 @@ export const PLATES = {
         <path class="nib-stroke-main" d="M28 66 C56 64, 78 52, 105 68 C132 84, 152 64, 180 62" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" filter="url(#inkEtch)" />
         <path class="nib-stroke-terracotta" d="M64 82 C88 86, 122 84, 148 76" stroke="#d97757" stroke-width="2" stroke-linecap="round" filter="url(#inkEtch)" />
         <circle cx="105" cy="68" r="6.2" fill="#d97757" stroke="currentColor" stroke-width="1.6" />
+      `,
+      signout: `
+        <path d="M46 28 C86 25, 130 26, 168 29 C171 52, 170 78, 167 99 C128 102, 84 101, 45 98 C43 76, 44 52, 46 28 Z" fill="#ece5d6" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.72" filter="url(#inkEtch)" />
+        <g class="etch-group" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" filter="url(#inkEtch)">
+          <path d="M132 44 L162 44" /><path d="M132 53 L156 53" /><path d="M132 62 L148 62" />
+        </g>
+        <g filter="url(#linenDepth)">
+          <path class="linen-swatch-shape" d="M76 22 C92 20, 108 21, 124 23 C126 48, 125 78, 123 102 C114 106, 104 100, 96 104 C88 100, 82 106, 76 103 C74 78, 74 48, 76 22 Z" fill="url(#wovenGreenLinen)" stroke="currentColor" stroke-width="1.8" filter="url(#inkEtch)" />
+        </g>
+        <path class="nib-stroke-main" d="M24 60 C48 52, 66 78, 92 80 C118 82, 140 66, 170 64" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" filter="url(#inkEtch)" />
+        <path class="nib-stroke-terracotta" d="M50 86 C78 92, 108 92, 138 84" stroke="#d97757" stroke-width="2" stroke-linecap="round" filter="url(#inkEtch)" />
+        <circle cx="170" cy="64" r="4.2" fill="#d97757" stroke="currentColor" stroke-width="1.4" />
       `
     };

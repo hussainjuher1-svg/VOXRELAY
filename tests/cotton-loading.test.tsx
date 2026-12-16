@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter, Link } from 'react-router-dom';
+import { MemoryRouter, Link, useNavigate } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CottonLoadingProvider, purposeForPath, useCottonPending } from '../src/components/CottonLoading';
 
@@ -62,5 +62,26 @@ describe('cotton loading overlay', () => {
     expect(screen.getByRole('status')).toBeInTheDocument();
     act(() => { vi.advanceTimersByTime(1101); });
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+  it('labels the transition out of a workspace as signing out, never signing in', () => {
+    vi.useFakeTimers();
+    function Leaving() {
+      const navigate = useNavigate();
+      return <button onClick={() => navigate('/login', { state: { cottonPurpose: 'signout' } })}>Leave</button>;
+    }
+    render(<MemoryRouter initialEntries={['/app']}><CottonLoadingProvider><Leaving /></CottonLoadingProvider></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Leave' }));
+    const status = screen.getByRole('status');
+    expect(status).toHaveAccessibleName(/sign out/i);
+    expect(status).not.toHaveTextContent(/sign in/i);
+    act(() => { vi.advanceTimersByTime(2100); });
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+  it('keeps an ordinary visit to /login as signing in', () => {
+    vi.useFakeTimers();
+    render(<MemoryRouter initialEntries={['/']}><CottonLoadingProvider><Link to="/login">Login</Link></CottonLoadingProvider></MemoryRouter>);
+    fireEvent.click(screen.getByRole('link', { name: 'Login' }));
+    expect(screen.getByRole('status')).toHaveAccessibleName(/sign in/i);
+    act(() => { vi.advanceTimersByTime(2100); });
   });
 });

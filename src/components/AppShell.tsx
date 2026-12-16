@@ -292,7 +292,7 @@ export function AppShell({
                 setSignOutError(null);
                 try {
                   await signOut();
-                  navigate('/login');
+                  navigate('/login', { state: { cottonPurpose: 'signout' } });
                 } catch {
                   setSignOutError('Sign out failed. Please retry.');
                 }

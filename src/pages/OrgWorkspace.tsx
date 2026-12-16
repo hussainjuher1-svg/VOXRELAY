@@ -80,7 +80,7 @@ export function OrgWorkspacePage() {
         void (async () => {
           try {
             await signOut();
-            navigate('/login', { replace: true });
+            navigate('/login', { replace: true, state: { cottonPurpose: 'signout' } });
           } catch {
             // Sign-out failed: keep the session and stay signed in rather than bouncing.
           }

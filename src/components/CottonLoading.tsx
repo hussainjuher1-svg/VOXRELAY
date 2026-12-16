@@ -3,12 +3,14 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import '@fontsource/dm-mono/400.css';
 import '@fontsource-variable/fraunces/wght.css';
 import { PLATES } from './cotton-loader-plates';
+import { clearSignOutIntent, isSignOutIntentFresh } from '../lib/signoutIntent';
 import './cotton-loading.css';
 
 export type LoadingPurpose = keyof typeof PLATES | 'navigation';
 const PURPOSES: Record<LoadingPurpose, { kicker: string; beats: [string, string][] }> = {
   navigation: { kicker: 'VOXRELAY', beats: [['Opening', 'your page'], ['Preparing', 'your view']] },
   signin: { kicker: 'SIGN IN', beats: [['Verifying', 'your key'], ['Opening', 'your booth']] },
+  signout: { kicker: 'SIGN OUT', beats: [['Closing', 'your booth'], ['Returning', 'your key']] },
   signup: { kicker: 'SIGN UP', beats: [['Setting', 'your profile'], ['Preparing', 'your desk']] },
   create: { kicker: 'NEW WORKSPACE', beats: [['Weaving', 'a quiet room'], ['Binding', 'language pairs']] },
   session: { kicker: 'LIVE SESSION', beats: [['Tuning', 'local audio'], ['Bringing', 'voices together']] },
@@ -107,8 +109,16 @@ export function CottonLoadingProvider({ children }: { children: ReactNode }) {
   const controller = useMemo(() => ({ begin, pulse }), [begin, pulse]);
   useEffect(() => {
     const current = location.pathname + location.search;
-    if (current !== previous.current) { previous.current = current; pulse(purposeForPath(current)); }
-  }, [location.pathname, location.search, pulse]);
+    if (current !== previous.current) {
+      previous.current = current;
+      // Signing out lands on /login, which would otherwise replay the sign-in
+      // overlay. Callers mark that navigation with an explicit purpose.
+      const marked = (location.state as { cottonPurpose?: LoadingPurpose } | null)?.cottonPurpose;
+      if (marked && marked in PURPOSES) pulse(marked);
+      else if (isSignOutIntentFresh() && /^\/login\b/.test(location.pathname)) pulse('signout');
+      else { if (!/^\/login\b/.test(location.pathname)) clearSignOutIntent(); pulse(purposeForPath(current)); }
+    }
+  }, [location.pathname, location.search, location.state, pulse]);
   useEffect(() => {
     // Only the two same-origin workspace frames may request a navigation transition.
     const onMessage = (event: MessageEvent) => {
