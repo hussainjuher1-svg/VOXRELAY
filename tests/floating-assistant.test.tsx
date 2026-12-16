@@ -26,8 +26,9 @@ it.each(['/', '/organizations', '/privacy'])('opens a floating question panel on
   expect(trigger.querySelector('.vox-companion')).toHaveAttribute('aria-hidden', 'true');
   fireEvent.click(trigger);
   const dialog = screen.getByRole('dialog', { name: 'VOXRELAY Work Assistant' });
-  expect(dialog).toHaveTextContent('Knowledge-base helper · limited answers');
-  expect(within(dialog).getByRole('heading', { name: /How can I help you today/i })).toBeInTheDocument();
+  expect(dialog).toHaveTextContent('Answers from our knowledge base. Some questions may be beyond it.');
+  expect(dialog).toHaveTextContent('VoxRelay helper');
+  expect(within(dialog).getByRole('heading', { name: /What do you need before your session/i })).toBeInTheDocument();
   expect(within(dialog).getByRole('button', { name: 'How do I request access?' })).toBeInTheDocument();
   expect(dialog).toHaveTextContent('don’t share sensitive or patient information');
   expect(dialog).toHaveTextContent('Questions are sent to VoxRelay');
@@ -54,7 +55,7 @@ it('asks the existing endpoint and avoids repeating unverified legacy privacy cl
   expect(JSON.parse(call![1].body).question).toBe('What is VoxRelay?');
   expect(call![1].credentials).toBe('omit');
   fireEvent.click(screen.getByRole('button', { name: 'New chat' }));
-  expect(screen.getByRole('heading', { name: /How can I help you today/i })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: /What do you need before your session/i })).toBeInTheDocument();
   expect(screen.queryByText(/some workspace screens are currently previews/i)).not.toBeInTheDocument();
   expect(screen.getByLabelText('Assistant message')).toHaveFocus();
 });

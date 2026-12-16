@@ -522,16 +522,25 @@ export function AssistantDock({
     >
       <div className="assistant-drawer-head">
         <div className="assistant-drawer-title">
-          {publicMode && <span className="assistant-brand-icon" aria-hidden="true"><Sparkles size={17} strokeWidth={1.6} /></span>}
-          <span className="assistant-heading-copy">
+          {!publicMode && <span className="assistant-heading-copy">
             <span className="assistant-title-row">
-              {!publicMode && <BrandMark size={18} pulsing={streaming} />}
-              <strong>{publicMode ? 'VoxRelay' : (isAr ? 'مساعد العمل' : 'Work assistant')}</strong>
+              <BrandMark size={18} pulsing={streaming} />
+              <strong>{isAr ? 'مساعد العمل' : 'Work assistant'}</strong>
             </span>
             <span className="assistant-drawer-sub">
-              {publicMode ? (isAr ? 'مساعد قاعدة المعرفة · إجابات محدودة' : 'Knowledge-base helper · limited answers') : (isAr ? 'قاعدة المعرفة الموثقة · بدون تسجيل' : 'Grounded KB · zero recording')}
+              {isAr ? 'قاعدة المعرفة الموثقة · بدون تسجيل' : 'Grounded KB · zero recording'}
             </span>
-          </span>
+          </span>}
+          {publicMode && <span className="assistant-heading-copy">
+            <span className="assistant-title-row">
+              <strong className="assistant-helper-wordmark">
+                Vox<span className="assistant-helper-relay">Relay</span> {isAr ? 'مساعد' : 'helper'}
+              </strong>
+            </span>
+            <span className="assistant-drawer-sub">
+              {isAr ? 'إجابات من قاعدة معرفتنا. قد تكون بعض الأسئلة خارج نطاقها.' : 'Answers from our knowledge base. Some questions may be beyond it.'}
+            </span>
+          </span>}
         </div>
         <div className="assistant-header-actions">
         {publicMode && messages.length > 0 && <button
@@ -576,39 +585,54 @@ export function AssistantDock({
 
       <div className="assistant-messages" aria-live="polite" aria-relevant="additions text">
         {messages.length === 0 ? (
-          <div className="assistant-empty">
-            {publicMode && <>
-              <div className="assistant-welcome-heading">
-                <span className="assistant-welcome-mark" aria-hidden="true"><Sparkles size={24} strokeWidth={1.5} /></span>
-                <h2 className="assistant-welcome-title">{isAr ? 'كيف يمكنني مساعدتك اليوم؟' : 'How can I help you today?'}</h2>
-              </div>
-            </>}
-            <p className="assistant-greeting">
-              {mode === 'research'
-                ? isAr
-                  ? 'أدخل موضوع الجلسة أو اختر موضوعاً أدناه لتحضير قائمة مصطلحات.'
-                  : 'Enter a session domain or pick a topic below to generate a grounded terminology prep brief.'
-                : publicMode
-                  ? isAr ? 'اسأل عن الوصول أو فحص الجهاز أو VoxRelay.' : 'Ask about access, device checks, or VoxRelay.'
+          publicMode ? (
+            <div className="assistant-empty assistant-helper-empty">
+              <h2 className="assistant-welcome-title">
+                {isAr ? 'ما الذي تحتاجه قبل جلستك؟' : 'What do you need before your session?'}
+              </h2>
+              <nav className="assistant-helper-topics" aria-label={isAr ? 'مواضيع مقترحة' : 'Suggested topics'}>
+                {faqChips.map((chip, index) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    className="assistant-helper-topic"
+                    aria-label={chip}
+                    onClick={() => void sendQuestion(chip, 'ask')}
+                  >
+                    <span>
+                      {(isAr ? ['الوصول', 'فحص الجهاز', 'عن VoxRelay'] : ['Get access', 'Check my device', 'About VoxRelay'])[index]}
+                    </span>
+                  </button>
+                ))}
+              </nav>
+            </div>
+          ) : (
+            <div className="assistant-empty">
+              <p className="assistant-greeting">
+                {mode === 'research'
+                  ? isAr
+                    ? 'أدخل موضوع الجلسة أو اختر موضوعاً أدناه لتحضير قائمة مصطلحات.'
+                    : 'Enter a session domain or pick a topic below to generate a grounded terminology prep brief.'
                   : isAr
                     ? 'مرحباً! اسأل عن الجدولة واستيراد .ics، الخصوصية وعدم التسجيل، فحص الجهاز، أو مستويات T0–T3.'
                     : 'Hi! Ask about scheduling & .ics import, zero-recording privacy, device checks, or T0–T3 operational tiers.'}
-            </p>
-            {!publicMode && <div className="assistant-chips">
-              {(mode === 'research' ? researchSuggestions : faqChips).map((chip) => (
-                <button
-                  key={chip}
-                  type="button"
-                  className="assistant-chip"
-                  onClick={() => {
-                    void sendQuestion(chip, mode);
-                  }}
-                >
-                  <span>{chip}</span>
-                </button>
-              ))}
-            </div>}
-          </div>
+              </p>
+              <div className="assistant-chips">
+                {(mode === 'research' ? researchSuggestions : faqChips).map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    className="assistant-chip"
+                    onClick={() => {
+                      void sendQuestion(chip, mode);
+                    }}
+                  >
+                    <span>{chip}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )
         ) : (
           messages.map((msg, idx) => {
             const isLast = idx === messages.length - 1;
@@ -788,7 +812,6 @@ export function AssistantDock({
             placeholder={mode === 'research' ? (isAr ? 'أدخل موضوع الجلسة لتحضير قائمة...' : 'Session topic for a prep brief...') : (isAr ? 'اكتب سؤالك هنا...' : 'Ask about scheduling, privacy, or prep...')}
             aria-label={isAr ? 'رسالة المساعد' : 'Assistant message'}
           />}
-          {publicMode && <span className="assistant-composer-label">{isAr ? 'قاعدة المعرفة' : 'VoxRelay · Knowledge base'}</span>}
           <button
             type="submit"
             className="assistant-send-btn"
@@ -798,14 +821,9 @@ export function AssistantDock({
             {publicMode ? <ArrowUp size={19} aria-hidden="true" /> : streaming ? (isAr ? 'جارٍ...' : 'Sending') : isAr ? 'إرسال' : 'Send'}
           </button>
         </form>
-        {publicMode && messages.length === 0 && <div className="assistant-quick-starts" aria-label={isAr ? 'أسئلة مقترحة' : 'Suggested questions'}>
-          {faqChips.map((chip, index) => <button key={chip} type="button" className="assistant-chip" aria-label={chip} onClick={() => void sendQuestion(chip, 'ask')}>
-            {(isAr ? ['الوصول', 'فحص الجهاز', 'عن VoxRelay'] : ['Access', 'Device check', 'About'])[index]}
-          </button>)}
-        </div>}
         {publicMode && messages.some((message) => message.role === 'assistant' && message.text) && typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined' && <p className="assistant-voice-notice">{isAr ? 'قد تستخدم قراءة الرد خدمة صوتية خارجية.' : 'Read aloud uses your browser voice, which may use an external service.'}</p>}
-        {publicMode && messages.length === 0 && <Link className="assistant-character-link" to="/character-lab">{isAr ? 'تعرّف على الرفيق' : 'Meet the companion'} <span aria-hidden="true">↗</span></Link>}
         {publicMode && <p className="floating-assistant-notice">{isAr ? 'تُرسل الأسئلة إلى VoxRelay وقد تكون الإجابات غير مكتملة. لا تشارك معلومات حساسة أو بيانات المرضى.' : 'Questions are sent to VoxRelay. Answers may be incomplete; don’t share sensitive or patient information.'}</p>}
+        {publicMode && messages.length === 0 && <Link className="assistant-character-link" to="/character-lab">{isAr ? 'تعرّف على الرفيق' : 'Meet the companion'}</Link>}
       </div>
     </aside>
   );
