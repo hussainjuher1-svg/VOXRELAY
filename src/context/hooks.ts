@@ -2,11 +2,21 @@ import { createContext, useContext } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import type { Locale } from '../lib/i18n';
 
+export interface AuthMembership {
+  role?: string;
+  status?: string;
+  org_id?: string;
+}
+
 export interface AuthUser {
   id: string;
   email: string;
   full_name?: string;
   role?: string;
+  membership?: AuthMembership | null;
+  workspace?: 'interpreter' | 'organization' | null;
+  org_id?: string;
+  org_role?: string;
 }
 
 export interface AuthContextValue {

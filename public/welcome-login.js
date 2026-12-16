@@ -155,7 +155,8 @@
           requestId,
           email,
           password,
-          rememberMe: remember
+          rememberMe: remember,
+          workspace: state.role
         }, window.location.origin);
       } catch {
         finish({ handled: true, error: 'Sign-in service is unavailable. Please try again.' });
@@ -172,13 +173,13 @@
     if (state.mode === 'sso') {message('SSO is not enabled for this workspace yet. Please use email and password.'); return;}
     if (state.mode === 'forgot') {message('Password reset is not available in this workspace yet. Please contact your workspace administrator.'); return;}
     const email = value('emailInput'), password = $('passwordInput')?.value || '';
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {message('Please enter a valid work email address.'); return;}
+    if (!email || !/^[^\s@]+@[^\s@]+$/.test(email)) {message('Please enter a valid work email address.'); return;}
     if (state.mode === 'signin' && !password) {message('Please enter your password.'); return;}
     if (state.mode === 'signup' && (!value('nameInput') || password.length < 12)) {message(!value('nameInput') ? 'Please enter your full name.' : 'Use at least 12 characters for your password.'); return;}
     if (state.mode === 'signup' && (!value('languageFrom') || !value('languageTo'))) {message('Choose or type both languages in your pair.'); return;}
     if (state.mode === 'request' && !value('orgNameInput')) {message('Please enter your organization name.'); return;}
     let url='/api/auth', payload;
-    if (state.mode === 'signin') payload={action:'signin',email,password,rememberMe:Boolean($('rememberInput')?.checked)};
+    if (state.mode === 'signin') payload={action:'signin',email,password,rememberMe:Boolean($('rememberInput')?.checked),workspace:state.role};
     else if (state.mode === 'signup') payload={action:'signup',email,password,fullName:value('nameInput'),rememberMe:false};
     else {
       url='/api/contact'; const org=value('orgNameInput');

@@ -2,11 +2,12 @@ import crypto from 'node:crypto';
 import { currentSupabaseSession, expireSupabaseCookies, revokeSupabaseSessions } from './_lib/supabase-sessions.js';
 import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
-import { clearSessionCookie, createLocalSession, enforceSameOrigin, getRememberMeFromRequest, parseCookies, resolveActor, setSessionCookie } from './_lib/auth-session.js';
+import { clearSessionCookie, clearWorkspaceCookie, createLocalSession, createSupabaseCookieClient, effectiveAppRole, enforceSameOrigin, getRememberMeFromRequest, getWorkspaceFromRequest, parseCookies, resolveActor, setSessionCookie, setWorkspaceCookie } from './_lib/auth-session.js';
 import { HttpError } from './_lib/authz.js';
 import { enforceLocalRateLimit, enforceRateLimit, hashKey, readJsonBody, sendJson } from './_lib/core.js';
 import { enqueueOutboxEmail, getLocalDb, hashPassword, hashSecret, verifyPassword, writeLocalAudit } from './_lib/local-db.js';
 import { getServiceClient, getSupabaseConfig } from './_lib/supabase.js';
+import { emailAddressSchema } from './_lib/validate.js';
 
 const BREACHED_PASSWORDS = new Set([
   'password1234',
@@ -22,7 +23,7 @@ const BREACHED_PASSWORDS = new Set([
 const authActionSchema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('signup'),
-    email: z.string().trim().email().max(160),
+    email: emailAddressSchema,
     password: z.string().min(12, 'Use at least 12 characters for your password.').max(128),
     fullName: z.string().trim().max(120).optional().default(''),
     role: z.enum(['interpreter', 'org_admin']).optional().default('interpreter'),
@@ -31,13 +32,18 @@ const authActionSchema = z.discriminatedUnion('action', [
   }),
   z.object({
     action: z.literal('signin'),
-    email: z.string().trim().email().max(160),
+    email: emailAddressSchema,
     password: z.string().min(1).max(128),
     rememberMe: z.boolean().optional().default(false),
+    workspace: z.enum(['interpreter', 'organization']).optional(),
+  }),
+  z.object({
+    action: z.literal('set_workspace'),
+    workspace: z.enum(['interpreter', 'organization']),
   }),
   z.object({
     action: z.literal('resend_confirmation'),
-    email: z.string().trim().email().max(160),
+    email: emailAddressSchema,
   }),
   z.object({
     action: z.literal('signout'),
@@ -164,6 +170,123 @@ async function dispatchConfirmationEmail(email) {
   } catch {
     return { sent: false, reason: 'Confirmation email dispatch failed.' };
   }
+}
+
+function withTimeout(promise, ms = 10_000) {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error('auth_timeout')), ms);
+    }),
+  ]).finally(() => clearTimeout(timer));
+}
+
+async function resolveMembershipRole(service, userId) {
+  if (!service || !userId) return null;
+  try {
+    const result = await withTimeout(
+      service.from('memberships').select('org_id, role, status').eq('user_id', userId).eq('status', 'active').maybeSingle()
+    );
+    if (result.error) return null;
+    return result.data || null;
+  } catch {
+    return null;
+  }
+}
+
+// Server-side hosted sign-in. Verifies credentials against Supabase Auth using
+// the cookie-backed SSR client so the resulting session is persisted as the
+// same sb-*-auth-token cookies that resolveActor() already understands. This
+// works in serverless mode and in local development (where a SQLite database
+// exists but the account lives in the hosted Supabase project).
+async function handleSupabaseSignin(data, req, res) {
+  const { url, anonKey } = getSupabaseConfig();
+  const service = getServiceClient();
+  const db = getLocalDb();
+  const ip = getClientIp(req);
+  const email = data.email.toLowerCase();
+
+  if (!url || !anonKey) {
+    return sendJson(res, 503, { error: 'Sign-in service is unavailable. Please try again later.' });
+  }
+
+  // Local-mode sign-ins are rate limited by the SQLite branch before lookup.
+  // Serverless sign-ins need the database-backed limiter here.
+  if (!db && service) {
+    await enforceRateLimit(service, `signin:ip:${ip}`, { maxRequests: 30, windowMs: 900_000 });
+    await enforceRateLimit(service, `signin:email:${hashKey(email)}`, { maxRequests: 15, windowMs: 900_000 });
+  }
+
+  const client = createSupabaseCookieClient(req, res, { rememberMe: Boolean(data.rememberMe) });
+  if (!client) {
+    return sendJson(res, 503, { error: 'Sign-in service is unavailable. Please try again later.' });
+  }
+
+  let result;
+  try {
+    result = await withTimeout(client.auth.signInWithPassword({ email, password: data.password }));
+  } catch {
+    return sendJson(res, 503, { error: 'Sign-in service is unavailable. Please try again later.' });
+  }
+
+  const { data: authData, error } = result || {};
+  if (error) {
+    const status = Number(error.status || 0);
+    const code = String(error.code || '');
+    const message = String(error.message || '');
+    if (code === 'email_not_confirmed' || /email.*not.*confirm/i.test(message)) {
+      return sendJson(res, 403, {
+        error: 'Please confirm your email before signing in. Check your inbox and spam folder.',
+        requiresConfirmation: true,
+      });
+    }
+    if (status === 429) {
+      return sendJson(res, 429, { error: 'Too many sign-in attempts. Please wait a moment and try again.' });
+    }
+    if (status === 0 || status >= 500) {
+      return sendJson(res, 503, { error: 'Sign-in service is unavailable. Please try again later.' });
+    }
+    return sendJson(res, 401, { error: 'Invalid email or password.' });
+  }
+
+  const supaUser = authData?.user;
+  const session = authData?.session;
+  if (!supaUser?.id || !session) {
+    return sendJson(res, 401, { error: 'Invalid email or password.' });
+  }
+
+  const membership = await resolveMembershipRole(service, supaUser.id);
+  const baseRole = supaUser.app_metadata?.role || 'interpreter';
+  const role = effectiveAppRole(baseRole, membership);
+
+  if (db && supaUser.id) {
+    try {
+      writeLocalAudit(db, { actorId: supaUser.id, area: 'auth', type: 'signin', result: 'ok' });
+    } catch {
+      // Local audit is best-effort for hosted sign-ins.
+    }
+  }
+
+  const workspace = data.workspace || (role !== 'interpreter' ? 'organization' : 'interpreter');
+  setWorkspaceCookie(req, res, workspace, Boolean(data.rememberMe));
+
+  return sendJson(res, 200, {
+    ok: true,
+    mode: 'supabase',
+    workspace,
+    user: {
+      id: supaUser.id,
+      email: supaUser.email || email,
+      full_name: supaUser.user_metadata?.full_name || '',
+      role,
+      workspace,
+      org_id: membership?.org_id || null,
+      org_role: membership?.role || null,
+      membership,
+    },
+    membership: membership || null,
+  });
 }
 
 async function handleSupabaseResend(data, req, res) {
@@ -452,11 +575,15 @@ export default async function handler(req, res) {
       const current = await currentSupabaseSession(req, res, actor);
       if (current) sessions = [{ id: current.id, user_agent: current.user_agent, expires_at: current.expires_at, created_at: current.created_at, isCurrent: true }];
     }
+    const workspace = getWorkspaceFromRequest(req);
+    const effectiveWorkspace =
+      workspace || (actor.mode === 'local' && actor.user.role === 'org_admin' ? 'organization' : null);
     return sendJson(res, 200, {
       authenticated: true,
       mode: actor.mode,
-      user: actor.user,
+      user: { ...actor.user, ...(effectiveWorkspace ? { workspace: effectiveWorkspace } : {}) },
       membership: actor.membership || null,
+      workspace: effectiveWorkspace,
       sessions,
       rememberMe,
     });
@@ -491,6 +618,7 @@ export default async function handler(req, res) {
       if (actor?.mode === 'supabase') await revokeSupabaseSessions(req, res, actor, 'signout');
       expireSupabaseCookies(req, res);
       clearSessionCookie(req, res);
+      clearWorkspaceCookie(req, res);
       return sendJson(res, 200, { ok: true });
     }
 
@@ -521,7 +649,15 @@ export default async function handler(req, res) {
       if (actor.mode === 'supabase') await revokeSupabaseSessions(req, res, actor, 'revoke_all');
       expireSupabaseCookies(req, res);
       clearSessionCookie(req, res);
+      clearWorkspaceCookie(req, res);
       return sendJson(res, 200, { ok: true });
+    }
+
+    if (data.action === 'set_workspace') {
+      const actor = await resolveActor(req, res, { skipMembership: true });
+      if (!actor) return sendJson(res, 401, { error: 'Authentication required.' });
+      setWorkspaceCookie(req, res, data.workspace, getRememberMeFromRequest(req));
+      return sendJson(res, 200, { ok: true, workspace: data.workspace });
     }
 
     if (!db) {
@@ -531,9 +667,11 @@ export default async function handler(req, res) {
       if (data.action === 'resend_confirmation') {
         return await handleSupabaseResend(data, req, res);
       }
+      if (data.action === 'signin') {
+        return await handleSupabaseSignin(data, req, res);
+      }
       return sendJson(res, 503, {
-        error: 'Local authentication unavailable in serverless mode; use Supabase Auth.',
-        allowClientFallback: data.action === 'signin',
+        error: 'Authentication service is unavailable.',
       });
     }
 
@@ -630,6 +768,8 @@ export default async function handler(req, res) {
 
       const session = createLocalSession(db, id, ua, { rememberMe: Boolean(data.rememberMe) });
       setSessionCookie(req, res, session.rawToken, { rememberMe: Boolean(data.rememberMe) });
+      const signupWorkspace = assignedRole === 'org_admin' ? 'organization' : 'interpreter';
+      setWorkspaceCookie(req, res, signupWorkspace, Boolean(data.rememberMe));
 
       enqueueOutboxEmail(db, {
         toEmail: email,
@@ -642,7 +782,7 @@ export default async function handler(req, res) {
 
       return sendJson(res, 201, {
         ok: true,
-        user: { id, email, full_name: data.fullName || '', role: assignedRole, org_id: assignedOrgId },
+        user: { id, email, full_name: data.fullName || '', role: assignedRole, org_id: assignedOrgId, workspace: signupWorkspace },
       });
     }
 
@@ -652,9 +792,13 @@ export default async function handler(req, res) {
       enforceLocalRateLimit(db, `signin:email:${hashKey(email)}`, { maxRequests: 15, windowMs: 900_000 });
       const user = db.prepare('SELECT * FROM local_users WHERE email = ?').get(email);
       if (!user) {
-        return sendJson(res, 401, {
-          error: 'Invalid email or password. Local development uses a separate SQLite account store; hosted accounts need Supabase Auth configured here.',
-        });
+        // Not a local SQLite account. If a hosted Supabase project is
+        // configured, verify the credentials there and persist its cookies.
+        const { url, anonKey } = getSupabaseConfig();
+        if (url && anonKey) {
+          return await handleSupabaseSignin(data, req, res);
+        }
+        return sendJson(res, 401, { error: 'Invalid email or password.' });
       }
       if (user.locked_until && new Date(user.locked_until).getTime() > Date.now()) {
         return sendJson(res, 429, { error: 'Account temporarily locked due to repeated failed attempts. Try again shortly.' });
@@ -669,19 +813,20 @@ export default async function handler(req, res) {
           type: lockedUntil ? 'account_locked' : 'signin_failed',
           result: 'denied',
         });
-        return sendJson(res, 401, {
-          error: 'Invalid email or password. Local development uses a separate SQLite account store; hosted accounts need Supabase Auth configured here.',
-        });
+        return sendJson(res, 401, { error: 'Invalid email or password.' });
       }
 
       db.prepare('UPDATE local_users SET failed_attempts = 0, locked_until = NULL WHERE id = ?').run(user.id);
       const session = createLocalSession(db, user.id, ua, { rememberMe: Boolean(data.rememberMe) });
       setSessionCookie(req, res, session.rawToken, { rememberMe: Boolean(data.rememberMe) });
+      const workspace = data.workspace || (user.role === 'org_admin' ? 'organization' : 'interpreter');
+      setWorkspaceCookie(req, res, workspace, Boolean(data.rememberMe));
       writeLocalAudit(db, { actorId: user.id, area: 'auth', type: 'signin', result: 'ok' });
 
       return sendJson(res, 200, {
         ok: true,
-        user: { id: user.id, email: user.email, full_name: user.full_name, role: user.role },
+        workspace,
+        user: { id: user.id, email: user.email, full_name: user.full_name, role: user.role, workspace },
       });
     }
   } catch (err) {

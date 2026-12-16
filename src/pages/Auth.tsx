@@ -5,9 +5,10 @@ import { useCottonLoading, useCottonPending } from '../components/CottonLoading'
 import { Button } from '../components/ui/Button';
 import { FloatingAssistant } from '../components/FloatingAssistant';
 import { Field, Input } from '../components/ui/Field';
-import { useAuth } from '../context/hooks';
+import { useAuth, type AuthUser } from '../context/hooks';
 import { sanitizeReturnTo } from '../lib/returnTo';
 import { resolveAppRole } from '../lib/appRole';
+import type { User } from '@supabase/supabase-js';
 import { setRememberMePreference, supabase } from '../lib/supabaseClient';
 
 export function LoginPage() {
@@ -70,6 +71,9 @@ export function LoginPage() {
           return;
         }
 
+        const requestedWorkspace =
+          data.workspace === 'organization' || data.workspace === 'interpreter' ? data.workspace : null;
+
         void (async () => {
           try {
             setRememberMePreference(Boolean(data.rememberMe));
@@ -86,8 +90,53 @@ export function LoginPage() {
               return;
             }
 
+            let workspaceApplied = false;
+            let signedInUser: User | AuthUser = result.user;
+            try {
+              if (requestedWorkspace) {
+                // Persist the chosen workspace via the server session endpoint.
+                const wsRes = await fetch('/api/auth', {
+                  credentials: 'include',
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ action: 'set_workspace', workspace: requestedWorkspace }),
+                });
+                workspaceApplied = Boolean(wsRes?.ok);
+              }
+              // Pick up server-side organization membership and the persisted
+              // workspace so the role routes correctly without a reload.
+              const meRes = await fetch('/api/auth', {
+                credentials: 'include',
+                headers: { 'Cache-Control': 'no-cache' },
+              });
+              if (meRes.ok) {
+                const me = (await meRes.json()) as {
+                  authenticated?: boolean;
+                  membership?: { role?: string; status?: string; org_id?: string } | null;
+                  workspace?: string | null;
+                  user?: { org_id?: string | null; org_role?: string | null } | null;
+                };
+                if (me?.authenticated && me?.user) {
+                  const workspace =
+                    me.workspace === 'organization' || me.workspace === 'interpreter' ? me.workspace : undefined;
+                  signedInUser = {
+                    ...result.user,
+                    ...(me.membership ? { membership: me.membership } : {}),
+                    ...(workspace ? { workspace } : {}),
+                    ...(me.user.org_id ? { org_id: me.user.org_id } : {}),
+                    ...(me.user.org_role ? { org_role: me.user.org_role } : {}),
+                  };
+                }
+              }
+            } catch {
+              // Workspace preference is advisory; the Supabase session is active.
+            }
+            if (workspaceApplied && requestedWorkspace && !(signedInUser as { workspace?: string }).workspace) {
+              signedInUser = { ...signedInUser, workspace: requestedWorkspace };
+            }
+
             respond({ handled: true });
-            completeSignIn(result.user, result.session);
+            completeSignIn(signedInUser, result.session);
             navigate(returnTo, { replace: true });
           } catch {
             respond({ handled: true, error: 'Sign-in service is unavailable. Please try again.' });
@@ -118,13 +167,29 @@ export function LoginPage() {
             'email' in user &&
             typeof user.email === 'string'
           ) {
+            const raw = user as Record<string, unknown>;
+            const membership =
+              raw.membership && typeof raw.membership === 'object'
+                ? (raw.membership as { role?: string; status?: string; org_id?: string })
+                : null;
             completeSignIn({
               id: user.id,
               email: user.email,
               full_name: 'full_name' in user && typeof user.full_name === 'string' ? user.full_name : undefined,
+              membership,
+              workspace:
+                raw.workspace === 'organization' || raw.workspace === 'interpreter' ? raw.workspace : null,
+              org_id: typeof raw.org_id === 'string' ? raw.org_id : undefined,
+              org_role: typeof raw.org_role === 'string' ? raw.org_role : undefined,
               // Never read the raw user.role: for Supabase users it is the transport
               // role ("authenticated"), which is not an application workspace role.
-              role: resolveAppRole({ role: 'role' in user ? user.role : undefined }),
+              role: resolveAppRole({
+                role: 'role' in user ? user.role : undefined,
+                membership,
+                org_id: typeof raw.org_id === 'string' ? raw.org_id : undefined,
+                org_role: typeof raw.org_role === 'string' ? raw.org_role : undefined,
+                workspace: raw.workspace === 'organization' || raw.workspace === 'interpreter' ? raw.workspace : null,
+              }),
             });
           }
           await refreshSession();

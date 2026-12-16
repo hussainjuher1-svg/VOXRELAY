@@ -61,10 +61,20 @@ export const assignmentPatchSchema = z.object({
   personal_note: maxCodePoints(500, 'Personal note').optional(),
 });
 
+// Deliberately permissive on the local part and TLD: hosted Supabase Auth
+// accepts internationalized addresses and newer TLDs that strict regexes
+// reject. We only enforce the basic shape (one @, no whitespace).
+export const emailAddressSchema = z
+  .string()
+  .trim()
+  .min(3, 'Valid email address is required')
+  .max(254, 'Valid email address is required')
+  .refine((value) => /^[^\s@]+@[^\s@]+$/.test(value), 'Valid email address is required');
+
 export const contactRequestSchema = z.object({
   name: maxCodePoints(120, 'Name').optional().default(''),
   fullName: maxCodePoints(120, 'Full name').optional(),
-  email: z.string().trim().email('Valid email address is required').max(160),
+  email: emailAddressSchema,
   audience: z.enum(['interpreter', 'organization', 'support', 'other']).default('interpreter'),
   organization: maxCodePoints(140, 'Organization').optional().default(''),
   country: maxCodePoints(80, 'Country').optional().default(''),

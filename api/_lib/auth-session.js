@@ -7,6 +7,8 @@ import { getServiceClient, getSupabaseConfig } from './supabase.js';
 
 export const SESSION_COOKIE_NAME = 'voxrelay_session';
 export const REMEMBER_ME_COOKIE_NAME = 'voxrelay_remember_me';
+export const WORKSPACE_COOKIE_NAME = 'voxrelay_workspace';
+export const WORKSPACES = ['interpreter', 'organization'];
 export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30 days persistent
 export const SESSION_BROWSER_MAX_AGE_SECONDS = 60 * 60 * 24; // 1 day server-side for browser-session mode
 
@@ -52,6 +54,27 @@ function appendSetCookie(res, value) {
 export function getRememberMeFromRequest(req) {
   const cookies = parseCookies(req);
   return cookies[REMEMBER_ME_COOKIE_NAME] === '1';
+}
+
+export function normalizeWorkspace(value) {
+  return value === 'organization' ? 'organization' : value === 'interpreter' ? 'interpreter' : null;
+}
+
+export function getWorkspaceFromRequest(req) {
+  return normalizeWorkspace(parseCookies(req)[WORKSPACE_COOKIE_NAME]);
+}
+
+export function setWorkspaceCookie(req, res, workspace, rememberMe) {
+  const normalized = normalizeWorkspace(workspace);
+  if (!normalized) return;
+  const secure = isSecureRequest(req) ? '; Secure' : '';
+  const maxAge = rememberMe ? `; Max-Age=${SESSION_MAX_AGE_SECONDS}` : '';
+  appendSetCookie(res, `${WORKSPACE_COOKIE_NAME}=${normalized}; Path=/; SameSite=Lax${maxAge}${secure}`);
+}
+
+export function clearWorkspaceCookie(req, res) {
+  const secure = isSecureRequest(req) ? '; Secure' : '';
+  appendSetCookie(res, `${WORKSPACE_COOKIE_NAME}=; Path=/; SameSite=Lax; Max-Age=0${secure}`);
 }
 
 export function setRememberMeCookie(req, res, rememberMe) {
@@ -131,7 +154,7 @@ function getRequestCookies(req) {
   return Object.keys(cookies).map((name) => ({ name, value: cookies[name] }));
 }
 
-function setResponseCookies(req, res, cookiesToSet) {
+function setResponseCookies(req, res, cookiesToSet, rememberOverride) {
   const secure = isSecureRequest(req);
   for (const { name, value, options } of cookiesToSet) {
     const opts = { ...(options || {}) };
@@ -140,7 +163,7 @@ function setResponseCookies(req, res, cookiesToSet) {
     if (!opts.path) opts.path = '/';
     // For remember-me browser-session mode, Supabase auth cookies should be session cookies.
     // We preserve deletions (maxAge 0).
-    const remember = getRememberMeFromRequest(req);
+    const remember = rememberOverride === undefined ? getRememberMeFromRequest(req) : Boolean(rememberOverride);
     if (opts.maxAge !== 0 && !remember) {
       delete opts.maxAge;
       delete opts.expires;
@@ -160,7 +183,7 @@ function setResponseCookies(req, res, cookiesToSet) {
   }
 }
 
-export function createSupabaseCookieClient(req, res) {
+export function createSupabaseCookieClient(req, res, { rememberMe } = {}) {
   const { url, anonKey } = getSupabaseConfig();
   if (!url || !anonKey) return null;
   return createServerClient(url, anonKey, {
@@ -169,10 +192,24 @@ export function createSupabaseCookieClient(req, res) {
         return getRequestCookies(req);
       },
       setAll(cookiesToSet) {
-        if (res) setResponseCookies(req, res, cookiesToSet);
+        if (res) setResponseCookies(req, res, cookiesToSet, rememberMe);
       },
     },
   });
+}
+
+// Application workspace role. Supabase's app_metadata only carries platform
+// roles, so an invited organization admin has app_metadata.role "interpreter"
+// while their organization authority lives in an active membership row.
+const ORGANIZATION_STAFF_ROLES = ['owner', 'admin', 'coordinator'];
+const EXPLICIT_APP_ROLES = new Set([...ORGANIZATION_STAFF_ROLES, 'org_admin', 'organization', 'platform_admin']);
+
+export function effectiveAppRole(baseRole, membership) {
+  const base = typeof baseRole === 'string' && baseRole.trim() ? baseRole.trim() : 'interpreter';
+  if (EXPLICIT_APP_ROLES.has(base)) return base;
+  const memberRole = membership && membership.status === 'active' ? membership.role : null;
+  if (typeof memberRole === 'string' && ORGANIZATION_STAFF_ROLES.includes(memberRole)) return memberRole;
+  return base;
 }
 
 export async function clearSupabaseSession(req, res) {
@@ -289,7 +326,7 @@ export async function resolveActor(req, res, { skipMembership = false } = {}) {
       }
       preventAuthCache(res);
       return { mode: 'supabase', user: verifiedUser, accessToken: token,
-        appRole: verifiedUser.role, membership, supabase: service };
+        appRole: effectiveAppRole(verifiedUser.role, membership), membership, supabase: service };
     } catch (error) {
       if (error instanceof HttpError) throw error;
       if ([400, 401, 403].includes(error?.status)) return null;
