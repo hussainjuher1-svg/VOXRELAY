@@ -143,5 +143,20 @@ export function CottonLoadingProvider({ children }: { children: ReactNode }) {
       focused.current = null;
     }
   }, [purpose]);
-  return <LoadingContext.Provider value={controller}><div className="cotton-loader__app" inert={purpose !== null}>{children}</div>{purpose && <CottonOverlay purpose={purpose} />}</LoadingContext.Provider>;
+  // While the overlay is up, keep keyboard focus on the overlay instead of the
+  // content behind it. We intentionally do not mark the wrapper `inert` or
+  // `pointer-events: none`: Chromium latches the iframe hit-test state and the
+  // workspace frames stop responding to mouse-wheel scrolling even after the
+  // overlay is removed. The fixed overlay itself already blocks clicks.
+  useEffect(() => {
+    if (!purpose) return;
+    const onFocusIn = (event: FocusEvent) => {
+      const overlay = document.querySelector('.cotton-loader');
+      if (!overlay || !(event.target instanceof Node) || overlay.contains(event.target)) return;
+      (overlay as HTMLElement).focus({ preventScroll: true });
+    };
+    document.addEventListener('focusin', onFocusIn);
+    return () => document.removeEventListener('focusin', onFocusIn);
+  }, [purpose]);
+  return <LoadingContext.Provider value={controller}><div className="cotton-loader__app">{children}</div>{purpose && <CottonOverlay purpose={purpose} />}</LoadingContext.Provider>;
 }

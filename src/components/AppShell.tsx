@@ -20,6 +20,7 @@ import { useAuth, useLocale, useTheme } from '../context/hooks';
 import { AssistantDock, AssistantTrigger } from './AssistantSheet';
 import { BrandWordmark } from './BrandLogo';
 import { CommandPalette } from './ui/CommandPalette';
+import { resolveAppRole } from '../lib/appRole';
 import '../workspace.css';
 
 export function AppShell({
@@ -51,12 +52,7 @@ export function AppShell({
   const assistantOpen = controlledAssistantOpen ?? internalAssistantOpen;
   const setAssistantOpen = onAssistantOpenChange ?? setInternalAssistantOpen;
   const openPalette = onOpenCommandPalette ?? (() => setInternalPaletteOpen(true));
-  const userRole =
-    (user && 'role' in user && user.role) ||
-    (user && 'user_metadata' in user && typeof user.user_metadata?.role === 'string'
-      ? user.user_metadata.role
-      : '') ||
-    'interpreter';
+  const userRole = resolveAppRole(user as never);
 
   if (focusMode) {
     return (

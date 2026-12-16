@@ -1,6 +1,7 @@
 import { createBrowserClient } from '@supabase/ssr';
 import { parse, serialize } from 'cookie';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { isCrossSiteEmbeddedWindow, resolveAuthCookiePolicy } from './authCookiePolicy';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -9,6 +10,27 @@ export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
 
 export const REMEMBER_ME_KEY = 'voxrelay_remember_me';
 export const REMEMBER_ME_MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30 days
+
+const authCookiePolicy = resolveAuthCookiePolicy({
+  crossSiteEmbedded: typeof window !== 'undefined' && isCrossSiteEmbeddedWindow(window),
+  isSecureContext: typeof window !== 'undefined' && Boolean(window.isSecureContext),
+  protocol: typeof window !== 'undefined' ? window.location.protocol : '',
+});
+
+export const AUTH_COOKIE_SAME_SITE = authCookiePolicy.sameSite;
+export const AUTH_COOKIE_SECURE = authCookiePolicy.secure;
+export const AUTH_COOKIE_PARTITIONED = authCookiePolicy.partitioned;
+
+function authCookieAttributes(maxAgeSeconds?: number): string {
+  const parts = [
+    'Path=/',
+    `SameSite=${AUTH_COOKIE_SAME_SITE === 'none' ? 'None' : 'Lax'}`,
+  ];
+  if (maxAgeSeconds !== undefined) parts.push(`Max-Age=${maxAgeSeconds}`);
+  if (AUTH_COOKIE_SECURE) parts.push('Secure');
+  if (AUTH_COOKIE_PARTITIONED) parts.push('Partitioned');
+  return parts.join('; ');
+}
 
 export function getRememberMePreference(): boolean {
   if (typeof window === 'undefined') return false;
@@ -28,12 +50,11 @@ export function setRememberMePreference(value: boolean): void {
     // ignore
   }
   try {
-    const secure = window.location.protocol === 'https:' ? '; Secure' : '';
     if (value) {
-      document.cookie = `voxrelay_remember_me=1; Path=/; SameSite=Lax; Max-Age=${REMEMBER_ME_MAX_AGE_SECONDS}${secure}`;
+      document.cookie = `voxrelay_remember_me=1; ${authCookieAttributes(REMEMBER_ME_MAX_AGE_SECONDS)}`;
     } else {
       // Browser-session cookie so it clears when browser closes.
-      document.cookie = `voxrelay_remember_me=0; Path=/; SameSite=Lax${secure}`;
+      document.cookie = `voxrelay_remember_me=0; ${authCookieAttributes()}`;
     }
   } catch {
     // ignore
@@ -75,8 +96,9 @@ export const supabase: SupabaseClient | null =
         cookieOptions: {
           // Supabase browser-managed cookies are JS-readable by @supabase/ssr design (not HttpOnly).
           // Server-owned opaque local session cookie remains HttpOnly.
-          sameSite: 'lax',
-          secure: typeof window !== 'undefined' && window.location.protocol === 'https:',
+          sameSite: AUTH_COOKIE_SAME_SITE,
+          secure: AUTH_COOKIE_SECURE,
+          partitioned: AUTH_COOKIE_PARTITIONED,
           path: '/',
         },
       })

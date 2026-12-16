@@ -30,6 +30,18 @@ describe('cotton loading overlay', () => {
     act(() => { vi.advanceTimersByTime(1); });
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
+  it('does not inert or disable pointer events on the app wrapper while loading (iframe wheel scroll lock)', () => {
+    vi.useFakeTimers();
+    const view = (active: boolean) => <MemoryRouter><CottonLoadingProvider><Pending active={active} /></CottonLoadingProvider></MemoryRouter>;
+    const { container, rerender } = render(view(true));
+    const wrapper = container.querySelector('.cotton-loader__app')!;
+    expect(wrapper).not.toHaveAttribute('inert');
+    expect(wrapper).not.toHaveAttribute('aria-hidden');
+    expect(wrapper.className).toBe('cotton-loader__app');
+    rerender(view(false));
+    act(() => { vi.advanceTimersByTime(3000); });
+    expect(container.querySelector('.cotton-loader')).not.toBeInTheDocument();
+  });
   it('waits for overlapping tasks rather than hiding when the first finishes', () => {
     vi.useFakeTimers();
     const view = (a: boolean, b: boolean) => <MemoryRouter><CottonLoadingProvider><Pending active={a} /><Pending active={b} /></CottonLoadingProvider></MemoryRouter>;

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { purposeForPath, useCottonPending } from '../components/CottonLoading';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/hooks';
+import { resolveAppRole } from '../lib/appRole';
 
 function roleLabel(role?: string) {
   if (!role) return 'Signed in · organization';
@@ -41,7 +42,7 @@ export function OrgWorkspacePage() {
     (user as any)?.email ||
     (user as any)?.user_metadata?.email ||
     'admin@organization.com';
-  const role = (user as any)?.role || (user as any)?.app_metadata?.role || 'organization';
+  const role = resolveAppRole(user as never);
 
   const desiredHash = PATH_TO_HASH[location.pathname] || null;
   const initialSrc = desiredHash
@@ -59,6 +60,7 @@ export function OrgWorkspacePage() {
     }
 
     function onMessage(ev: MessageEvent) {
+      if (ev.origin !== window.location.origin || ev.source !== frameRef.current?.contentWindow) return;
       const data = ev.data as any;
       if (!data || typeof data !== 'object') return;
       if (data.type === 'voxrelay-ready') {
@@ -78,8 +80,9 @@ export function OrgWorkspacePage() {
         void (async () => {
           try {
             await signOut();
-          } finally {
             navigate('/login', { replace: true });
+          } catch {
+            // Sign-out failed: keep the session and stay signed in rather than bouncing.
           }
         })();
       }

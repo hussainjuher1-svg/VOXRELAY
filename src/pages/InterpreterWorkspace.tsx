@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { purposeForPath, useCottonPending } from '../components/CottonLoading';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/hooks';
+import { resolveAppRole } from '../lib/appRole';
 
 function roleLabel(role?: string) {
   if (!role) return 'Signed in · interpreter';
@@ -42,7 +43,7 @@ export function InterpreterWorkspacePage() {
     (user as any)?.email ||
     (user as any)?.user_metadata?.email ||
     'interpreter@voxrelay.app';
-  const role = (user as any)?.role || (user as any)?.app_metadata?.role || 'interpreter';
+  const role = resolveAppRole(user as never);
 
   // Map pathname to hash for deep links like /app/assignments -> #assignments
   const desiredHash = PATH_TO_HASH[location.pathname] || null;
@@ -77,8 +78,9 @@ export function InterpreterWorkspacePage() {
         void (async () => {
           try {
             await signOut();
-          } finally {
             navigate('/login', { replace: true });
+          } catch {
+            // Sign-out failed: keep the session and stay signed in rather than bouncing.
           }
         })();
       }

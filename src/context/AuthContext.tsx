@@ -38,8 +38,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refreshSession = useCallback(async () => {
     try {
       if (supabase) {
-        const { data } = await supabase.auth.getSession();
-        setSession(data.session ?? null);
+        // A transient provider failure must not clear an existing session (no false logout).
+        const { data, error } = await supabase.auth.getSession();
+        if (!error) setSession(data.session ?? null);
       }
     } finally {
       await checkLocalAuth();

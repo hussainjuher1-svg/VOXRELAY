@@ -7,6 +7,7 @@ import { FloatingAssistant } from '../components/FloatingAssistant';
 import { Field, Input } from '../components/ui/Field';
 import { useAuth } from '../context/hooks';
 import { sanitizeReturnTo } from '../lib/returnTo';
+import { resolveAppRole } from '../lib/appRole';
 import { setRememberMePreference, supabase } from '../lib/supabaseClient';
 
 export function LoginPage() {
@@ -107,7 +108,9 @@ export function LoginPage() {
               id: user.id,
               email: user.email,
               full_name: 'full_name' in user && typeof user.full_name === 'string' ? user.full_name : undefined,
-              role: 'role' in user && typeof user.role === 'string' ? user.role : undefined,
+              // Never read the raw user.role: for Supabase users it is the transport
+              // role ("authenticated"), which is not an application workspace role.
+              role: resolveAppRole({ role: 'role' in user ? user.role : undefined }),
             });
           }
           await refreshSession();
