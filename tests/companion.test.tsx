@@ -33,7 +33,7 @@ it('reflects an actual pending knowledge-base request in the character', async (
   fireEvent.click(trigger);
   await waitFor(() => expect(trigger.querySelector('.vox-companion')).toHaveAttribute('data-state', 'attentive'));
   expect(trigger.querySelector('.vox-companion')).toHaveAttribute('data-paused', 'true');
-  fireEvent.click(screen.getByRole('button', { name: 'How do I run a device check?' }));
+  fireEvent.click(screen.getByRole('button', { name: 'How does mic check work?' }));
   await waitFor(() => expect(trigger.querySelector('.vox-companion')).toHaveAttribute('data-state', 'thinking'));
   resolveRead({ done: false, value: new TextEncoder().encode('data: {"type":"delta","text":"[KB-07]"}\n\ndata: {"type":"done"}\n\n') });
   expect(await screen.findByText(/Device check is in the workspace/i)).toBeInTheDocument();
@@ -57,11 +57,12 @@ it('only reads a reply when asked and stops when the panel closes', async () => 
   render(<ThemeProvider><LocaleProvider><AuthProvider><MemoryRouter initialEntries={['/']}><AppRoutes /></MemoryRouter></AuthProvider></LocaleProvider></ThemeProvider>);
   const trigger = screen.getByRole('button', { name: 'Open VoxRelay assistant' });
   fireEvent.click(trigger);
-  fireEvent.click(screen.getByRole('button', { name: 'How do I run a device check?' }));
+  fireEvent.click(screen.getByRole('button', { name: 'How does mic check work?' }));
   await screen.findByText(/Device check is in the workspace/i);
   expect(voice.speak).not.toHaveBeenCalled();
   expect(screen.getByText(/browser voice, which may use an external service/i)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Read aloud' }));
+  // The intro answer and the new answer each carry a Listen control; use the latest.
+  fireEvent.click(screen.getAllByRole('button', { name: 'Listen' }).at(-1)!);
   expect(voice.speak).toHaveBeenCalledTimes(1);
   await waitFor(() => expect(trigger.querySelector('.vox-companion')).toHaveAttribute('data-state', 'speaking'));
   fireEvent.click(screen.getByRole('button', { name: 'Close assistant' }));

@@ -26,12 +26,15 @@ it.each(['/', '/organizations', '/privacy'])('opens a floating question panel on
   expect(trigger.querySelector('.vox-companion')).toHaveAttribute('aria-hidden', 'true');
   fireEvent.click(trigger);
   const dialog = screen.getByRole('dialog', { name: 'VOXRELAY Work Assistant' });
-  expect(dialog).toHaveTextContent('Answers from our knowledge base. Some questions may be beyond it.');
-  expect(dialog).toHaveTextContent('VoxRelay helper');
-  expect(within(dialog).getByRole('heading', { name: /What do you need before your session/i })).toBeInTheDocument();
-  expect(within(dialog).getByRole('button', { name: 'How do I request access?' })).toBeInTheDocument();
-  expect(dialog).toHaveTextContent('don’t share sensitive or patient information');
-  expect(dialog).toHaveTextContent('Questions are sent to VoxRelay');
+  expect(dialog).toHaveTextContent('Knowledge-base answers · Preview');
+  expect(dialog).toHaveTextContent('VoxRelay');
+  expect(dialog).toHaveTextContent('Helper');
+  // The supplied helper mock opens with the cautious intro exchange.
+  expect(dialog).toHaveTextContent('What does VoxRelay actually do?');
+  expect(dialog).toHaveTextContent(/some workspace screens are currently previews/i);
+  expect(within(dialog).getByRole('button', { name: 'Does VoxRelay record audio?' })).toBeInTheDocument();
+  expect(within(dialog).getByRole('button', { name: 'How does mic check work?' })).toBeInTheDocument();
+  expect(dialog).toHaveTextContent('Don’t share sensitive or patient information · Answers may be incomplete.');
   expect(within(dialog).queryByRole('tab', { name: 'Research Prep' })).not.toBeInTheDocument();
   await waitFor(() => expect(within(dialog).getByLabelText('Assistant message')).toHaveFocus());
   fireEvent.keyDown(window, { key: 'Escape' });
@@ -48,15 +51,16 @@ it('asks the existing endpoint and avoids repeating unverified legacy privacy cl
   fireEvent.click(screen.getByRole('button', { name: 'Open VoxRelay assistant' }));
   fireEvent.change(screen.getByLabelText('Assistant message'), { target: { value: 'What is VoxRelay?' } });
   fireEvent.click(screen.getByRole('button', { name: 'Send' }));
-  expect(await screen.findByText(/some workspace screens are currently previews/i)).toBeInTheDocument();
+  expect(await screen.findByText('What is VoxRelay?')).toBeInTheDocument();
   expect(screen.queryByText(/never stores patient information/i)).not.toBeInTheDocument();
   const call = fetch.mock.calls.find(([url]) => url === '/api/assistant');
   expect(call).toBeDefined();
   expect(JSON.parse(call![1].body).question).toBe('What is VoxRelay?');
   expect(call![1].credentials).toBe('omit');
   fireEvent.click(screen.getByRole('button', { name: 'New chat' }));
-  expect(screen.getByRole('heading', { name: /What do you need before your session/i })).toBeInTheDocument();
-  expect(screen.queryByText(/some workspace screens are currently previews/i)).not.toBeInTheDocument();
+  // A new conversation returns to the intro exchange and drops the visitor's question.
+  expect(screen.queryByText('What is VoxRelay?')).not.toBeInTheDocument();
+  expect(screen.getByText('What does VoxRelay actually do?')).toBeInTheDocument();
   expect(screen.getByLabelText('Assistant message')).toHaveFocus();
 });
 

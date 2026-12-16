@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowUp, PenLine, Sparkles } from 'lucide-react';
+import { ArrowUp, PenLine, Sparkles, Volume2 } from 'lucide-react';
 import { useAuth, useLocale } from '../context/hooks';
 import { BrandMark } from './BrandLogo';
 import { Button } from './ui/Button';
@@ -207,12 +207,25 @@ export function AssistantDock({
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
 
+  // Supplied helper mock: short pill labels that ask the fuller question.
+  const publicQuickPrompts = useMemo(
+    () =>
+      isAr
+        ? [
+            { label: 'هل يسجل VoxRelay الصوت؟', question: 'هل يسجل VoxRelay الصوت؟' },
+            { label: 'كيف يعمل فحص الميكروفون؟', question: 'كيف يعمل فحص الميكروفون المحلي؟' },
+          ]
+        : [
+            { label: 'Does VoxRelay record audio?', question: 'Does VoxRelay record audio?' },
+            { label: 'How does mic check work?', question: 'How does the local mic check work?' },
+          ],
+    [isAr]
+  );
+
   const faqChips = useMemo(
     () =>
       publicMode
-        ? isAr
-          ? ['كيف أطلب الوصول؟', 'كيف أتحقق من جهازي؟', 'ما هو VoxRelay؟']
-          : ['How do I request access?', 'How do I run a device check?', 'What is VoxRelay?']
+        ? publicQuickPrompts.map((prompt) => prompt.label)
         : isAr
         ? [
             'كيف يعمل الجدول واستيراد .ics؟',
@@ -226,7 +239,7 @@ export function AssistantDock({
             'What are T0–T3 operational tiers?',
             'How do I run a device check?',
           ],
-    [isAr, publicMode]
+    [isAr, publicMode, publicQuickPrompts]
   );
 
   const researchSuggestions = useMemo(
@@ -236,6 +249,45 @@ export function AssistantDock({
         : ['Cardiology intake prep brief', 'Administrative hearing legal prep', 'Remote video audio VRI setup'],
     [isAr]
   );
+
+  // Public helper opens with the editorial intro exchange from the supplied
+  // helper mock: the cautious KB-01 answer, not the legacy absolute claims.
+  const publicIntroMessages = useMemo<ChatMessage[]>(
+    () => [
+      {
+        id: 'public-intro-user',
+        role: 'user',
+        mode: 'ask',
+        text: isAr ? 'ما الذي يفعله VoxRelay فعلاً؟' : 'What does VoxRelay actually do?',
+      },
+      {
+        id: 'public-intro-answer',
+        role: 'assistant',
+        mode: 'ask',
+        text: publicAssistantReply('[KB-01]', isAr),
+        citations: [
+          {
+            id: 'KB-01',
+            title: isAr ? 'ما يفعله VOXRELAY وما لا يفعله أبداً' : 'What VoxRelay does and never does',
+            href: '/privacy',
+          },
+        ],
+      },
+    ],
+    [isAr]
+  );
+
+  function resetConversation() {
+    setMessages([]);
+    setInput('');
+    setActiveSteps([]);
+    setEscalatedMsgId(null);
+    textareaRef.current?.focus();
+  }
+
+  // The public helper always opens on the editorial intro exchange and appends
+  // the visitor's own questions underneath it.
+  const threadMessages = publicMode ? [...publicIntroMessages, ...messages] : messages;
 
   useEffect(() => {
     onActivityChange?.(speakingId ? 'speaking' : streaming ? 'thinking' : open ? 'attentive' : 'idle');
@@ -534,23 +586,24 @@ export function AssistantDock({
           {publicMode && <span className="assistant-heading-copy">
             <span className="assistant-title-row">
               <strong className="assistant-helper-wordmark">
-                Vox<span className="assistant-helper-relay">Relay</span> {isAr ? 'مساعد' : 'helper'}
+                <span className="assistant-helper-quote" aria-hidden="true">“</span>Vox<span className="assistant-helper-relay">Relay</span>
               </strong>
+              <span className="assistant-helper-badge">{isAr ? 'مساعد' : 'Helper'}</span>
             </span>
             <span className="assistant-drawer-sub">
-              {isAr ? 'إجابات من قاعدة معرفتنا. قد تكون بعض الأسئلة خارج نطاقها.' : 'Answers from our knowledge base. Some questions may be beyond it.'}
+              {isAr ? 'إجابات قاعدة المعرفة · معاينة' : 'Knowledge-base answers · Preview'}
             </span>
           </span>}
         </div>
         <div className="assistant-header-actions">
-        {publicMode && messages.length > 0 && <button
+        {publicMode && <button
           type="button"
           className="assistant-new-chat"
           aria-label={isAr ? 'محادثة جديدة' : 'New chat'}
-          title={isAr ? 'محادثة جديدة' : 'New chat'}
+          title={isAr ? 'محادثة جديدة' : 'New conversation'}
           disabled={streaming}
-          onClick={() => { setMessages([]); setInput(''); setActiveSteps([]); textareaRef.current?.focus(); }}
-        ><PenLine size={16} aria-hidden="true" /></button>}
+          onClick={() => { resetConversation(); }}
+        ><PenLine size={14} aria-hidden="true" /></button>}
         <button
           type="button"
           className="assistant-close"
@@ -584,55 +637,99 @@ export function AssistantDock({
       </div>}
 
       <div className="assistant-messages" aria-live="polite" aria-relevant="additions text">
-        {messages.length === 0 ? (
-          publicMode ? (
-            <div className="assistant-empty assistant-helper-empty">
-              <h2 className="assistant-welcome-title">
-                {isAr ? 'ما الذي تحتاجه قبل جلستك؟' : 'What do you need before your session?'}
-              </h2>
-              <nav className="assistant-helper-topics" aria-label={isAr ? 'مواضيع مقترحة' : 'Suggested topics'}>
-                {faqChips.map((chip, index) => (
-                  <button
-                    key={chip}
-                    type="button"
-                    className="assistant-helper-topic"
-                    aria-label={chip}
-                    onClick={() => void sendQuestion(chip, 'ask')}
-                  >
-                    <span>
-                      {(isAr ? ['الوصول', 'فحص الجهاز', 'عن VoxRelay'] : ['Get access', 'Check my device', 'About VoxRelay'])[index]}
-                    </span>
-                  </button>
-                ))}
-              </nav>
+        {publicMode ? threadMessages.map((msg, idx) => {
+          const isLast = idx === threadMessages.length - 1;
+          const isTyping = msg.role === 'assistant' && streaming && isLast && !msg.text;
+          return (
+            <div key={msg.id} className={`assistant-msg assistant-msg--${msg.role}`}>
+              {isTyping ? (
+                <div className="assistant-typing-dots" aria-label={isAr ? 'يكتب الآن...' : 'VOXRELAY is typing...'}>
+                  <span />
+                  <span />
+                  <span />
+                </div>
+              ) : (
+                <AssistantFormattedBody text={msg.text} />
+              )}
+
+              {msg.showFaqChips && (
+                <div className="assistant-quick-prompts">
+                  {publicQuickPrompts.map((prompt) => (
+                    <button
+                      key={prompt.label}
+                      type="button"
+                      className="assistant-quick-pill"
+                      onClick={() => {
+                        setMode('ask');
+                        void sendQuestion(prompt.question, 'ask');
+                      }}
+                    >
+                      {prompt.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {msg.role === 'assistant' && msg.text && !msg.showFaqChips && (
+                <div className="assistant-msg-meta-row">
+                  {msg.citations && msg.citations.length > 0 && (
+                    <div className="assistant-citations">
+                      {msg.citations.map((c) => (
+                        <Link key={c.id} to={c.href || c.route || '/faq'} className="assistant-citation-chip">
+                          <span className="assistant-citation-code">{c.id}</span>
+                          <span>{c.title}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                  <div className="assistant-msg-actions">
+                    {typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined' && (
+                      <button
+                        type="button"
+                        className={speakingId === msg.id ? 'is-speaking' : ''}
+                        title={isAr ? 'يستخدم صوت المتصفح (قد يستخدم خدمة خارجية)' : 'Uses your browser voice (may use an external service)'}
+                        onClick={() => readReply(msg)}
+                      >
+                        <Volume2 size={13} aria-hidden="true" />
+                        <span>
+                          {speakingId === msg.id
+                            ? isAr ? 'يتحدث' : 'Speaking'
+                            : isAr ? 'استمع' : 'Listen'}
+                        </span>
+                      </button>
+                    )}
+                    {msg.escalate && <Link to="/contact">{isAr ? 'تواصل مع الدعم' : 'Contact support'}</Link>}
+                  </div>
+                </div>
+              )}
             </div>
-          ) : (
-            <div className="assistant-empty">
-              <p className="assistant-greeting">
-                {mode === 'research'
-                  ? isAr
-                    ? 'أدخل موضوع الجلسة أو اختر موضوعاً أدناه لتحضير قائمة مصطلحات.'
-                    : 'Enter a session domain or pick a topic below to generate a grounded terminology prep brief.'
-                  : isAr
-                    ? 'مرحباً! اسأل عن الجدولة واستيراد .ics، الخصوصية وعدم التسجيل، فحص الجهاز، أو مستويات T0–T3.'
-                    : 'Hi! Ask about scheduling & .ics import, zero-recording privacy, device checks, or T0–T3 operational tiers.'}
-              </p>
-              <div className="assistant-chips">
-                {(mode === 'research' ? researchSuggestions : faqChips).map((chip) => (
-                  <button
-                    key={chip}
-                    type="button"
-                    className="assistant-chip"
-                    onClick={() => {
-                      void sendQuestion(chip, mode);
-                    }}
-                  >
-                    <span>{chip}</span>
-                  </button>
-                ))}
-              </div>
+          );
+        }) : messages.length === 0 ? (
+          <div className="assistant-empty">
+            <p className="assistant-greeting">
+              {mode === 'research'
+                ? isAr
+                  ? 'أدخل موضوع الجلسة أو اختر موضوعاً أدناه لتحضير قائمة مصطلحات.'
+                  : 'Enter a session domain or pick a topic below to generate a grounded terminology prep brief.'
+                : isAr
+                  ? 'مرحباً! اسأل عن الجدولة واستيراد .ics، الخصوصية وعدم التسجيل، فحص الجهاز، أو مستويات T0–T3.'
+                  : 'Hi! Ask about scheduling & .ics import, zero-recording privacy, device checks, or T0–T3 operational tiers.'}
+            </p>
+            <div className="assistant-chips">
+              {(mode === 'research' ? researchSuggestions : faqChips).map((chip) => (
+                <button
+                  key={chip}
+                  type="button"
+                  className="assistant-chip"
+                  onClick={() => {
+                    void sendQuestion(chip, mode);
+                  }}
+                >
+                  <span>{chip}</span>
+                </button>
+              ))}
             </div>
-          )
+          </div>
         ) : (
           messages.map((msg, idx) => {
             const isLast = idx === messages.length - 1;
@@ -775,6 +872,21 @@ export function AssistantDock({
       </div>
 
       <div className={publicMode ? 'assistant-composer-area' : 'assistant-internal-composer'}>
+        {publicMode && (
+          <div className="assistant-quick-prompts" aria-label={isAr ? 'أسئلة مقترحة' : 'Suggested questions'}>
+            {publicQuickPrompts.map((prompt) => (
+              <button
+                key={prompt.label}
+                type="button"
+                className="assistant-quick-pill"
+                data-q={prompt.question}
+                onClick={() => void sendQuestion(prompt.question, 'ask')}
+              >
+                {prompt.label}
+              </button>
+            ))}
+          </div>
+        )}
         <form
           className="assistant-form"
           onSubmit={(e) => {
@@ -785,7 +897,7 @@ export function AssistantDock({
           {publicMode ? <textarea
             ref={textareaRef}
             dir="auto"
-            rows={2}
+            rows={1}
             maxLength={400}
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -797,6 +909,7 @@ export function AssistantDock({
             }}
             placeholder={isAr ? 'اسأل عن VoxRelay...' : 'Ask about VoxRelay...'}
             aria-label={isAr ? 'رسالة المساعد' : 'Assistant message'}
+            autoComplete="off"
           /> : <input
             ref={inputRef}
             type="text"
@@ -821,9 +934,8 @@ export function AssistantDock({
             {publicMode ? <ArrowUp size={19} aria-hidden="true" /> : streaming ? (isAr ? 'جارٍ...' : 'Sending') : isAr ? 'إرسال' : 'Send'}
           </button>
         </form>
-        {publicMode && messages.some((message) => message.role === 'assistant' && message.text) && typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined' && <p className="assistant-voice-notice">{isAr ? 'قد تستخدم قراءة الرد خدمة صوتية خارجية.' : 'Read aloud uses your browser voice, which may use an external service.'}</p>}
-        {publicMode && <p className="floating-assistant-notice">{isAr ? 'تُرسل الأسئلة إلى VoxRelay وقد تكون الإجابات غير مكتملة. لا تشارك معلومات حساسة أو بيانات المرضى.' : 'Questions are sent to VoxRelay. Answers may be incomplete; don’t share sensitive or patient information.'}</p>}
-        {publicMode && messages.length === 0 && <Link className="assistant-character-link" to="/character-lab">{isAr ? 'تعرّف على الرفيق' : 'Meet the companion'}</Link>}
+        {publicMode && <p className="floating-assistant-notice">{isAr ? 'لا تشارك معلومات حساسة أو بيانات المرضى · قد تكون الإجابات غير مكتملة.' : 'Don’t share sensitive or patient information · Answers may be incomplete.'}</p>}
+        {publicMode && messages.some((message) => message.role === 'assistant' && message.text) && typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined' && <p className="assistant-voice-notice">{isAr ? 'استمع يستخدم صوت المتصفح وقد يستخدم خدمة خارجية.' : 'Listen uses your browser voice, which may use an external service.'}</p>}
       </div>
     </aside>
   );
