@@ -7,7 +7,8 @@ import { AuthProvider } from './context/AuthContext';
 import { LocaleProvider } from './context/LocaleContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { WorkspaceGate } from './pages/WorkspaceGate';
-import { CottonLoadingProvider, useCottonPending } from './components/CottonLoading';
+import { CottonLoadingProvider } from './components/CottonLoading';
+import { useCottonPending } from './components/cottonLoadingModel';
 import './workspace.css';
 import {
   ContactPage,

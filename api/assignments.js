@@ -97,21 +97,48 @@ async function handleLocal(req, res, actor) {
     if (d.action === 'close_out' && !d.exception_category) {
       return sendJson(res, 400, { error: 'Close-out requires an exception category.' });
     }
-    const nextStatus = rule.to || (d.action === 'mark_ready' ? 'ready' : row.status);
+    if (d.action === 'reschedule' && !d.start_at && !d.duration_minutes) {
+      return sendJson(res, 400, { error: 'Provide a new start or duration.' });
+    }
+    const now = new Date().toISOString();
     const nextChecklist = d.checklist !== undefined ? JSON.stringify(d.checklist) : row.checklist_json;
     const nextNote = d.personal_note !== undefined ? d.personal_note : row.personal_note;
     const nextStart = d.action === 'reschedule' && d.start_at ? d.start_at : row.start_at;
     const nextDuration = d.action === 'reschedule' && d.duration_minutes ? d.duration_minutes : row.duration_minutes;
     const nextException = d.action === 'close_out' ? d.exception_category : row.exception_category;
-    const now = new Date().toISOString();
+    const nextStarted = d.action === 'start_session' ? now : row.started_at;
+    const nextEnded = d.action === 'close_out' ? now : row.ended_at;
+    let nextStatus = rule.to || row.status;
+    const checks = db
+      .prepare('SELECT * FROM device_checks WHERE user_id = ? ORDER BY created_at DESC LIMIT 5')
+      .all(actor.user.id);
+    if (d.action === 'mark_ready') {
+      // Parity with hosted mode: ready only when every checklist item is done
+      // AND a passing device check counts for this assignment / start window.
+      // Previously local mode marked anything ready, so readiness ratios lied.
+      const readiness = computeReadiness({
+        checklist: JSON.parse(nextChecklist || '[]'),
+        deviceChecks: checks,
+        assignmentId: row.id,
+        startAt: nextStart,
+      });
+      nextStatus = readiness.ready ? 'ready' : 'preparation_required';
+    }
     db.prepare(
       `UPDATE assignments
-       SET status = ?, start_at = ?, duration_minutes = ?, exception_category = ?, checklist_json = ?, personal_note = ?, updated_at = ?
+       SET status = ?, start_at = ?, duration_minutes = ?, exception_category = ?, started_at = ?, ended_at = ?, checklist_json = ?, personal_note = ?, updated_at = ?
        WHERE id = ?`
-    ).run(nextStatus, nextStart, nextDuration, nextException, nextChecklist, nextNote, now, id);
+    ).run(nextStatus, nextStart, nextDuration, nextException, nextStarted, nextEnded, nextChecklist, nextNote, now, id);
     writeLocalAudit(db, { actorId: actor.user.id, area: 'assignments', type: rule.event, objectRef: row.ref, result: 'ok' });
     const updated = db.prepare('SELECT * FROM assignments WHERE id = ?').get(id);
-    return sendJson(res, 200, { data: { ...updated, checklist: JSON.parse(updated.checklist_json || '[]') } });
+    const checklist = JSON.parse(updated.checklist_json || '[]');
+    const readiness = computeReadiness({
+      checklist,
+      deviceChecks: checks,
+      assignmentId: updated.id,
+      startAt: updated.start_at,
+    });
+    return sendJson(res, 200, { data: { ...updated, checklist }, readiness });
   }
 
   if (req.method === 'DELETE' && id) {
@@ -273,13 +300,13 @@ export default async function handler(req, res) {
       if (d.checklist !== undefined) patch.checklist = d.checklist;
       if (d.personal_note !== undefined) patch.personal_note = d.personal_note;
 
+      const { data: checks } = await ctx.supabase
+        .from('device_checks')
+        .select('*')
+        .eq('user_id', assignment.owner_id)
+        .order('created_at', { ascending: false })
+        .limit(5);
       if (d.action === 'mark_ready') {
-        const { data: checks } = await ctx.supabase
-          .from('device_checks')
-          .select('*')
-          .eq('user_id', assignment.owner_id)
-          .order('created_at', { ascending: false })
-          .limit(5);
         const readiness = computeReadiness({
           checklist: patch.checklist ?? assignment.checklist,
           deviceChecks: checks || [],
@@ -299,7 +326,13 @@ export default async function handler(req, res) {
         metadata: d.exception_category ? { exception_category: d.exception_category } : {},
       });
 
-      return sendJson(res, 200, { data: serializeAssignment(updated, ctx.userId) });
+      const readiness = computeReadiness({
+        checklist: (updated && updated.checklist) || [],
+        deviceChecks: checks || [],
+        assignmentId: id,
+        startAt: (updated && updated.start_at) || assignment.start_at,
+      });
+      return sendJson(res, 200, { data: serializeAssignment(updated, ctx.userId), readiness });
     }
 
     return sendJson(res, 405, { error: 'Method not allowed.' });

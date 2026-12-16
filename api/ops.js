@@ -77,10 +77,15 @@ async function handleLocalOps(req, res, actor, resource) {
       const result = parsed.data.result;
       const latencyMs = parsed.data.latency_ms !== null && parsed.data.latency_ms !== undefined ? Math.round(parsed.data.latency_ms) : null;
       const peakLevel = Math.round(parsed.data.peak_level);
+      let assignmentId = parsed.data.assignment_id || null;
+      if (assignmentId) {
+        const owned = db.prepare('SELECT id FROM assignments WHERE id = ? AND owner_id = ?').get(assignmentId, userId);
+        if (!owned) return sendJson(res, 404, { error: 'Assignment not found.' });
+      }
       db.prepare(
-        `INSERT INTO device_checks (id, user_id, result, latency_ms, peak_level, created_at)
-         VALUES (?, ?, ?, ?, ?, ?)`
-      ).run(id, userId, result, latencyMs, peakLevel, now);
+        `INSERT INTO device_checks (id, user_id, assignment_id, result, latency_ms, peak_level, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`
+      ).run(id, userId, assignmentId, result, latencyMs, peakLevel, now);
       writeLocalAudit(db, { actorId: userId, area: 'device_check', type: 'device_check_run', result });
       const rec = db.prepare('SELECT * FROM device_checks WHERE id = ?').get(id);
       return sendJson(res, 201, { data: rec });
@@ -89,6 +94,15 @@ async function handleLocalOps(req, res, actor, resource) {
 
   if (resource === 'session_event') {
     const assignmentId = req.query?.assignment_id || url.searchParams.get('assignment_id') || 'preview';
+    // 'preview' is the route placeholder for the session-focus screen opened
+    // without an assignment id; real ids must belong to the signed-in user.
+    const isRealAssignment = assignmentId !== 'preview';
+    if (isRealAssignment) {
+      const owned = db
+        .prepare('SELECT id FROM assignments WHERE id = ? AND owner_id = ?')
+        .get(assignmentId, userId);
+      if (!owned) return sendJson(res, 404, { error: 'Assignment not found.' });
+    }
     if (req.method === 'GET') {
       const rows = db
         .prepare('SELECT * FROM session_events WHERE assignment_id = ? AND actor_id = ? ORDER BY id ASC')
@@ -100,6 +114,10 @@ async function handleLocalOps(req, res, actor, resource) {
       const parsed = sessionEventCreateSchema.safeParse(body);
       if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0]?.message || 'Invalid session event' });
       const aid = parsed.data.assignment_id || assignmentId;
+      if (aid !== assignmentId) {
+        const owned = db.prepare('SELECT id FROM assignments WHERE id = ? AND owner_id = ?').get(aid, userId);
+        if (!owned && aid !== 'preview') return sendJson(res, 404, { error: 'Assignment not found.' });
+      }
       const now = new Date().toISOString();
       const info = db
         .prepare('INSERT INTO session_events (assignment_id, actor_id, type, created_at) VALUES (?, ?, ?, ?)')
@@ -212,7 +230,9 @@ async function handleLocalOps(req, res, actor, resource) {
           } catch {
             payload = {};
           }
-          return { ...r, payload };
+          const rest = { ...r };
+          delete rest.payload_json;
+          return { ...rest, payload };
         });
       return sendJson(res, 200, { data: rows });
     }
@@ -224,10 +244,24 @@ async function handleLocalOps(req, res, actor, resource) {
       const id = crypto.randomUUID();
       const now = new Date().toISOString();
       const payloadJson = JSON.stringify(payload || {});
+      let linkedAssignment = null;
+      if (parsed.data.assignment_id) {
+        const owned = db.prepare('SELECT id FROM assignments WHERE id = ? AND owner_id = ?').get(parsed.data.assignment_id, userId);
+        if (!owned) return sendJson(res, 404, { error: 'Assignment not found.' });
+        linkedAssignment = parsed.data.assignment_id;
+      }
       db.prepare(
         `INSERT INTO diagnostics_runs (id, user_id, profile, score, verdict, payload_json, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?)`
       ).run(id, userId, profile, score, verdict, payloadJson, now);
+      // Hosted mode stores every diagnostics run as a device_checks row and
+      // readiness reads device_checks; without this mirror a local-mode
+      // interpreter could never satisfy the readiness gate.
+      const checkId = crypto.randomUUID();
+      db.prepare(
+        `INSERT INTO device_checks (id, user_id, assignment_id, result, latency_ms, peak_level, created_at)
+         VALUES (?, ?, ?, ?, NULL, ?, ?)`
+      ).run(checkId, userId, linkedAssignment, verdict === 'fail' ? 'fail' : 'pass', Math.max(0, Math.min(100, Math.round(Number(score) || 0))), now);
       writeLocalAudit(db, { actorId: userId, area: 'diagnostics', type: `run_${profile}`, objectRef: id, result: verdict });
       return sendJson(res, 201, { data: { id, profile, score, verdict, payload: payload || {}, created_at: now } });
     }
@@ -504,10 +538,22 @@ export default async function handler(req, res) {
         const body = await readJsonBody(req);
         const parsed = deviceCheckCreateSchema.safeParse(body);
         if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0]?.message || 'Invalid device check' });
+        let assignmentId = parsed.data.assignment_id || null;
+        if (assignmentId) {
+          const { data: owned, error: ownedError } = await ctx.supabase
+            .from('assignments')
+            .select('id')
+            .eq('id', assignmentId)
+            .eq('owner_id', ctx.userId)
+            .maybeSingle();
+          if (ownedError) throw new Error(ownedError.message);
+          if (!owned) return sendJson(res, 404, { error: 'Assignment not found.' });
+        }
         const { data: rec, error } = await ctx.supabase
           .from('device_checks')
           .insert({
             user_id: ctx.userId,
+            assignment_id: assignmentId,
             result: parsed.data.result,
             figures: { latency_ms: parsed.data.latency_ms ?? null, peak_level: parsed.data.peak_level },
           })
@@ -516,6 +562,100 @@ export default async function handler(req, res) {
         if (error) throw new Error(error.message);
         return sendJson(res, 201, { data: rec });
       }
+    }
+
+    if (resource === 'session_event') {
+      const url = new URL(req.url, 'http://localhost');
+      const assignmentId = req.query?.assignment_id || url.searchParams.get('assignment_id') || 'preview';
+      const isRealAssignment = assignmentId !== 'preview';
+      if (isRealAssignment) {
+        const { data, error } = await ctx.supabase
+          .from('assignments')
+          .select('id, owner_id')
+          .eq('id', assignmentId)
+          .maybeSingle();
+        if (error) throw new Error(error.message);
+        if (!data) return sendJson(res, 404, { error: 'Assignment not found.' });
+        const isOwner = data.owner_id === ctx.userId;
+        const isOrgStaff = Boolean(
+          ctx.membership && ['owner', 'admin', 'coordinator'].includes(ctx.membership.role)
+        );
+        if (!isOwner && !isOrgStaff) return sendJson(res, 404, { error: 'Assignment not found.' });
+      }
+      if (req.method === 'GET') {
+        if (!isRealAssignment) return sendJson(res, 200, { data: [] });
+        const { data, error } = await ctx.supabase
+          .from('session_events')
+          .select('*')
+          .eq('assignment_id', assignmentId)
+          .eq('actor_id', ctx.userId)
+          .order('at', { ascending: true });
+        if (error) throw new Error(error.message);
+        return sendJson(res, 200, {
+          data: (data || []).map((row) => ({ ...row, created_at: row.created_at || row.at })),
+        });
+      }
+      if (req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const parsed = sessionEventCreateSchema.safeParse(body);
+        if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0]?.message || 'Invalid session event' });
+        const aid = parsed.data.assignment_id || assignmentId;
+        if (aid !== 'preview' && aid !== assignmentId) {
+          const { data } = await ctx.supabase.from('assignments').select('id, owner_id').eq('id', aid).maybeSingle();
+          const allowed = data && (data.owner_id === ctx.userId || (ctx.membership && ['owner', 'admin', 'coordinator'].includes(ctx.membership.role)));
+          if (!allowed) return sendJson(res, 404, { error: 'Assignment not found.' });
+        }
+        if (aid === 'preview') return sendJson(res, 400, { error: 'An assignment is required to log a session event.' });
+        const now = new Date().toISOString();
+        const { data: rec, error } = await ctx.supabase
+          .from('session_events')
+          .insert({ assignment_id: aid, actor_id: ctx.userId, type: parsed.data.type, at: now, metadata: {} })
+          .select('*')
+          .single();
+        if (error) throw new Error(error.message);
+        // The UI renders `created_at` for every event; expose a uniform field.
+        return sendJson(res, 201, { data: { ...rec, created_at: rec.created_at || rec.at || now } });
+      }
+      return sendJson(res, 405, { error: 'Method not allowed.' });
+    }
+
+    if (resource === 'gdpr_export' && req.method === 'GET') {
+      const [profileR, assignmentsR, termsR, checksR, billingR, availabilityR, ticketsR, auditR] = await Promise.all([
+        ctx.supabase.from('profiles').select('*').eq('user_id', ctx.userId).maybeSingle(),
+        ctx.supabase.from('assignments').select('*').eq('owner_id', ctx.userId),
+        ctx.supabase.from('terms').select('*').eq('owner_id', ctx.userId),
+        ctx.supabase.from('device_checks').select('*').eq('user_id', ctx.userId),
+        ctx.supabase.from('billing_records').select('*').eq('user_id', ctx.userId),
+        ctx.supabase.from('availability_overrides').select('*').eq('user_id', ctx.userId),
+        ctx.supabase.from('support_requests').select('*').eq('requester_id', ctx.userId),
+        ctx.supabase.from('audit_events').select('*').eq('actor_id', ctx.userId).order('id', { ascending: false }).limit(200),
+      ]);
+      // A privacy export is a statement about everything the service holds.
+      // If any table cannot be read, fail loudly instead of returning a
+      // silently incomplete "complete export".
+      for (const result of [assignmentsR, termsR, checksR, billingR, availabilityR, ticketsR, auditR]) {
+        if (result.error) throw new Error(`Export unavailable: ${result.error.message}`);
+      }
+      await ctx.supabase.from('audit_events').insert({
+        actor_id: ctx.userId,
+        org_id: ctx.membership?.org_id || null,
+        area: 'privacy',
+        type: 'gdpr_export',
+        object_ref: null,
+        result: 'ok',
+        metadata: {},
+      });
+      return sendJson(res, 200, {
+        exportedAt: new Date().toISOString(),
+        profile: profileR.data || null,
+        assignments: assignmentsR.data || [],
+        terms: termsR.data || [],
+        deviceChecks: checksR.data || [],
+        billing: billingR.data || [],
+        availability: availabilityR.data || [],
+        tickets: ticketsR.data || [],
+        audit: auditR.data || [],
+      });
     }
 
     if (resource === 'diagnostics') {
@@ -543,10 +683,23 @@ export default async function handler(req, res) {
         const parsed = diagnosticsRunSchema.safeParse(body);
         if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0]?.message || 'Invalid diagnostics run' });
         const { profile, score, verdict, payload } = parsed.data;
+        let linkedAssignment = null;
+        if (parsed.data.assignment_id) {
+          const { data: owned, error: ownedError } = await ctx.supabase
+            .from('assignments')
+            .select('id')
+            .eq('id', parsed.data.assignment_id)
+            .eq('owner_id', ctx.userId)
+            .maybeSingle();
+          if (ownedError) throw new Error(ownedError.message);
+          if (!owned) return sendJson(res, 404, { error: 'Assignment not found.' });
+          linkedAssignment = parsed.data.assignment_id;
+        }
         const { data: rec, error } = await ctx.supabase
           .from('device_checks')
           .insert({
             user_id: ctx.userId,
+            assignment_id: linkedAssignment,
             result: verdict === 'fail' ? 'fail' : 'pass',
             figures: { ...(payload || {}), profile, score, verdict },
           })

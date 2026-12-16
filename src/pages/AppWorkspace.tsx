@@ -21,7 +21,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
-import { purposeForPath, useCottonLoading, useCottonPending } from '../components/CottonLoading';
+import { purposeForPath, useCottonLoading, useCottonPending } from '../components/cottonLoadingModel';
 import { EmptyAssignmentsIllustration, EmptyTerminologyIllustration } from '../components/EditorialIllustrations';
 import { Button } from '../components/ui/Button';
 import { Field, Input, Textarea } from '../components/ui/Field';
@@ -66,6 +66,15 @@ interface SupportTicketItem {
   subject: string;
   status: string;
   created_at: string;
+}
+
+// Legacy rows could store a non-ISO start_at before validation tightened;
+// rendering those with `new Date(x).toISOString()` threw and blanked the page.
+function formatUtcStamp(value: unknown, local = false): string {
+  const date = new Date(String(value ?? ''));
+  if (Number.isNaN(date.getTime())) return 'Unscheduled';
+  if (local) return date.toLocaleString();
+  return `${date.toISOString().slice(0, 16).replace('T', ' ')}Z`;
 }
 
 function buildHeaders(token?: string, json = false): Record<string, string> {
@@ -207,7 +216,7 @@ export function OverviewPage() {
               <h2 style={{ marginTop: 6 }}>{nextUp ? `${nextUp.ref} · ${nextUp.language_pair}` : 'No upcoming assignments'}</h2>
               <p>
                 {nextUp
-                  ? `${new Date(nextUp.start_at).toLocaleString()} · ${nextUp.modality} · ${nextUp.duration_minutes} min`
+                  ? `${formatUtcStamp(nextUp.start_at, true)} · ${nextUp.modality} · ${nextUp.duration_minutes} min`
                   : 'Create an assignment or import a timing-only .ics calendar file.'}
               </p>
               <div style={{ marginTop: 12 }}>
@@ -338,6 +347,19 @@ export function AssignmentsPage() {
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
       setFeedback({ kind: 'error', text: json.error || 'Unable to update assignment status.' });
+      return;
+    }
+    if (action === 'mark_ready' && json?.data?.status !== 'ready') {
+      const done = json?.readiness?.done;
+      const total = json?.readiness?.total;
+      setFeedback({
+        kind: 'error',
+        text:
+          typeof done === 'number' && typeof total === 'number'
+            ? `Not ready yet — ${done}/${total} readiness items complete. Finish the checklist and pass a device check.`
+            : 'Not ready yet — finish the checklist and pass a device check.',
+      });
+      await refresh();
       return;
     }
     await refresh();
@@ -601,11 +623,11 @@ export function AssignmentsPage() {
                   {a.modality} · {a.duration_minutes} min
                 </p>
                 <p className="mono-ltr" style={{ fontSize: 12 }}>
-                  UTC: {new Date(a.start_at).toISOString().slice(0, 16).replace('T', ' ')}Z
+                  UTC: {formatUtcStamp(a.start_at)}
                 </p>
 
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
-                  {(a.status === 'scheduled' || a.status === 'rescheduled') && (
+                  {(a.status === 'scheduled' || a.status === 'rescheduled' || a.status === 'preparation_required') && (
                     <Button size="sm" variant="secondary" onClick={() => void transitionStatus(a.id, 'mark_ready')}>
                       Mark ready
                     </Button>
@@ -1541,7 +1563,12 @@ export function DeviceCheckPage() {
 
   const readiness = scoreReadiness(envReport, netReport, periph, profile);
 
-  async function persistDiagnostics(scoreVal: number, verdictVal: string, payloadObj: unknown): Promise<{ saved: boolean; note?: string }> {
+  async function persistDiagnostics(
+    scoreVal: number,
+    verdictVal: string,
+    payloadObj: unknown,
+    assignmentId: string | null = null
+  ): Promise<{ saved: boolean; note?: string }> {
     if (!user && !session?.access_token) {
       return { saved: false, note: 'Measured locally — sign in to save runs to diagnostic history.' };
     }
@@ -1554,6 +1581,7 @@ export function DeviceCheckPage() {
         score: scoreVal,
         verdict: verdictVal,
         payload: payloadObj,
+        ...(assignmentId ? { assignment_id: assignmentId } : {}),
       }),
     }).catch(() => null);
     if (res?.ok) {
@@ -1886,12 +1914,19 @@ export function DeviceCheckPage() {
     setNetReport(net);
     const freshPeriph = await runMicProbe();
     const finalScore = scoreReadiness(env, net, freshPeriph, profile);
-    const saved = await persistDiagnostics(finalScore.score, finalScore.verdict, {
-      env,
-      net,
-      periph: freshPeriph,
-      checks: finalScore.checks,
-    });
+    // Link the run to the upcoming assignment so the resulting device check
+    // counts for its readiness without relying on the 24h-before-start window.
+    const saved = await persistDiagnostics(
+      finalScore.score,
+      finalScore.verdict,
+      {
+        env,
+        net,
+        periph: freshPeriph,
+        checks: finalScore.checks,
+      },
+      nextAssignment?.id ?? null
+    );
     if (saved.note) {
       setMessage((prev) => `${prev} · ${saved.note}`);
     } else {
@@ -2369,7 +2404,7 @@ export function DeviceCheckPage() {
                   <span className="vx-ledger-cat">{h.profile}</span>
                   <div className="vx-ledger-title">
                     <strong>Readiness score: {h.score} / 100</strong>
-                    <span>{new Date(h.created_at).toLocaleString()}</span>
+                    <span>{formatUtcStamp(h.created_at, true)}</span>
                   </div>
                   <span className="vx-ledger-val">Run {h.id.slice(0, 8)}</span>
                   <div className="vx-ledger-end">

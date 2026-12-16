@@ -3,7 +3,8 @@ import '@testing-library/jest-dom/vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Link, useNavigate } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CottonLoadingProvider, purposeForPath, useCottonPending } from '../src/components/CottonLoading';
+import { CottonLoadingProvider } from '../src/components/CottonLoading';
+import { purposeForPath, useCottonPending } from '../src/components/cottonLoadingModel';
 
 function Pending({ active }: { active: boolean }) {
   useCottonPending(active, 'glossary');

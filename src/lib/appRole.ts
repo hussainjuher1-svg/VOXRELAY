@@ -24,8 +24,11 @@ export type AppRoleMembership = {
 type RoleCarrier =
   | {
       role?: unknown;
-      app_metadata?: { role?: unknown } | null;
-      user_metadata?: { role?: unknown } | null;
+      // Supabase's UserAppMetadata/UserMetadata types have no properties in
+      // common with `{ role?: unknown }`, which trips the strict weak-type
+      // check in `tsc -b`. Accept any metadata object and read `.role` safely.
+      app_metadata?: object | null;
+      user_metadata?: object | null;
       membership?: AppRoleMembership;
       org_role?: unknown;
       org_id?: unknown;
@@ -33,6 +36,11 @@ type RoleCarrier =
     }
   | null
   | undefined;
+
+function metadataRole(metadata: object | null | undefined): unknown {
+  if (!metadata || typeof metadata !== 'object') return undefined;
+  return (metadata as { role?: unknown }).role;
+}
 
 function normalizeRole(value: unknown): string | null {
   if (typeof value !== 'string') return null;
@@ -59,7 +67,7 @@ function activeMembershipRole(membership: AppRoleMembership): string | null {
  */
 export function resolveAppRole(user: RoleCarrier, membership?: AppRoleMembership): string {
   if (!user) return 'interpreter';
-  const candidates = [user.app_metadata?.role, user.role, user.user_metadata?.role];
+  const candidates = [metadataRole(user.app_metadata), user.role, metadataRole(user.user_metadata)];
   let explicit: string | null = null;
   for (const candidate of candidates) {
     const role = normalizeRole(candidate);

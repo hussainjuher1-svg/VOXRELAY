@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useCottonPending } from '../CottonLoading';
+import { useCottonPending } from '../cottonLoadingModel';
 
 export function Badge({
   tone = 'neutral',
@@ -41,7 +41,8 @@ export function EmptyState({
   );
 }
 
-export function Skeleton(_props: { width?: number | string; height?: number | string }) {
+export function Skeleton({ width, height }: { width?: number | string; height?: number | string }) {
+  void width; void height;
   useCottonPending(true);
   return null;
 }

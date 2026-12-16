@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { PublicShell } from '../components/PublicShell';
-import { useCottonLoading, useCottonPending } from '../components/CottonLoading';
+import { useCottonLoading, useCottonPending } from '../components/cottonLoadingModel';
 import { Button } from '../components/ui/Button';
 import { FloatingAssistant } from '../components/FloatingAssistant';
 import { Field, Input } from '../components/ui/Field';

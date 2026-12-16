@@ -105,6 +105,7 @@ export default async function handler(req, res) {
           requester_id: ctx.userId,
           org_id: ctx.membership?.org_id || null,
           category: parsed.data.category,
+          subject: parsed.data.subject,
           status: 'open',
           human_required: parsed.data.category === 'boundary_escalation',
         })
@@ -120,7 +121,7 @@ export default async function handler(req, res) {
 
       return sendJson(res, 201, {
         ok: true,
-        ticket: { ...created, subject: parsed.data.subject },
+        ticket: { ...created, subject: created.subject || parsed.data.subject },
       });
     }
 

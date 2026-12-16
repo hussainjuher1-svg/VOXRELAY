@@ -1,0 +1,276 @@
+// Local-mode core lifecycle: assignment state machine, readiness gating on
+// mark_ready, lifecycle timestamps (started_at/ended_at), device-check linking
+// and diagnostics -> device_checks parity. Uses the disposable SQLite local DB.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { EventEmitter } from 'node:events';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+
+const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'voxrelay-lifecycle-test-'));
+const tempDbPath = path.join(tempDir, 'voxrelay-lifecycle.sqlite');
+
+function createMockReq({ method = 'GET', url = '/', headers = {}, body = undefined, ip = '127.0.0.1' } = {}) {
+  const req = new EventEmitter();
+  req.method = method;
+  req.url = url;
+  req.headers = { ...headers };
+  req.query = {};
+  req.socket = { remoteAddress: ip };
+  if (body !== undefined) req.body = body;
+  return req;
+}
+
+function createMockRes() {
+  const headers = {};
+  let rawBody = '';
+  return {
+    statusCode: 200,
+    headers,
+    setHeader(key, val) { headers[String(key).toLowerCase()] = val; },
+    getHeader(key) { return headers[String(key).toLowerCase()]; },
+    write(chunk) { rawBody += String(chunk); },
+    end(chunk = '') { rawBody += String(chunk); },
+    json() { return rawBody ? JSON.parse(rawBody) : null; },
+    text() { return rawBody; },
+  };
+}
+
+function extractCookie(res) {
+  const raw = res.headers['set-cookie'];
+  const list = Array.isArray(raw) ? raw : raw ? [String(raw)] : [];
+  return list.map((c) => String(c).split(';')[0]).join('; ');
+}
+
+describe('Local assignment lifecycle, readiness gating and device-check parity', () => {
+  let authHandler;
+  let assignmentsHandler;
+  let opsHandler;
+  let getLocalDb;
+  let cookie = '';
+  let userId = '';
+
+  beforeAll(async () => {
+    process.env.VOXRELAY_LOCAL_DB = tempDbPath;
+    process.env.NODE_ENV = 'test';
+    delete process.env.VERCEL;
+    delete process.env.SUPABASE_URL;
+    delete process.env.SUPABASE_ANON_KEY;
+    delete process.env.VITE_SUPABASE_URL;
+    delete process.env.VITE_SUPABASE_ANON_KEY;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+    authHandler = (await import('../api/auth.js')).default;
+    assignmentsHandler = (await import('../api/assignments.js')).default;
+    opsHandler = (await import('../api/ops.js')).default;
+    ({ getLocalDb } = await import('../api/_lib/local-db.js'));
+
+    const signup = createMockRes();
+    await authHandler(
+      createMockReq({
+        method: 'POST',
+        url: '/api/auth',
+        body: { action: 'signup', email: 'lifecycle@voxrelay.test', password: 'LifecyclePassword123!', fullName: 'Lifecycle Tester' },
+      }),
+      signup
+    );
+    expect(signup.statusCode).toBe(201);
+    cookie = extractCookie(signup);
+    userId = signup.json().user.id;
+  });
+
+  afterAll(() => {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+    delete process.env.VOXRELAY_LOCAL_DB;
+  });
+
+  beforeEach(() => {
+    const db = getLocalDb();
+    db.prepare('DELETE FROM assignments WHERE owner_id = ?').run(userId);
+    db.prepare('DELETE FROM device_checks WHERE user_id = ?').run(userId);
+    db.prepare('DELETE FROM diagnostics_runs WHERE user_id = ?').run(userId);
+  });
+
+  async function createAssignment(overrides = {}) {
+    const res = createMockRes();
+    await assignmentsHandler(
+      createMockReq({
+        method: 'POST',
+        url: '/api/assignments',
+        headers: { cookie, 'content-type': 'application/json' },
+        body: {
+          start_at: '2027-03-01T10:00:00.000Z',
+          duration_minutes: 45,
+          time_zone: 'UTC',
+          language_pair: 'en-bn',
+          modality: 'video_remote',
+          checklist: [{ label: 'Review glossary', done: false }],
+          ...overrides,
+        },
+      }),
+      res
+    );
+    expect(res.statusCode).toBe(201);
+    return res.json().data;
+  }
+
+  async function patchAssignment(id, body) {
+    const res = createMockRes();
+    await assignmentsHandler(
+      createMockReq({
+        method: 'PATCH',
+        url: `/api/assignments?id=${encodeURIComponent(id)}`,
+        headers: { cookie, 'content-type': 'application/json' },
+        body,
+      }),
+      res
+    );
+    return res;
+  }
+
+  it('rejects non-ISO start_at and impossible calendar dates at validation time', async () => {
+    const badStart = createMockRes();
+    await assignmentsHandler(
+      createMockReq({
+        method: 'POST',
+        url: '/api/assignments',
+        headers: { cookie, 'content-type': 'application/json' },
+        body: { start_at: 'banana', duration_minutes: 30, language_pair: 'en-bn', modality: 'video_remote' },
+      }),
+      badStart
+    );
+    expect(badStart.statusCode).toBe(400);
+
+    const rescheduled = await patchAssignment((await createAssignment()).id, { action: 'reschedule', start_at: 'not-a-date' });
+    expect(rescheduled.statusCode).toBe(400);
+
+    const badDate = createMockRes();
+    await opsHandler(
+      createMockReq({
+        method: 'POST',
+        url: '/api/ops?resource=availability',
+        headers: { cookie, 'content-type': 'application/json' },
+        body: { date: '2026-02-30', kind: 'unavailable' },
+      }),
+      badDate
+    );
+    expect(badDate.statusCode).toBe(400);
+  });
+
+  it('keeps mark_ready gated by checklist completion and a qualifying device check', async () => {
+    const a = await createAssignment({ checklist: [{ label: 'Glossary', done: false }] });
+
+    const early = await patchAssignment(a.id, { action: 'mark_ready' });
+    expect(early.statusCode).toBe(200);
+    expect(early.json().data.status).toBe('preparation_required');
+    expect(early.json().readiness).toMatchObject({ ready: false, checklistDone: 0, checklistItems: 1, deviceCheckCounts: false });
+
+    // Checklist complete but no device check -> still not ready.
+    const noCheck = await patchAssignment(a.id, {
+      action: 'mark_ready',
+      checklist: [{ label: 'Glossary', done: true }],
+    });
+    expect(noCheck.json().data.status).toBe('preparation_required');
+    expect(noCheck.json().readiness).toMatchObject({ ready: false, checklistDone: 1, checklistItems: 1, deviceCheckCounts: false });
+
+    // A device check linked to this assignment flips readiness.
+    const check = createMockRes();
+    await opsHandler(
+      createMockReq({
+        method: 'POST',
+        url: '/api/ops?resource=device_check',
+        headers: { cookie, 'content-type': 'application/json' },
+        body: { result: 'pass', latency_ms: 25, peak_level: 42, assignment_id: a.id },
+      }),
+      check
+    );
+    expect(check.statusCode).toBe(201);
+    expect(check.json().data.assignment_id).toBe(a.id);
+
+    const ready = await patchAssignment(a.id, { action: 'mark_ready' });
+    expect(ready.statusCode).toBe(200);
+    expect(ready.json().data.status).toBe('ready');
+    expect(ready.json().readiness).toMatchObject({ ready: true, checklistDone: 1, checklistItems: 1, deviceCheckCounts: true });
+  });
+
+  it('rejects a device check linked to an assignment the caller does not own', async () => {
+    const res = createMockRes();
+    await opsHandler(
+      createMockReq({
+        method: 'POST',
+        url: '/api/ops?resource=device_check',
+        headers: { cookie, 'content-type': 'application/json' },
+        body: { result: 'pass', latency_ms: 25, peak_level: 42, assignment_id: '00000000-0000-4000-8000-000000000000' },
+      }),
+      res
+    );
+    expect(res.statusCode).toBe(404);
+  });
+
+  it('records started_at and ended_at across start_session and close_out, and requires an exception category', async () => {
+    const a = await createAssignment();
+    const started = await patchAssignment(a.id, { action: 'start_session' });
+    expect(started.statusCode).toBe(200);
+    expect(started.json().data.status).toBe('in_progress');
+    expect(started.json().data.started_at).toBeTruthy();
+    expect(started.json().data.ended_at).toBeNull();
+
+    const missing = await patchAssignment(a.id, { action: 'close_out' });
+    expect(missing.statusCode).toBe(400);
+
+    const closed = await patchAssignment(a.id, { action: 'close_out', exception_category: 'none' });
+    expect(closed.statusCode).toBe(200);
+    expect(closed.json().data.status).toBe('completed');
+    expect(closed.json().data.ended_at).toBeTruthy();
+    expect(closed.json().data.exception_category).toBe('none');
+  });
+
+  it('requires a new start or duration on reschedule and rejects invalid transitions', async () => {
+    const a = await createAssignment();
+    const empty = await patchAssignment(a.id, { action: 'reschedule' });
+    expect(empty.statusCode).toBe(400);
+
+    const ok = await patchAssignment(a.id, { action: 'reschedule', duration_minutes: 60 });
+    expect(ok.statusCode).toBe(200);
+    expect(ok.json().data.duration_minutes).toBe(60);
+
+    const done = await patchAssignment(a.id, { action: 'close_out', exception_category: 'none' });
+    expect(done.statusCode).toBe(409);
+  });
+
+  it('mirrors every local diagnostics run into device_checks linked to the chosen assignment', async () => {
+    const a = await createAssignment();
+    const run = createMockRes();
+    await opsHandler(
+      createMockReq({
+        method: 'POST',
+        url: '/api/ops?resource=diagnostics',
+        headers: { cookie, 'content-type': 'application/json' },
+        body: { profile: 'voice', score: 88, verdict: 'pass', payload: { checks: [] }, assignment_id: a.id },
+      }),
+      run
+    );
+    expect(run.statusCode).toBe(201);
+
+    const db = getLocalDb();
+    const check = db.prepare('SELECT * FROM device_checks WHERE user_id = ? ORDER BY created_at DESC LIMIT 1').get(userId);
+    expect(check.result).toBe('pass');
+    expect(check.assignment_id).toBe(a.id);
+
+    const detail = createMockRes();
+    await assignmentsHandler(createMockReq({ method: 'GET', url: `/api/assignments?id=${encodeURIComponent(a.id)}`, headers: { cookie } }), detail);
+    expect(detail.json().readiness.deviceCheckCounts).toBe(true);
+
+    const foreign = createMockRes();
+    await opsHandler(
+      createMockReq({
+        method: 'POST',
+        url: '/api/ops?resource=diagnostics',
+        headers: { cookie, 'content-type': 'application/json' },
+        body: { profile: 'voice', score: 88, verdict: 'pass', payload: {}, assignment_id: '00000000-0000-4000-8000-000000000000' },
+      }),
+      foreign
+    );
+    expect(foreign.statusCode).toBe(404);
+  });
+});

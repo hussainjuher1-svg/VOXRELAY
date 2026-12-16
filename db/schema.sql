@@ -169,6 +169,7 @@ CREATE TABLE IF NOT EXISTS voxrelay.support_requests (
   requester_id UUID NOT NULL,
   org_id UUID REFERENCES voxrelay.organizations(id) ON DELETE SET NULL,
   category TEXT NOT NULL DEFAULT 'general',
+  subject TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'assigned', 'escalated', 'resolved', 'closed')),
   human_required BOOLEAN NOT NULL DEFAULT false,
   tier TEXT,

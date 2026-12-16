@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { currentSupabaseSession, expireSupabaseCookies, revokeSupabaseSessions } from './_lib/supabase-sessions.js';
 import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
-import { clearSessionCookie, clearWorkspaceCookie, createLocalSession, createSupabaseCookieClient, effectiveAppRole, enforceSameOrigin, getRememberMeFromRequest, getWorkspaceFromRequest, parseCookies, resolveActor, setSessionCookie, setWorkspaceCookie } from './_lib/auth-session.js';
+import { clearSessionCookie, clearWorkspaceCookie, createLocalSession, createSupabaseCookieClient, effectiveAppRole, enforceSameOrigin, getRememberMeFromRequest, getWorkspaceFromRequest, resolveActor, setSessionCookie, setWorkspaceCookie } from './_lib/auth-session.js';
 import { HttpError } from './_lib/authz.js';
 import { enforceLocalRateLimit, enforceRateLimit, hashKey, readJsonBody, sendJson } from './_lib/core.js';
 import { enqueueOutboxEmail, getLocalDb, hashPassword, hashSecret, verifyPassword, writeLocalAudit } from './_lib/local-db.js';
@@ -607,10 +607,13 @@ export default async function handler(req, res) {
     const ip = getClientIp(req);
 
     if (data.action === 'signout') {
+      // Sign-out is idempotent. resolveActor throws 503 when the identity
+      // provider itself is unreachable (leaving cookies intact so the caller
+      // can retry), but an expired/revoked/unknown credential resolves to null.
+      // In that case there is nothing left to revoke: clearing every local
+      // cookie and answering 200 lets a stale cookie escape the signed-in shell
+      // instead of trapping the user behind a 401.
       const actor = await resolveActor(req, res, { skipMembership: true });
-      if (!actor && (req.headers?.authorization || req.headers?.Authorization || Object.keys(parseCookies(req)).some((name) => name.startsWith('sb-') && name.includes('-auth-token')))) {
-        throw new HttpError(401, 'Unable to verify this session. Sign in again.');
-      }
       if (actor?.mode === 'local' && actor.sessionId) {
         db.prepare('DELETE FROM local_sessions WHERE id = ?').run(actor.sessionId);
         writeLocalAudit(db, { actorId: actor.user.id, area: 'auth', type: 'signout', result: 'ok' });

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { purposeForPath, useCottonPending } from '../components/CottonLoading';
+import { purposeForPath, useCottonPending } from '../components/cottonLoadingModel';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/hooks';
 import { resolveAppRole } from '../lib/appRole';
@@ -39,11 +39,14 @@ export function InterpreterWorkspacePage() {
   const [frameLoading, setFrameLoading] = useState(true);
   useCottonPending(frameLoading, purposeForPath(location.pathname));
 
+  const userRecord = (user ?? null) as
+    | { email?: string; user_metadata?: { email?: string } | null }
+    | null;
   const email =
-    (user as any)?.email ||
-    (user as any)?.user_metadata?.email ||
+    userRecord?.email ||
+    userRecord?.user_metadata?.email ||
     'interpreter@voxrelay.app';
-  const role = resolveAppRole(user as never);
+  const role = resolveAppRole(user);
 
   // Map pathname to hash for deep links like /app/assignments -> #assignments
   const desiredHash = PATH_TO_HASH[location.pathname] || null;
@@ -60,7 +63,7 @@ export function InterpreterWorkspacePage() {
 
     function onMessage(ev: MessageEvent) {
       if (ev.origin !== window.location.origin || ev.source !== frameRef.current?.contentWindow) return;
-      const data = ev.data as any;
+      const data = ev.data as { type?: string } | null;
       if (!data || typeof data !== 'object') return;
       if (data.type === 'voxrelay-ready') {
         sendUser();

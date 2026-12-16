@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 
 beforeEach(() => {
@@ -32,7 +32,7 @@ function renderAt(initialPath = '/') {
 }
 
 describe('Public homepage layout, accessibility, Radix primitives, and routing', () => {
-  it('renders the approved hero and preserves the existing sections without a duplicate header or floating assistant', () => {
+  it('renders the landing hero and preserves the editorial sections without a duplicate public header', () => {
     const { container } = renderAt('/');
     const h1 = container.querySelector('h1');
     const firstH2 = container.querySelector('h2');
@@ -40,26 +40,25 @@ describe('Public homepage layout, accessibility, Radix primitives, and routing',
     expect(firstH2).toBeTruthy();
     expect(Boolean(h1!.compareDocumentPosition(firstH2!) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
 
+    // The landing redesign owns its typography and navigation (landing body HTML).
     expect(
-      screen.getByRole('heading', { level: 1, name: /infrastructure for the humans between languages/i })
+      screen.getByRole('heading', { level: 1, name: /infrastructure for the humans\s*between languages\.?/i })
     ).toBeInTheDocument();
-    expect(screen.getByText(/HUMAN-LED · NEVER AI-REPLACED/i)).toBeInTheDocument();
-    expect(container.querySelector('.vx-hero-visual')).toBeNull();
+    expect(container.querySelector('.vox-landing-redesign')).not.toBeNull();
     expect(container.querySelector('.pub-header')).toBeNull();
-    expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
+    expect(screen.getByText(/human-led, never ai-replaced/i)).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toHaveTextContent('How it works');
 
-    expect(screen.getByRole('heading', { level: 2, name: /one workflow, four honest stages/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: /calm on the inside\. alive where it counts/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /test mic live/i })).toBeInTheDocument();
-    expect(screen.getByRole('progressbar', { name: /live microphone input level/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /round-trip \(live\)/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: /built against real friction/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: /what voxrelay will not do/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: /ai, on your terms/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: /ready when you are/i })).toBeInTheDocument();
+    // Editorial sections rendered by the landing body.
+    expect(screen.getByRole('heading', { level: 2, name: /we believe preparation gives interpreters back/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /built for the person\s*carrying the room/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /for teams that coordinate interpreters/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /everything before the call/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /a few things,\s*made clear/i })).toBeInTheDocument();
 
-    // No floating Assistant button on public homepage
-    expect(screen.queryByRole('button', { name: /work assistant/i })).not.toBeInTheDocument();
+    // The public helper is the same grounded assistant used on other public pages.
+    expect(screen.getByRole('button', { name: /open voxrelay assistant/i })).toBeInTheDocument();
   });
 
   it('toggles mobile navigation drawer with matching aria-controls', () => {
@@ -84,16 +83,16 @@ describe('Public homepage layout, accessibility, Radix primitives, and routing',
     expect(screen.getByRole('button', { name: /role/i })).toHaveTextContent('Clinic or language team');
   });
 
-  it('routes /privacy, /faq, /design, and unknown routes cleanly and populates KB rows on /faq', async () => {
+  it('routes /privacy, /faq, /design, and unknown routes cleanly', async () => {
     renderAt('/privacy');
     expect(screen.getByRole('heading', { level: 1, name: /what we refuse to store/i })).toBeInTheDocument();
     expect(document.getElementById('cookies-sessions')).toBeInTheDocument();
     cleanup();
 
     renderAt('/faq');
-    expect(screen.getByRole('heading', { level: 1, name: /canonical answers synced/i })).toBeInTheDocument();
-    expect(screen.getByText('KB-01')).toBeInTheDocument();
-    expect(screen.getByText(/what voxrelay does and never does/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /a little\s*clarity/i })).toBeInTheDocument();
+    expect(screen.getByText('What can I prepare in VoxRelay?')).toBeInTheDocument();
+    expect(screen.getByText(/does voxrelay provide interpreting jobs or host calls/i)).toBeInTheDocument();
     cleanup();
 
     renderAt('/design');
@@ -109,9 +108,11 @@ it('provides a quieter footer row with only real destinations', () => {
   renderAt('/');
   const footer = screen.getByRole('contentinfo');
   expect(footer).toHaveTextContent('©');
-  expect(screen.getByRole('navigation', { name: 'Main navigation' })).toHaveTextContent('How it works');
-  expect(screen.queryByRole('link', { name: 'Product' })).not.toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Privacy charter' })).toHaveAttribute('href', '/privacy');
-  expect(screen.getByRole('link', { name: 'Cookies & sessions' })).toHaveAttribute('href', '/privacy#cookies-sessions');
-  expect(screen.getByRole('link', { name: 'Contact support' })).toHaveAttribute('href', '/contact');
+  expect(footer).toHaveTextContent('Privacy charter');
+  expect(within(footer).getByRole('link', { name: 'Privacy charter' })).toHaveAttribute('href', '/privacy');
+  expect(within(footer).getByRole('link', { name: 'Contact support' })).toHaveAttribute('href', '/contact');
+  const cookies = within(footer).getByRole('link', { name: /cookies & sessions/i });
+  expect(cookies.getAttribute('href')).toMatch(/^\/privacy(#cookies-sessions)?$/);
+  expect(within(footer).queryByRole('link', { name: 'Product' })).not.toBeInTheDocument();
+  expect(within(footer).getByRole('link', { name: 'How it works' })).toHaveAttribute('href', '/how-it-works');
 });

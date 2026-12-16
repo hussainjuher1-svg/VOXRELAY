@@ -1,52 +1,19 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import '@fontsource/dm-mono/400.css';
 import '@fontsource-variable/fraunces/wght.css';
 import { PLATES } from './cotton-loader-plates';
 import { clearSignOutIntent, isSignOutIntentFresh } from '../lib/signoutIntent';
+import { LoadingContext, PURPOSES, purposeForPath, useCottonLoading, type LoadingPurpose } from './cottonLoadingModel';
 import './cotton-loading.css';
 
-export type LoadingPurpose = keyof typeof PLATES | 'navigation';
-const PURPOSES: Record<LoadingPurpose, { kicker: string; beats: [string, string][] }> = {
-  navigation: { kicker: 'VOXRELAY', beats: [['Opening', 'your page'], ['Preparing', 'your view']] },
-  signin: { kicker: 'SIGN IN', beats: [['Verifying', 'your key'], ['Opening', 'your booth']] },
-  signout: { kicker: 'SIGN OUT', beats: [['Closing', 'your booth'], ['Returning', 'your key']] },
-  signup: { kicker: 'SIGN UP', beats: [['Setting', 'your profile'], ['Preparing', 'your desk']] },
-  create: { kicker: 'NEW WORKSPACE', beats: [['Weaving', 'a quiet room'], ['Binding', 'language pairs']] },
-  session: { kicker: 'LIVE SESSION', beats: [['Tuning', 'local audio'], ['Bringing', 'voices together']] },
-  glossary: { kicker: 'TERMINOLOGY', beats: [['Gathering', 'private glossaries'], ['Laying out', 'your brief']] },
-  org: { kicker: 'ORGANIZATION', beats: [['Aligning', 'the roster'], ['Syncing', 'room rules']] },
-  debrief: { kicker: 'DEBRIEF', beats: [['Folding', 'session notes'], ['Sealing', 'your handoff']] },
-};
-
-export function purposeForPath(path: string): LoadingPurpose {
-  const value = path.toLowerCase();
-  if (value.includes('mode=signup') || value.includes('signup')) return 'signup';
-  if (value.includes('/login') || value.includes('signin')) return 'signin';
-  if (value.includes('close') || value.includes('debrief') || value.includes('notes')) return 'debrief';
-  if (value.includes('session')) return 'session';
-  if (value.includes('terminology') || value.includes('glossary')) return 'glossary';
-  if (value.includes('organization') || value.includes('/org')) return 'org';
-  if (value.includes('onboarding') || value.includes('workspace')) return 'create';
-  if (value.includes('/app')) return 'create';
-  return 'navigation';
-}
-
-type Controller = { begin: (purpose?: LoadingPurpose) => () => void; pulse: (purpose?: LoadingPurpose) => void };
-const LoadingContext = createContext<Controller | null>(null);
-export function useCottonLoading() { return useContext(LoadingContext); }
-
-/** Register real pending work; overlapping operations keep the overlay visible until all finish. */
-export function useCottonPending(active: boolean, purpose?: LoadingPurpose) {
-  const loading = useCottonLoading();
-  useEffect(() => active && loading ? loading.begin(purpose) : undefined, [active, loading, purpose]);
-}
-
 function CottonOverlay({ purpose }: { purpose: LoadingPurpose }) {
+  // Keyed by purpose at the call site, so switching purpose remounts this
+  // component with beat 0 — no setState reset needed inside an effect.
   const [beat, setBeat] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
   const data = PURPOSES[purpose];
-  useEffect(() => { setBeat(0); const timer = window.setInterval(() => setBeat(i => (i + 1) % data.beats.length), 3100); return () => window.clearInterval(timer); }, [data]);
+  useEffect(() => { const timer = window.setInterval(() => setBeat(i => (i + 1) % data.beats.length), 3100); return () => window.clearInterval(timer); }, [data]);
   useEffect(() => { ref.current?.focus({ preventScroll: true }); }, []);
   const [lead, focus] = data.beats[beat];
   const chars = (value: string, start: number) => Array.from(value).map((ch, i) => (
@@ -75,14 +42,37 @@ function CottonOverlay({ purpose }: { purpose: LoadingPurpose }) {
   );
 }
 
-export function CottonLoadingProvider({ children }: { children: ReactNode }) {
+// Watches client-side navigation and pulses the overlay for the new route.
+// It consumes the loading context (like every other caller) rather than calling
+// the provider's setState directly inside an effect.
+function NavigationPulse() {
   const location = useLocation();
+  const loading = useCottonLoading();
+  const previous = useRef(location.pathname + location.search);
+  useEffect(() => {
+    const current = location.pathname + location.search;
+    if (current === previous.current) return;
+    previous.current = current;
+    if (!loading) return;
+    // Signing out lands on /login, which would otherwise replay the sign-in
+    // overlay. Callers mark that navigation with an explicit purpose.
+    const marked = (location.state as { cottonPurpose?: LoadingPurpose } | null)?.cottonPurpose;
+    if (marked && marked in PURPOSES) loading.pulse(marked);
+    else if (isSignOutIntentFresh() && /^\/login\b/.test(location.pathname)) loading.pulse('signout');
+    else {
+      if (!/^\/login\b/.test(location.pathname)) clearSignOutIntent();
+      loading.pulse(purposeForPath(current));
+    }
+  }, [location.pathname, location.search, location.state, loading]);
+  return null;
+}
+
+export function CottonLoadingProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const [purpose, setPurpose] = useState<LoadingPurpose | null>(null);
   const tasks = useRef(new Set<symbol>());
   const until = useRef(0);
   const timer = useRef<number | null>(null);
-  const previous = useRef(location.pathname + location.search);
   const focused = useRef<HTMLElement | null>(null);
 
   const begin = useCallback((next: LoadingPurpose = purposeForPath(window.location.pathname + window.location.search)) => {
@@ -107,18 +97,6 @@ export function CottonLoadingProvider({ children }: { children: ReactNode }) {
   }, []);
   const pulse = useCallback((next?: LoadingPurpose) => { begin(next)(); }, [begin]);
   const controller = useMemo(() => ({ begin, pulse }), [begin, pulse]);
-  useEffect(() => {
-    const current = location.pathname + location.search;
-    if (current !== previous.current) {
-      previous.current = current;
-      // Signing out lands on /login, which would otherwise replay the sign-in
-      // overlay. Callers mark that navigation with an explicit purpose.
-      const marked = (location.state as { cottonPurpose?: LoadingPurpose } | null)?.cottonPurpose;
-      if (marked && marked in PURPOSES) pulse(marked);
-      else if (isSignOutIntentFresh() && /^\/login\b/.test(location.pathname)) pulse('signout');
-      else { if (!/^\/login\b/.test(location.pathname)) clearSignOutIntent(); pulse(purposeForPath(current)); }
-    }
-  }, [location.pathname, location.search, location.state, pulse]);
   useEffect(() => {
     // Only the two same-origin workspace frames may request a navigation transition.
     const onMessage = (event: MessageEvent) => {
@@ -168,5 +146,5 @@ export function CottonLoadingProvider({ children }: { children: ReactNode }) {
     document.addEventListener('focusin', onFocusIn);
     return () => document.removeEventListener('focusin', onFocusIn);
   }, [purpose]);
-  return <LoadingContext.Provider value={controller}><div className="cotton-loader__app">{children}</div>{purpose && <CottonOverlay purpose={purpose} />}</LoadingContext.Provider>;
+  return <LoadingContext.Provider value={controller}><NavigationPulse /><div className="cotton-loader__app">{children}</div>{purpose && <CottonOverlay key={purpose} purpose={purpose} />}</LoadingContext.Provider>;
 }

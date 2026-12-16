@@ -316,6 +316,32 @@ describe('server-side hosted sign-in (synthetic provider)', () => {
     expect(unauth.statusCode).toBe(401);
   });
 
+  it('sign-out with a stale or revoked session cookie clears cookies and returns 200 instead of trapping the user behind a 401', async () => {
+    hostedEnv();
+    const handler = await loadHandler();
+    const res = createMockRes();
+    await handler(
+      createMockReq({
+        method: 'POST',
+        url: '/api/auth',
+        headers: {
+          cookie:
+            'sb-127-auth-token=base64-' +
+            Buffer.from(JSON.stringify({ access_token: 'not-a-valid-token', refresh_token: 'x' })).toString('base64url') +
+            '; voxrelay_workspace=organization',
+        },
+        body: { action: 'signout' },
+      }),
+      res
+    );
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ ok: true });
+    const listed = (Array.isArray(res.headers['set-cookie']) ? res.headers['set-cookie'] : [String(res.headers['set-cookie'])]).join('\n');
+    expect(listed).toMatch(/sb-127-auth-token[^;]*=;/);
+    expect(listed).toMatch(/Max-Age=0/);
+    expect(listed).toMatch(/voxrelay_workspace=;/);
+  });
+
   it('returns a clean 503 when no hosted provider is configured and no local account exists', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'voxrelay-no-provider-'));
     process.env.VOXRELAY_LOCAL_DB = path.join(dir, 'local.sqlite');

@@ -103,6 +103,8 @@ export function getLocalDb() {
       category TEXT NOT NULL DEFAULT '',
       status TEXT NOT NULL DEFAULT 'scheduled',
       exception_category TEXT,
+      started_at TEXT,
+      ended_at TEXT,
       checklist_json TEXT NOT NULL DEFAULT '[]',
       personal_note TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL,
@@ -143,6 +145,7 @@ export function getLocalDb() {
     CREATE TABLE IF NOT EXISTS device_checks (
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL,
+      assignment_id TEXT,
       result TEXT NOT NULL,
       latency_ms INTEGER,
       peak_level INTEGER NOT NULL DEFAULT 0,
@@ -217,6 +220,9 @@ export function getLocalDb() {
   // Safe schema evolution for existing .data/voxrelay.sqlite files
   const safeAlters = [
     'ALTER TABLE assignments ADD COLUMN exception_category TEXT',
+    'ALTER TABLE assignments ADD COLUMN started_at TEXT',
+    'ALTER TABLE assignments ADD COLUMN ended_at TEXT',
+    'ALTER TABLE device_checks ADD COLUMN assignment_id TEXT',
     "ALTER TABLE local_users ADD COLUMN time_zone TEXT NOT NULL DEFAULT 'UTC'",
     "ALTER TABLE local_users ADD COLUMN language_pairs TEXT NOT NULL DEFAULT ''",
     'ALTER TABLE local_users ADD COLUMN weekly_hours INTEGER NOT NULL DEFAULT 30',

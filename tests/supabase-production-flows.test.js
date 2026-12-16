@@ -16,11 +16,20 @@ const state = {
     assignment_events: [],
     terms: [],
     device_checks: [],
+    session_events: [],
+    session_docs: [],
+    followups: [],
+    profiles: [],
+    support_requests: [],
+    billing_records: [],
+    billing_settings: [],
+    availability_overrides: [],
   },
   seq: {
     access_requests: 1,
     audit_events: 1,
     rate_events: 1,
+    session_events: 1,
   },
   faults: {
     failAuditInsert: false,
@@ -49,7 +58,7 @@ function resetHarness() {
   state.usersById.clear();
   state.usersByEmail.clear();
   for (const k of Object.keys(state.tables)) state.tables[k] = [];
-  state.seq = { access_requests: 1, audit_events: 1, rate_events: 1 };
+  state.seq = { access_requests: 1, audit_events: 1, rate_events: 1, session_events: 1 };
   state.faults = {
     failAuditInsert: false,
     failRateLimitRpc: false,
@@ -102,6 +111,14 @@ function makeQuery(tableName) {
       if (op === 'eq') return row[col] === val;
       if (op === 'in') return Array.isArray(val) && val.includes(row[col]);
       if (op === 'gte') return String(row[col]) >= String(val);
+      if (op === 'or') {
+        return String(val)
+          .split(',')
+          .some((part) => {
+            const [col, , expected] = part.split('.');
+            return col && expected !== undefined && String(row[col]) === expected;
+          });
+      }
       return true;
     });
 
@@ -121,12 +138,13 @@ function makeQuery(tableName) {
       const items = Array.isArray(insertPayload) ? insertPayload : [insertPayload];
       const inserted = items.map((item) => {
         const row = { ...item };
-        if (['access_requests', 'audit_events', 'rate_events'].includes(tableName)) {
+        if (['access_requests', 'audit_events', 'rate_events', 'session_events'].includes(tableName)) {
           row.id = row.id ?? state.seq[tableName]++;
         } else {
           row.id = row.id ?? crypto.randomUUID();
         }
         row.created_at = row.created_at || new Date().toISOString();
+        if (tableName === 'session_events' && !row.at) row.at = row.created_at;
         if (tableName === 'access_requests') {
           row.status = row.status || 'pending';
           row.reviewer_note = row.reviewer_note || '';
@@ -201,6 +219,10 @@ function makeQuery(tableName) {
     },
     gte(col, val) {
       filters.push(['gte', col, val]);
+      return builder;
+    },
+    or(expr) {
+      filters.push(['or', 'or', expr]);
       return builder;
     },
     order(col, { ascending = true } = {}) {
@@ -1340,6 +1362,187 @@ describe('Production Supabase mode (VERCEL=1): reliability, two-phase invites, r
       (e) => e.type === 'invite_signup' && e.object_ref === String(invite.reqId) && e.result === 'ok'
     );
     expect(finalizeAudits.length).toBe(1);
+  });
+
+  it('hosted session_event enforces assignment ownership, rejects preview writes, and maps at -> created_at', async () => {
+    const owner = registerAuthUser({ email: 'event.owner@vox.test', appRole: 'interpreter' });
+    const stranger = registerAuthUser({ email: 'event.stranger@vox.test', appRole: 'interpreter' });
+    const assignmentId = crypto.randomUUID();
+    state.tables.assignments.push({
+      id: assignmentId,
+      ref: 'VR-EVT01',
+      owner_id: owner.user.id,
+      org_id: null,
+      start_at: '2026-12-05T10:00:00Z',
+      duration_minutes: 30,
+      language_pair: 'EN-BN',
+      modality: 'video_remote',
+      status: 'in_progress',
+      checklist: [],
+    });
+
+    const created = createRes();
+    await opsHandler(
+      createReq({
+        method: 'POST',
+        url: '/api/ops?resource=session_event',
+        headers: { authorization: `Bearer ${owner.token}` },
+        body: { assignment_id: assignmentId, type: 'clarification' },
+      }),
+      created
+    );
+    expect(created.statusCode).toBe(201);
+    expect(created.json().data.type).toBe('clarification');
+    expect(created.json().data.created_at).toBeTruthy();
+
+    const listed = createRes();
+    await opsHandler(
+      createReq({
+        url: `/api/ops?resource=session_event&assignment_id=${assignmentId}`,
+        headers: { authorization: `Bearer ${owner.token}` },
+      }),
+      listed
+    );
+    expect(listed.statusCode).toBe(200);
+    expect(listed.json().data).toHaveLength(1);
+    expect(listed.json().data[0].created_at).toBeTruthy();
+
+    const strangerRead = createRes();
+    await opsHandler(
+      createReq({
+        url: `/api/ops?resource=session_event&assignment_id=${assignmentId}`,
+        headers: { authorization: `Bearer ${stranger.token}` },
+      }),
+      strangerRead
+    );
+    expect(strangerRead.statusCode).toBe(404);
+
+    const strangerWrite = createRes();
+    await opsHandler(
+      createReq({
+        method: 'POST',
+        url: `/api/ops?resource=session_event&assignment_id=${assignmentId}`,
+        headers: { authorization: `Bearer ${stranger.token}` },
+        body: { assignment_id: assignmentId, type: 'pace_pause' },
+      }),
+      strangerWrite
+    );
+    expect(strangerWrite.statusCode).toBe(404);
+
+    const previewWrite = createRes();
+    await opsHandler(
+      createReq({
+        method: 'POST',
+        url: '/api/ops?resource=session_event&assignment_id=preview',
+        headers: { authorization: `Bearer ${owner.token}` },
+        body: { assignment_id: 'preview', type: 'technical_issue' },
+      }),
+      previewWrite
+    );
+    expect(previewWrite.statusCode).toBe(400);
+    expect(state.tables.session_events).toHaveLength(1);
+  });
+
+  it('hosted gdpr_export returns every owned table and refuses a partial export when a table errors', async () => {
+    const user = registerAuthUser({ email: 'export@vox.test', appRole: 'interpreter' });
+    state.tables.assignments.push({ id: crypto.randomUUID(), owner_id: user.user.id, ref: 'VR-EXP1', status: 'completed' });
+    state.tables.terms.push({ id: crypto.randomUUID(), owner_id: user.user.id, label: 'consent' });
+    state.tables.support_requests.push({ id: crypto.randomUUID(), requester_id: user.user.id, subject: 'Help' });
+    state.tables.billing_records.push({ id: crypto.randomUUID(), user_id: user.user.id, amount_cents: 4500 });
+    state.tables.availability_overrides.push({ id: crypto.randomUUID(), user_id: user.user.id, date: '2026-12-20' });
+    state.tables.device_checks.push({ id: crypto.randomUUID(), user_id: user.user.id, result: 'pass', figures: {} });
+    state.tables.profiles.push({ user_id: user.user.id, full_name: 'Export User' });
+
+    const res = createRes();
+    await opsHandler(
+      createReq({ url: '/api/ops?resource=gdpr_export', headers: { authorization: `Bearer ${user.token}` } }),
+      res
+    );
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.exportedAt).toBeTruthy();
+    expect(body.profile).toMatchObject({ full_name: 'Export User' });
+    expect(body.assignments).toHaveLength(1);
+    expect(body.terms).toHaveLength(1);
+    expect(body.tickets).toHaveLength(1);
+    expect(body.billing).toHaveLength(1);
+    expect(body.availability).toHaveLength(1);
+    expect(body.deviceChecks).toHaveLength(1);
+    expect(state.tables.audit_events.some((e) => e.type === 'gdpr_export' && e.actor_id === user.user.id)).toBe(true);
+
+    // A table error must fail loudly instead of returning a partial export.
+    const original = state.tables.billing_records;
+    Object.defineProperty(state.tables, 'billing_records', {
+      configurable: true,
+      get() {
+        throw new Error('simulated billing outage');
+      },
+    });
+    const failed = createRes();
+    await opsHandler(
+      createReq({ url: '/api/ops?resource=gdpr_export', headers: { authorization: `Bearer ${user.token}` } }),
+      failed
+    );
+    expect(failed.statusCode).toBe(500);
+    Object.defineProperty(state.tables, 'billing_records', { configurable: true, writable: true, value: original });
+  });
+
+  it('hosted assignment PATCH returns readiness and gates mark_ready on checklist plus device check', async () => {
+    const owner = registerAuthUser({ email: 'ready.owner@vox.test', appRole: 'interpreter' });
+    const assignmentId = crypto.randomUUID();
+    state.tables.assignments.push({
+      id: assignmentId,
+      ref: 'VR-RDY01',
+      owner_id: owner.user.id,
+      org_id: null,
+      start_at: '2027-01-10T10:00:00Z',
+      duration_minutes: 45,
+      language_pair: 'EN-AR',
+      modality: 'video_remote',
+      status: 'preparation_required',
+      checklist: [{ label: 'Review glossary', done: false }],
+    });
+
+    const notReady = createRes();
+    await assignmentsHandler(
+      createReq({
+        method: 'PATCH',
+        url: `/api/assignments?id=${assignmentId}`,
+        headers: { authorization: `Bearer ${owner.token}` },
+        body: { action: 'mark_ready' },
+      }),
+      notReady
+    );
+    expect(notReady.statusCode).toBe(200);
+    expect(notReady.json().data.status).toBe('preparation_required');
+    expect(notReady.json().readiness).toMatchObject({ ready: false, checklistDone: 0, checklistItems: 1, deviceCheckCounts: false });
+
+    const check = createRes();
+    await opsHandler(
+      createReq({
+        method: 'POST',
+        url: '/api/ops?resource=device_check',
+        headers: { authorization: `Bearer ${owner.token}` },
+        body: { result: 'pass', latency_ms: 22, peak_level: 40, assignment_id: assignmentId },
+      }),
+      check
+    );
+    expect(check.statusCode).toBe(201);
+    expect(check.json().data.assignment_id).toBe(assignmentId);
+
+    const ready = createRes();
+    await assignmentsHandler(
+      createReq({
+        method: 'PATCH',
+        url: `/api/assignments?id=${assignmentId}`,
+        headers: { authorization: `Bearer ${owner.token}` },
+        body: { action: 'mark_ready', checklist: [{ label: 'Review glossary', done: true }] },
+      }),
+      ready
+    );
+    expect(ready.statusCode).toBe(200);
+    expect(ready.json().data.status).toBe('ready');
+    expect(ready.json().readiness).toMatchObject({ ready: true, checklistDone: 1, checklistItems: 1, deviceCheckCounts: true });
   });
 
   it('returns uncertain 503 without destructive cleanup when finalize RPC throws and reconciliation lookup fails', async () => {

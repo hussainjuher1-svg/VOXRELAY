@@ -1,210 +1,160 @@
-// @vitest-environment jsdom
-import '@testing-library/jest-dom/vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+// @vitest-environment node
+import { readFileSync } from 'node:fs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { JSDOM } from 'jsdom';
 
-const mockSignUp = vi.fn();
-const mockResend = vi.fn();
-const mockSignInWithPassword = vi.fn();
+// The public login UI (welcome-login.js) is plain browser JS with no Supabase
+// client in the bundle: every credential flow goes to /api/auth and nothing
+// else. These tests pin that fail-closed behavior — when /api/auth rate limits
+// or is unavailable, the page surfaces the server's error verbatim and never
+// retries or falls back to a second endpoint.
 
-vi.mock('../src/lib/supabaseClient', () => ({
-  isSupabaseConfigured: true,
-  setRememberMePreference: vi.fn(),
-  getRememberMePreference: () => false,
-  REMEMBER_ME_KEY: 'voxrelay_remember_me',
-  supabase: {
-    auth: {
-      signUp: (...args: unknown[]) => mockSignUp(...args),
-      resend: (...args: unknown[]) => mockResend(...args),
-      signInWithPassword: (...args: unknown[]) => mockSignInWithPassword(...args),
-      getSession: async () => ({ data: { session: null }, error: null }),
-      onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
-      signOut: async () => ({ error: null }),
-    },
-  },
-}));
+const html = readFileSync('public/welcome-login.html', 'utf8');
+const script = readFileSync('public/welcome-login.js', 'utf8');
+let dom: JSDOM;
+afterEach(() => dom?.window.close());
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-import { AuthProvider } from '../src/context/AuthContext';
-import { LocaleProvider } from '../src/context/LocaleContext';
-import { ThemeProvider } from '../src/context/ThemeContext';
-import { LoginPage } from '../src/pages/Auth';
+type Reply = { status: number; body?: Record<string, unknown> };
 
-function renderLogin(initialPath = '/login?mode=signup') {
-  return render(
-    <ThemeProvider>
-      <LocaleProvider>
-        <AuthProvider>
-          <MemoryRouter initialEntries={[initialPath]}>
-            <LoginPage />
-          </MemoryRouter>
-        </AuthProvider>
-      </LocaleProvider>
-    </ThemeProvider>
-  );
+function loginPage(handler: (url: string, init: { body?: string }) => Reply, query = '') {
+  dom = new JSDOM(html, {
+    url: `https://preview.example.test/welcome-login.html${query}`,
+    runScripts: 'outside-only',
+  });
+  const fetch = vi.fn(async (url: string, init: { body?: string } = {}) => {
+    const reply = handler(url, init);
+    return {
+      ok: reply.status >= 200 && reply.status < 300,
+      status: reply.status,
+      json: async () => reply.body ?? {},
+    };
+  });
+  dom.window.fetch = fetch as unknown as typeof dom.window.fetch;
+  dom.window.eval(script);
+  return { doc: dom.window.document, fetch };
 }
 
-function clickCreateAccountSubmit() {
-  const submitBtn = screen
-    .getAllByRole('button', { name: /create account/i })
-    .find((btn) => (btn as HTMLButtonElement).type === 'submit');
-  if (!submitBtn) throw new Error('Submit button not found');
-  fireEvent.click(submitBtn);
+function fill(doc: Document, selector: string, value: string) {
+  (doc.querySelector(selector) as HTMLInputElement).value = value;
+}
+function submit(doc: Document) {
+  doc.querySelector('form')!.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
+}
+function signIn(doc: Document, email = 'interp@clinic.org', password = 'ValidStrongPassword123!') {
+  fill(doc, '#emailInput', email);
+  fill(doc, '#passwordInput', password);
+  submit(doc);
+}
+function fillSignup(doc: Document, email: string) {
+  fill(doc, '#nameInput', 'Test Interpreter');
+  fill(doc, '#emailInput', email);
+  fill(doc, '#passwordInput', 'ValidStrongPassword123!');
+  fill(doc, '#languageFrom', 'Rohingya');
+  fill(doc, '#languageTo', 'Bengali');
 }
 
-describe('Auth.tsx frontend fail-closed behavior against /api/auth rate limits & 5xx responses', () => {
-  beforeEach(() => {
-    mockSignUp.mockReset();
-    mockResend.mockReset();
-    mockSignInWithPassword.mockReset();
+describe('Login iframe fail-closed behavior against /api/auth rate limits & 5xx responses', () => {
+  it('shows the 503 rate-limit error verbatim on sign-in and only calls /api/auth once', async () => {
+    const { doc, fetch } = loginPage(() => ({
+      status: 503,
+      body: { error: 'Rate limit verification unavailable. Try again shortly.' },
+    }));
+
+    signIn(doc);
+    await settle();
+
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch.mock.calls[0][0]).toBe('/api/auth');
+    expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({
+      action: 'signin',
+      email: 'interp@clinic.org',
+      password: 'ValidStrongPassword123!',
+    });
+    expect(doc.querySelector('#formError')?.textContent).toBe(
+      'Rate limit verification unavailable. Try again shortly.'
+    );
+    // Still on the form, nothing entered the app.
+    expect(doc.querySelector('#submitBtn')?.hasAttribute('disabled')).toBe(false);
   });
 
-  afterEach(() => {
-    cleanup();
-    vi.restoreAllMocks();
+  it('surfaces a 429 sign-in rate limit without retrying through another endpoint', async () => {
+    const { doc, fetch } = loginPage(() => ({
+      status: 429,
+      body: { error: 'Too many sign-in attempts. Please retry later.' },
+    }));
+
+    signIn(doc, 'ratelimited@clinic.org');
+    await settle();
+
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch.mock.calls[0][0]).toBe('/api/auth');
+    expect(doc.querySelector('#formError')?.textContent).toBe('Too many sign-in attempts. Please retry later.');
   });
 
-  it('does not fall back to supabase.auth.signUp() when /api/auth returns 503 (e.g. rate-limit DB unavailable)', async () => {
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
-      if (!init?.method || init.method === 'GET') {
-        return new Response(JSON.stringify({ authenticated: false, user: null, sessions: [] }), { status: 200 });
-      }
-      return new Response(JSON.stringify({ error: 'Rate limit verification unavailable. Try again shortly.' }), {
-        status: 503,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    });
-
-    renderLogin('/login?mode=signup');
-    fireEvent.change(screen.getByLabelText(/work email/i), { target: { value: 'interp@clinic.org' } });
-    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: 'ValidStrongPassword123!' } });
-    clickCreateAccountSubmit();
-
-    await waitFor(() => {
-      expect(screen.getByRole('status')).toHaveTextContent(/rate limit verification unavailable/i);
-    });
-    expect(mockSignUp).not.toHaveBeenCalled();
+  it('does not invent an invalid-credentials message for a generic 5xx on sign-in', async () => {
+    const { doc } = loginPage(() => ({ status: 500, body: {} }));
+    signIn(doc, 'someone@clinic.org', 'whatever-password');
+    await settle();
+    expect(doc.querySelector('#formError')?.textContent).toMatch(/sign-in service unavailable/i);
   });
 
-  it('does not fall back to supabase.auth.signUp() or supabase.auth.resend() when /api/auth returns 429', async () => {
-    let callCount = 0;
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
-      if (!init?.method || init.method === 'GET') {
-        return new Response(JSON.stringify({ authenticated: false, user: null, sessions: [] }), { status: 200 });
-      }
-      const body = JSON.parse(String(init.body || '{}'));
-      if (body.action === 'signup' && callCount === 0) {
-        callCount++;
-        return new Response(JSON.stringify({ error: 'Too many signup attempts. Please retry later.' }), { status: 429 });
-      }
-      if (body.action === 'signup') {
-        return new Response(
-          JSON.stringify({ ok: true, requiresConfirmation: true, confirmationEmailSent: true }),
-          { status: 201 }
-        );
-      }
-      if (body.action === 'resend_confirmation') {
-        return new Response(JSON.stringify({ error: 'Too many confirmation requests.' }), { status: 429 });
-      }
-      return new Response('{}', { status: 500 });
-    });
+  it('shows a 503 rate-limit error on signup verbatim and posts only to /api/auth', async () => {
+    const { doc, fetch } = loginPage(() => ({
+      status: 503,
+      body: { error: 'Rate limit verification unavailable. Try again shortly.' },
+    }), '?mode=signup');
 
-    renderLogin('/login?mode=signup');
-    fireEvent.change(screen.getByLabelText(/work email/i), { target: { value: 'ratelimited@clinic.org' } });
-    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: 'ValidStrongPassword123!' } });
-    clickCreateAccountSubmit();
+    fillSignup(doc, 'interp@clinic.org');
+    submit(doc);
+    await settle();
 
-    await waitFor(() => {
-      expect(screen.getByRole('status')).toHaveTextContent(/too many signup attempts/i);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch.mock.calls[0][0]).toBe('/api/auth');
+    expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({
+      action: 'signup',
+      email: 'interp@clinic.org',
+      fullName: 'Test Interpreter',
     });
-    expect(mockSignUp).not.toHaveBeenCalled();
-
-    // Now simulate successful signup showing the resend button, then 429 on resend
-    clickCreateAccountSubmit();
-    await waitFor(() => {
-      expect(screen.getByRole('button', { name: /resend confirmation email/i })).toBeInTheDocument();
-    });
-    fireEvent.click(screen.getByRole('button', { name: /resend confirmation email/i }));
-    await waitFor(() => {
-      expect(screen.getByRole('status')).toHaveTextContent(/too many confirmation requests/i);
-    });
-    expect(mockResend).not.toHaveBeenCalled();
+    expect(doc.querySelector('#formError')?.textContent).toBe(
+      'Rate limit verification unavailable. Try again shortly.'
+    );
   });
 
-  it('does not fall back to supabase.auth.resend() when /api/auth resend_confirmation returns 503', async () => {
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
-      if (!init?.method || init.method === 'GET') {
-        return new Response(JSON.stringify({ authenticated: false, user: null, sessions: [] }), { status: 200 });
+  it('handles a 429 signup limit and a successful signup that requires confirmation', async () => {
+    let signupCalls = 0;
+    const { doc, fetch } = loginPage(() => {
+      signupCalls += 1;
+      if (signupCalls === 1) {
+        return { status: 429, body: { error: 'Too many signup attempts. Please retry later.' } };
       }
-      const body = JSON.parse(String(init.body || '{}'));
-      if (body.action === 'signup') {
-        return new Response(
-          JSON.stringify({
-            ok: true,
-            requiresConfirmation: true,
-            confirmationEmailSent: false,
-            confirmationWarning: 'Account created, but confirmation email could not be sent yet.',
-          }),
-          { status: 201 }
-        );
-      }
-      if (body.action === 'resend_confirmation') {
-        return new Response(JSON.stringify({ error: 'Authentication service is not configured.' }), { status: 503 });
-      }
-      return new Response('{}', { status: 500 });
-    });
+      return { status: 201, body: { ok: true, requiresConfirmation: true, confirmationEmailSent: true } };
+    }, '?mode=signup');
 
-    renderLogin('/login?mode=signup');
-    fireEvent.change(screen.getByLabelText(/work email/i), { target: { value: 'resend503@clinic.org' } });
-    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: 'ValidStrongPassword123!' } });
-    clickCreateAccountSubmit();
+    fillSignup(doc, 'ratelimited@clinic.org');
+    submit(doc);
+    await settle();
 
-    await waitFor(() => {
-      expect(screen.getByRole('button', { name: /resend confirmation email/i })).toBeInTheDocument();
-    });
+    expect(doc.querySelector('#formError')?.textContent).toBe('Too many signup attempts. Please retry later.');
+    expect(fetch).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByRole('button', { name: /resend confirmation email/i }));
-    await waitFor(() => {
-      expect(screen.getByRole('status')).toHaveTextContent(/authentication service is not configured/i);
-    });
-    expect(mockResend).not.toHaveBeenCalled();
+    submit(doc);
+    await settle();
+
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(fetch.mock.calls.every((call) => call[0] === '/api/auth')).toBe(true);
+    // The confirmation guidance is shown as an informational status, not an alert.
+    const note = doc.querySelector('#formError');
+    expect(note?.textContent).toMatch(/confirm your email/i);
+    expect(note?.classList.contains('info')).toBe(true);
+    expect(note?.getAttribute('role')).toBe('status');
   });
 
-  it('completes normal signup and confirmation resend cleanly through /api/auth', async () => {
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
-      if (!init?.method || init.method === 'GET') {
-        return new Response(JSON.stringify({ authenticated: false, user: null, sessions: [] }), { status: 200 });
-      }
-      const body = JSON.parse(String(init.body || '{}'));
-      if (body.action === 'signup') {
-        return new Response(
-          JSON.stringify({ ok: true, requiresConfirmation: true, confirmationEmailSent: true }),
-          { status: 201 }
-        );
-      }
-      if (body.action === 'resend_confirmation') {
-        return new Response(
-          JSON.stringify({ ok: true, confirmationEmailSent: true }),
-          { status: 200 }
-        );
-      }
-      return new Response('{}', { status: 500 });
-    });
-
-    renderLogin('/login?mode=signup');
-    fireEvent.change(screen.getByLabelText(/work email/i), { target: { value: 'normal.user@clinic.org' } });
-    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: 'ValidStrongPassword123!' } });
-    clickCreateAccountSubmit();
-
-    await waitFor(() => {
-      expect(screen.getByRole('status')).toHaveTextContent(/check your inbox to confirm your email/i);
-    });
-    const resendBtn = screen.getByRole('button', { name: /resend confirmation email/i });
-    fireEvent.click(resendBtn);
-    await waitFor(() => {
-      expect(screen.getByRole('status')).toHaveTextContent(/confirmation link re-sent to normal\.user@clinic\.org/i);
-    });
-    expect(mockSignUp).not.toHaveBeenCalled();
-    expect(mockResend).not.toHaveBeenCalled();
+  it('never returns a signed-in account from a response without a user id', async () => {
+    const { doc, fetch } = loginPage(() => ({ status: 200, body: { ok: true } }));
+    signIn(doc);
+    await settle();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(doc.querySelector('#formError')?.textContent).toMatch(/did not return a signed-in account/i);
   });
 });

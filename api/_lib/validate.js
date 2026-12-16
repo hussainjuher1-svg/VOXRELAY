@@ -25,8 +25,17 @@ export function safeMeta(raw = {}) {
   return out;
 }
 
+// An ISO-8601 instant that parses to a real Date. Plain `z.string().min(1)`
+// accepted "banana" and stored it verbatim, which then crashed every
+// `new Date(a.start_at).toISOString()` in the workspace with a RangeError.
+export const isoDateTimeSchema = z
+  .string()
+  .trim()
+  .min(1, 'A valid date-time is required')
+  .refine((value) => !Number.isNaN(Date.parse(value)), 'A valid ISO-8601 date-time is required');
+
 export const assignmentCreateSchema = z.object({
-  start_at: z.string().min(1, 'Start time is required'),
+  start_at: isoDateTimeSchema,
   duration_minutes: z.number().int().positive().max(24 * 60),
   time_zone: z.string().min(1).max(64).default('UTC'),
   language_pair: z.string().min(1, 'Language pair is required').max(64),
@@ -52,7 +61,7 @@ export const assignmentPatchSchema = z.object({
     'close_out',
     'cancel',
   ]),
-  start_at: z.string().optional(),
+  start_at: isoDateTimeSchema.optional(),
   duration_minutes: z.number().int().positive().max(24 * 60).optional(),
   exception_category: z
     .enum(['none', 'late_start', 'patient_no_show', 'technical_issue', 'cancelled_late', 'other'])
@@ -131,7 +140,17 @@ export const billingMarkPaidSchema = z.object({
 });
 
 export const availabilityCreateSchema = z.object({
-  date: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, 'Valid YYYY-MM-DD date is required.'),
+  // Regex-only dates such as 2026-13-45 or 2026-02-30 passed validation and
+  // were written verbatim, so the calendar could show a date that never exists.
+  date: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Valid YYYY-MM-DD date is required.')
+    .refine((value) => {
+      const [y, m, d] = value.split('-').map(Number);
+      const parsed = new Date(Date.UTC(y, m - 1, d));
+      return parsed.getUTCFullYear() === y && parsed.getUTCMonth() === m - 1 && parsed.getUTCDate() === d;
+    }, 'Valid calendar date is required.'),
   kind: z.enum(['unavailable', 'custom']).default('unavailable'),
   window_label: maxCodePoints(80, 'Hours window').optional().default(''),
 });
@@ -148,6 +167,10 @@ export const deviceCheckCreateSchema = z.object({
   result: z.enum(['pass', 'fail']).default('pass'),
   latency_ms: z.coerce.number().finite().min(0).max(60_000).nullable().optional(),
   peak_level: z.coerce.number().min(0).max(100).optional().default(0),
+  assignment_id: z
+    .union([z.string().uuid(), z.string().trim().min(1).max(80), z.literal(''), z.null()])
+    .optional()
+    .transform((value) => (value ? value : null)),
 });
 
 export const diagnosticsRunSchema = z.object({
@@ -155,6 +178,10 @@ export const diagnosticsRunSchema = z.object({
   score: z.coerce.number().int().min(0).max(100).default(0),
   verdict: z.enum(['pass', 'warn', 'fail']).default('warn'),
   payload: z.record(z.string(), z.unknown()).optional().default({}),
+  assignment_id: z
+    .union([z.string().uuid(), z.string().trim().min(1).max(80), z.literal(''), z.null()])
+    .optional()
+    .transform((value) => (value ? value : null)),
 });
 
 export const sessionEventCreateSchema = z.object({

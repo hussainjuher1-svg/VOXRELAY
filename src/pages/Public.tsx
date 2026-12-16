@@ -27,16 +27,10 @@ export function HomePage() {
 
 
 function LandingRedesign() {
-  useEffect(() => {
-    const id = 'voxrelay-landing-fonts-v2';
-    if (!document.getElementById(id)) {
-      const link = document.createElement('link');
-      link.id = id;
-      link.rel = 'stylesheet';
-      link.href = 'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap';
-      document.head.appendChild(link);
-    }
-  }, []);
+  // Landing typography (Instrument Serif / Instrument Sans / DM Mono) is
+  // self-hosted: the families are imported from @fontsource in src/index.css,
+  // so no runtime stylesheet is injected from a third-party origin (CSP:
+  // style-src 'self').
 
   // Preview on hover, touch or scroll, while keeping native click and keyboard behavior.
   useEffect(() => {
@@ -700,22 +694,25 @@ function SketchInkFilter() {
 
 function AssistantIdeaOverlay() {
   const ref = useRef<SVGSVGElement>(null);
-  const [visible, setVisible] = useState(false);
 
+  // The reveal is pure CSS driven by [data-visible='true']; the observer writes
+  // that attribute directly instead of round-tripping through React state.
   useEffect(() => {
     const target = ref.current;
     if (!target) return;
+    const setVisible = (next: boolean) => target.setAttribute('data-visible', String(next));
     if (typeof IntersectionObserver === 'undefined') {
       setVisible(true);
       return;
     }
+    setVisible(false);
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting && entry.intersectionRatio >= 0.3), { threshold: 0.3 });
     observer.observe(target);
     return () => observer.disconnect();
   }, []);
 
   return (
-    <svg ref={ref} data-visible={visible} className="trust-panel__idea" viewBox="0 0 800 646" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+    <svg ref={ref} data-visible="false" className="trust-panel__idea" viewBox="0 0 800 646" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
       <image href="/images/privacy-assistance-idea-blank.webp" width="800" height="646" />
       <g className="trust-panel__idea-mark" fill="none" stroke="#27392f" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
         <path className="trust-panel__idea-stroke" pathLength="1" d="M227 154c-17 0-28 12-28 27 0 11 5 17 12 24 4 4 5 8 5 13h22c0-5 2-9 6-13 7-7 12-13 12-24 0-15-12-27-29-27Z" />

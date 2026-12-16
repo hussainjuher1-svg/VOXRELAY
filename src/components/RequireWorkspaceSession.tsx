@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth, useLocale } from '../context/hooks';
-import { useCottonLoading, useCottonPending } from './CottonLoading';
+import { useCottonLoading, useCottonPending } from './cottonLoadingModel';
 import { sanitizeReturnTo } from '../lib/returnTo';
 import { isSignOutIntentFresh } from '../lib/signoutIntent';
 
