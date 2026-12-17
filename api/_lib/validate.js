@@ -25,14 +25,21 @@ export function safeMeta(raw = {}) {
   return out;
 }
 
-// An ISO-8601 instant that parses to a real Date. Plain `z.string().min(1)`
-// accepted "banana" and stored it verbatim, which then crashed every
-// `new Date(a.start_at).toISOString()` in the workspace with a RangeError.
-export const isoDateTimeSchema = z
-  .string()
-  .trim()
-  .min(1, 'A valid date-time is required')
-  .refine((value) => !Number.isNaN(Date.parse(value)), 'A valid ISO-8601 date-time is required');
+// Deliberately supported ISO-8601 profile: a complete Gregorian calendar date,
+// T, seconds, optional decimal fractions, and Z or a numeric ±HH:MM offset.
+// Reject rollover dates, leap seconds, 24:00, timezone-less and locale formats.
+export const isoDateTimeSchema = z.string().max(80).refine((value) => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(Z|[+-](\d{2}):(\d{2}))$/.exec(value);
+  if (!match) return false;
+  const [, y, m, d, h, min, sec, , zone, offsetHours, offsetMinutes] = match;
+  const year = Number(y), month = Number(m), day = Number(d);
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (month < 1 || month > 12 || day < 1 || day > days[month - 1]) return false;
+  if (Number(h) > 23 || Number(min) > 59 || Number(sec) > 59) return false;
+  if (zone !== 'Z' && (Number(offsetHours) > 23 || Number(offsetMinutes) > 59)) return false;
+  return Number.isFinite(Date.parse(value));
+}, 'A valid ISO-8601 date-time with a timezone is required');
 
 export const assignmentCreateSchema = z.object({
   start_at: isoDateTimeSchema,

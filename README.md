@@ -47,7 +47,7 @@ Server handlers are the authorization boundary; the hosted service-role client c
 - Assignment PATCH and DELETE require `expected_updated_at` from the last read. Stale updates return 409; refresh and review rather than blindly overwriting newer data.
 - Local creation, transition and deletion use SQLite transactions with audit/event writes. Hosted creation and transitions use transactional RPCs. Other multi-record workflows require separate review.
 - `POST /api/assignments` accepts an `Idempotency-Key` header containing 1–128 ASCII letters, digits, `.`, `_`, `:` or `-`. Use a unique key per intended creation and reuse it with the same validated payload after an uncertain response. Keys are scoped to the authenticated actor: matching retries return the original record, mismatches return 409, and retries after deletion return 410 after the stored response is erased. **Unkeyed requests are not retry-safe**, and current assignment-creation clients do not yet send these keys automatically.
-- Timestamp inputs currently use permissive `Date.parse` validation; strict ISO-8601 timezone and calendar validation remains work to do.
+- Assignment start timestamps require a complete Gregorian `YYYY-MM-DDTHH:mm:ss` date-time with an explicit `Z` or `±HH:MM` offset; fractional seconds are optional. Rollover dates and timezone-less inputs are rejected.
 
 ## Data, migrations and reports
 

@@ -6,6 +6,7 @@ import {
   billingRecordCreateSchema,
   contactRequestSchema,
   countCodePoints,
+  isoDateTimeSchema,
   profileUpdateSchema,
   safeMeta,
 } from '../api/_lib/validate.js';
@@ -14,6 +15,20 @@ describe('validate: schemas, code points & safeMeta', () => {
   it('counts Unicode code points rather than UTF-16 code units', () => {
     expect(countCodePoints('👍🏽')).toBe(2);
     expect(countCodePoints('مرحبا')).toBe(5);
+  });
+
+  it('accepts only complete ISO instants with real calendar dates and explicit offsets', () => {
+    for (const value of ['2024-02-29T23:59:59Z', '2000-02-29T00:00:00.123456+05:30', '2026-01-01T00:00:00-04:00']) {
+      expect(isoDateTimeSchema.safeParse(value).success, value).toBe(true);
+    }
+    for (const value of ['2023-02-29T00:00:00Z', '1900-02-29T00:00:00Z', '2024-04-31T00:00:00Z',
+      '2024-00-01T00:00:00Z', '2024-13-01T00:00:00Z', '2024-01-00T00:00:00Z',
+      '2024-01-01T24:00:00Z', '2024-01-01T23:60:00Z', '2024-01-01T23:59:60Z',
+      '2024-01-01T12:00:00+24:00', '2024-01-01T12:00:00+05:60', '2024-01-01T12:00:00',
+      '2024-01-01', '2024-01-01 12:00:00Z', '2024-01-01T12:00Z', '2024-01-01T12:00:00z',
+      ' 2024-01-01T12:00:00Z ', 'January 1, 2024', '2024-01-01T12:00:00+0500']) {
+      expect(isoDateTimeSchema.safeParse(value).success, value).toBe(false);
+    }
   });
 
   it('strips non-code strings from audit metadata', () => {
