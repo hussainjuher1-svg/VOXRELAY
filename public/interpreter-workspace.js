@@ -17,7 +17,7 @@ var NAV=[
   ['sessions','My sessions','se',4],
   ['rates','Schedule & rates','sc'],
   'Personal toolkit',
-  ['terminology','Terminology','tm',103],
+  ['terminology','Terminology','tm'],
   ['device','Device check','dv'],
   ['notes','Private notes','nt']
 ];
@@ -198,14 +198,14 @@ var P={
           '<p class="sb" style="margin-bottom:18px">Estimated from '+conf+' confirmed sessions ('+hrs+' hrs). Standard notice: '+prefs.minNotice+'.</p>'+
           '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="bt sm" data-d="log">Log session</button><button type="button" class="bt ol sm" data-go="rates">Edit rates</button></div>'+
         '</section>'+
-        '<section class="cd c7"><div class="ch2"><div><h2>Personal prep toolkit</h2><p class="sb">Explore the sample preparation tools below.</p></div></div>'+
-          '<div class="ni"><div><b>Private terminology</b><small>Explore sample terms in languages including Rohingya and Urdu.</small></div><button type="button" class="bt ol sm" data-go="terminology">Open terms</button></div>'+
+        '<section class="cd c7"><div class="ch2"><div><h2>Personal prep toolkit</h2><p class="sb">Explore preparation tools below.</p></div></div>'+
+          '<div class="ni"><div><b>Private terminology</b><small>Open your saved terminology.</small></div><button type="button" class="bt ol sm" data-go="terminology">Open terms</button></div>'+
           '<div class="ni"><div><b>Hardware &amp; acoustics</b><small>Check your microphone, headphones, camera, and device.</small></div><button type="button" class="bt ol sm" data-go="device">Run check</button></div>'+
           '<div class="ni"><div><b>Session shorthand pad</b><small>Try language and speaker notes with sample text.</small></div><button type="button" class="bt ol sm" data-go="notes">Open notes</button></div>'+
         '</section>'+
         '<section class="cd c5 t-lav"><div class="ch2"><div><h2>Privacy boundary</h2><p class="sb">Design concept; security integration comes later.</p></div><span class="ch pl">Preview</span></div>'+
           '<div class="ni"><span>Audio &amp; video checks</span><span class="ch pl">Browser permissions</span></div>'+
-          '<div class="ni"><span>Custom glossaries</span><span class="ch pl">Temporary</span></div>'+
+          '<div class="ni"><span>Custom glossaries</span><span class="ch pl">Account records</span></div>'+
           '<div class="ni"><span>Booked hours</span><span class="ch pl">Examples</span></div>'+
         '</section>'+
       '</div>';
@@ -228,14 +228,14 @@ var P={
       '</div>';
   },
   terminology:function(){
-    return '<header class="ph"><h1 class="pt">Your <em>terminology.</em></h1><p class="ps" style="margin:0">Explore a sample glossary across '+LG.length+' languages. Edits are temporary and are not saved to your account.</p></header>'+
+    return '<header class="ph"><h1 class="pt">Your <em>terminology.</em></h1><p class="ps" style="margin:0">Manage your personal glossary across '+LG.length+' languages. Avoid entering sensitive information.</p></header>'+
       '<div class="gd">'+
         '<div class="cd c5"><div class="ch2"><div><h2>Languages</h2><p class="sb" id="cnt"></p></div><span class="ch pl" id="sel"></span></div>'+
           '<input class="inp" id="lq" style="width:100%;margin-top:8px" placeholder="Search '+LG.length+' languages" aria-label="Search languages">'+
           '<div class="ll" id="ll"></div></div>'+
-        '<div class="cd c7"><div class="ch2"><div><h2 id="lh"></h2><p class="sb">Sample terms and edits last only during this preview.</p></div></div>'+
+        '<div class="cd c7"><div class="ch2"><div><h2 id="lh"></h2><p class="sb">Terms are saved to your signed-in account.</p></div></div>'+
           '<input class="inp" id="tq" style="width:100%;margin:12px 0" placeholder="Search your terms" aria-label="Search your terms">'+
-          '<div id="tl"></div>'+
+          '<p id="term-status" class="sb" role="status"></p><div id="tl"></div>'+
           '<form id="af" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px solid var(--hair)">'+
             '<input class="inp" id="te" style="flex:1;min-width:140px" placeholder="English term" aria-label="English term">'+
             '<input class="inp" id="tt" style="flex:1;min-width:140px" placeholder="Translation" aria-label="Translation">'+
@@ -361,6 +361,7 @@ function initRates(){
 function initTerminology(){
   function lr(){
     var q=$('lq').value.toLowerCase(),box=$('ll'),tot=0;box.innerHTML='';$('sel').textContent=curLang;
+    var allButton=document.createElement('button');allButton.type='button';allButton.textContent='All saved terms';allButton.setAttribute('aria-pressed',curLang==='All languages');allButton.onclick=function(){curLang='All languages';lr();tr()};box.appendChild(allButton);
     ['C','R','X'].forEach(function(k){
       var it=LG.filter(function(l){return l[2]===k&&(!q||(l[0]+' '+l[1]).toLowerCase().indexOf(q)>=0)});
       if(!it.length)return;tot+=it.length;
@@ -375,15 +376,36 @@ function initTerminology(){
     });
     $('cnt').textContent=LG.length+' languages';if(!tot)box.innerHTML='<p class="sb">No language found.</p>';
   }
+  var generation=pageGeneration, records=[], loading=true;
+  function current(){return currentPage==='terminology'&&pageGeneration===generation}
+  function status(message){if(current())$('term-status').textContent=message}
   function tr(){
-    var q=$('tq').value.toLowerCase(),all=TERMS[curLang]||[],f=all.filter(function(t){return !q||(t[0]+t[1]).toLowerCase().indexOf(q)>=0});
-    $('lh').textContent='English ↔ '+curLang;$('tl').innerHTML='';
-    f.forEach(function(t){var r=document.createElement('div');r.className='trm';var b=document.createElement('b');b.textContent=t[0];var s=document.createElement('span');s.textContent=t[1];s.dir='auto';r.appendChild(b);r.appendChild(s);$('tl').appendChild(r)});
-    if(!f.length){var p=document.createElement('p');p.className='sb';p.textContent=all.length?'No terms match your search.':'No terms yet for '+curLang+'. Add your first below.';$('tl').appendChild(p)}
+    if(!current())return;
+    var q=$('tq').value.toLowerCase(),all=records.filter(function(t){var lang=String(t.target_lang||'');if(curLang==='All languages')return true;if(lang.toLowerCase()===curLang.toLowerCase())return true;try{return new Intl.DisplayNames(['en'],{type:'language'}).of(lang).toLowerCase()===curLang.toLowerCase()}catch(e){return false}}),f=all.filter(function(t){return !q||(t.label+' '+t.target_term).toLowerCase().indexOf(q)>=0});
+    $('lh').textContent=curLang==='All languages'?'All saved terms':'English ↔ '+curLang;$('tl').innerHTML='';
+    f.forEach(function(t){
+      var r=document.createElement('div');r.className='trm';var b=document.createElement('b');b.textContent=t.label;var v=document.createElement('span');v.textContent=t.target_term+(curLang==='All languages'?' ('+(t.target_lang||'unspecified')+')':'');v.dir='auto';
+      var del=document.createElement('button');del.type='button';del.className='bt ol sm';del.textContent='Remove';del.setAttribute('aria-label','Remove '+t.label);
+      del.onclick=async function(){del.disabled=true;status('Removing term…');try{var response=await fetch('/api/terms?id='+encodeURIComponent(t.id),{method:'DELETE',credentials:'same-origin'});if(!response.ok)throw new Error('Could not remove term.');await load()}catch(err){status(err.message||'Could not remove term.')}finally{del.disabled=false}};
+      r.appendChild(b);r.appendChild(v);r.appendChild(del);$('tl').appendChild(r);
+    });
+    if(!loading&&!f.length){var p=document.createElement('p');p.className='sb';p.textContent=all.length?'No terms match your search.':'No terms yet for '+curLang+'. Add your first below.';$('tl').appendChild(p)}
+  }
+  async function load(){
+    loading=true;status('Loading your terms…');tr();
+    try{var response=await fetch('/api/terms',{credentials:'same-origin'});if(!response.ok)throw new Error('Could not load your terms. Please retry.');var json=await response.json();if(!Array.isArray(json.data))throw new Error('Invalid terminology response.');if(!current())return;records=json.data;loading=false;status('');tr()}
+    catch(err){if(!current())return;loading=true;records=[];tr();status(err.message||'Could not load your terms. Please retry.')}
   }
   $('lq').oninput=lr;$('tq').oninput=tr;
-  $('af').onsubmit=function(e){e.preventDefault();var a=$('te').value.trim(),b=$('tt').value.trim();if(!a||!b)return;(TERMS[curLang]=TERMS[curLang]||[]).push([a,b]);$('te').value='';$('tt').value='';tr()};
-  lr();tr();
+  $('af').onsubmit=async function(e){
+    e.preventDefault();var a=$('te').value.trim(),b=$('tt').value.trim(),lang=curLang,button=this.querySelector('button');if(!a||!b)return;
+    if(lang==='All languages'){status('Choose a target language before adding a term.');return}
+    if([...lang].length>24){status('This language name is too long to save. Please choose another language.');return}
+    button.disabled=true;status('Saving term…');
+    try{var response=await fetch('/api/terms',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({label:a,target_term:b,source_lang:'English',target_lang:lang})});var json=await response.json().catch(function(){return {}});if(!response.ok)throw new Error(json.error||'Could not save term.');if(!current())return;$('te').value='';$('tt').value='';await load()}
+    catch(err){status(err.message||'Could not save term.')}finally{button.disabled=false}
+  };
+  lr();tr();load();
 }
 
 function initDevice(){
@@ -498,7 +520,7 @@ function openDrawer(kind){
   }
   DR.innerHTML='<button type="button" class="x" data-x aria-label="Close">✕</button><h2>Privacy &amp; help</h2><p class="sb">This is a design preview, not a live practice workspace.</p>'+
     '<div class="ni"><div><b>Example data</b><small>Sessions, rates and figures are fictional. Changes are not saved to an account.</small></div></div>'+
-    '<div class="ni"><div><b>Notes</b><small>The shorthand pad is stored in this browser. Do not enter sensitive information. Dictation may use your browser provider’s service.</small></div></div>';
+    '<div class="ni"><div><b>Notes</b><small>The shorthand pad is stored in this browser. Do not enter sensitive information. Dictation is unavailable; typed notes remain on this browser.</small></div></div>';
   DR.classList.add('on');OV.classList.add('on');
 }
 function closeAll(){DR.classList.remove('on');OV.classList.remove('on');pal(false)}

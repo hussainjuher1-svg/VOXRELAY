@@ -14,7 +14,7 @@ Branch: `arena/ba862dbf-voxrelay`. Work remains on the existing Arena branch; no
 
 - Phase 1 — disable speech dictation: **done**. The Private notes screen keeps its layout, shows dictation unavailable, and retains typed notes. `npx vitest run tests/interpreter-workspace-preview.test.ts`: 5 passed; verifies disabled control, no speech-recognition references, typed line and browser-local note persistence. This is JSDOM coverage, not a real-browser run.
 - Phase 2 — assignment transactions, conflict detection, readiness queries and error handling: **partially implemented and covered by existing tests**, but not fully complete: hosted creation/PATCH use migrations 005/006; local create/PATCH/delete are transactional. Hosted deletion is unsupported, other write paths and errors require review. Checklist UI exists in an unrouted React component and is not an end-to-end feature.
-- Phase 3 — replace interpreter samples with account-backed workflows, availability and rates: **not started**.
+- Phase 3 — interpreter workspace: **in progress**. Terminology now loads, adds and removes account terms through `/api/terms`; overview/sessions/device/support/billing and weekly availability/rates remain incomplete.
 - Phase 4 — local organization memberships and two-account organization workflow: **not started**.
 - Phase 5 — full browser flows, denial tests and disposable real-PostgreSQL migrations: **not complete**. Existing migration tests use PGlite unless explicit disposable Postgres is configured; component and API tests do not prove full flows.
 
@@ -27,3 +27,9 @@ No production data, live migrations, deployments, or merges. Only synthetic test
 - Fixed a cross-organization access flaw in hosted session events: staff access now requires the assignment's organization to match the active membership for both query and body assignment IDs. A lookup failure returns an error rather than a false 404.
 - Assignment detail and offer-target database read errors now surface as errors rather than being treated as missing records.
 - `npx vitest run tests/supabase-production-flows.test.js`: 19 passed, including same-org allow, cross-org GET/POST denial (including body mismatch), and injected read failures. Mocked hosted client only; real staging remains unverified.
+
+## Interpreter terminology integration
+
+- Kept the supplied iframe layout but connected terminology list/create/delete to `/api/terms`, with safe DOM text rendering, loading/error feedback and same-origin credentials. The language picker includes an all-terms view and recognizes common language codes; unrecognized or too-long names still require product-level normalization. Other preview screens and notes helpers still contain samples.
+- `npx vitest run tests/interpreter-terminology-api.test.ts tests/interpreter-workspace-preview.test.ts tests/api-security.test.js`: 13 passed. The UI test uses JSDOM and a synthetic API; existing SQLite test covers cross-user deletion isolation. Hosted integration and real-browser reload/denial tests remain outstanding.
+- Corrected the Private notes help copy to say dictation is unavailable.

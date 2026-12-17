@@ -69,7 +69,7 @@ This distinction is essential when planning the next development phase.
 |---|---|---|
 | Public website | React public pages and shared layout in `src/pages/Public.tsx` and `src/components/` | A public page does not prove the underlying feature is production-ready. |
 | Authentication | Local session and hosted Supabase authentication paths exist in `api/auth.js` and the frontend auth context | A successful local sign-in is not proof that hosted signup, email, cookies, membership, or deployment configuration works. |
-| Main interpreter workspace | `/app` and several `/app/*` routes use `WorkspaceGate` and an iframe loading `public/interpreter-workspace.html` and `.js` | The embedded interface contains sample sessions, sample terminology, and temporary/browser-local behavior; it should not be treated as a live account dashboard. |
+| Main interpreter workspace | `/app` and several `/app/*` routes use `WorkspaceGate` and an iframe loading `public/interpreter-workspace.html` and `.js` | The embedded interface contains sample sessions and temporary/browser-local behavior; terminology now uses account APIs. It should not yet be treated as a fully live account dashboard. |
 | Main organization workspace | `WorkspaceGate` can load `public/organization-workspace.html` and `.js` | It contains hard-coded example organization, interpreters, sessions, and interface interactions. Do not treat these as persisted organization records or actual invites. |
 | API-backed React pages | `src/pages/AppWorkspace.tsx` includes real API callers for several workflows | Not every exported page is currently mounted at its expected route. In particular, `AssignmentsPage` is not what `/app/assignments` renders. |
 | Checklist UI | A checklist component and API action exist in `AppWorkspace.tsx` and `api/assignments.js` | The component test does not prove a signed-in user can reach it through the primary iframe workspace. |
@@ -335,7 +335,7 @@ completed checklist items + one qualifying device check
 - `api/terms.js` supports personal terminology operations using authenticated ownership checks.
 - Import/export helpers include CSV handling in `src/lib/text.ts`; the assignment UI also contains timing-only calendar import logic.
 - Local and hosted code paths differ. In particular, inspect batch error and transaction behavior before assuming a multi-item import is all-or-nothing.
-- The embedded interpreter workspace includes a **sample glossary with temporary edits**. It is not automatically the same as records in `/api/terms`.
+- The embedded interpreter terminology screen loads, adds, and removes account terms through `/api/terms`. Other sample preparation helpers may still use built-in example terms; hosted and full-browser verification remain outstanding.
 - Terminology and notes are free text. They must not be treated as automatically free of sensitive information.
 
 ### Session events and documentation

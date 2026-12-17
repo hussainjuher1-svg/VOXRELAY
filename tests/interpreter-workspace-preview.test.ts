@@ -19,7 +19,7 @@ describe('independent interpreter design preview', () => {
   it('uses the provided design, local fonts and an external script compatible with CSP', () => {
     const page = openWorkspace();
     expect(page.querySelector('h1')?.textContent).toContain('Welcome back');
-    expect(page.querySelector('.demo-note')?.textContent).toMatch(/examples.*not saved.*sensitive/i);
+    expect(page.querySelector('.demo-note')?.textContent).toMatch(/examples.*not saved.*terminology is saved.*sensitive/i);
     expect(page.querySelectorAll('.gd .cd')).toHaveLength(4);
     expect(html).toContain('<script src="/interpreter-workspace.js" defer></script>');
     expect(html).not.toContain('fonts.googleapis.com');
