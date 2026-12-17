@@ -85,3 +85,6 @@ No production data, live migrations, deployments, or merges. Only synthetic test
 
 ### Current scope and handoff
 - Updated `REPORT.md` to distinguish the tested local assignment slice from incomplete membership administration, retry-safe clients, React route unification, broader persistence work and README cleanup. No real browser, hosted integration or real PostgreSQL verification was performed.
+
+### README consolidation
+- Replaced the interleaved long README with one current repository guide: route/iframe versus `AssignmentsPage` distinction, setup, security boundary, local organization limitations, mandatory assignment versions, keyed-retry caveats and migrations 005–009. Documentation checked against current routes and handlers; no runtime behavior changed.
