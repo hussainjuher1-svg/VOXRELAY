@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { afterEach, expect, it, vi } from 'vitest';
+import { termCreateSchema } from '../api/_lib/validate.js';
 
 const html = readFileSync('public/interpreter-workspace.html', 'utf8');
 const script = readFileSync('public/interpreter-workspace.js', 'utf8');
@@ -52,4 +53,14 @@ it('shows a read failure rather than claiming an empty glossary', async () => {
   const page = open(vi.fn(async () => ({ ok: false, json: async () => ({}) })));
   await eventually(() => page.querySelector('#term-status')?.textContent?.includes('Could not load') === true);
   expect(page.querySelector('#tl')?.textContent).not.toContain('No terms yet');
+});
+
+
+it('normalizes recognized long language names without truncating unrelated names', () => {
+  const parsed = termCreateSchema.parse({ label: 'Hello', source_lang: ' en ', target_lang: 'Western Canadian Inuktitut' });
+  expect(parsed.source_lang).toBe('en');
+  expect(parsed.target_lang).toBe('ikt');
+  expect(termCreateSchema.safeParse({ label: 'Hello', target_lang: 'An unknown language name much too long' }).success).toBe(false);
+  const languageBlock = script.split('var LG=`')[1].split('`')[0];
+  expect(languageBlock.split('\n').every((line) => [...line.split('|')[0]].length <= 24)).toBe(true);
 });

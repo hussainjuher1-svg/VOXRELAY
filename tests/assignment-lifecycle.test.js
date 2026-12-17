@@ -128,6 +128,16 @@ describe('Local assignment lifecycle, readiness gating and device-check parity',
     return res;
   }
 
+  it('rejects unsupported local organization offers instead of silently creating a personal assignment', async () => {
+    const res = createMockRes();
+    await assignmentsHandler(createMockReq({ method: 'POST', url: '/api/assignments', headers: { cookie }, body: {
+      start_at: '2027-01-01T10:00:00.000Z', duration_minutes: 30, language_pair: 'en-bn', modality: 'video_remote',
+      org_id: '00000000-0000-4000-8000-000000000001', assignee_user_id: '00000000-0000-4000-8000-000000000002',
+    } }), res);
+    expect(res.statusCode).toBe(501);
+    expect(getLocalDb().prepare('SELECT count(*) AS n FROM assignments WHERE owner_id = ?').get(userId).n).toBe(0);
+  });
+
   it('rejects non-ISO start_at and impossible calendar dates at validation time', async () => {
     const badStart = createMockRes();
     await assignmentsHandler(

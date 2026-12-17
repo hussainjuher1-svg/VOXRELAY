@@ -67,6 +67,9 @@ async function handleLocal(req, res, actor) {
     const parsed = assignmentCreateSchema.safeParse(body);
     if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0].message });
     const d = parsed.data;
+    // Local organization membership/offer authorization is not implemented.
+    // Reject explicitly rather than silently creating a personal assignment.
+    if (d.org_id || d.assignee_user_id) return sendJson(res, 501, { error: 'Local organization assignments are not supported.' });
     const ref = `VR-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
     const newId = crypto.randomUUID();
     const now = new Date().toISOString();

@@ -114,10 +114,33 @@ export const assistantRequestSchema = z.object({
   category: z.string().max(64).optional(),
 });
 
+// Preserve short user-facing names; resolve longer CLDR language names to their
+// standard code rather than truncating and conflating distinct languages.
+let longLanguageNames;
+export function normalizeTermLanguage(value) {
+  if (typeof value !== 'string') return value;
+  const normalized = value.normalize('NFC').trim();
+  if (countCodePoints(normalized) <= 24) return normalized;
+  if (!longLanguageNames) {
+    longLanguageNames = new Map();
+    const names = new Intl.DisplayNames(['en'], { type: 'language' });
+    for (let a = 97; a <= 122; a++) for (let b = 97; b <= 122; b++) {
+      const prefix = String.fromCharCode(a, b);
+      for (let c = 96; c <= 122; c++) {
+        const code = prefix + (c === 96 ? '' : String.fromCharCode(c));
+        const name = names.of(code);
+        if (name && name !== code && countCodePoints(name) > 24 && !longLanguageNames.has(name.toLocaleLowerCase('en'))) longLanguageNames.set(name.toLocaleLowerCase('en'), code);
+      }
+    }
+  }
+  return longLanguageNames.get(normalized.toLocaleLowerCase('en')) || normalized;
+}
+const termLanguage = (label) => z.preprocess(normalizeTermLanguage, maxCodePoints(24, label));
+
 export const termCreateSchema = z.object({
   label: maxCodePoints(160, 'Term').trim().min(1, 'Term is required'),
-  source_lang: maxCodePoints(24, 'Source language').optional().default('en'),
-  target_lang: maxCodePoints(24, 'Target language').optional().default('ar'),
+  source_lang: termLanguage('Source language').optional().default('en'),
+  target_lang: termLanguage('Target language').optional().default('ar'),
   target_term: maxCodePoints(200, 'Target equivalent').optional().default(''),
   notes: maxCodePoints(400, 'Notes').optional().default(''),
 });

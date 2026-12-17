@@ -54,3 +54,8 @@ No production data, live migrations, deployments, or merges. Only synthetic test
 ### Hosted versioned deletion
 - Added service-only migration 007 and hosted owner-only DELETE. Version checking, deletion, and a durable independent audit entry occur atomically. Existing assignment events are cascade-deleted, as in the hosted schema. No migration was applied live.
 - Focused mocked hosted and PGlite migration tests passed (2 files, 23 tests), including denied access, stale version, and audit-failure rollback. This does not establish real hosted execution.
+
+### Terminology language input and local offer fail-closed
+- Normalize terminology language inputs to NFC and trim whitespace; recognized long English CLDR names are saved as standard language codes, while unknown over-limit names are rejected rather than truncated. A test checks every current iframe language choice fits the 24-code-point API limit; the iframe layout was not changed.
+- Until local memberships and offer authorization exist, reject local organization/assignee creation explicitly rather than silently creating a personal assignment. This is a safety guard, not the requested local organization implementation.
+- Focused terminology/security tests passed (9 tests), and local assignment lifecycle tests passed (14 tests).
