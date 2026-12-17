@@ -42,3 +42,7 @@ No production data, live migrations, deployments, or merges. Only synthetic test
 ### Interpreter session actions and checklist (partial phases 2–3)
 - Connected the iframe session details to versioned assignment PATCH actions: offer acceptance/decline, readiness, rescheduling, session start, cancellation and close-out. Added checklist add/tick/remove controls using text-safe rendering, feedback and conflict reloads. This uses the existing server readiness policy; starting remains advisory rather than readiness-gated.
 - Verification: `npx vitest run tests/interpreter-assignments-api.test.ts tests/interpreter-workspace-preview.test.ts tests/assignment-lifecycle.test.js --reporter=dot` passed (3 files, 20 tests). The new iframe coverage mocks the API; it is not an end-to-end browser or hosted integration test. API version tokens are still optional for other callers, and real device-check persistence is not yet connected.
+
+### Verification and current handoff
+- Re-ran `npx tsc -b`, `npm run lint`, `npm test` (53 files / 309 tests), and `npm run build`: all passed. Build warns about large chunks.
+- Added `REPORT.md` with completed work, test limitations, remaining phases, and owner actions. This is a partial implementation, not completion of the requested end-to-end plan; no live migrations, deployment, production data, or merge were performed.
