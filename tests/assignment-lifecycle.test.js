@@ -273,4 +273,80 @@ describe('Local assignment lifecycle, readiness gating and device-check parity',
     );
     expect(foreign.statusCode).toBe(404);
   });
+  it('finds a qualifying check even after many newer unrelated failures', async () => {
+    const a = await createAssignment({ checklist: [] });
+    const db = getLocalDb();
+    const insert = db.prepare('INSERT INTO device_checks (id,user_id,assignment_id,result,peak_level,created_at) VALUES (?,?,?,?,?,?)');
+    insert.run('qualifying', userId, a.id, 'pass', 0, '2025-01-01T00:00:00.000Z');
+    for (let i = 0; i < 8; i++) insert.run(`failure-${i}`, userId, null, 'fail', 0, `2026-02-0${i + 1}T00:00:00.000Z`);
+    const result = await patchAssignment(a.id, { action: 'mark_ready' });
+    expect(result.statusCode).toBe(200);
+    expect(result.json().readiness.ready).toBe(true);
+  });
+
+  it('rejects stale versions without overwriting a newer transition', async () => {
+    const a = await createAssignment();
+    const first = await patchAssignment(a.id, { action: 'start_preparation', expected_updated_at: a.updated_at });
+    expect(first.statusCode).toBe(200);
+    expect(first.json().data.updated_at).not.toBe(a.updated_at);
+    const stale = await patchAssignment(a.id, { action: 'mark_ready', expected_updated_at: a.updated_at });
+    expect(stale.statusCode).toBe(409);
+    expect(getLocalDb().prepare('SELECT status FROM assignments WHERE id = ?').get(a.id).status).toBe('preparation_required');
+  });
+
+  it('rolls back a transition when its audit write fails', async () => {
+    const a = await createAssignment();
+    const db = getLocalDb();
+    db.exec("CREATE TRIGGER reject_assignment_audit BEFORE INSERT ON audit_events WHEN NEW.type = 'preparation_started' BEGIN SELECT RAISE(ABORT, 'audit failure'); END");
+    try {
+      const result = await patchAssignment(a.id, { action: 'start_preparation' });
+      expect(result.statusCode).toBe(500);
+      expect(db.prepare('SELECT status FROM assignments WHERE id = ?').get(a.id).status).toBe('scheduled');
+    } finally { db.exec('DROP TRIGGER reject_assignment_audit'); }
+  });
+
+  it('updates preparation independently and revokes ready when a checklist item is undone', async () => {
+    const a = await createAssignment({ checklist: [] });
+    getLocalDb().prepare("INSERT INTO device_checks (id,user_id,assignment_id,result,peak_level,created_at) VALUES (?,?,?,?,?,?)")
+      .run('ready-check', userId, a.id, 'pass', 0, '2026-01-01T00:00:00Z');
+    const ready = await patchAssignment(a.id, { action: 'mark_ready' });
+    expect(ready.json().data.status).toBe('ready');
+    const updated = await patchAssignment(a.id, { action: 'update_preparation', checklist: [{ label: 'Review', done: false }] });
+    expect(updated.statusCode).toBe(200);
+    expect(updated.json().data.status).toBe('preparation_required');
+    expect(updated.json().readiness.ready).toBe(false);
+  });
+
+  it('derives local closeout quality from owned audit events and marks unsupported metrics unavailable', async () => {
+    const a = await createAssignment({ checklist: [] });
+    expect((await patchAssignment(a.id, { action: 'start_session' })).statusCode).toBe(200);
+    expect((await patchAssignment(a.id, { action: 'close_out', exception_category: 'none' })).statusCode).toBe(200);
+    const quality = createMockRes();
+    await opsHandler(createMockReq({ method: 'GET', url: '/api/ops?resource=quality', headers: { cookie } }), quality);
+    expect(quality.statusCode).toBe(200);
+    expect(quality.json().indicators.find((i) => i.key === 'timely_closeout')).toMatchObject({ numerator: 1, denominator: 1 });
+    expect(quality.json().indicators.find((i) => i.key === 'documentation_submitted').available).toBe(false);
+    expect(quality.json().indicators.find((i) => i.key === 'followups_completed').available).toBe(false);
+  });
+
+  it('rolls back local creation and deletion when audit insertion fails', async () => {
+    const db = getLocalDb();
+    db.exec("CREATE TRIGGER reject_create_delete BEFORE INSERT ON audit_events WHEN NEW.type IN ('created', 'deleted') AND NEW.area = 'assignments' BEGIN SELECT RAISE(ABORT, 'audit failure'); END");
+    try {
+      const failed = createMockRes();
+      await assignmentsHandler(createMockReq({ method: 'POST', url: '/api/assignments', headers: { cookie },
+        body: { start_at: '2027-03-01T10:00:00.000Z', duration_minutes: 30, language_pair: 'en-bn', modality: 'video_remote' } }), failed);
+      expect(failed.statusCode).toBe(500);
+      expect(db.prepare('SELECT count(*) AS n FROM assignments WHERE owner_id = ?').get(userId).n).toBe(0);
+    } finally { db.exec('DROP TRIGGER reject_create_delete'); }
+    const assignment = await createAssignment();
+    db.exec("CREATE TRIGGER reject_delete BEFORE INSERT ON audit_events WHEN NEW.type = 'deleted' AND NEW.area = 'assignments' BEGIN SELECT RAISE(ABORT, 'audit failure'); END");
+    try {
+      const failed = createMockRes();
+      await assignmentsHandler(createMockReq({ method: 'DELETE', url: `/api/assignments?id=${assignment.id}`, headers: { cookie } }), failed);
+      expect(failed.statusCode).toBe(500);
+      expect(db.prepare('SELECT id FROM assignments WHERE id = ?').get(assignment.id)).toBeTruthy();
+    } finally { db.exec('DROP TRIGGER reject_delete'); }
+  });
+
 });

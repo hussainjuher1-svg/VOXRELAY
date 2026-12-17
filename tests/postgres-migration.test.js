@@ -10,6 +10,7 @@ const rootDir = process.cwd();
 const schemaSql = fs.readFileSync(path.join(rootDir, 'db/schema.sql'), 'utf8');
 const mig001Sql = fs.readFileSync(path.join(rootDir, 'db/migrations/001_access_requests_and_terms_notes.sql'), 'utf8');
 const mig002Sql = fs.readFileSync(path.join(rootDir, 'db/migrations/002_atomic_invites_and_rate_limits.sql'), 'utf8');
+const laterMigrations = ['003_support_request_subject.sql', '004_device_check_readiness_indexes.sql', '005_atomic_assignment_transition.sql', '006_atomic_assignment_create.sql'].map((name) => fs.readFileSync(path.join(rootDir, 'db/migrations', name), 'utf8'));
 const lockdownSql = fs.readFileSync(path.join(rootDir, 'db/lockdown.sql'), 'utf8');
 
 const ROLE_PREAMBLE = `
@@ -72,6 +73,7 @@ describe('Real PostgreSQL schema, lockdown, migrations & PL/pgSQL RPCs', () => {
     await execSql(schemaSql);
     await execSql(mig001Sql);
     await execSql(mig002Sql);
+    for (const migration of laterMigrations) await execSql(migration);
     await execSql(lockdownSql);
   });
 
@@ -87,6 +89,8 @@ describe('Real PostgreSQL schema, lockdown, migrations & PL/pgSQL RPCs', () => {
       'voxrelay.finalize_access_invite(bigint, uuid, uuid)',
       'voxrelay.release_access_invite(bigint, uuid)',
       'voxrelay.consume_rate_limit(text, integer, bigint)',
+      'voxrelay.apply_assignment_transition(uuid, uuid, timestamp with time zone, jsonb, text, jsonb)',
+      'voxrelay.create_assignment_with_event(uuid, jsonb)',
     ];
 
     for (const sig of fns) {
@@ -447,4 +451,20 @@ describe('Real PostgreSQL schema, lockdown, migrations & PL/pgSQL RPCs', () => {
     );
     expect(auditCount.rows[0].c).toBe(1);
   });
+  it('creates an assignment and event together and rejects stale transitions', async () => {
+    const actor = crypto.randomUUID();
+    const ref = `VR-${crypto.randomUUID()}`;
+    const record = { ref, owner_id: actor, org_id: null, start_at: '2027-01-01T10:00:00Z',
+      duration_minutes: 30, time_zone: 'UTC', language_pair: 'en-bn', modality: 'video_remote',
+      category: '', checklist: [], personal_note: '' };
+    const created = (await querySql('SELECT voxrelay.create_assignment_with_event($1, $2::jsonb) AS result', [actor, JSON.stringify(record)])).rows[0].result;
+    expect(created.ok).toBe(true);
+    expect((await querySql('SELECT count(*)::int AS n FROM voxrelay.assignment_events WHERE assignment_id=$1', [created.assignment.id])).rows[0].n).toBe(1);
+    const patch = { status: 'preparation_required', updated_at: '2030-01-01T00:00:00Z' };
+    const args = [created.assignment.id, actor, created.assignment.updated_at, JSON.stringify(patch), 'preparation_started', '{}'];
+    const sql = 'SELECT voxrelay.apply_assignment_transition($1, $2, $3, $4::jsonb, $5, $6::jsonb) AS result';
+    expect((await querySql(sql, args)).rows[0].result.ok).toBe(true);
+    expect((await querySql(sql, args)).rows[0].result).toMatchObject({ ok: false, code: 'conflict' });
+  });
+
 });

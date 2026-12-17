@@ -25,6 +25,7 @@ describe('readiness', () => {
   });
 
   it('requires a passing check within 24h before start or linked to the assignment', () => {
+    expect(deviceCheckCounts({ result: 'unknown', assignment_id: 'a1', created_at: START }, 'a1', START)).toBe(false);
     expect(deviceCheckCounts({ result: 'fail', assignment_id: 'a1', created_at: START }, 'a1', START)).toBe(false);
     expect(
       deviceCheckCounts({ result: 'pass', assignment_id: null, created_at: '2026-11-30T11:00:00.000Z' }, 'a1', START)

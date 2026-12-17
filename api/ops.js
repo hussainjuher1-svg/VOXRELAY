@@ -6,6 +6,7 @@ import { enforceRateLimit, readJsonBody, sendJson, streamRoute } from './_lib/co
 import { getLocalDb, writeLocalAudit } from './_lib/local-db.js';
 import { computeBillingAmountCents, computeQualityIndicators, summarizeReports } from './_lib/ops-metrics.js';
 import { authenticateRequest } from './_lib/supabase.js';
+import { fetchReportingRows, fetchReportingBatches } from './_lib/reporting-queries.js';
 import {
   assistantRequestSchema,
   availabilityCreateSchema,
@@ -135,15 +136,16 @@ async function handleLocalOps(req, res, actor, resource) {
   if (resource === 'quality' && req.method === 'GET') {
     const assignments = db.prepare('SELECT * FROM assignments WHERE owner_id = ?').all(userId);
     const checks = db.prepare('SELECT * FROM device_checks WHERE user_id = ?').all(userId);
-    return sendJson(res, 200, {
-      indicators: computeQualityIndicators({
-        assignments,
-        assignmentEvents: [],
-        deviceChecks: checks,
-        sessionDocs: [],
-        followups: [],
-      }),
-    });
+    const events = db.prepare(`SELECT a.id AS assignment_id, e.type, e.created_at
+      FROM audit_events e JOIN assignments a ON a.ref = e.object_ref
+      WHERE a.owner_id = ? AND e.area = 'assignments' AND e.actor_id = ?`).all(userId, userId);
+    const indicators = computeQualityIndicators({ assignments, assignmentEvents: events, deviceChecks: checks });
+    // SQLite does not implement documentation or follow-up storage. Do not
+    // report missing data as a poor performance score.
+    for (const indicator of indicators) {
+      if (['documentation_submitted', 'followups_completed'].includes(indicator.key)) indicator.available = false;
+    }
+    return sendJson(res, 200, { scope: 'personal', indicators });
   }
 
   if (resource === 'profile') {
@@ -438,36 +440,45 @@ export default async function handler(req, res) {
     }
 
     if (resource === 'quality' && req.method === 'GET') {
-      if (ctx.membership) requireCapability(ctx, 'ops.quality.view');
-      const scopeFilter = ctx.membership
-        ? ctx.supabase.from('assignments').select('*').eq('org_id', ctx.membership.org_id)
-        : ctx.supabase.from('assignments').select('*').eq('owner_id', ctx.userId);
-      const { data: assignments } = await scopeFilter;
-      const ids = (assignments || []).map((a) => a.id);
-      const [{ data: events }, { data: checks }, { data: docs }, { data: followups }] = await Promise.all([
-        ids.length ? ctx.supabase.from('assignment_events').select('*').in('assignment_id', ids) : { data: [] },
-        ctx.supabase.from('device_checks').select('*').eq('user_id', ctx.userId),
-        ids.length ? ctx.supabase.from('session_docs').select('*').in('assignment_id', ids) : { data: [] },
-        ctx.supabase.from('followups').select('*').or(`proposer_id.eq.${ctx.userId},assignee_id.eq.${ctx.userId}`),
+      // Administrators retain the org overview; all other users get their own
+      // metrics. An explicit org request is always capability-checked.
+      const requestedScope = req.query?.scope || url.searchParams.get('scope');
+      if (requestedScope && !['personal', 'org'].includes(requestedScope)) {
+        return sendJson(res, 400, { error: 'Invalid quality scope.' });
+      }
+      const orgView = requestedScope === 'org' ||
+        (!requestedScope && ctx.membership && can(ctx.membership.role, 'ops.quality.view'));
+      if (orgView) requireCapability(ctx, 'ops.quality.view');
+      const assignments = await fetchReportingRows(() => {
+        const query = ctx.supabase.from('assignments').select('*', { count: 'exact' });
+        return orgView ? query.eq('org_id', ctx.membership.org_id) : query.eq('owner_id', ctx.userId);
+      });
+      const ids = assignments.map((a) => a.id);
+      const ownerIds = [...new Set(assignments.map((a) => a.owner_id).filter(Boolean))];
+      const [events, checks, docs, followups] = await Promise.all([
+        fetchReportingBatches(ids, (batch) => ctx.supabase.from('assignment_events').select('*', { count: 'exact' }).in('assignment_id', batch)),
+        fetchReportingBatches(ownerIds, (batch) => ctx.supabase.from('device_checks').select('*', { count: 'exact' }).in('user_id', batch)),
+        fetchReportingBatches(ids, (batch) => ctx.supabase.from('session_docs').select('*', { count: 'exact' }).in('assignment_id', batch)),
+        fetchReportingRows(() => {
+          const query = ctx.supabase.from('followups').select('*', { count: 'exact' });
+          return orgView ? query.eq('org_id', ctx.membership.org_id)
+            : query.or(`proposer_id.eq.${ctx.userId},assignee_id.eq.${ctx.userId}`);
+        }),
       ]);
       return sendJson(res, 200, {
-        indicators: computeQualityIndicators({
-          assignments: assignments || [],
-          assignmentEvents: events || [],
-          deviceChecks: checks || [],
-          sessionDocs: docs || [],
-          followups: followups || [],
-        }),
+        scope: orgView ? 'org' : 'personal',
+        indicators: computeQualityIndicators({ assignments, assignmentEvents: events,
+          deviceChecks: checks, sessionDocs: docs, followups }),
       });
     }
 
     if (resource === 'reports' && req.method === 'GET') {
       const orgView = ctx.membership && can(ctx.membership.role, 'ops.org.view');
-      const query = orgView
-        ? ctx.supabase.from('assignments').select('*').eq('org_id', ctx.membership.org_id)
-        : ctx.supabase.from('assignments').select('*').eq('owner_id', ctx.userId);
-      const { data: assignments } = await query;
-      return sendJson(res, 200, summarizeReports(assignments || []));
+      const assignments = await fetchReportingRows(() => {
+        const query = ctx.supabase.from('assignments').select('*', { count: 'exact' });
+        return orgView ? query.eq('org_id', ctx.membership.org_id) : query.eq('owner_id', ctx.userId);
+      });
+      return sendJson(res, 200, summarizeReports(assignments));
     }
 
     if (resource === 'billing') {

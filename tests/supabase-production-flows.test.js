@@ -102,6 +102,7 @@ function makeQuery(tableName) {
   const filters = [];
   let orderSpec = null;
   let limitVal = null;
+  let rangeVal = null;
   let mode = 'select';
   let insertPayload = null;
   let updatePayload = null;
@@ -111,6 +112,7 @@ function makeQuery(tableName) {
       if (op === 'eq') return row[col] === val;
       if (op === 'in') return Array.isArray(val) && val.includes(row[col]);
       if (op === 'gte') return String(row[col]) >= String(val);
+      if (op === 'lte') return String(row[col]) <= String(val);
       if (op === 'or') {
         return String(val)
           .split(',')
@@ -124,6 +126,10 @@ function makeQuery(tableName) {
 
   const execute = async () => {
     const rows = state.tables[tableName] || [];
+    if (mode === 'select' && state.faults.failSelectTable === tableName) return { data: null, error: { message: 'simulated read failure' } };
+    if (tableName === 'device_checks' && mode === 'select' && state.faults.failDeviceChecks) {
+      return { data: null, error: { message: 'device check storage unavailable' } };
+    }
 
     if (mode === 'insert') {
       if (tableName === 'audit_events' && state.faults.failAuditInsert) {
@@ -156,6 +162,10 @@ function makeQuery(tableName) {
     }
 
     if (mode === 'update') {
+      if (tableName === 'assignments' && state.faults.raceAssignmentUpdate) {
+        state.faults.raceAssignmentUpdate = false;
+        rows[0].updated_at = '2030-01-01T00:00:00.000Z';
+      }
       const updated = [];
       for (const row of rows) {
         if (matches(row)) {
@@ -187,8 +197,10 @@ function makeQuery(tableName) {
         return ascending ? cmp : -cmp;
       });
     }
+    const count = resRows.length;
+    if (rangeVal) resRows = resRows.slice(rangeVal[0], rangeVal[1] + 1);
     if (limitVal !== null) resRows = resRows.slice(0, limitVal);
-    return { data: resRows, error: null };
+    return { data: resRows, error: null, count };
   };
 
   const builder = {
@@ -221,12 +233,20 @@ function makeQuery(tableName) {
       filters.push(['gte', col, val]);
       return builder;
     },
+    lte(col, val) {
+      filters.push(['lte', col, val]);
+      return builder;
+    },
     or(expr) {
       filters.push(['or', 'or', expr]);
       return builder;
     },
     order(col, { ascending = true } = {}) {
       orderSpec = { col, ascending };
+      return builder;
+    },
+    range(from, to) {
+      rangeVal = [from, to];
       return builder;
     },
     limit(n) {
@@ -309,6 +329,32 @@ vi.mock('@supabase/supabase-js', () => ({
     },
     from: (tableName) => makeQuery(tableName),
     async rpc(fnName, args) {
+      if (fnName === 'create_assignment_with_event') {
+        const record = args.p_record;
+        if (record.org_id) {
+          const actorMember = state.tables.memberships.find((m) => m.org_id === record.org_id && m.user_id === args.p_actor && m.status === 'active' && ['owner', 'admin', 'coordinator'].includes(m.role));
+          const ownerMember = state.tables.memberships.find((m) => m.org_id === record.org_id && m.user_id === record.owner_id && m.status === 'active');
+          if (!actorMember || !ownerMember) return { data: { ok: false, code: 'not_found' }, error: null };
+        } else if (record.owner_id !== args.p_actor) return { data: { ok: false, code: 'not_found' }, error: null };
+        if (state.faults.failAssignmentEvent) return { data: null, error: { message: 'event insert failure' } };
+        const offered = record.owner_id !== args.p_actor;
+        const row = { ...record, id: crypto.randomUUID(), status: offered ? 'offered' : 'scheduled', offer_state: offered ? 'pending' : null, updated_at: new Date().toISOString() };
+        state.tables.assignments.push(row);
+        state.tables.assignment_events.push({ assignment_id: row.id, actor_id: args.p_actor, type: offered ? 'offer_created' : 'created', metadata: { ref: row.ref } });
+        return { data: { ok: true, assignment: { ...row } }, error: null };
+      }
+      if (fnName === 'apply_assignment_transition') {
+        const row = state.tables.assignments.find((r) => r.id === args.p_id && r.owner_id === args.p_owner_id);
+        if (state.faults.raceAssignmentUpdate && row) {
+          state.faults.raceAssignmentUpdate = false;
+          row.updated_at = '2030-01-01T00:00:00.000Z';
+        }
+        if (!row || row.updated_at !== args.p_expected_updated_at) return { data: { ok: false, code: 'conflict' }, error: null };
+        if (state.faults.failAssignmentEvent) return { data: null, error: { message: 'event insert failure' } };
+        Object.assign(row, args.p_patch);
+        state.tables.assignment_events.push({ assignment_id: row.id, actor_id: args.p_owner_id, type: args.p_event_type, metadata: args.p_metadata });
+        return { data: { ok: true, assignment: { ...row } }, error: null };
+      }
       if (fnName === 'consume_rate_limit') {
         if (state.faults.failRateLimitRpc) {
           return { data: null, error: { message: 'rate limit db offline' } };
@@ -1492,6 +1538,7 @@ describe('Production Supabase mode (VERCEL=1): reliability, two-phase invites, r
     const assignmentId = crypto.randomUUID();
     state.tables.assignments.push({
       id: assignmentId,
+      updated_at: '2026-01-01T00:00:00.000Z',
       ref: 'VR-RDY01',
       owner_id: owner.user.id,
       org_id: null,
@@ -1543,6 +1590,117 @@ describe('Production Supabase mode (VERCEL=1): reliability, two-phase invites, r
     expect(ready.statusCode).toBe(200);
     expect(ready.json().data.status).toBe('ready');
     expect(ready.json().readiness).toMatchObject({ ready: true, checklistDone: 1, checklistItems: 1, deviceCheckCounts: true });
+  });
+
+  it('finds older linked checks and fails closed if readiness storage is unavailable', async () => {
+    const owner = registerAuthUser({ email: 'evidence@vox.test' });
+    const id = crypto.randomUUID();
+    state.tables.assignments.push({ id, owner_id: owner.user.id, ref: 'VR-EVIDENCE', status: 'scheduled',
+      start_at: '2027-01-10T10:00:00.000Z', updated_at: '2026-01-01T00:00:00.000Z', checklist: [] });
+    state.tables.device_checks.push({ user_id: owner.user.id, assignment_id: id, result: 'pass', created_at: '2025-01-01T00:00:00.000Z' });
+    for (let i = 0; i < 8; i++) state.tables.device_checks.push({ user_id: owner.user.id, result: 'fail', created_at: `2026-02-0${i + 1}T00:00:00.000Z` });
+    const req = () => createReq({ method: 'PATCH', url: `/api/assignments?id=${id}`,
+      headers: { authorization: `Bearer ${owner.token}` }, body: { action: 'mark_ready' } });
+    state.faults.failDeviceChecks = true;
+    const failed = createRes();
+    await assignmentsHandler(req(), failed);
+    expect(failed.statusCode).toBe(500);
+    expect(state.tables.assignments[0].status).toBe('scheduled');
+    state.faults.failDeviceChecks = false;
+    const success = createRes();
+    await assignmentsHandler(req(), success);
+    expect(success.statusCode).toBe(200);
+    expect(success.json().readiness.ready).toBe(true);
+  });
+
+  it('scopes quality metrics by organization and owner, and rejects incomplete reads', async () => {
+    const admin = registerAuthUser({ email: 'quality.admin@vox.test' });
+    const member = registerAuthUser({ email: 'quality.member@vox.test' });
+    const outside = registerAuthUser({ email: 'quality.outside@vox.test' });
+    const org = crypto.randomUUID();
+    state.tables.memberships.push({ user_id: admin.user.id, org_id: org, role: 'admin', status: 'active' },
+      { user_id: member.user.id, org_id: org, role: 'interpreter', status: 'active' });
+    const start = '2027-01-01T10:00:00.000Z';
+    state.tables.assignments.push(
+      { id: 'a1', ref: 'VR-A', owner_id: admin.user.id, org_id: org, status: 'completed', start_at: start },
+      { id: 'a2', ref: 'VR-B', owner_id: member.user.id, org_id: org, status: 'completed', start_at: start },
+      { id: 'a3', ref: 'VR-C', owner_id: outside.user.id, org_id: crypto.randomUUID(), status: 'completed', start_at: start });
+    state.tables.device_checks.push(
+      { user_id: admin.user.id, result: 'pass', assignment_id: 'a1', created_at: start },
+      { user_id: admin.user.id, result: 'pass', assignment_id: 'a2', created_at: start },
+      { user_id: outside.user.id, result: 'pass', assignment_id: 'a2', created_at: start });
+    state.tables.followups.push({ id: 'f1', org_id: org, due_date: '2027-01-01', status: 'completed' },
+      { id: 'f2', org_id: crypto.randomUUID(), proposer_id: admin.user.id, due_date: '2027-01-01', status: 'completed' });
+    const get = async (user, suffix = '') => {
+      const res = createRes();
+      await opsHandler(createReq({ method: 'GET', url: `/api/ops?resource=quality${suffix}`, headers: { authorization: `Bearer ${user.token}` } }), res);
+      return res;
+    };
+    const overview = await get(admin);
+    expect(overview.statusCode).toBe(200);
+    expect(overview.json().scope).toBe('org');
+    expect(overview.json().indicators.find((i) => i.key === 'device_check_coverage')).toMatchObject({ numerator: 1, denominator: 2 });
+    expect(overview.json().indicators.find((i) => i.key === 'followups_completed')).toMatchObject({ numerator: 1, denominator: 1 });
+    const personal = await get(member);
+    expect(personal.statusCode).toBe(200);
+    expect(personal.json().scope).toBe('personal');
+    expect(personal.json().indicators.find((i) => i.key === 'device_check_coverage')).toMatchObject({ numerator: 0, denominator: 1 });
+    expect((await get(member, '&scope=org')).statusCode).toBe(403);
+    state.faults.failSelectTable = 'session_docs';
+    expect((await get(admin)).statusCode).toBe(500);
+    state.faults.failSelectTable = 'assignments';
+    const report = createRes();
+    await opsHandler(createReq({ method: 'GET', url: '/api/ops?resource=reports', headers: { authorization: `Bearer ${admin.token}` } }), report);
+    expect(report.statusCode).toBe(500);
+  });
+
+  it('creates hosted assignments and events atomically and denies cross-organization offers', async () => {
+    const admin = registerAuthUser({ email: 'create.admin@vox.test' });
+    const member = registerAuthUser({ email: 'create.member@vox.test' });
+    const outsider = registerAuthUser({ email: 'create.outsider@vox.test' });
+    const org = crypto.randomUUID();
+    state.tables.memberships.push({ user_id: admin.user.id, org_id: org, role: 'admin', status: 'active' },
+      { user_id: member.user.id, org_id: org, role: 'interpreter', status: 'active' });
+    const create = async (owner) => {
+      const res = createRes();
+      await assignmentsHandler(createReq({ method: 'POST', url: '/api/assignments', headers: { authorization: `Bearer ${admin.token}` },
+        body: { org_id: org, assignee_user_id: owner, start_at: '2027-01-01T10:00:00.000Z', duration_minutes: 30, language_pair: 'en-bn', modality: 'video_remote' } }), res);
+      return res;
+    };
+    expect((await create(outsider.user.id)).statusCode).toBe(404);
+    state.faults.failAssignmentEvent = true;
+    expect((await create(member.user.id)).statusCode).toBe(500);
+    expect(state.tables.assignments).toHaveLength(0);
+    state.faults.failAssignmentEvent = false;
+    const success = await create(member.user.id);
+    expect(success.statusCode).toBe(201);
+    expect(success.json().data).toMatchObject({ owner_id: member.user.id, status: 'offered' });
+    expect(state.tables.assignment_events).toHaveLength(1);
+    expect(state.tables.assignment_events[0].type).toBe('offer_created');
+  });
+
+  it('rejects stale and concurrently modified hosted assignments', async () => {
+    const owner = registerAuthUser({ email: 'race@vox.test' });
+    const id = crypto.randomUUID();
+    state.tables.assignments.push({ id, owner_id: owner.user.id, ref: 'VR-RACE', status: 'scheduled',
+      start_at: '2027-01-10T10:00:00.000Z', updated_at: '2026-01-01T00:00:00.000Z', checklist: [] });
+    const request = (body) => createReq({ method: 'PATCH', url: `/api/assignments?id=${id}`,
+      headers: { authorization: `Bearer ${owner.token}` }, body });
+    const stale = createRes();
+    await assignmentsHandler(request({ action: 'start_preparation', expected_updated_at: '2025-01-01T00:00:00.000Z' }), stale);
+    expect(stale.statusCode).toBe(409);
+    state.faults.failAssignmentEvent = true;
+    const failed = createRes();
+    await assignmentsHandler(request({ action: 'start_preparation' }), failed);
+    expect(failed.statusCode).toBe(500);
+    expect(state.tables.assignments[0].status).toBe('scheduled');
+    state.faults.failAssignmentEvent = false;
+    state.faults.raceAssignmentUpdate = true;
+    const concurrent = createRes();
+    await assignmentsHandler(request({ action: 'start_preparation' }), concurrent);
+    expect(concurrent.statusCode).toBe(409);
+    expect(state.tables.assignments[0].status).toBe('scheduled');
+    expect(state.tables.assignment_events).toHaveLength(0);
   });
 
   it('returns uncertain 503 without destructive cleanup when finalize RPC throws and reconciliation lookup fails', async () => {

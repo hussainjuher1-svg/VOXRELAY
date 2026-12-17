@@ -1,0 +1,74 @@
+import fs from 'node:fs';
+import { PGlite } from '@electric-sql/pglite';
+import { describe, it, expect } from 'vitest';
+
+const schema = fs.readFileSync('db/schema.sql', 'utf8');
+const migration = fs.readFileSync('db/migrations/005_atomic_assignment_transition.sql', 'utf8');
+const creation = fs.readFileSync('db/migrations/006_atomic_assignment_create.sql', 'utf8');
+
+describe('atomic assignment transition migration', () => {
+  it('restricts execution, rolls back event failures, and detects stale versions', async () => {
+    const db = new PGlite();
+    try {
+      await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;' + schema + migration + migration);
+      const priv = await db.query(`SELECT has_function_privilege('service_role', p.oid, 'EXECUTE') AS service,
+        has_function_privilege('anon', p.oid, 'EXECUTE') AS anon,
+        has_function_privilege('authenticated', p.oid, 'EXECUTE') AS authenticated, p.prosecdef
+        FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+        WHERE n.nspname='voxrelay' AND p.proname='apply_assignment_transition'`);
+      expect(priv.rows[0]).toEqual({ service: true, anon: false, authenticated: false, prosecdef: true });
+      await db.exec(`INSERT INTO voxrelay.assignments(id, ref, owner_id, status, updated_at)
+        VALUES ('00000000-0000-4000-8000-000000000001', 'VR-ATOMIC',
+        '00000000-0000-4000-8000-000000000002', 'scheduled', '2026-01-01T00:00:00Z');
+        CREATE FUNCTION voxrelay.reject_event() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'event rejected'; END $$;
+        CREATE TRIGGER reject_event BEFORE INSERT ON voxrelay.assignment_events FOR EACH ROW EXECUTE FUNCTION voxrelay.reject_event();`);
+      const call = `SELECT voxrelay.apply_assignment_transition(
+        '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002',
+        '2026-01-01T00:00:00Z', '{"status":"preparation_required","updated_at":"2026-01-01T00:00:01Z"}',
+        'preparation_started', '{}') AS result`;
+      await expect(db.query(call)).rejects.toThrow('event rejected');
+      expect((await db.query('SELECT status FROM voxrelay.assignments')).rows[0].status).toBe('scheduled');
+      await db.exec('DROP TRIGGER reject_event ON voxrelay.assignment_events');
+      expect((await db.query(call)).rows[0].result.ok).toBe(true);
+      expect((await db.query(call)).rows[0].result).toEqual({ ok: false, code: 'conflict' });
+      expect((await db.query('SELECT count(*)::int AS n FROM voxrelay.assignment_events')).rows[0].n).toBe(1);
+      await expect(db.query(`SELECT voxrelay.apply_assignment_transition('00000000-0000-4000-8000-000000000001',
+        '00000000-0000-4000-8000-000000000002', '2026-01-01T00:00:01Z',
+        '{"owner_id":"00000000-0000-4000-8000-000000000003","updated_at":"2026-01-01T00:00:02Z"}',
+        'preparation_started', '{}')`)).rejects.toThrow('Invalid assignment transition');
+    } finally { await db.close(); }
+  }, 30000);
+  it('atomically creates assignments, restricts grants and rechecks organization membership', async () => {
+    const db = new PGlite();
+    const actor = '00000000-0000-4000-8000-000000000001';
+    const owner = '00000000-0000-4000-8000-000000000002';
+    const org = '00000000-0000-4000-8000-000000000003';
+    const record = { ref: 'VR-CREATE', owner_id: owner, org_id: org, start_at: '2027-01-01T10:00:00Z',
+      duration_minutes: 30, time_zone: 'UTC', language_pair: 'en-bn', modality: 'video_remote', category: '', checklist: [], personal_note: '' };
+    const call = () => db.query('SELECT voxrelay.create_assignment_with_event($1::uuid, $2::jsonb) AS result', [actor, JSON.stringify(record)]);
+    try {
+      await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;' + schema + creation + creation);
+      const priv = await db.query(`SELECT has_function_privilege('service_role', p.oid, 'EXECUTE') AS service,
+        has_function_privilege('anon', p.oid, 'EXECUTE') AS anon,
+        has_function_privilege('authenticated', p.oid, 'EXECUTE') AS authenticated
+        FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+        WHERE n.nspname='voxrelay' AND p.proname='create_assignment_with_event'`);
+      expect(priv.rows[0]).toEqual({ service: true, anon: false, authenticated: false });
+      await db.exec(`INSERT INTO voxrelay.organizations(id,name,created_by) VALUES ('${org}', 'Test', '${actor}');
+        INSERT INTO voxrelay.memberships(org_id,user_id,role,status) VALUES
+          ('${org}', '${actor}', 'admin', 'active'), ('${org}', '${owner}', 'interpreter', 'removed');`);
+      expect((await call()).rows[0].result).toEqual({ ok: false, code: 'not_found' });
+      await db.exec(`UPDATE voxrelay.memberships SET status='active' WHERE user_id='${owner}';
+        CREATE FUNCTION voxrelay.reject_create_event() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'event rejected'; END $$;
+        CREATE TRIGGER reject_create_event BEFORE INSERT ON voxrelay.assignment_events FOR EACH ROW EXECUTE FUNCTION voxrelay.reject_create_event();`);
+      await expect(call()).rejects.toThrow('event rejected');
+      expect((await db.query('SELECT count(*)::int AS n FROM voxrelay.assignments')).rows[0].n).toBe(0);
+      await db.exec('DROP TRIGGER reject_create_event ON voxrelay.assignment_events');
+      const created = (await call()).rows[0].result;
+      expect(created.ok).toBe(true);
+      expect(created.assignment).toMatchObject({ owner_id: owner, status: 'offered', offer_state: 'pending' });
+      expect((await db.query('SELECT type FROM voxrelay.assignment_events')).rows[0].type).toBe('offer_created');
+    } finally { await db.close(); }
+  }, 30000);
+
+});

@@ -40,6 +40,7 @@ export function computeQualityIndicators({
     deviceChecks.some(
       (dc) =>
         dc.result === 'pass' &&
+        (!a.owner_id || dc.user_id === a.owner_id) &&
         (dc.assignment_id === a.id ||
           (a.start_at &&
             new Date(dc.created_at).getTime() <= new Date(a.start_at).getTime() &&
@@ -70,7 +71,7 @@ export function computeQualityIndicators({
     return new Date(closeEv.created_at).getTime() - new Date(a.ended_at).getTime() <= 86_400_000;
   });
 
-  // 6. Follow-ups resolved on or before due date
+  // 6. Follow-ups completed (completion timing is not stored).
   const dueFollowups = followups.filter((f) => f.due_date);
   const completedFollowups = dueFollowups.filter((f) => f.status === 'completed');
 

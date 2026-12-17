@@ -49,6 +49,8 @@ interface AssignmentItem {
   language_pair: string;
   modality: string;
   status: string;
+  updated_at?: string;
+  checklist?: Array<{ label: string; done: boolean }>;
 }
 
 interface TermItem {
@@ -243,6 +245,47 @@ export function OverviewPage() {
   );
 }
 
+function PreparationChecklist({ assignment, saving, onSave }: {
+  assignment: AssignmentItem;
+  saving: boolean;
+  onSave: (items: Array<{ label: string; done: boolean }>) => Promise<boolean>;
+}) {
+  const [draft, setDraft] = useState('');
+  const items = assignment.checklist || [];
+  const editable = ['scheduled', 'rescheduled', 'preparation_required', 'ready'].includes(assignment.status);
+  return (
+    <section aria-label={`Preparation checklist for ${assignment.ref}`} style={{ marginTop: 14 }}>
+      <strong>Preparation checklist</strong>
+      {items.length === 0 && <p>No checklist items yet.</p>}
+      {items.map((item, index) => (
+        <div key={`${index}-${item.label}`} style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
+          <label style={{ flex: 1 }}>
+            <input type="checkbox" checked={item.done} disabled={!editable || saving}
+              onChange={(event) => {
+                const done = event.target.checked;
+                void onSave(items.map((entry, i) => i === index ? { ...entry, done } : entry));
+              }} />{' '}{item.label}
+          </label>
+          {editable && <button type="button" disabled={saving} aria-label={`Remove ${item.label}`}
+            onClick={() => void onSave(items.filter((_, i) => i !== index))}>Remove</button>}
+        </div>
+      ))}
+      {editable && items.length < 30 && (
+        <form style={{ display: 'flex', gap: 6, marginTop: 8 }} onSubmit={(event) => {
+          event.preventDefault();
+          const label = draft.trim();
+          if (label) void onSave([...items, { label, done: false }]).then((ok) => { if (ok) setDraft(''); });
+        }}>
+          <label className="sr-only" htmlFor={`checklist-${assignment.id}`}>New checklist item for {assignment.ref}</label>
+          <input id={`checklist-${assignment.id}`} value={draft} maxLength={160} disabled={saving}
+            onChange={(event) => setDraft(event.target.value)} placeholder="Add preparation item" />
+          <button type="submit" disabled={saving || !draft.trim()}>Add</button>
+        </form>
+      )}
+    </section>
+  );
+}
+
 export function AssignmentsPage() {
   const { session, user } = useAuth();
   const [items, setItems] = useState<AssignmentItem[]>([]);
@@ -254,6 +297,7 @@ export function AssignmentsPage() {
   const [startLocal, setStartLocal] = useState(() => new Date(Date.now() + 3_600_000).toISOString().slice(0, 16));
   const [feedback, setFeedback] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [checklistSaving, setChecklistSaving] = useState(false);
   const [icsDragOver, setIcsDragOver] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [searchFilter, setSearchFilter] = useState<string>('');
@@ -337,7 +381,8 @@ export function AssignmentsPage() {
     action: 'start_preparation' | 'mark_ready' | 'start_session' | 'close_out' | 'cancel'
   ) {
     setFeedback(null);
-    const body = action === 'close_out' ? { action, exception_category: 'none' } : { action };
+    const updatedAt = items.find((item) => item.id === id)?.updated_at;
+    const body = { action, ...(action === 'close_out' ? { exception_category: 'none' } : {}), ...(updatedAt ? { expected_updated_at: updatedAt } : {}) };
     const res = await fetch(`/api/assignments?id=${encodeURIComponent(id)}`, {
       method: 'PATCH',
       headers: buildHeaders(session?.access_token, true),
@@ -347,6 +392,7 @@ export function AssignmentsPage() {
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
       setFeedback({ kind: 'error', text: json.error || 'Unable to update assignment status.' });
+      if (res.status === 409) await refresh();
       return;
     }
     if (action === 'mark_ready' && json?.data?.status !== 'ready') {
@@ -363,6 +409,30 @@ export function AssignmentsPage() {
       return;
     }
     await refresh();
+  }
+
+  async function saveChecklist(assignment: AssignmentItem, checklist: Array<{ label: string; done: boolean }>) {
+    setChecklistSaving(true);
+    setFeedback(null);
+    try {
+      const res = await fetch(`/api/assignments?id=${encodeURIComponent(assignment.id)}`, {
+        method: 'PATCH', headers: buildHeaders(session?.access_token, true), credentials: 'same-origin',
+        body: JSON.stringify({ action: 'update_preparation', checklist, expected_updated_at: assignment.updated_at }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setFeedback({ kind: 'error', text: json.error || 'Could not save the checklist.' });
+        if (res.status === 409) await refresh();
+        return false;
+      }
+      await refresh();
+      return true;
+    } catch {
+      setFeedback({ kind: 'error', text: 'Could not save the checklist. Please try again.' });
+      return false;
+    } finally {
+      setChecklistSaving(false);
+    }
   }
 
   async function deleteAssignment(id: string) {
@@ -626,14 +696,15 @@ export function AssignmentsPage() {
                   UTC: {formatUtcStamp(a.start_at)}
                 </p>
 
+                <PreparationChecklist assignment={a} saving={checklistSaving} onSave={(checklist) => saveChecklist(a, checklist)} />
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
                   {(a.status === 'scheduled' || a.status === 'rescheduled' || a.status === 'preparation_required') && (
-                    <Button size="sm" variant="secondary" onClick={() => void transitionStatus(a.id, 'mark_ready')}>
+                    <Button size="sm" variant="secondary" disabled={checklistSaving} onClick={() => void transitionStatus(a.id, 'mark_ready')}>
                       Mark ready
                     </Button>
                   )}
-                  {(a.status === 'scheduled' || a.status === 'preparation_required' || a.status === 'ready') && (
-                    <Button size="sm" onClick={() => void transitionStatus(a.id, 'start_session')}>
+                  {(a.status === 'scheduled' || a.status === 'rescheduled' || a.status === 'preparation_required' || a.status === 'ready') && (
+                    <Button size="sm" disabled={checklistSaving} onClick={() => void transitionStatus(a.id, 'start_session')}>
                       Start session
                     </Button>
                   )}
@@ -642,7 +713,7 @@ export function AssignmentsPage() {
                       Complete
                     </Button>
                   )}
-                  <Button size="sm" variant="ghost" onClick={() => void deleteAssignment(a.id)} aria-label={`Delete ${a.ref}`}>
+                  <Button size="sm" variant="ghost" disabled={checklistSaving} onClick={() => void deleteAssignment(a.id)} aria-label={`Delete ${a.ref}`}>
                     <Trash2 size={14} />
                   </Button>
                 </div>
@@ -3529,7 +3600,7 @@ export function QualityPage() {
   const { session, user } = useAuth();
   const isAuthed = Boolean(user || session?.access_token);
   const [indicators, setIndicators] = useState<
-    Array<{ key: string; label?: string; numerator: number; denominator: number; ratio?: number | null }>
+    Array<{ key: string; label?: string; numerator: number; denominator: number; ratio?: number | null; available?: boolean }>
   >([]);
   const [loading, setLoading] = useState(isAuthed);
   const [error, setError] = useState('');
@@ -3593,6 +3664,7 @@ export function QualityPage() {
         title: i.label || i.key.replace(/_/g, ' '),
         numerator: i.numerator,
         denominator: i.denominator,
+        available: i.available !== false,
         link: i.key.includes('device') ? '/app/device-check' : '/app/assignments',
         cta: i.key.includes('device') ? 'Run device check' : 'Open schedule',
       }))
@@ -3602,6 +3674,7 @@ export function QualityPage() {
           ...m,
           numerator: found?.numerator ?? 0,
           denominator: found?.denominator ?? 0,
+          available: true,
         };
       });
 
@@ -3638,20 +3711,20 @@ export function QualityPage() {
       )}
 
       <div className="vx-kpi-grid">
-        {cards.map((ind, idx) => {
+        {!visibleError && cards.map((ind, idx) => {
           const pct = ind.denominator > 0 ? Math.round((ind.numerator / ind.denominator) * 100) : 0;
           const accentClass = ['vx-kpi-card--terracotta', 'vx-kpi-card--forest', 'vx-kpi-card--gold', 'vx-kpi-card--sage'][idx % 4];
           return (
             <article key={ind.key} className={`vx-kpi-card ${accentClass}`}>
               <span className="eyebrow">{ind.title}</span>
               <span className="vx-kpi-value">
-                {isLoading ? '—' : ind.denominator > 0 ? `${pct}%` : '0 / 0'}
+                {isLoading ? '—' : !ind.available ? 'Unavailable' : ind.denominator > 0 ? `${pct}%` : '0 / 0'}
               </span>
               <div className="meter-track" aria-label={ind.title}>
                 <div className="meter-fill" style={{ width: `${isLoading ? 0 : pct}%` }} />
               </div>
               <span className="mono-ltr" style={{ fontSize: 12, color: 'var(--vr-ink-2)' }}>
-                {isLoading ? 'Loading...' : `${ind.numerator} of ${ind.denominator} recorded`}
+                {isLoading ? 'Loading...' : !ind.available ? 'Not supported in local storage' : `${ind.numerator} of ${ind.denominator} recorded`}
               </span>
               <Link className="inline-link" to={ind.link}>
                 {ind.cta}

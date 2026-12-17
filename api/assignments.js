@@ -11,12 +11,41 @@ const TRANSITIONS = {
   accept: { from: ['offered'], to: 'scheduled', event: 'offer_accepted', offerState: 'accepted' },
   decline: { from: ['offered'], to: 'cancelled', event: 'offer_declined', offerState: 'declined' },
   start_preparation: { from: ['scheduled', 'rescheduled'], to: 'preparation_required', event: 'preparation_started' },
+  update_preparation: { from: ['scheduled', 'rescheduled', 'preparation_required', 'ready'], event: 'preparation_updated' },
   mark_ready: { from: ['preparation_required', 'scheduled', 'rescheduled'], event: 'marked_ready' },
   reschedule: { from: ['scheduled', 'preparation_required', 'ready', 'rescheduled'], to: 'rescheduled', event: 'rescheduled' },
   start_session: { from: ['scheduled', 'preparation_required', 'ready', 'rescheduled'], to: 'in_progress', event: 'session_started' },
   close_out: { from: ['in_progress'], to: 'completed', event: 'closed_out' },
   cancel: { from: ['scheduled', 'preparation_required', 'ready', 'rescheduled'], to: 'cancelled', event: 'cancelled' },
 };
+
+// Fetch only evidence that can qualify, rather than arbitrarily truncating the
+// user's history. Both queries remain bounded even for long-lived accounts.
+function localReadinessChecks(db, userId, assignmentId, startAt) {
+  return db.prepare(`SELECT * FROM device_checks
+    WHERE user_id = ? AND result = 'pass' AND
+      (assignment_id = ? OR (julianday(created_at) <= julianday(?) AND
+        julianday(created_at) >= julianday(?) - 1)) LIMIT 1`)
+    .all(userId, assignmentId, startAt, startAt);
+}
+
+async function hostedReadinessChecks(supabase, userId, assignmentId, startAt) {
+  const start = new Date(startAt);
+  const linked = supabase.from('device_checks').select('*').eq('user_id', userId)
+    .eq('result', 'pass').eq('assignment_id', assignmentId).limit(1);
+  const window = Number.isNaN(start.getTime()) ? null : supabase.from('device_checks')
+    .select('*').eq('user_id', userId).eq('result', 'pass')
+    .gte('created_at', new Date(start.getTime() - 86400000).toISOString())
+    .lte('created_at', start.toISOString()).limit(1);
+  const results = await Promise.all(window ? [linked, window] : [linked]);
+  for (const result of results) if (result.error) throw new Error(result.error.message);
+  return results.flatMap((result) => result.data || []);
+}
+
+function nextUpdatedAt(previous) {
+  const previousTime = Date.parse(previous);
+  return new Date(Math.max(Date.now(), Number.isFinite(previousTime) ? previousTime + 1 : 0)).toISOString();
+}
 
 async function handleLocal(req, res, actor) {
   const db = actor.db;
@@ -41,7 +70,9 @@ async function handleLocal(req, res, actor) {
     const ref = `VR-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
     const newId = crypto.randomUUID();
     const now = new Date().toISOString();
-    db.prepare(
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      db.prepare(
       `INSERT INTO assignments (id, ref, owner_id, start_at, duration_minutes, time_zone, language_pair, modality, category, status, checklist_json, personal_note, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'scheduled', ?, ?, ?, ?)`
     ).run(
@@ -59,7 +90,12 @@ async function handleLocal(req, res, actor) {
       now,
       now
     );
-    writeLocalAudit(db, { actorId: actor.user.id, area: 'assignments', type: 'created', objectRef: ref, result: 'ok' });
+      writeLocalAudit(db, { actorId: actor.user.id, area: 'assignments', type: 'created', objectRef: ref, result: 'ok' });
+      db.exec('COMMIT');
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
     const created = db.prepare('SELECT * FROM assignments WHERE id = ?').get(newId);
     return sendJson(res, 201, { data: { ...created, checklist: JSON.parse(created.checklist_json || '[]') } });
   }
@@ -67,9 +103,7 @@ async function handleLocal(req, res, actor) {
   if (req.method === 'GET' && id) {
     const row = db.prepare('SELECT * FROM assignments WHERE id = ? AND owner_id = ?').get(id, actor.user.id);
     if (!row) return sendJson(res, 404, { error: 'Assignment not found.' });
-    const checks = db
-      .prepare('SELECT * FROM device_checks WHERE user_id = ? ORDER BY created_at DESC LIMIT 5')
-      .all(actor.user.id);
+    const checks = localReadinessChecks(db, actor.user.id, row.id, row.start_at);
     const events = db
       .prepare('SELECT * FROM session_events WHERE assignment_id = ? ORDER BY created_at ASC')
       .all(id);
@@ -91,6 +125,9 @@ async function handleLocal(req, res, actor) {
     if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0].message });
     const d = parsed.data;
     const rule = TRANSITIONS[d.action];
+    if (d.expected_updated_at !== undefined && d.expected_updated_at !== row.updated_at) {
+      return sendJson(res, 409, { error: 'Assignment changed. Refresh and try again.' });
+    }
     if (!rule.from.includes(row.status)) {
       return sendJson(res, 409, { error: `Cannot ${d.action.replace('_', ' ')} while status is "${row.status}".` });
     }
@@ -100,7 +137,7 @@ async function handleLocal(req, res, actor) {
     if (d.action === 'reschedule' && !d.start_at && !d.duration_minutes) {
       return sendJson(res, 400, { error: 'Provide a new start or duration.' });
     }
-    const now = new Date().toISOString();
+    const now = nextUpdatedAt(row.updated_at);
     const nextChecklist = d.checklist !== undefined ? JSON.stringify(d.checklist) : row.checklist_json;
     const nextNote = d.personal_note !== undefined ? d.personal_note : row.personal_note;
     const nextStart = d.action === 'reschedule' && d.start_at ? d.start_at : row.start_at;
@@ -109,10 +146,8 @@ async function handleLocal(req, res, actor) {
     const nextStarted = d.action === 'start_session' ? now : row.started_at;
     const nextEnded = d.action === 'close_out' ? now : row.ended_at;
     let nextStatus = rule.to || row.status;
-    const checks = db
-      .prepare('SELECT * FROM device_checks WHERE user_id = ? ORDER BY created_at DESC LIMIT 5')
-      .all(actor.user.id);
-    if (d.action === 'mark_ready') {
+    const checks = localReadinessChecks(db, actor.user.id, row.id, nextStart);
+    if (d.action === 'mark_ready' || (d.action === 'update_preparation' && row.status === 'ready')) {
       // Parity with hosted mode: ready only when every checklist item is done
       // AND a passing device check counts for this assignment / start window.
       // Previously local mode marked anything ready, so readiness ratios lied.
@@ -124,12 +159,21 @@ async function handleLocal(req, res, actor) {
       });
       nextStatus = readiness.ready ? 'ready' : 'preparation_required';
     }
-    db.prepare(
+    let change;
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      change = db.prepare(
       `UPDATE assignments
        SET status = ?, start_at = ?, duration_minutes = ?, exception_category = ?, started_at = ?, ended_at = ?, checklist_json = ?, personal_note = ?, updated_at = ?
-       WHERE id = ?`
-    ).run(nextStatus, nextStart, nextDuration, nextException, nextStarted, nextEnded, nextChecklist, nextNote, now, id);
-    writeLocalAudit(db, { actorId: actor.user.id, area: 'assignments', type: rule.event, objectRef: row.ref, result: 'ok' });
+       WHERE id = ? AND owner_id = ? AND updated_at = ?`
+    ).run(nextStatus, nextStart, nextDuration, nextException, nextStarted, nextEnded, nextChecklist, nextNote, now, id, actor.user.id, row.updated_at);
+      if (change.changes) writeLocalAudit(db, { actorId: actor.user.id, area: 'assignments', type: rule.event, objectRef: row.ref, result: 'ok' });
+      db.exec('COMMIT');
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+    if (!change.changes) return sendJson(res, 409, { error: 'Assignment changed. Refresh and try again.' });
     const updated = db.prepare('SELECT * FROM assignments WHERE id = ?').get(id);
     const checklist = JSON.parse(updated.checklist_json || '[]');
     const readiness = computeReadiness({
@@ -144,8 +188,15 @@ async function handleLocal(req, res, actor) {
   if (req.method === 'DELETE' && id) {
     const row = db.prepare('SELECT * FROM assignments WHERE id = ? AND owner_id = ?').get(id, actor.user.id);
     if (!row) return sendJson(res, 404, { error: 'Assignment not found.' });
-    db.prepare('DELETE FROM assignments WHERE id = ? AND owner_id = ?').run(id, actor.user.id);
-    writeLocalAudit(db, { actorId: actor.user.id, area: 'assignments', type: 'deleted', objectRef: row.ref, result: 'ok' });
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      db.prepare('DELETE FROM assignments WHERE id = ? AND owner_id = ?').run(id, actor.user.id);
+      writeLocalAudit(db, { actorId: actor.user.id, area: 'assignments', type: 'deleted', objectRef: row.ref, result: 'ok' });
+      db.exec('COMMIT');
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
     return sendJson(res, 200, { ok: true });
   }
 
@@ -187,8 +238,6 @@ export default async function handler(req, res) {
       const d = parsed.data;
 
       let ownerId = ctx.userId;
-      let status = 'scheduled';
-      let offerState = null;
 
       if (d.org_id) {
         if (!ctx.membership || ctx.membership.org_id !== d.org_id) {
@@ -205,40 +254,24 @@ export default async function handler(req, res) {
             .maybeSingle();
           if (!target) return sendJson(res, 404, { error: 'Member not found in this organization.' });
           ownerId = d.assignee_user_id;
-          status = 'offered';
-          offerState = 'pending';
         }
       }
 
       const ref = `VR-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
 
-      const { data: created, error } = await ctx.supabase
-        .from('assignments')
-        .insert({
-          ref,
-          owner_id: ownerId,
-          org_id: d.org_id || null,
-          start_at: d.start_at,
-          duration_minutes: d.duration_minutes,
-          time_zone: d.time_zone,
-          language_pair: d.language_pair,
-          modality: d.modality,
-          category: d.category,
-          status,
-          offer_state: offerState,
-          checklist: d.checklist,
-          personal_note: d.personal_note,
-        })
-        .select('*')
-        .single();
-      if (error) throw new Error(error.message);
-
-      await ctx.supabase.from('assignment_events').insert({
-        assignment_id: created.id,
-        actor_id: ctx.userId,
-        type: status === 'offered' ? 'offer_created' : 'created',
-        metadata: { ref },
+      const { data: result, error } = await ctx.supabase.rpc('create_assignment_with_event', {
+        p_actor: ctx.userId,
+        p_record: {
+          ref, owner_id: ownerId, org_id: d.org_id || null, start_at: d.start_at,
+          duration_minutes: d.duration_minutes, time_zone: d.time_zone,
+          language_pair: d.language_pair, modality: d.modality, category: d.category,
+          checklist: d.checklist, personal_note: d.personal_note,
+        },
       });
+      if (error) throw new Error(error.message);
+      if (result?.code === 'not_found') return sendJson(res, 404, { error: 'Member or organization not found.' });
+      if (!result?.ok || !result.assignment) throw new Error('Invalid assignment creation response.');
+      const created = result.assignment;
 
       return sendJson(res, 201, { data: serializeAssignment(created, ctx.userId) });
     }
@@ -257,10 +290,12 @@ export default async function handler(req, res) {
     if (!isOwner && !isOrgStaff) return sendJson(res, 404, { error: 'Assignment not found.' });
 
     if (req.method === 'GET') {
-      const [{ data: events }, { data: checks }] = await Promise.all([
+      const [eventsResult, checks] = await Promise.all([
         ctx.supabase.from('assignment_events').select('*').eq('assignment_id', id).order('created_at', { ascending: true }),
-        ctx.supabase.from('device_checks').select('*').eq('user_id', assignment.owner_id).order('created_at', { ascending: false }).limit(5),
+        hostedReadinessChecks(ctx.supabase, assignment.owner_id, id, assignment.start_at),
       ]);
+      if (eventsResult.error) throw new Error(eventsResult.error.message);
+      const events = eventsResult.data;
       const readiness = computeReadiness({
         checklist: assignment.checklist,
         deviceChecks: checks || [],
@@ -279,11 +314,14 @@ export default async function handler(req, res) {
       const d = parsed.data;
       const rule = TRANSITIONS[d.action];
 
+      if (d.expected_updated_at !== undefined && d.expected_updated_at !== assignment.updated_at) {
+        return sendJson(res, 409, { error: 'Assignment changed. Refresh and try again.' });
+      }
       if (!rule.from.includes(assignment.status)) {
         return sendJson(res, 409, { error: `Cannot ${d.action.replace('_', ' ')} while status is "${assignment.status}".` });
       }
 
-      const patch = { updated_at: new Date().toISOString() };
+      const patch = { updated_at: nextUpdatedAt(assignment.updated_at) };
       if (rule.to) patch.status = rule.to;
       if (rule.offerState) patch.offer_state = rule.offerState;
       if (d.action === 'start_session') patch.started_at = new Date().toISOString();
@@ -300,13 +338,8 @@ export default async function handler(req, res) {
       if (d.checklist !== undefined) patch.checklist = d.checklist;
       if (d.personal_note !== undefined) patch.personal_note = d.personal_note;
 
-      const { data: checks } = await ctx.supabase
-        .from('device_checks')
-        .select('*')
-        .eq('user_id', assignment.owner_id)
-        .order('created_at', { ascending: false })
-        .limit(5);
-      if (d.action === 'mark_ready') {
+      const checks = await hostedReadinessChecks(ctx.supabase, assignment.owner_id, id, patch.start_at || assignment.start_at);
+      if (d.action === 'mark_ready' || (d.action === 'update_preparation' && assignment.status === 'ready')) {
         const readiness = computeReadiness({
           checklist: patch.checklist ?? assignment.checklist,
           deviceChecks: checks || [],
@@ -316,15 +349,15 @@ export default async function handler(req, res) {
         patch.status = readiness.ready ? 'ready' : 'preparation_required';
       }
 
-      const { data: updated, error } = await ctx.supabase.from('assignments').update(patch).eq('id', id).select('*').single();
-      if (error) throw new Error(error.message);
-
-      await ctx.supabase.from('assignment_events').insert({
-        assignment_id: id,
-        actor_id: ctx.userId,
-        type: rule.event,
-        metadata: d.exception_category ? { exception_category: d.exception_category } : {},
+      const { data: result, error } = await ctx.supabase.rpc('apply_assignment_transition', {
+        p_id: id, p_owner_id: ctx.userId, p_expected_updated_at: assignment.updated_at,
+        p_patch: patch, p_event_type: rule.event,
+        p_metadata: d.exception_category ? { exception_category: d.exception_category } : {},
       });
+      if (error) throw new Error(error.message);
+      if (result?.code === 'conflict') return sendJson(res, 409, { error: 'Assignment changed. Refresh and try again.' });
+      if (!result?.ok || !result.assignment) throw new Error('Invalid assignment transition response.');
+      const updated = result.assignment;
 
       const readiness = computeReadiness({
         checklist: (updated && updated.checklist) || [],

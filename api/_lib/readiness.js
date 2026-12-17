@@ -5,7 +5,7 @@
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function deviceCheckCounts(check, assignmentId, startAt) {
-  if (!check || check.result === 'fail') return false;
+  if (!check || check.result !== 'pass') return false;
   if (assignmentId && check.assignment_id === assignmentId) return true;
   if (!startAt) return false;
   const start = new Date(startAt).getTime();

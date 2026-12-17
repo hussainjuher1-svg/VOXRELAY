@@ -237,6 +237,11 @@ export function getLocalDb() {
     }
   }
 
+  db.exec(`
+    CREATE INDEX IF NOT EXISTS idx_device_checks_readiness_assignment ON device_checks(user_id, result, assignment_id);
+    CREATE INDEX IF NOT EXISTS idx_device_checks_readiness_time ON device_checks(user_id, result, created_at);
+  `);
+
   dbInstance = db;
   return dbInstance;
 }

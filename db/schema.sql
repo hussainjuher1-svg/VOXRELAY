@@ -116,6 +116,8 @@ CREATE TABLE IF NOT EXISTS voxrelay.device_checks (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_voxrelay_device_checks_user ON voxrelay.device_checks(user_id);
+CREATE INDEX IF NOT EXISTS idx_device_checks_readiness_assignment ON voxrelay.device_checks(user_id, result, assignment_id);
+CREATE INDEX IF NOT EXISTS idx_device_checks_readiness_time ON voxrelay.device_checks(user_id, result, created_at);
 
 CREATE TABLE IF NOT EXISTS voxrelay.terms (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

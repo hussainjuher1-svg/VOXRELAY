@@ -1,0 +1,23 @@
+# VoxRelay implementation progress
+
+Branch: `arena/ba862dbf-voxrelay`. Work remains on the existing Arena branch; no branch switch, production migration, deployment, or merge.
+
+## Initial inspection and baseline
+
+- `PROGRESS.md` did not previously exist. `README.md` and the latest `HANDOFF.md` were reviewed against the current working tree.
+- The previous session's migrations 004–006, version checks, assignment transactions, readiness changes, checklist component, reporting hardening and tests **are present as pre-existing uncommitted work**, although they were not in pushed commit `0108bc1`. They are not proven deployed. The checklist component is not routed from the primary iframe workspace.
+- `npx tsc -b`: passed. `npm run lint`: passed. `npm test`: 51 files / 303 tests passed. `npm run build`: passed with large-chunk warning. Baseline used the existing working tree and PGlite, not live Supabase; no live database was touched.
+- The interpreter and organization iframe scripts contain sample data. The privacy notes screen uses browser speech recognition and browser-local typed notes. Organization local mode is not yet equivalent to hosted.
+- A reported historic credential exposure requires owner verification/rotation; no credential was copied or used during this work.
+
+## Task tracking
+
+- Phase 1 — disable speech dictation: **not started**.
+- Phase 2 — assignment transactions, conflict detection, readiness queries and error handling: **partially implemented and covered by existing tests**, but not fully complete: hosted creation/PATCH use migrations 005/006; local create/PATCH/delete are transactional. Hosted deletion is unsupported, other write paths and errors require review. Checklist UI exists in an unrouted React component and is not an end-to-end feature.
+- Phase 3 — replace interpreter samples with account-backed workflows, availability and rates: **not started**.
+- Phase 4 — local organization memberships and two-account organization workflow: **not started**.
+- Phase 5 — full browser flows, denial tests and disposable real-PostgreSQL migrations: **not complete**. Existing migration tests use PGlite unless explicit disposable Postgres is configured; component and API tests do not prove full flows.
+
+## Safety
+
+No production data, live migrations, deployments, or merges. Only synthetic test data in local disposable storage. Report incomplete work and required follow-up in `REPORT.md`.

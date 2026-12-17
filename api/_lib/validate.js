@@ -51,10 +51,12 @@ export const assignmentCreateSchema = z.object({
 });
 
 export const assignmentPatchSchema = z.object({
+  expected_updated_at: z.string().min(1).max(80).optional(),
   action: z.enum([
     'accept',
     'decline',
     'start_preparation',
+    'update_preparation',
     'mark_ready',
     'reschedule',
     'start_session',
