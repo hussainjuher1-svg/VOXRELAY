@@ -739,8 +739,8 @@ export default async function handler(req, res) {
             return sendJson(res, 400, { error: 'Invite link has already been redeemed.' });
           }
 
-          if (invite.role === 'organization' && invite.org_id) {
-            assignedRole = 'org_admin';
+          if (invite.org_id) {
+            assignedRole = invite.role === 'organization' ? 'org_admin' : 'interpreter';
             assignedOrgId = invite.org_id;
           } else {
             assignedRole = 'interpreter';
@@ -752,7 +752,7 @@ export default async function handler(req, res) {
            VALUES (?, ?, ?, ?, ?, ?, 'en', ?)`
         ).run(id, email, data.fullName || '', assignedRole, assignedOrgId, hashPassword(data.password), now);
 
-        if (assignedOrgId) db.prepare("INSERT INTO memberships (id,org_id,user_id,role,status,created_at) VALUES (?,?,?,'admin','active',?)").run(crypto.randomUUID(), assignedOrgId, id, now);
+        if (assignedOrgId) db.prepare("INSERT INTO memberships (id,org_id,user_id,role,status,created_at) VALUES (?,?,?,?, 'active',?)").run(crypto.randomUUID(), assignedOrgId, id, assignedRole === 'org_admin' ? 'admin' : 'interpreter', now);
 
         writeLocalAudit(db, {
           actorId: id,

@@ -157,6 +157,30 @@ describe('Local assignment lifecycle, readiness gating and device-check parity',
     expect(getLocalDb().prepare('SELECT count(*) AS n FROM assignments WHERE owner_id = ?').get(userId).n).toBe(0);
   });
 
+  it('redeems an organization-linked interpreter invitation into an active membership', async () => {
+    const db = getLocalDb();
+    const { hashSecret } = await import('../api/_lib/local-db.js');
+    const org = '00000000-0000-4000-8000-000000000099';
+    const token = 'synthetic-local-member-invitation';
+    db.prepare('INSERT INTO organizations(id,name,created_by,created_at) VALUES (?,?,?,?)').run(org, 'Invite org', userId, '2026-01-01T00:00:00Z');
+    db.prepare("INSERT INTO access_requests(id,work_email,role,status,invite_token_hash,invite_expires_at,org_id,created_at) VALUES (?,?,?,'approved',?,?,?,?)")
+      .run('member-invite-test', 'member-invite@vox.test', 'interpreter', hashSecret(token), '2099-01-01T00:00:00Z', org, '2026-01-01T00:00:00Z');
+    let newUser;
+    try {
+      const signup = createMockRes();
+      await authHandler(createMockReq({ method: 'POST', url: '/api/auth', body: { action: 'signup', email: 'member-invite@vox.test', password: 'LifecyclePassword123!', fullName: 'Invited Member', inviteToken: token } }), signup);
+      expect(signup.statusCode).toBe(201);
+      newUser = signup.json().user.id;
+      expect(db.prepare('SELECT org_id,role,status FROM memberships WHERE user_id = ?').get(newUser)).toMatchObject({ org_id: org, role: 'interpreter', status: 'active' });
+      const auth = createMockRes(); await authHandler(createMockReq({ url: '/api/auth', headers: { cookie: extractCookie(signup) } }), auth);
+      expect(auth.json().membership).toMatchObject({ org_id: org, role: 'interpreter', status: 'active' });
+    } finally {
+      if (newUser) { db.prepare('DELETE FROM local_sessions WHERE user_id = ?').run(newUser); db.prepare('DELETE FROM local_users WHERE id = ?').run(newUser); }
+      db.prepare('DELETE FROM access_requests WHERE id = ?').run('member-invite-test');
+      db.prepare('DELETE FROM organizations WHERE id = ?').run(org);
+    }
+  });
+
   it('isolates local organizations across offer, acceptance, readiness, start and closeout', async () => {
     const db = getLocalDb();
     const { createLocalSession } = await import('../api/_lib/auth-session.js');

@@ -92,3 +92,7 @@ No production data, live migrations, deployments, or merges. Only synthetic test
 ### Strict assignment timestamp validation
 - Assignment create/reschedule now require a complete Gregorian ISO date-time with seconds and explicit `Z` or `±HH:MM`, optional fractional seconds, and valid calendar/time/offset ranges. Rejects rollover dates, leap seconds, timezone-less and locale formats. README describes the supported profile.
 - Focused validation/local lifecycle tests passed (20 tests); full `npx tsc -b`, `npm run lint`, `npm test` (53 files / 317 tests), and `npm run build` passed; build retains the large-chunk warning. Tests are unit/synthetic SQLite, not hosted/browser verification.
+
+### Local organization-linked interpreter signup (partial parity)
+- Local signup now creates an active interpreter membership when redeeming an already-approved organization-linked interpreter access request, rather than discarding its organization. A synthetic SQLite test covers signup and subsequent session membership resolution. The previously added three-account lifecycle test covers offer through close-out and cross-org GET/POST/PATCH/DELETE denials with seeded memberships.
+- Local member invitation issuance and administration, and broader organization resource parity, are not implemented; an approved linked invitation was seeded directly for this test. Full `npx tsc -b`, `npm run lint`, `npm test` (53 files / 318 tests), and `npm run build` passed; build retains its large-chunk warning.
