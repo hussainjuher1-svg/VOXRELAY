@@ -21,3 +21,9 @@ Branch: `arena/ba862dbf-voxrelay`. Work remains on the existing Arena branch; no
 ## Safety
 
 No production data, live migrations, deployments, or merges. Only synthetic test data in local disposable storage. Report incomplete work and required follow-up in `REPORT.md`.
+
+## Hosted session-event isolation and read errors
+
+- Fixed a cross-organization access flaw in hosted session events: staff access now requires the assignment's organization to match the active membership for both query and body assignment IDs. A lookup failure returns an error rather than a false 404.
+- Assignment detail and offer-target database read errors now surface as errors rather than being treated as missing records.
+- `npx vitest run tests/supabase-production-flows.test.js`: 19 passed, including same-org allow, cross-org GET/POST denial (including body mismatch), and injected read failures. Mocked hosted client only; real staging remains unverified.

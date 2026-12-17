@@ -1410,6 +1410,37 @@ describe('Production Supabase mode (VERCEL=1): reliability, two-phase invites, r
     expect(finalizeAudits.length).toBe(1);
   });
 
+  it('denies cross-organization session events for staff and surfaces assignment read failures', async () => {
+    const staff = registerAuthUser({ email: 'session.staff@vox.test' });
+    const other = registerAuthUser({ email: 'session.other@vox.test' });
+    const org = crypto.randomUUID();
+    const otherOrg = crypto.randomUUID();
+    const ownOrgId = crypto.randomUUID();
+    const foreignId = crypto.randomUUID();
+    state.tables.memberships.push({ user_id: staff.user.id, org_id: org, role: 'admin', status: 'active' });
+    state.tables.assignments.push({ id: ownOrgId, owner_id: other.user.id, org_id: org },
+      { id: foreignId, owner_id: other.user.id, org_id: otherOrg });
+    async function event(method, queryId, bodyId) {
+      const res = createRes();
+      await opsHandler(createReq({ method, url: `/api/ops?resource=session_event&assignment_id=${queryId}`,
+        headers: { authorization: `Bearer ${staff.token}` },
+        ...(method === 'POST' ? { body: { assignment_id: bodyId, type: 'clarification' } } : {}) }), res);
+      return res;
+    }
+    expect((await event('GET', foreignId)).statusCode).toBe(404);
+    expect((await event('POST', foreignId, foreignId)).statusCode).toBe(404);
+    expect((await event('POST', ownOrgId, foreignId)).statusCode).toBe(404);
+    expect((await event('POST', 'preview', foreignId)).statusCode).toBe(404);
+    expect((await event('POST', ownOrgId, ownOrgId)).statusCode).toBe(201);
+    expect(state.tables.session_events).toHaveLength(1);
+    state.faults.failSelectTable = 'assignments';
+    expect((await event('GET', ownOrgId)).statusCode).toBe(500);
+    const detail = createRes();
+    await assignmentsHandler(createReq({ method: 'GET', url: `/api/assignments?id=${ownOrgId}`,
+      headers: { authorization: `Bearer ${staff.token}` } }), detail);
+    expect(detail.statusCode).toBe(500);
+  });
+
   it('hosted session_event enforces assignment ownership, rejects preview writes, and maps at -> created_at', async () => {
     const owner = registerAuthUser({ email: 'event.owner@vox.test', appRole: 'interpreter' });
     const stranger = registerAuthUser({ email: 'event.stranger@vox.test', appRole: 'interpreter' });

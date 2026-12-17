@@ -245,13 +245,14 @@ export default async function handler(req, res) {
         }
         requireCapability(ctx, 'org.offers.create');
         if (d.assignee_user_id && d.assignee_user_id !== ctx.userId) {
-          const { data: target } = await ctx.supabase
+          const { data: target, error: targetError } = await ctx.supabase
             .from('memberships')
             .select('user_id')
             .eq('org_id', d.org_id)
             .eq('user_id', d.assignee_user_id)
             .eq('status', 'active')
             .maybeSingle();
+          if (targetError) throw new Error(targetError.message);
           if (!target) return sendJson(res, 404, { error: 'Member not found in this organization.' });
           ownerId = d.assignee_user_id;
         }
@@ -278,7 +279,8 @@ export default async function handler(req, res) {
 
     if (!id) return sendJson(res, 400, { error: 'Assignment ID is required.' });
 
-    const { data: assignment } = await ctx.supabase.from('assignments').select('*').eq('id', id).maybeSingle();
+    const { data: assignment, error: assignmentError } = await ctx.supabase.from('assignments').select('*').eq('id', id).maybeSingle();
+    if (assignmentError) throw new Error(assignmentError.message);
     if (!assignment) return sendJson(res, 404, { error: 'Assignment not found.' });
 
     const isOwner = assignment.owner_id === ctx.userId;

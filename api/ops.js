@@ -579,19 +579,16 @@ export default async function handler(req, res) {
       const url = new URL(req.url, 'http://localhost');
       const assignmentId = req.query?.assignment_id || url.searchParams.get('assignment_id') || 'preview';
       const isRealAssignment = assignmentId !== 'preview';
-      if (isRealAssignment) {
-        const { data, error } = await ctx.supabase
-          .from('assignments')
-          .select('id, owner_id')
-          .eq('id', assignmentId)
-          .maybeSingle();
+      const canAccessAssignment = async (targetId) => {
+        const { data, error } = await ctx.supabase.from('assignments')
+          .select('id, owner_id, org_id').eq('id', targetId).maybeSingle();
         if (error) throw new Error(error.message);
-        if (!data) return sendJson(res, 404, { error: 'Assignment not found.' });
-        const isOwner = data.owner_id === ctx.userId;
-        const isOrgStaff = Boolean(
-          ctx.membership && ['owner', 'admin', 'coordinator'].includes(ctx.membership.role)
-        );
-        if (!isOwner && !isOrgStaff) return sendJson(res, 404, { error: 'Assignment not found.' });
+        return Boolean(data && (data.owner_id === ctx.userId ||
+          (data.org_id && ctx.membership?.org_id === data.org_id &&
+           ['owner', 'admin', 'coordinator'].includes(ctx.membership.role))));
+      };
+      if (isRealAssignment && !(await canAccessAssignment(assignmentId))) {
+        return sendJson(res, 404, { error: 'Assignment not found.' });
       }
       if (req.method === 'GET') {
         if (!isRealAssignment) return sendJson(res, 200, { data: [] });
@@ -611,10 +608,8 @@ export default async function handler(req, res) {
         const parsed = sessionEventCreateSchema.safeParse(body);
         if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0]?.message || 'Invalid session event' });
         const aid = parsed.data.assignment_id || assignmentId;
-        if (aid !== 'preview' && aid !== assignmentId) {
-          const { data } = await ctx.supabase.from('assignments').select('id, owner_id').eq('id', aid).maybeSingle();
-          const allowed = data && (data.owner_id === ctx.userId || (ctx.membership && ['owner', 'admin', 'coordinator'].includes(ctx.membership.role)));
-          if (!allowed) return sendJson(res, 404, { error: 'Assignment not found.' });
+        if (aid !== 'preview' && aid !== assignmentId && !(await canAccessAssignment(aid))) {
+          return sendJson(res, 404, { error: 'Assignment not found.' });
         }
         if (aid === 'preview') return sendJson(res, 400, { error: 'An assignment is required to log a session event.' });
         const now = new Date().toISOString();
