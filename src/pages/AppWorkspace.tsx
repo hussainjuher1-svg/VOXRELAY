@@ -382,7 +382,8 @@ export function AssignmentsPage() {
   ) {
     setFeedback(null);
     const updatedAt = items.find((item) => item.id === id)?.updated_at;
-    const body = { action, ...(action === 'close_out' ? { exception_category: 'none' } : {}), ...(updatedAt ? { expected_updated_at: updatedAt } : {}) };
+    if (!updatedAt) { setFeedback({ kind: 'error', text: 'Assignment version unavailable. Refresh and try again.' }); return; }
+    const body = { action, ...(action === 'close_out' ? { exception_category: 'none' } : {}), expected_updated_at: updatedAt };
     const res = await fetch(`/api/assignments?id=${encodeURIComponent(id)}`, {
       method: 'PATCH',
       headers: buildHeaders(session?.access_token, true),
@@ -436,14 +437,16 @@ export function AssignmentsPage() {
   }
 
   async function deleteAssignment(id: string) {
+    const updatedAt = items.find((item) => item.id === id)?.updated_at;
+    if (!updatedAt) { setFeedback({ kind: 'error', text: 'Assignment version unavailable. Refresh and try again.' }); return; }
     const res = await fetch(`/api/assignments?id=${encodeURIComponent(id)}`, {
       method: 'DELETE',
-      headers: buildHeaders(session?.access_token),
+      headers: buildHeaders(session?.access_token, true),
       credentials: 'same-origin',
+      body: JSON.stringify({ expected_updated_at: updatedAt }),
     });
-    if (res.ok) {
-      await refresh();
-    }
+    if (res.ok) { await refresh(); }
+    else { const json = await res.json().catch(() => ({})); setFeedback({ kind: 'error', text: json.error || 'Could not delete assignment.' }); if (res.status === 409) await refresh(); }
   }
 
   function handleIcsImport(e: ChangeEvent<HTMLInputElement>) {
@@ -2339,7 +2342,7 @@ export function DeviceCheckPage() {
                       method: 'PATCH',
                       headers: buildHeaders(session?.access_token, true),
                       credentials: 'same-origin',
-                      body: JSON.stringify({ action: 'mark_ready' }),
+                      body: JSON.stringify({ action: 'mark_ready', expected_updated_at: nextAssignment.updated_at }),
                     }).catch(() => null);
                     setMarkingReady(false);
                     if (res?.ok) {

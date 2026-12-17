@@ -125,7 +125,7 @@ async function handleLocal(req, res, actor) {
     if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0].message });
     const d = parsed.data;
     const rule = TRANSITIONS[d.action];
-    if (d.expected_updated_at !== undefined && d.expected_updated_at !== row.updated_at) {
+    if (d.expected_updated_at !== row.updated_at) {
       return sendJson(res, 409, { error: 'Assignment changed. Refresh and try again.' });
     }
     if (!rule.from.includes(row.status)) {
@@ -188,9 +188,12 @@ async function handleLocal(req, res, actor) {
   if (req.method === 'DELETE' && id) {
     const row = db.prepare('SELECT * FROM assignments WHERE id = ? AND owner_id = ?').get(id, actor.user.id);
     if (!row) return sendJson(res, 404, { error: 'Assignment not found.' });
+    const body = await readJsonBody(req);
+    if (typeof body.expected_updated_at !== 'string' || !body.expected_updated_at || body.expected_updated_at.length > 80) return sendJson(res, 400, { error: 'Assignment version is required.' });
     db.exec('BEGIN IMMEDIATE');
     try {
-      db.prepare('DELETE FROM assignments WHERE id = ? AND owner_id = ?').run(id, actor.user.id);
+      const change = db.prepare('DELETE FROM assignments WHERE id = ? AND owner_id = ? AND updated_at = ?').run(id, actor.user.id, body.expected_updated_at);
+      if (!change.changes) { db.exec('ROLLBACK'); return sendJson(res, 409, { error: 'Assignment changed. Refresh and try again.' }); }
       writeLocalAudit(db, { actorId: actor.user.id, area: 'assignments', type: 'deleted', objectRef: row.ref, result: 'ok' });
       db.exec('COMMIT');
     } catch (error) {
@@ -316,7 +319,7 @@ export default async function handler(req, res) {
       const d = parsed.data;
       const rule = TRANSITIONS[d.action];
 
-      if (d.expected_updated_at !== undefined && d.expected_updated_at !== assignment.updated_at) {
+      if (d.expected_updated_at !== assignment.updated_at) {
         return sendJson(res, 409, { error: 'Assignment changed. Refresh and try again.' });
       }
       if (!rule.from.includes(assignment.status)) {

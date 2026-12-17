@@ -51,7 +51,7 @@ export const assignmentCreateSchema = z.object({
 });
 
 export const assignmentPatchSchema = z.object({
-  expected_updated_at: z.string().min(1).max(80).optional(),
+  expected_updated_at: z.string().min(1).max(80),
   action: z.enum([
     'accept',
     'decline',

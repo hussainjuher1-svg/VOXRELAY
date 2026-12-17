@@ -121,7 +121,7 @@ describe('Local assignment lifecycle, readiness gating and device-check parity',
         method: 'PATCH',
         url: `/api/assignments?id=${encodeURIComponent(id)}`,
         headers: { cookie, 'content-type': 'application/json' },
-        body,
+        body: { expected_updated_at: getLocalDb().prepare('SELECT updated_at FROM assignments WHERE id = ?').get(id)?.updated_at, ...body },
       }),
       res
     );
@@ -284,6 +284,20 @@ describe('Local assignment lifecycle, readiness gating and device-check parity',
     expect(result.json().readiness.ready).toBe(true);
   });
 
+  it('requires a version for patches and deletion and rejects stale deletion', async () => {
+    const a = await createAssignment();
+    const req = (method, body) => createMockReq({ method, url: `/api/assignments?id=${a.id}`, headers: { cookie }, body });
+    const missingPatch = createMockRes(); await assignmentsHandler(req('PATCH', { action: 'mark_ready' }), missingPatch);
+    expect(missingPatch.statusCode).toBe(400);
+    const missingDelete = createMockRes(); await assignmentsHandler(req('DELETE', {}), missingDelete);
+    expect(missingDelete.statusCode).toBe(400);
+    const stale = createMockRes(); await assignmentsHandler(req('DELETE', { expected_updated_at: 'stale' }), stale);
+    expect(stale.statusCode).toBe(409);
+    expect(getLocalDb().prepare('SELECT id FROM assignments WHERE id = ?').get(a.id)).toBeTruthy();
+    const deleted = createMockRes(); await assignmentsHandler(req('DELETE', { expected_updated_at: a.updated_at }), deleted);
+    expect(deleted.statusCode).toBe(200);
+  });
+
   it('rejects stale versions without overwriting a newer transition', async () => {
     const a = await createAssignment();
     const first = await patchAssignment(a.id, { action: 'start_preparation', expected_updated_at: a.updated_at });
@@ -343,7 +357,7 @@ describe('Local assignment lifecycle, readiness gating and device-check parity',
     db.exec("CREATE TRIGGER reject_delete BEFORE INSERT ON audit_events WHEN NEW.type = 'deleted' AND NEW.area = 'assignments' BEGIN SELECT RAISE(ABORT, 'audit failure'); END");
     try {
       const failed = createMockRes();
-      await assignmentsHandler(createMockReq({ method: 'DELETE', url: `/api/assignments?id=${assignment.id}`, headers: { cookie } }), failed);
+      await assignmentsHandler(createMockReq({ method: 'DELETE', url: `/api/assignments?id=${assignment.id}`, headers: { cookie }, body: { expected_updated_at: assignment.updated_at } }), failed);
       expect(failed.statusCode).toBe(500);
       expect(db.prepare('SELECT id FROM assignments WHERE id = ?').get(assignment.id)).toBeTruthy();
     } finally { db.exec('DROP TRIGGER reject_delete'); }

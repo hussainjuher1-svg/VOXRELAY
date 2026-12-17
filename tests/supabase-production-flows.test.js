@@ -1587,7 +1587,7 @@ describe('Production Supabase mode (VERCEL=1): reliability, two-phase invites, r
         method: 'PATCH',
         url: `/api/assignments?id=${assignmentId}`,
         headers: { authorization: `Bearer ${owner.token}` },
-        body: { action: 'mark_ready' },
+        body: { action: 'mark_ready', expected_updated_at: '2026-01-01T00:00:00.000Z' },
       }),
       notReady
     );
@@ -1614,7 +1614,7 @@ describe('Production Supabase mode (VERCEL=1): reliability, two-phase invites, r
         method: 'PATCH',
         url: `/api/assignments?id=${assignmentId}`,
         headers: { authorization: `Bearer ${owner.token}` },
-        body: { action: 'mark_ready', checklist: [{ label: 'Review glossary', done: true }] },
+        body: { action: 'mark_ready', expected_updated_at: notReady.json().data.updated_at, checklist: [{ label: 'Review glossary', done: true }] },
       }),
       ready
     );
@@ -1631,7 +1631,7 @@ describe('Production Supabase mode (VERCEL=1): reliability, two-phase invites, r
     state.tables.device_checks.push({ user_id: owner.user.id, assignment_id: id, result: 'pass', created_at: '2025-01-01T00:00:00.000Z' });
     for (let i = 0; i < 8; i++) state.tables.device_checks.push({ user_id: owner.user.id, result: 'fail', created_at: `2026-02-0${i + 1}T00:00:00.000Z` });
     const req = () => createReq({ method: 'PATCH', url: `/api/assignments?id=${id}`,
-      headers: { authorization: `Bearer ${owner.token}` }, body: { action: 'mark_ready' } });
+      headers: { authorization: `Bearer ${owner.token}` }, body: { action: 'mark_ready', expected_updated_at: state.tables.assignments.find((a) => a.id === id).updated_at } });
     state.faults.failDeviceChecks = true;
     const failed = createRes();
     await assignmentsHandler(req(), failed);
@@ -1722,13 +1722,13 @@ describe('Production Supabase mode (VERCEL=1): reliability, two-phase invites, r
     expect(stale.statusCode).toBe(409);
     state.faults.failAssignmentEvent = true;
     const failed = createRes();
-    await assignmentsHandler(request({ action: 'start_preparation' }), failed);
+    await assignmentsHandler(request({ action: 'start_preparation', expected_updated_at: state.tables.assignments[0].updated_at }), failed);
     expect(failed.statusCode).toBe(500);
     expect(state.tables.assignments[0].status).toBe('scheduled');
     state.faults.failAssignmentEvent = false;
     state.faults.raceAssignmentUpdate = true;
     const concurrent = createRes();
-    await assignmentsHandler(request({ action: 'start_preparation' }), concurrent);
+    await assignmentsHandler(request({ action: 'start_preparation', expected_updated_at: state.tables.assignments[0].updated_at }), concurrent);
     expect(concurrent.statusCode).toBe(409);
     expect(state.tables.assignments[0].status).toBe('scheduled');
     expect(state.tables.assignment_events).toHaveLength(0);

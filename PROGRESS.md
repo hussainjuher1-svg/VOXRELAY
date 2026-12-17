@@ -46,3 +46,7 @@ No production data, live migrations, deployments, or merges. Only synthetic test
 ### Verification and current handoff
 - Re-ran `npx tsc -b`, `npm run lint`, `npm test` (53 files / 309 tests), and `npm run build`: all passed. Build warns about large chunks.
 - Added `REPORT.md` with completed work, test limitations, remaining phases, and owner actions. This is a partial implementation, not completion of the requested end-to-end plan; no live migrations, deployment, production data, or merge were performed.
+
+### Required assignment versions (backend hardening)
+- PATCH now requires `expected_updated_at`; local DELETE also requires it and compares atomically. Updated React assignment and device-check callers, including conflict feedback. The existing iframe already supplied PATCH versions; its layout is unchanged.
+- Focused tests passed: assignment lifecycle, mocked hosted flows and checklist UI (33 tests). Hosted DELETE is not yet implemented; do not interpret this as completed hosted deletion.
