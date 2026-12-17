@@ -128,6 +128,25 @@ describe('Local assignment lifecycle, readiness gating and device-check parity',
     return res;
   }
 
+  it('replays the original local assignment for matching idempotency keys', async () => {
+    const body = { start_at: '2027-01-01T10:00:00Z', duration_minutes: 30, language_pair: 'en-bn', modality: 'video_remote', personal_note: 'private' };
+    const call = async (payload, key = 'local-retry-1') => {
+      const res = createMockRes(); await assignmentsHandler(createMockReq({ method: 'POST', url: '/api/assignments', headers: { cookie, 'idempotency-key': key }, body: payload }), res); return res;
+    };
+    const first = await call(body); expect(first.statusCode).toBe(201);
+    const db = getLocalDb();
+    db.prepare("UPDATE assignments SET status = 'ready' WHERE id = ?").run(first.json().data.id);
+    expect((await call(body)).json()).toEqual(first.json());
+    expect((await call({ ...body, duration_minutes: 31 })).statusCode).toBe(409);
+    expect((await call(body, '!invalid')).statusCode).toBe(400);
+    expect(db.prepare('SELECT count(*) AS n FROM assignments WHERE owner_id = ?').get(userId).n).toBe(1);
+    const deleted = createMockRes();
+    await assignmentsHandler(createMockReq({ method: 'DELETE', url: `/api/assignments?id=${first.json().data.id}`, headers: { cookie }, body: { expected_updated_at: first.json().data.updated_at } }), deleted);
+    expect(deleted.statusCode).toBe(200);
+    expect((await call(body)).statusCode).toBe(410);
+    expect(db.prepare('SELECT original_json FROM assignment_create_keys WHERE actor_id = ?').get(userId).original_json).toBeNull();
+  });
+
   it('rejects unsupported local organization offers instead of silently creating a personal assignment', async () => {
     const res = createMockRes();
     await assignmentsHandler(createMockReq({ method: 'POST', url: '/api/assignments', headers: { cookie }, body: {

@@ -638,3 +638,7 @@ For every core change:
 **Security:** report vulnerabilities privately to the maintainers; confirm a dedicated reporting channel and response policy before external launch.
 
 **License:** no open-source license is granted by this README. Consult a separate license if one is published; source visibility alone does not grant reuse or redistribution rights.
+
+### Assignment creation retries
+
+`POST /api/assignments` accepts an `Idempotency-Key` header (1–128 ASCII letters, digits, `.`, `_`, `:`, or `-`). Generate a unique key for each intended creation and retain it with the same payload when retrying an uncertain response. Keys are scoped to the authenticated actor; a matching retry returns the original creation response and a different validated payload returns 409. If the assignment was deleted, its stored response is erased and a retry returns 410; choose a new key for a new assignment. Requests without a key remain supported for compatibility but **are not retry-safe**. Hosted keyed creation requires migration 008; apply migrations only after the owner verifies/rotates the historically exposed service-role credential and approves a safe environment.

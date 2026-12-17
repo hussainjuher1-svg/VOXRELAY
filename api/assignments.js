@@ -47,6 +47,18 @@ function nextUpdatedAt(previous) {
   return new Date(Math.max(Date.now(), Number.isFinite(previousTime) ? previousTime + 1 : 0)).toISOString();
 }
 
+// Idempotency is opt-in for backwards compatibility. Keys are scoped to the
+// authenticated actor. Hash only validated, defaulted input, never random refs.
+function creationKey(req, data) {
+  const raw = req.headers?.['idempotency-key'];
+  if (raw === undefined) return null;
+  if (typeof raw !== 'string' || !/^[A-Za-z0-9._:-]{1,128}$/.test(raw)) {
+    throw new HttpError(400, 'Invalid Idempotency-Key.');
+  }
+  const digest = (value) => crypto.createHash('sha256').update(value).digest('hex');
+  return { key: digest(raw), payload: digest(JSON.stringify(data)) };
+}
+
 async function handleLocal(req, res, actor) {
   const db = actor.db;
   const url = new URL(req.url, 'http://localhost');
@@ -70,11 +82,22 @@ async function handleLocal(req, res, actor) {
     // Local organization membership/offer authorization is not implemented.
     // Reject explicitly rather than silently creating a personal assignment.
     if (d.org_id || d.assignee_user_id) return sendJson(res, 501, { error: 'Local organization assignments are not supported.' });
+    const key = creationKey(req, d);
     const ref = `VR-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
     const newId = crypto.randomUUID();
     const now = new Date().toISOString();
+    let created;
     db.exec('BEGIN IMMEDIATE');
     try {
+      if (key) {
+        const prior = db.prepare('SELECT payload_hash, original_json FROM assignment_create_keys WHERE actor_id = ? AND key_hash = ?').get(actor.user.id, key.key);
+        if (prior) {
+          db.exec('COMMIT');
+          if (prior.payload_hash !== key.payload) return sendJson(res, 409, { error: 'Idempotency key already used with different input.' });
+          if (!prior.original_json) return sendJson(res, 410, { error: 'Assignment previously created with this key was deleted.' });
+          return sendJson(res, 201, { data: JSON.parse(prior.original_json) });
+        }
+      }
       db.prepare(
       `INSERT INTO assignments (id, ref, owner_id, start_at, duration_minutes, time_zone, language_pair, modality, category, status, checklist_json, personal_note, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'scheduled', ?, ?, ?, ?)`
@@ -94,13 +117,15 @@ async function handleLocal(req, res, actor) {
       now
     );
       writeLocalAudit(db, { actorId: actor.user.id, area: 'assignments', type: 'created', objectRef: ref, result: 'ok' });
+      const row = db.prepare('SELECT * FROM assignments WHERE id = ?').get(newId);
+      created = { ...row, checklist: JSON.parse(row.checklist_json || '[]') };
+      if (key) db.prepare('INSERT INTO assignment_create_keys (actor_id,key_hash,payload_hash,assignment_id,original_json) VALUES (?,?,?,?,?)').run(actor.user.id, key.key, key.payload, newId, JSON.stringify(created));
       db.exec('COMMIT');
     } catch (error) {
       db.exec('ROLLBACK');
       throw error;
     }
-    const created = db.prepare('SELECT * FROM assignments WHERE id = ?').get(newId);
-    return sendJson(res, 201, { data: { ...created, checklist: JSON.parse(created.checklist_json || '[]') } });
+    return sendJson(res, 201, { data: created });
   }
 
   if (req.method === 'GET' && id) {
@@ -242,6 +267,7 @@ export default async function handler(req, res) {
       const parsed = assignmentCreateSchema.safeParse(body);
       if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0].message });
       const d = parsed.data;
+      const key = creationKey(req, d);
 
       let ownerId = ctx.userId;
 
@@ -266,16 +292,18 @@ export default async function handler(req, res) {
 
       const ref = `VR-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
 
-      const { data: result, error } = await ctx.supabase.rpc('create_assignment_with_event', {
-        p_actor: ctx.userId,
-        p_record: {
+      const record = {
           ref, owner_id: ownerId, org_id: d.org_id || null, start_at: d.start_at,
           duration_minutes: d.duration_minutes, time_zone: d.time_zone,
           language_pair: d.language_pair, modality: d.modality, category: d.category,
           checklist: d.checklist, personal_note: d.personal_note,
-        },
-      });
+      };
+      const { data: result, error } = await ctx.supabase.rpc(key ? 'create_assignment_idempotent' : 'create_assignment_with_event', key
+        ? { p_actor: ctx.userId, p_record: record, p_key_hash: key.key, p_payload_hash: key.payload }
+        : { p_actor: ctx.userId, p_record: record });
       if (error) throw new Error(error.message);
+      if (result?.code === 'conflict') return sendJson(res, 409, { error: 'Idempotency key already used with different input.' });
+      if (result?.code === 'deleted') return sendJson(res, 410, { error: 'Assignment previously created with this key was deleted.' });
       if (result?.code === 'not_found') return sendJson(res, 404, { error: 'Member or organization not found.' });
       if (!result?.ok || !result.assignment) throw new Error('Invalid assignment creation response.');
       const created = result.assignment;

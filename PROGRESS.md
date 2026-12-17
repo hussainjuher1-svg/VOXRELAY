@@ -63,3 +63,8 @@ No production data, live migrations, deployments, or merges. Only synthetic test
 ### Hardening verification and remaining scope
 - `npx tsc -b`, `npm run lint`, `npm test` (53 files, 314 tests), and `npm run build` passed. The first full test run caught an outdated schema test; updated it and reran successfully. Build retains the large-chunk warning.
 - Hosted idempotent creation, snapshot-consistent uncapped reporting, and local organization/membership workflows remain unimplemented; see `REPORT.md`. Local organization offer requests fail closed instead of silently becoming personal assignments. No live migration, production access, deployment or merge.
+
+### Idempotent assignment creation
+- Added opt-in `Idempotency-Key` handling for local SQLite and service-only hosted RPC migration 008. Keys are scoped per actor; validated/defaulted payload hashes distinguish mismatches; matching retries return the immutable original response without creating another event. SQLite uses `BEGIN IMMEDIATE`, and hosted keys serialize via a unique row lock in the same transaction as creation and event insertion.
+- Deleting an assignment clears the stored response while retaining a tombstone; subsequent matching retries return 410, preventing deleted sensitive content from being replayed. Requests without a key remain non-idempotent for backward compatibility; see README for the explicit contract. No iframe layout was changed.
+- Focused SQLite, mocked hosted and PGlite migration tests passed (3 files, 40 tests); no real Postgres, staging, or production migration was run. HANDOFF credential verification/rotation remains mandatory before any real-environment migration.

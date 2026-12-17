@@ -329,6 +329,15 @@ vi.mock('@supabase/supabase-js', () => ({
     },
     from: (tableName) => makeQuery(tableName),
     async rpc(fnName, args) {
+      if (fnName === 'create_assignment_idempotent') {
+        state.idempotent ||= new Map();
+        const key = `${args.p_actor}:${args.p_key_hash}`;
+        const previous = state.idempotent.get(key);
+        if (previous) return { data: previous.hash !== args.p_payload_hash ? { ok: false, code: 'conflict' } : previous.result, error: null };
+        const result = await this.rpc('create_assignment_with_event', { p_actor: args.p_actor, p_record: args.p_record });
+        if (result.data?.ok) state.idempotent.set(key, { hash: args.p_payload_hash, result: structuredClone(result.data) });
+        return result;
+      }
       if (fnName === 'create_assignment_with_event') {
         const record = args.p_record;
         if (record.org_id) {
@@ -1719,6 +1728,18 @@ describe('Production Supabase mode (VERCEL=1): reliability, two-phase invites, r
     expect(success.json().data).toMatchObject({ owner_id: member.user.id, status: 'offered' });
     expect(state.tables.assignment_events).toHaveLength(1);
     expect(state.tables.assignment_events[0].type).toBe('offer_created');
+  });
+
+  it('passes idempotency keys through hosted creation and replays the original record', async () => {
+    const owner = registerAuthUser({ email: 'idempotent@vox.test' });
+    const body = { start_at: '2027-01-01T10:00:00Z', duration_minutes: 30, language_pair: 'en-bn', modality: 'video_remote' };
+    const call = async (payload) => { const res = createRes(); await assignmentsHandler(createReq({ method: 'POST', url: '/api/assignments', headers: { authorization: `Bearer ${owner.token}`, 'idempotency-key': 'hosted-123' }, body: payload }), res); return res; };
+    const first = await call(body); expect(first.statusCode).toBe(201);
+    state.tables.assignments[0].status = 'ready';
+    const replay = await call(body); expect(replay.json()).toEqual(first.json());
+    expect((await call({ ...body, duration_minutes: 31 })).statusCode).toBe(409);
+    expect(state.tables.assignments).toHaveLength(1);
+    expect(state.tables.assignment_events).toHaveLength(1);
   });
 
   it('deletes hosted assignments only for the owner with the current version and durable audit', async () => {

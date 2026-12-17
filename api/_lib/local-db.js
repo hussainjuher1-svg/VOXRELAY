@@ -111,6 +111,19 @@ export function getLocalDb() {
       updated_at TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS assignment_create_keys (
+      actor_id TEXT NOT NULL,
+      key_hash TEXT NOT NULL,
+      payload_hash TEXT NOT NULL,
+      assignment_id TEXT,
+      original_json TEXT,
+      PRIMARY KEY (actor_id, key_hash)
+    );
+    CREATE TRIGGER IF NOT EXISTS assignment_create_key_forget_on_delete
+      AFTER DELETE ON assignments BEGIN
+        UPDATE assignment_create_keys SET original_json = NULL, assignment_id = NULL WHERE assignment_id = OLD.id;
+      END;
+
     CREATE TABLE IF NOT EXISTS terms (
       id TEXT PRIMARY KEY,
       owner_id TEXT NOT NULL,

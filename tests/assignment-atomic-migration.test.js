@@ -98,3 +98,32 @@ describe('atomic assignment transition migration', () => {
   }, 30000);
 
 });
+
+it('replays original hosted creation by actor and key, rejects mismatch, and forgets deleted content', async () => {
+  const db = new PGlite();
+  const actor = '00000000-0000-4000-8000-000000000001';
+  const key = 'a'.repeat(64), payload = 'b'.repeat(64);
+  const record = { ref: 'VR-IDEMPOTENT', owner_id: actor, org_id: null, start_at: '2027-01-01T10:00:00Z', duration_minutes: 30, time_zone: 'UTC', language_pair: 'en-bn', modality: 'video_remote', category: '', checklist: [], personal_note: 'private' };
+  const call = (r = record, hash = payload) => db.query('SELECT voxrelay.create_assignment_idempotent($1,$2,$3,$4) AS result', [actor, JSON.stringify(r), key, hash]);
+  try {
+    const idem = fs.readFileSync('db/migrations/008_idempotent_assignment_create.sql', 'utf8');
+    await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;' + schema + creation + idem + idem);
+    const priv = await db.query(`SELECT has_function_privilege('service_role', p.oid, 'EXECUTE') AS service,
+      has_function_privilege('anon', p.oid, 'EXECUTE') AS anon, has_function_privilege('authenticated', p.oid, 'EXECUTE') AS authenticated
+      FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='voxrelay' AND p.proname='create_assignment_idempotent'`);
+    expect(priv.rows[0]).toEqual({ service: true, anon: false, authenticated: false });
+    await db.exec(`CREATE FUNCTION voxrelay.fail_create() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'event failed'; END $$;
+      CREATE TRIGGER fail_create BEFORE INSERT ON voxrelay.assignment_events FOR EACH ROW EXECUTE FUNCTION voxrelay.fail_create();`);
+    await expect(call()).rejects.toThrow('event failed');
+    expect((await db.query('SELECT count(*)::int AS n FROM voxrelay.assignment_create_keys')).rows[0].n).toBe(0);
+    await db.exec('DROP TRIGGER fail_create ON voxrelay.assignment_events');
+    const first = (await call()).rows[0].result;
+    await db.query('UPDATE voxrelay.assignments SET status=$1 WHERE id=$2', ['ready', first.assignment.id]);
+    expect((await call({ ...record, ref: 'VR-ANOTHER' })).rows[0].result).toEqual(first);
+    expect((await call(record, 'c'.repeat(64))).rows[0].result.code).toBe('conflict');
+    expect((await db.query('SELECT count(*)::int AS n FROM voxrelay.assignment_events')).rows[0].n).toBe(1);
+    await db.query('DELETE FROM voxrelay.assignments WHERE id=$1', [first.assignment.id]);
+    expect((await call()).rows[0].result.code).toBe('deleted');
+    expect((await db.query('SELECT original_json FROM voxrelay.assignment_create_keys')).rows[0].original_json).toBeNull();
+  } finally { await db.close(); }
+}, 30000);
