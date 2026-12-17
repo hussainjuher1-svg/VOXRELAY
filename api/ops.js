@@ -6,7 +6,6 @@ import { enforceRateLimit, readJsonBody, sendJson, streamRoute } from './_lib/co
 import { getLocalDb, writeLocalAudit } from './_lib/local-db.js';
 import { computeBillingAmountCents, computeQualityIndicators, summarizeReports } from './_lib/ops-metrics.js';
 import { authenticateRequest } from './_lib/supabase.js';
-import { fetchReportingRows, fetchReportingBatches } from './_lib/reporting-queries.js';
 import {
   assistantRequestSchema,
   availabilityCreateSchema,
@@ -134,11 +133,16 @@ async function handleLocalOps(req, res, actor, resource) {
   }
 
   if (resource === 'quality' && req.method === 'GET') {
-    const assignments = db.prepare('SELECT * FROM assignments WHERE owner_id = ?').all(userId);
-    const checks = db.prepare('SELECT * FROM device_checks WHERE user_id = ?').all(userId);
-    const events = db.prepare(`SELECT a.id AS assignment_id, e.type, e.created_at
-      FROM audit_events e JOIN assignments a ON a.ref = e.object_ref
-      WHERE a.owner_id = ? AND e.area = 'assignments' AND e.actor_id = ?`).all(userId, userId);
+    let assignments, checks, events;
+    db.exec('BEGIN');
+    try {
+      assignments = db.prepare('SELECT * FROM assignments WHERE owner_id = ?').all(userId);
+      checks = db.prepare('SELECT * FROM device_checks WHERE user_id = ?').all(userId);
+      events = db.prepare(`SELECT a.id AS assignment_id, e.type, e.created_at
+        FROM audit_events e JOIN assignments a ON a.ref = e.object_ref
+        WHERE a.owner_id = ? AND e.area = 'assignments' AND e.actor_id = ?`).all(userId, userId);
+      db.exec('COMMIT');
+    } catch (error) { db.exec('ROLLBACK'); throw error; }
     const indicators = computeQualityIndicators({ assignments, assignmentEvents: events, deviceChecks: checks });
     // SQLite does not implement documentation or follow-up storage. Do not
     // report missing data as a poor performance score.
@@ -449,22 +453,13 @@ export default async function handler(req, res) {
       const orgView = requestedScope === 'org' ||
         (!requestedScope && ctx.membership && can(ctx.membership.role, 'ops.quality.view'));
       if (orgView) requireCapability(ctx, 'ops.quality.view');
-      const assignments = await fetchReportingRows(() => {
-        const query = ctx.supabase.from('assignments').select('*', { count: 'exact' });
-        return orgView ? query.eq('org_id', ctx.membership.org_id) : query.eq('owner_id', ctx.userId);
+      const { data: snapshot, error } = await ctx.supabase.rpc('reporting_snapshot', {
+        p_actor: ctx.userId, p_org: orgView ? ctx.membership.org_id : null, p_kind: 'quality',
       });
-      const ids = assignments.map((a) => a.id);
-      const ownerIds = [...new Set(assignments.map((a) => a.owner_id).filter(Boolean))];
-      const [events, checks, docs, followups] = await Promise.all([
-        fetchReportingBatches(ids, (batch) => ctx.supabase.from('assignment_events').select('*', { count: 'exact' }).in('assignment_id', batch)),
-        fetchReportingBatches(ownerIds, (batch) => ctx.supabase.from('device_checks').select('*', { count: 'exact' }).in('user_id', batch)),
-        fetchReportingBatches(ids, (batch) => ctx.supabase.from('session_docs').select('*', { count: 'exact' }).in('assignment_id', batch)),
-        fetchReportingRows(() => {
-          const query = ctx.supabase.from('followups').select('*', { count: 'exact' });
-          return orgView ? query.eq('org_id', ctx.membership.org_id)
-            : query.or(`proposer_id.eq.${ctx.userId},assignee_id.eq.${ctx.userId}`);
-        }),
-      ]);
+      if (error) throw new Error(error.message);
+      if (!snapshot) return sendJson(res, 403, { error: 'You do not have permission for this action.' });
+      const { assignments, events, checks, docs, followups } = snapshot;
+      if (![assignments, events, checks, docs, followups].every(Array.isArray)) throw new Error('Invalid reporting snapshot.');
       return sendJson(res, 200, {
         scope: orgView ? 'org' : 'personal',
         indicators: computeQualityIndicators({ assignments, assignmentEvents: events,
@@ -474,11 +469,13 @@ export default async function handler(req, res) {
 
     if (resource === 'reports' && req.method === 'GET') {
       const orgView = ctx.membership && can(ctx.membership.role, 'ops.org.view');
-      const assignments = await fetchReportingRows(() => {
-        const query = ctx.supabase.from('assignments').select('*', { count: 'exact' });
-        return orgView ? query.eq('org_id', ctx.membership.org_id) : query.eq('owner_id', ctx.userId);
+      const { data: snapshot, error } = await ctx.supabase.rpc('reporting_snapshot', {
+        p_actor: ctx.userId, p_org: orgView ? ctx.membership.org_id : null, p_kind: 'reports',
       });
-      return sendJson(res, 200, summarizeReports(assignments));
+      if (error) throw new Error(error.message);
+      if (!snapshot) return sendJson(res, 403, { error: 'You do not have permission for this action.' });
+      if (!Array.isArray(snapshot.assignments)) throw new Error('Invalid reporting snapshot.');
+      return sendJson(res, 200, summarizeReports(snapshot.assignments));
     }
 
     if (resource === 'billing') {

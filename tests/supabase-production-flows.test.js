@@ -329,6 +329,20 @@ vi.mock('@supabase/supabase-js', () => ({
     },
     from: (tableName) => makeQuery(tableName),
     async rpc(fnName, args) {
+      if (fnName === 'reporting_snapshot') {
+        if (state.faults.failSelectTable && ['assignments', 'session_docs', 'device_checks', 'assignment_events', 'followups'].includes(state.faults.failSelectTable)) return { data: null, error: { message: 'reporting failure' } };
+        const { p_actor: actor, p_org: org, p_kind: kind } = args;
+        if (org && !state.tables.memberships.some((m) => m.user_id === actor && m.org_id === org && m.status === 'active' && (['owner', 'admin'].includes(m.role) || (kind === 'reports' && m.role === 'coordinator')))) return { data: null, error: null };
+        const assignments = state.tables.assignments.filter((a) => a.status === 'completed' && (org ? a.org_id === org : a.owner_id === actor));
+        const ids = new Set(assignments.map((a) => a.id));
+        const owners = new Set(assignments.map((a) => a.owner_id));
+        return { data: { assignments,
+          events: state.tables.assignment_events.filter((e) => ids.has(e.assignment_id) && e.type === 'closed_out'),
+          checks: state.tables.device_checks.filter((d) => d.result === 'pass' && owners.has(d.user_id)),
+          docs: state.tables.session_docs.filter((d) => ids.has(d.assignment_id)),
+          followups: state.tables.followups.filter((f) => org ? f.org_id === org : f.proposer_id === actor || f.assignee_id === actor),
+        }, error: null };
+      }
       if (fnName === 'create_assignment_idempotent') {
         state.idempotent ||= new Map();
         const key = `${args.p_actor}:${args.p_key_hash}`;
