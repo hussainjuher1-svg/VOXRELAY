@@ -12,7 +12,7 @@ Branch: `arena/ba862dbf-voxrelay`. Work remains on the existing Arena branch; no
 
 ## Task tracking
 
-- Phase 1 — disable speech dictation: **not started**.
+- Phase 1 — disable speech dictation: **done**. The Private notes screen keeps its layout, shows dictation unavailable, and retains typed notes. `npx vitest run tests/interpreter-workspace-preview.test.ts`: 5 passed; verifies disabled control, no speech-recognition references, typed line and browser-local note persistence. This is JSDOM coverage, not a real-browser run.
 - Phase 2 — assignment transactions, conflict detection, readiness queries and error handling: **partially implemented and covered by existing tests**, but not fully complete: hosted creation/PATCH use migrations 005/006; local create/PATCH/delete are transactional. Hosted deletion is unsupported, other write paths and errors require review. Checklist UI exists in an unrouted React component and is not an end-to-end feature.
 - Phase 3 — replace interpreter samples with account-backed workflows, availability and rates: **not started**.
 - Phase 4 — local organization memberships and two-account organization workflow: **not started**.

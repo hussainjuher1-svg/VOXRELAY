@@ -26,7 +26,7 @@ var $=function(x){return document.getElementById(x)};
 function ic(k,c,t){return '<span class="pc"><i style="background:var(--'+c+')"><svg viewBox="0 0 24 24">'+I[k]+'</svg></i>'+t+'</span>'}
 
 var currentPage='overview';
-var activeStreams=[]; var currentRecognition=null; var pageGeneration=0;
+var activeStreams=[]; var pageGeneration=0;
 var signedInEmail='Signed-in interpreter';
 var signedInRole='Signed in · interpreter';
 
@@ -167,7 +167,7 @@ var TERMS={
   Hindi:[["Arrhythmia","अनियमित धड़कन"],["Blood thinner","खून पतला करने की दवा"],["Follow-up","दोबारा जाँच"]]
 };
 
-var RN=["Provider","Patient","Family or other","Interpreter"],curSpk=0,sec=0,tt=null;
+var RN=["Provider","Patient","Family or other","Interpreter"],curSpk=0,sec=0;
 var turns=[
   {r:0,l:"English",t:"How have you been feeling since we changed your blood thinner?",s:12,a:1},
   {r:1,l:"Urdu",t:"مجھے سینے میں ہلکا درد رہتا ہے۔",s:21,a:1},
@@ -258,10 +258,10 @@ var P={
       '<div class="cd" style="margin-top:24px"><h2>Before you join</h2><p class="sb" style="margin-bottom:12px">Quick room checklist.</p><div class="chk"><label><input type="checkbox">Quiet room with the door closed</label><label><input type="checkbox">Notifications and other calls silenced</label><label><input type="checkbox">Camera at eye level, light in front of you</label><label><input type="checkbox">Briefing and terminology reviewed</label></div></div>';
   },
   notes:function(){
-    return '<header class="ph"><h1 class="pt">Private <em>notes.</em></h1><p class="ps" style="margin:0">Try the notes layout with sample text only. Notes are stored in this browser and may be visible to others using it. Browser dictation may use an external service.</p></header>'+
+    return '<header class="ph"><h1 class="pt">Private <em>notes.</em></h1><p class="ps" style="margin:0">Try the notes layout with sample text only. Notes are stored in this browser and may be visible to others using it. Speech dictation is unavailable; you can type notes.</p></header>'+
       '<div class="gd">'+
         '<div class="c8" style="display:grid;gap:20px;align-content:start">'+
-          '<div class="cd"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px"><button type="button" class="bt" id="mic" aria-pressed="false"><span id="mictx">Start dictating</span></button><span id="live" style="font-size:14px;color:var(--mut);font-style:italic;flex:1"></span><span id="tm" style="font-family:var(--mono);font-size:14px;color:var(--mut)">00:00</span></div>'+
+          '<div class="cd"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px"><button type="button" class="bt" id="mic" disabled aria-describedby="live"><span id="mictx">Dictation unavailable</span></button><span id="live" style="font-size:14px;color:var(--mut);font-style:italic;flex:1">Type notes below instead.</span><span id="tm" style="font-family:var(--mono);font-size:14px;color:var(--mut)">00:00</span></div>'+
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div id="who" style="display:flex;gap:6px;flex-wrap:wrap"></div><select class="sel" id="dl" aria-label="Dictation language"><option value="en-US">English</option><option value="ur-PK">Urdu</option><option value="bn-BD">Bengali</option><option value="hi-IN">Hindi</option><option value="ar-SA">Arabic</option><option value="es-US">Spanish</option></select></div>'+
             '<div class="convo" id="convo"></div>'+
             '<form id="tf" style="display:flex;gap:8px;margin-top:10px"><input class="inp" id="ti" style="flex:1" placeholder="Type what was said" aria-label="Type what was said"><button class="bt sm" type="submit">Add</button></form>'+
@@ -293,7 +293,6 @@ function navigateTo(page){
   if(pageGeneration > 0 && page !== currentPage && window.parent !== window) window.parent.postMessage({type:'voxrelay-loading-navigation', section:page}, location.origin);
   pageGeneration++;
   activeStreams.forEach(function(s){s.getTracks().forEach(function(t){t.stop()})});activeStreams=[];
-  if(currentRecognition){currentRecognition.onresult=null;currentRecognition.onerror=null;try{currentRecognition.stop()}catch(e){}currentRecognition=null} clearInterval(tt);tt=null;
   if(!P[page])page='overview';
   currentPage=page;
   try{if(location.hash.slice(1)!==page)history.replaceState(null,'','#'+page)}catch(e){}
@@ -431,7 +430,7 @@ function initNotes(){
   function sv(){try{localStorage.setItem('vx-notes',pad.value)}catch(e){}spot()}
   function rend(){
     var c=$('convo');c.innerHTML='';
-    if(!turns.length)c.innerHTML='<p class="sb">No conversation yet. Press Start dictating or type a line.</p>';
+    if(!turns.length)c.innerHTML='<p class="sb">No conversation yet. Type a line below.</p>';
     turns.forEach(function(t,i){
       var d=el('div','turn');d.dataset.r=t.r;var h=el('div','th');
       var rl=el('button','rl',RN[t.r]);rl.type='button';rl.onclick=function(){t.r=(t.r+1)%4;rend()};
@@ -453,23 +452,6 @@ function initNotes(){
   pad.oninput=sv;$('cl').onclick=function(){pad.value='';sv()};
   $('cp').onclick=function(){copyText(this,turns.map(function(t){return '['+mmss(t.s)+'] '+RN[t.r]+' ('+t.l+'): '+t.t}).join('\n')+(pad.value?'\n\nMy notes:\n'+pad.value:''),'Copy all')};
   $('oc').onclick=function(){copyText(this,$('ob').textContent,'Copy result')};
-
-  /* Working Dictation Toggle */
-  var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,live=false;
-  function stopD(){live=false;if(rec){try{rec.stop()}catch(e){}}clearInterval(tt);tt=null;if($('mic')){$('mic').setAttribute('aria-pressed','false');$('mictx').textContent='Start dictating'}}
-  $('mic').onclick=function(){
-    if(live){stopD();$('live').textContent='';return}
-    if(!SR){
-      live=true;this.setAttribute('aria-pressed','true');$('mictx').textContent='Stop dictating';
-      $('live').textContent='Timer active (browser speech API unavailable here — type lines below).';
-      tt=setInterval(function(){sec++;if($('tm'))$('tm').textContent=mmss(sec)},1000);
-      return;
-    }
-    rec=new SR();currentRecognition=rec;rec.lang=$('dl').value;rec.continuous=true;rec.interimResults=true;
-    rec.onresult=function(e){var im='';for(var i=e.resultIndex;i<e.results.length;i++){var r=e.results[i];if(r.isFinal){turns.push({r:curSpk,l:$('dl').options[$('dl').selectedIndex].text,t:r[0].transcript.trim(),s:sec,a:0});rend()}else im+=r[0].transcript}$('live').textContent=im};
-    rec.onerror=function(){$('live').textContent='Mic blocked — timer active, type lines below.'};
-    try{rec.start();live=true;this.setAttribute('aria-pressed','true');$('mictx').textContent='Stop dictating';$('live').textContent='Listening…';tt=setInterval(function(){sec++;if($('tm'))$('tm').textContent=mmss(sec)},1000)}catch(e){$('live').textContent='Could not start mic.'}
-  };
 
   /* Working Client-Side Note Helpers */
   document.querySelectorAll('[data-ai]').forEach(function(b){

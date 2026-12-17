@@ -57,7 +57,7 @@ This README is a practical map of the repository, not a certification or proof t
 
 The intended product boundary is to avoid collecting clinical dialogue and patient identifiers. That is **not an enforceable guarantee**: users can enter sensitive information into free-text fields, and some sample workspace features accept notes. Do not enter patient or other sensitive information into demos, fixtures, support requests, notes, terminology, screenshots, logs, or tests.
 
-The embedded interpreter preview includes browser-local notes and browser dictation controls. Notes may be visible to other people using the same browser; browser speech recognition may use an external provider depending on the browser. Review and either remove or explicitly govern those capabilities before using the product in a sensitive environment.
+The embedded interpreter preview includes browser-local typed notes. Notes may be visible to other people using the same browser; speech dictation is unavailable in this screen. Do not use the preview for sensitive information.
 
 ---
 
@@ -323,7 +323,7 @@ completed checklist items + one qualifying device check
 
 - Browser microphone/camera permission and device checks are implemented in different frontend surfaces. Trace the actual route before concluding which implementation is active.
 - Network probing is an operational measurement, not a guaranteed assessment of call quality.
-- Embedded sample notes/dictation have their own privacy considerations; do not equate a device check with a blanket “no browser speech feature” claim.
+- Embedded sample typed notes have their own browser-storage privacy considerations. Dictation is disabled on the Private notes screen; device checks still use browser media permissions.
 - Test with denied permissions, no hardware, interrupted streams, tab changes, poor connections, browser refresh, and mobile devices.
 
 ---
@@ -488,7 +488,7 @@ Do not run disposable tests against production or an existing application databa
 - An API export does not by itself prove legally complete export or deletion.
 - No dedicated patient table does not prevent users entering patient data into a free-text field.
 - The current repository does not establish a BAA/DPA, hosting region, retention schedule, 24/7 support, breach-response SLA, independent penetration test, backup recovery objective, or uptime commitment.
-- Browser dictation, browser-local storage, third-party hosting, auth/email providers, monitoring, and backup vendors require deployment-specific data-flow review.
+- Browser-local storage, browser device permissions, third-party hosting, auth/email providers, monitoring, and backup vendors require deployment-specific data-flow review.
 
 ### Security review checklist
 

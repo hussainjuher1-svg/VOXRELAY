@@ -45,10 +45,21 @@ describe('independent interpreter design preview', () => {
     page.querySelector('#log-form')!.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
     expect(page.querySelector('#log-status')?.textContent).toMatch(/no session was saved/i);
   });
-  it('shows clear notes storage and speech-service warnings', () => {
+  it('disables speech dictation while preserving typed notes', () => {
     const page = openWorkspace('#notes');
     expect(page.querySelector('h1')?.textContent).toContain('notes');
-    expect(page.querySelector('#pg')?.textContent).toMatch(/stored in this browser.*external service/i);
+    expect(page.querySelector('#pg')?.textContent).toMatch(/stored in this browser.*dictation is unavailable/i);
+    const mic = page.querySelector<HTMLButtonElement>('#mic')!;
+    expect(mic.disabled).toBe(true);
+    expect(mic.textContent).toMatch(/dictation unavailable/i);
+    expect(script).not.toMatch(/SpeechRecognition|webkitSpeechRecognition/);
+    const pad = page.querySelector<HTMLTextAreaElement>('#pad')!;
+    pad.value = 'Synthetic typed note';
+    pad.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    expect(dom.window.localStorage.getItem('vx-notes')).toBe('Synthetic typed note');
+    (page.querySelector('#ti') as HTMLInputElement).value = 'Synthetic typed line';
+    page.querySelector('#tf')!.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
+    expect(page.querySelector('#convo')?.textContent).toContain('Synthetic typed line');
     expect(page.querySelector('[data-ai="actions"]')).not.toBeNull();
     expect(page.querySelector('[data-ai="debrief"]')).not.toBeNull();
   });
