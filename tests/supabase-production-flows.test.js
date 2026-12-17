@@ -343,6 +343,17 @@ vi.mock('@supabase/supabase-js', () => ({
         state.tables.assignment_events.push({ assignment_id: row.id, actor_id: args.p_actor, type: offered ? 'offer_created' : 'created', metadata: { ref: row.ref } });
         return { data: { ok: true, assignment: { ...row } }, error: null };
       }
+      if (fnName === 'delete_assignment_with_audit') {
+        const index = state.tables.assignments.findIndex((r) => r.id === args.p_id && r.owner_id === args.p_actor);
+        if (index < 0) return { data: { ok: false, code: 'not_found' }, error: null };
+        const row = state.tables.assignments[index];
+        if (state.faults.raceAssignmentUpdate) { state.faults.raceAssignmentUpdate = false; row.updated_at = '2030-01-01T00:00:00.000Z'; }
+        if (row.updated_at !== args.p_expected_updated_at) return { data: { ok: false, code: 'conflict' }, error: null };
+        if (state.faults.failAssignmentEvent) return { data: null, error: { message: 'audit failure' } };
+        state.tables.assignments.splice(index, 1);
+        state.tables.audit_events.push({ actor_id: args.p_actor, area: 'assignments', type: 'deleted', object_ref: row.ref, result: 'ok' });
+        return { data: { ok: true }, error: null };
+      }
       if (fnName === 'apply_assignment_transition') {
         const row = state.tables.assignments.find((r) => r.id === args.p_id && r.owner_id === args.p_owner_id);
         if (state.faults.raceAssignmentUpdate && row) {
@@ -1708,6 +1719,24 @@ describe('Production Supabase mode (VERCEL=1): reliability, two-phase invites, r
     expect(success.json().data).toMatchObject({ owner_id: member.user.id, status: 'offered' });
     expect(state.tables.assignment_events).toHaveLength(1);
     expect(state.tables.assignment_events[0].type).toBe('offer_created');
+  });
+
+  it('deletes hosted assignments only for the owner with the current version and durable audit', async () => {
+    const owner = registerAuthUser({ email: 'delete-owner@vox.test' });
+    const outsider = registerAuthUser({ email: 'delete-other@vox.test' });
+    const id = crypto.randomUUID(), version = '2026-01-01T00:00:00.000Z';
+    state.tables.assignments.push({ id, owner_id: owner.user.id, ref: 'VR-DELETE', status: 'scheduled', updated_at: version });
+    const call = async (token, body) => { const res = createRes(); await assignmentsHandler(createReq({ method: 'DELETE', url: `/api/assignments?id=${id}`, headers: { authorization: `Bearer ${token}` }, body }), res); return res; };
+    expect((await call(outsider.token, { expected_updated_at: version })).statusCode).toBe(404);
+    expect((await call(owner.token, {})).statusCode).toBe(400);
+    expect((await call(owner.token, { expected_updated_at: 'stale' })).statusCode).toBe(409);
+    state.faults.failAssignmentEvent = true;
+    expect((await call(owner.token, { expected_updated_at: version })).statusCode).toBe(500);
+    expect(state.tables.assignments).toHaveLength(1);
+    state.faults.failAssignmentEvent = false;
+    expect((await call(owner.token, { expected_updated_at: version })).statusCode).toBe(200);
+    expect(state.tables.assignments).toHaveLength(0);
+    expect(state.tables.audit_events).toContainEqual(expect.objectContaining({ type: 'deleted', object_ref: 'VR-DELETE' }));
   });
 
   it('rejects stale and concurrently modified hosted assignments', async () => {

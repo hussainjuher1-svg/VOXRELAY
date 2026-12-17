@@ -4,6 +4,7 @@ import { describe, it, expect } from 'vitest';
 
 const schema = fs.readFileSync('db/schema.sql', 'utf8');
 const migration = fs.readFileSync('db/migrations/005_atomic_assignment_transition.sql', 'utf8');
+const deletion = fs.readFileSync('db/migrations/007_atomic_assignment_delete.sql', 'utf8');
 const creation = fs.readFileSync('db/migrations/006_atomic_assignment_create.sql', 'utf8');
 
 describe('atomic assignment transition migration', () => {
@@ -68,6 +69,31 @@ describe('atomic assignment transition migration', () => {
       expect(created.ok).toBe(true);
       expect(created.assignment).toMatchObject({ owner_id: owner, status: 'offered', offer_state: 'pending' });
       expect((await db.query('SELECT type FROM voxrelay.assignment_events')).rows[0].type).toBe('offer_created');
+    } finally { await db.close(); }
+  }, 30000);
+
+  it('deletes only the owner version and rolls back when audit insertion fails', async () => {
+    const db = new PGlite();
+    const id = '00000000-0000-4000-8000-000000000001';
+    const owner = '00000000-0000-4000-8000-000000000002';
+    const other = '00000000-0000-4000-8000-000000000003';
+    const call = (actor, version) => db.query('SELECT voxrelay.delete_assignment_with_audit($1,$2,$3) AS result', [id, actor, version]);
+    try {
+      await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;' + schema + deletion + deletion);
+      const priv = await db.query(`SELECT has_function_privilege('service_role', p.oid, 'EXECUTE') AS service,
+        has_function_privilege('anon', p.oid, 'EXECUTE') AS anon, has_function_privilege('authenticated', p.oid, 'EXECUTE') AS authenticated
+        FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='voxrelay' AND p.proname='delete_assignment_with_audit'`);
+      expect(priv.rows[0]).toEqual({ service: true, anon: false, authenticated: false });
+      await db.query('INSERT INTO voxrelay.assignments(id,ref,owner_id,updated_at) VALUES ($1,$2,$3,$4)', [id, 'VR-DELETE', owner, '2026-01-01T00:00:00Z']);
+      expect((await call(other, '2026-01-01T00:00:00Z')).rows[0].result.code).toBe('not_found');
+      expect((await call(owner, '2025-01-01T00:00:00Z')).rows[0].result.code).toBe('conflict');
+      await db.exec(`CREATE FUNCTION voxrelay.reject_audit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'audit rejected'; END $$;
+        CREATE TRIGGER reject_audit BEFORE INSERT ON voxrelay.audit_events FOR EACH ROW EXECUTE FUNCTION voxrelay.reject_audit();`);
+      await expect(call(owner, '2026-01-01T00:00:00Z')).rejects.toThrow('audit rejected');
+      expect((await db.query('SELECT count(*)::int AS n FROM voxrelay.assignments')).rows[0].n).toBe(1);
+      await db.exec('DROP TRIGGER reject_audit ON voxrelay.audit_events');
+      expect((await call(owner, '2026-01-01T00:00:00Z')).rows[0].result.ok).toBe(true);
+      expect((await db.query('SELECT type, object_ref FROM voxrelay.audit_events')).rows[0]).toEqual({ type: 'deleted', object_ref: 'VR-DELETE' });
     } finally { await db.close(); }
   }, 30000);
 

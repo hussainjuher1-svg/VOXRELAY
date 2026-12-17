@@ -310,6 +310,21 @@ export default async function handler(req, res) {
       return sendJson(res, 200, { data: serializeAssignment(assignment, ctx.userId), events: events || [], readiness });
     }
 
+    if (req.method === 'DELETE') {
+      if (!isOwner) return sendJson(res, 403, { error: 'Only the assigned interpreter can delete this assignment.' });
+      const body = await readJsonBody(req);
+      if (typeof body.expected_updated_at !== 'string' || !body.expected_updated_at || body.expected_updated_at.length > 80) return sendJson(res, 400, { error: 'Assignment version is required.' });
+      if (body.expected_updated_at !== assignment.updated_at) return sendJson(res, 409, { error: 'Assignment changed. Refresh and try again.' });
+      const { data: result, error } = await ctx.supabase.rpc('delete_assignment_with_audit', {
+        p_id: id, p_actor: ctx.userId, p_expected_updated_at: assignment.updated_at,
+      });
+      if (error) throw new Error(error.message);
+      if (result?.code === 'conflict') return sendJson(res, 409, { error: 'Assignment changed. Refresh and try again.' });
+      if (result?.code === 'not_found') return sendJson(res, 404, { error: 'Assignment not found.' });
+      if (!result?.ok) throw new Error('Invalid assignment deletion response.');
+      return sendJson(res, 200, { ok: true });
+    }
+
     if (req.method === 'PATCH') {
       if (!isOwner) return sendJson(res, 403, { error: 'Only the assigned interpreter can update this stage.' });
 

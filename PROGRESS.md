@@ -50,3 +50,7 @@ No production data, live migrations, deployments, or merges. Only synthetic test
 ### Required assignment versions (backend hardening)
 - PATCH now requires `expected_updated_at`; local DELETE also requires it and compares atomically. Updated React assignment and device-check callers, including conflict feedback. The existing iframe already supplied PATCH versions; its layout is unchanged.
 - Focused tests passed: assignment lifecycle, mocked hosted flows and checklist UI (33 tests). Hosted DELETE is not yet implemented; do not interpret this as completed hosted deletion.
+
+### Hosted versioned deletion
+- Added service-only migration 007 and hosted owner-only DELETE. Version checking, deletion, and a durable independent audit entry occur atomically. Existing assignment events are cascade-deleted, as in the hosted schema. No migration was applied live.
+- Focused mocked hosted and PGlite migration tests passed (2 files, 23 tests), including denied access, stale version, and audit-failure rollback. This does not establish real hosted execution.
