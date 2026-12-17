@@ -45,3 +45,35 @@ it('reports a failed assignment load instead of showing an empty list', async ()
   expect(page.querySelector('#alist')?.getAttribute('role')).not.toBe('status');
   expect(page.querySelector('#alist')?.textContent).not.toContain('No sessions match');
 });
+it('persists checklist edits and sends versioned transitions from the real session layout', async () => {
+  const row = { id: 'a1', ref: 'VR-ONE', status: 'scheduled', updated_at: 'version-1', start_at: '2027-01-01T10:00:00Z',
+    duration_minutes: 30, language_pair: 'en-bn', modality: 'video_remote', checklist: [] as Array<{ label: string; done: boolean }> };
+  const patches: Array<Record<string, unknown>> = [];
+  const mock = vi.fn(async (_url: string, init?: RequestInit) => {
+    if (init?.method === 'PATCH') {
+      const body = JSON.parse(String(init.body)); patches.push(body);
+      if (body.checklist) row.checklist = body.checklist;
+      if (body.action === 'mark_ready') row.status = 'preparation_required';
+      row.updated_at = `version-${patches.length + 1}`;
+      return { ok: true, json: async () => ({ data: row }) };
+    }
+    return { ok: true, json: async () => ({ data: [row] }) };
+  });
+  let page = open(mock);
+  await eventually(() => !!page.querySelector('#checklist-form'));
+  (page.querySelector('#checklist-item') as HTMLInputElement).value = 'Review glossary';
+  page.querySelector('#checklist-form')!.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
+  await eventually(() => patches.length === 1 && !!page.querySelector('[data-check]'));
+  expect(patches[0]).toMatchObject({ action: 'update_preparation', expected_updated_at: 'version-1', checklist: [{ label: 'Review glossary', done: false }] });
+  (page.querySelector('[data-check]') as HTMLInputElement).click();
+  await eventually(() => patches.length === 2 && page.querySelector('#session-feedback')?.textContent === 'Assignment updated.' && (page.querySelector('[data-check]') as HTMLInputElement)?.checked && !(page.querySelector('[data-action="mark_ready"]') as HTMLButtonElement)?.disabled);
+  expect(patches[1]).toMatchObject({ expected_updated_at: 'version-2', checklist: [{ label: 'Review glossary', done: true }] });
+  (page.querySelector('[data-action="mark_ready"]') as HTMLElement).click();
+  await eventually(() => patches.length === 3 && page.querySelector('#session-feedback')?.textContent?.includes('Not ready yet') === true);
+  dom.window.close(); page = open(mock);
+  await eventually(() => !!page.querySelector('[data-check]'));
+  expect((page.querySelector('[data-check]') as HTMLInputElement).checked).toBe(true);
+  (page.querySelector('[data-remove]') as HTMLElement).click();
+  await eventually(() => patches.length === 4 && page.querySelector('#adet')?.textContent?.includes('No checklist items yet') === true);
+  expect(patches[3]).toMatchObject({ action: 'update_preparation', checklist: [] });
+});

@@ -47,7 +47,7 @@ function renderSidebar(){
 /* Independent Interpreter Data (Distinct from Organization Admin) */
 var SESSIONS=[];
 var sessionsLoading=true, sessionsError='';
-var sesSel=0,sesFlt="";
+var sesSel=0,sesFlt="",sessionFeedback="";
 
 var D=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 var avail=[{on:1,s:"09:00",e:"17:00"},{on:1,s:"09:00",e:"17:00"},{on:1,s:"09:00",e:"17:00"},{on:0,s:"09:00",e:"17:00"},{on:1,s:"09:00",e:"17:00"},{on:0,s:"10:00",e:"14:00"},{on:0,s:"10:00",e:"14:00"}];
@@ -341,11 +341,39 @@ function initSessions(){
     if(!list.length){$('alist').innerHTML='<div class="cd">No sessions match this filter.</div>';$('adet').innerHTML='';return}
     if(!list.some(function(x){return x[1]===sesSel}))sesSel=list[0][1];
     $('alist').innerHTML=list.map(function(x){var a=x[0];return '<button type="button" class="pick" data-i="'+x[1]+'" aria-pressed="'+(x[1]===sesSel)+'"><div><b>'+esc(a.ref)+'</b><small>'+esc(sessionTime(a))+' · '+esc(a.language_pair)+'</small></div><span class="ch pl">'+esc(sessionStatus(a))+'</span></button>'}).join('');
-    var a=SESSIONS[sesSel];
+    var a=SESSIONS[sesSel], items=Array.isArray(a.checklist)?a.checklist:[], editable=['scheduled','rescheduled','preparation_required','ready'].indexOf(a.status)>=0;
+    var actions='';
+    if(a.status==='offered')actions+='<button type="button" class="bt sm" data-action="accept">Accept</button><button type="button" class="bt ol sm" data-action="decline">Decline</button>';
+    if(['scheduled','rescheduled','preparation_required'].indexOf(a.status)>=0)actions+='<button type="button" class="bt ol sm" data-action="mark_ready">Mark ready</button>';
+    if(editable)actions+='<button type="button" class="bt sm" data-action="start_session">Start session</button><button type="button" class="bt ol sm" data-action="cancel">Cancel assignment</button>';
+    if(a.status==='in_progress')actions+='<label for="close-reason">Close-out category</label><select id="close-reason"><option value="">Choose category</option><option value="none">No exception</option><option value="late_start">Late start</option><option value="patient_no_show">No show</option><option value="technical_issue">Technical issue</option><option value="cancelled_late">Cancelled late</option><option value="other">Other</option></select><button type="button" class="bt sm" data-action="close_out">Complete</button>';
+    var checklist=items.map(function(item,i){return '<div><label><input type="checkbox" data-check="'+i+'" '+(item.done?'checked ':'')+(editable?'':'disabled')+'> '+esc(item.label)+'</label> '+(editable?'<button type="button" class="bt ol sm" data-remove="'+i+'" aria-label="Remove '+esc(item.label)+'">Remove</button>':'')+'</div>'}).join('');
+    var addForm=editable&&items.length<30?'<form id="checklist-form"><label for="checklist-item">New preparation item</label><input id="checklist-item" maxlength="160" required><button type="submit" class="bt ol sm">Add item</button></form>':'';
+    var reschedule=editable?'<form id="reschedule-form"><label for="reschedule-start">New start time</label><input id="reschedule-start" type="datetime-local"><label for="reschedule-duration">New duration (minutes)</label><input id="reschedule-duration" type="number" min="1" max="1440"><button type="submit" class="bt ol sm">Reschedule</button></form>':'';
     $('adet').innerHTML='<div class="ch2"><div><h2>'+esc(a.ref)+'</h2><p class="sb">Saved assignment</p></div><span class="ch pl">'+esc(sessionStatus(a))+'</span></div>'+
       '<dl><dt>When</dt><dd>'+esc(sessionTime(a))+'</dd><dt>Language pair</dt><dd>'+esc(a.language_pair)+'</dd><dt>Duration &amp; modality</dt><dd>'+esc(a.duration_minutes)+' min · '+esc(a.modality)+'</dd></dl>'+
-      '<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="bt" data-go="terminology">Prepare terms</button><button type="button" class="bt ol" data-go="notes">Open notes</button></div>';
-    document.querySelectorAll('.pick').forEach(function(b){b.onclick=function(){sesSel=+b.dataset.i;render()}});
+      '<section aria-label="Preparation checklist"><h3>Preparation checklist</h3>'+(checklist||'<p class="sb">No checklist items yet.</p>')+addForm+'</section>'+
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">'+actions+'</div>'+reschedule+
+      '<p id="session-feedback" role="status">'+esc(sessionFeedback)+'</p>'+
+      '<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="bt" data-go="terminology">Prepare terms</button><button type="button" class="bt ol" data-go="device">Device check</button></div>';
+    async function update(action,extra){
+      var controls=$('adet').querySelectorAll('button,input,select');controls.forEach(function(c){c.disabled=true});$('session-feedback').textContent='Saving…';
+      try{
+        var payload=Object.assign({action:action,expected_updated_at:a.updated_at},extra||{});
+        var response=await fetch('/api/assignments?id='+encodeURIComponent(a.id),{method:'PATCH',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+        var result=await response.json().catch(function(){return {}});
+        if(!response.ok){sessionFeedback=result.error||'Unable to update assignment.';if(response.status===409){await loadSessions();return}throw new Error(sessionFeedback)}
+        sessionFeedback=action==='mark_ready'&&result.data&&result.data.status!=='ready'?'Not ready yet. Complete the checklist and pass a device check.':'Assignment updated.';
+        await loadSessions();
+      }catch(err){sessionFeedback=err.message||'Unable to update assignment.';if(currentPage==='sessions')render()}
+      finally{controls.forEach(function(c){c.disabled=false})}
+    }
+    $('adet').querySelectorAll('[data-action]').forEach(function(button){button.onclick=function(){var action=button.dataset.action,extra={};if(action==='close_out'){extra.exception_category=$('close-reason').value;if(!extra.exception_category){$('session-feedback').textContent='Choose a close-out category.';return}}update(action,extra)}});
+    $('adet').querySelectorAll('[data-check]').forEach(function(box){box.onchange=function(){var idx=Number(box.dataset.check);update('update_preparation',{checklist:items.map(function(item,i){return {label:item.label,done:i===idx?box.checked:item.done}})})}});
+    $('adet').querySelectorAll('[data-remove]').forEach(function(button){button.onclick=function(){var idx=Number(button.dataset.remove);update('update_preparation',{checklist:items.filter(function(_,i){return i!==idx})})}});
+    if($('checklist-form'))$('checklist-form').onsubmit=function(e){e.preventDefault();var label=$('checklist-item').value.trim();if(label)update('update_preparation',{checklist:items.concat([{label:label,done:false}])})};
+    if($('reschedule-form'))$('reschedule-form').onsubmit=function(e){e.preventDefault();var start=$('reschedule-start').value,duration=$('reschedule-duration').value,extra={};if(start){var date=new Date(start);if(Number.isNaN(date.getTime())){$('session-feedback').textContent='Enter a valid date.';return}extra.start_at=date.toISOString()}if(duration)extra.duration_minutes=Number(duration);if(!start&&!duration){$('session-feedback').textContent='Provide a new start or duration.';return}update('reschedule',extra)};
+    document.querySelectorAll('.pick').forEach(function(b){b.onclick=function(){sesSel=+b.dataset.i;sessionFeedback='';render()}});
   }
   document.querySelectorAll('#fl button').forEach(function(b){b.onclick=function(){sesFlt=b.dataset.f;document.querySelectorAll('#fl button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});render()}});
   render();
