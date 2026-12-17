@@ -73,7 +73,7 @@ This distinction is essential when planning the next development phase.
 | Main organization workspace | `WorkspaceGate` can load `public/organization-workspace.html` and `.js` | It contains hard-coded example organization, interpreters, sessions, and interface interactions. Do not treat these as persisted organization records or actual invites. |
 | API-backed React pages | `src/pages/AppWorkspace.tsx` includes real API callers for several workflows | Not every exported page is currently mounted at its expected route. In particular, `AssignmentsPage` is not what `/app/assignments` renders. |
 | Checklist UI | A checklist component and API action exist in `AppWorkspace.tsx` and `api/assignments.js` | The component test does not prove a signed-in user can reach it through the primary iframe workspace. |
-| Assignments API | Local and hosted create/read/update paths, validation, readiness logic, and tests exist | Hosted deployment requires the matching database migrations; hosted delete is not implemented. |
+| Assignments API | Local and hosted create/read/update paths, validation, readiness logic, and tests exist | Hosted create, update, and delete require matching migrations and real-environment verification. |
 | Hosted organization data | The schema and selected API operations support organization ownership and membership | Schema tables and UI mockups alone do not establish complete team management, invitations, or a fully integrated organization workflow. |
 | Reporting | Personal and organization API paths exist; React quality/report pages are mounted routes | Metric definitions, source data completeness, scaling, and staging correctness still require review. |
 | Assistant | Reference-based deterministic logic exists | “Research” does not mean live web research, a model-backed provider, or independently verified clinical advice. |
@@ -145,7 +145,7 @@ Node SQLite + local sessions            Supabase Auth + PostgreSQL
 | `api/terms.js`, `api/support.js`, `api/contact.js`, `api/admin.js` | Terminology, support, access requests, and administrative review. |
 | `api/_lib/auth-session.js`, `authz.js`, `supabase.js` | Actor resolution, trusted membership/role handling, authorization helpers, and Supabase clients. |
 | `api/_lib/validate.js` | Zod schemas and validation constraints. |
-| `api/_lib/readiness.js`, `ops-metrics.js`, `reporting-queries.js` | Readiness calculation, metric calculation, and bounded hosted report reads. |
+| `api/_lib/readiness.js`, `ops-metrics.js` | Readiness and metric calculation; hosted report inputs use the snapshot RPC. |
 | `api/_lib/local-db.js` | SQLite schema initialization, local security helpers, audit writes, and local outbox. |
 | `api/_lib/policy.js`, `assistant*.js`, `kb.js` | Policy boundaries, deterministic assistant behavior, and reference material. |
 | `db/schema.sql`, `db/lockdown.sql` | Hosted schema baseline and database restrictions. |
@@ -283,13 +283,12 @@ The authoritative transition definitions live in `api/assignments.js`; request s
 
 ### Concurrency and partial writes
 
-- A client can include `expected_updated_at` with a PATCH. If the version is stale, the API returns a conflict rather than applying that stale change.
-- The server also uses a conditional write based on the version it read, protecting against overlapping writes between read and update. Clients that omit `expected_updated_at` do **not** get protection against an already-stale view.
+- PATCH and DELETE require `expected_updated_at`. A stale version returns a conflict, including overlapping writes after the initial read.
 - Hosted PATCH uses the service-role-only `apply_assignment_transition` RPC from migration 005 to update an assignment and insert its event together.
 - Hosted creation uses `create_assignment_with_event` from migration 006. It rechecks active organization memberships within the transaction and inserts the assignment and creation event together.
 - Local assignment creation, transition, and deletion pair the mutation and local audit write in SQLite transactions.
-- These controls do **not** make every workflow atomic. Hosted assignment deletion is not implemented, and support or other multi-record flows need separate transaction review.
-- Assignment creation does not currently use an idempotency key. If the server commits but the response is lost, a client retry can create a duplicate.
+- Hosted deletion uses the atomic service-only migration 007; support and other multi-record flows need separate transaction review.
+- Creation is retry-safe only when a client provides and reuses an `Idempotency-Key`; unkeyed requests can duplicate after a lost response.
 - Writers outside these paths that do not update `updated_at` can undermine version-based conflict detection.
 
 ### Input caveat
@@ -362,8 +361,7 @@ completed checklist items + one qualifying device check
 - Quality includes device-check coverage, on-time starts, technical exceptions, documentation, close-out, and follow-up completion indicators.
 - Hosted quality distinguishes personal and authorized organization views. Organization quality is capability-gated; an interpreter can receive a personal view. Device checks are matched to the assignment owner rather than crediting another user's check.
 - Local mode marks documentation and follow-up indicators unavailable because equivalent local storage is not implemented.
-- Hosted reporting reads counted pages and batches filters; a dataset above 10,000 rows or an incomplete/inconsistent counted read fails rather than knowingly returning a partial result.
-- These reads are **not a consistent database snapshot** across all pages and tables. Changes that preserve a count can still affect a calculation. Use transactional server-side aggregation for stronger consistency and larger scale.
+- Hosted reporting uses migration 009 to gather minimized report inputs in a single database statement snapshot, without the previous 10,000-row cap. It materializes these inputs in database and API memory, so very large datasets still need load testing and potentially server-side numerical aggregation. Local quality uses one SQLite read transaction.
 - Define the intended business meaning before using metrics for compliance, payroll, performance reviews, or contracts. For example, the current follow-up schema does not record a definitive completion timestamp, so a “completed” count is not proof that work was completed before its due date.
 - Audit/event coverage, clock differences, missing records, invalid timestamps, historical data, and permission scoping all need ongoing verification.
 
@@ -399,7 +397,7 @@ Use the source handlers and tests as the source of truth for exact methods, auth
 | Endpoint | Main purpose | Important caveat |
 |---|---|---|
 | `/api/auth` | Signup, sign-in, session state, sign-out, session revocation, workspace selection | Local and hosted implementations differ. |
-| `/api/assignments` | Assignment listing, creation, details, and transitions | Hosted creation/PATCH depend on migrations 005/006. Hosted DELETE is not implemented. |
+| `/api/assignments` | Assignment listing, creation, details, and transitions | Hosted mutations depend on migrations 005–008; keyed retries require migration 008. |
 | `/api/terms` | Personal glossary operations | Batch atomicity and local/hosted behavior differ. |
 | `/api/support` | Support requests and messages | Multi-record support writes need stronger transactional/error handling. |
 | `/api/contact` | Public access request/contact submission | Hosted request recording does not prove confirmation email delivery. |
@@ -446,12 +444,15 @@ Local SQLite has a different, smaller schema, including `local_users`, `local_se
 | 004 | `004_device_check_readiness_indexes.sql` | Indexes readiness lookup paths. |
 | 005 | `005_atomic_assignment_transition.sql` | Service-role-only assignment transition and event transaction. |
 | 006 | `006_atomic_assignment_create.sql` | Service-role-only assignment creation and event transaction, including membership rechecks. |
+| 007 | `007_atomic_assignment_delete.sql` | Versioned atomic hosted deletion and audit. |
+| 008 | `008_idempotent_assignment_create.sql` | Per-actor keyed creation and deletion tombstones. |
+| 009 | `009_reporting_snapshot.sql` | Scoped single-statement reporting snapshot. |
 
 ### Safe deployment order
 
 For an **empty disposable test database**, repository tests and readiness scripts apply the baseline schema, ordered migrations, and lockdown, with the required database roles available. The exact sequence and prerequisites are documented in test/setup scripts. An existing installation needs an individually reviewed upgrade, not a blind replay of bootstrap instructions.
 
-**Important:** the working-tree hosted API calls RPCs introduced in migrations 005 and 006. Deploying that API to a database without those functions causes hosted assignment transitions or creation to fail. Apply and verify the compatible migrations **before** deploying the corresponding API revision.
+**Important:** the working-tree hosted API calls RPCs introduced in migrations 005–009. Without those functions the corresponding hosted operations fail. Apply and verify the compatible migrations **before** deploying the corresponding API revision.
 
 Before touching a real environment:
 
@@ -534,7 +535,7 @@ The last full local verification recorded in this working tree was **51 test fil
 
 - [ ] Confirm the exact commit and whether local uncommitted work is intended for release.
 - [ ] Inventory changes to API contracts, frontend routing, database migrations, secrets, and providers.
-- [ ] Confirm migrations 003–006 and all prior dependencies are applied to the correct staging project before deploying code that needs them.
+- [ ] Confirm migrations 003–009 and all prior dependencies are applied to the correct staging project before deploying code that needs them.
 - [ ] Verify `voxrelay` schema grants, RPC permissions, exposed-schema settings, and service-role secrecy.
 - [ ] Confirm authentication, confirmation email, invitation origin, cookie/session behavior, and role routing using synthetic staging accounts.
 - [ ] Exercise actual user routes—not only exported components or mocks—for assignment creation, preparation, readiness, session flow, support, and reporting.
@@ -560,15 +561,15 @@ These are focused, practical priorities—not a claim that every other part of t
 ### P0 — connect and protect the real core
 
 1. **Replace or integrate the sample iframe workflows.** Trace `/app`, `/app/assignments`, `/app/device-check`, `/app/terminology`, and organization routes. Either connect the embedded interfaces to authenticated APIs or route to real React pages. Remove or prominently isolate sample records. Make the checklist genuinely reachable.
-2. **Establish real staging.** Review and apply migrations 003–006 to an approved staging database, verify grants, and run real Supabase Auth/PostgREST/browser flows. Do not infer this from PGlite or mocks.
-3. **Complete lifecycle behavior.** Decide the retention and authorization policy for hosted assignment deletion; implement safe behavior or remove misleading delete controls. Test create, offer, accept, readiness, session start, close-out, retry, conflict, and failure recovery from the actual route.
-4. **Add idempotency and uncertain-outcome handling.** Creation can duplicate if a response is lost after commit. Define request keys, retry semantics, and reconciliation behavior for critical writes.
+2. **Establish real staging.** Review and apply migrations 003–009 to an approved staging database, verify grants, and run real Supabase Auth/PostgREST/browser flows. Do not infer this from PGlite or mocks.
+3. **Complete lifecycle behavior.** Review the retention and authorization policy for hosted assignment deletion. Test create, offer, accept, readiness, session start, close-out, retry, conflict, and failure recovery from the actual route.
+4. **Add idempotency and uncertain-outcome handling.** Integrate the available creation request keys into clients and define reconciliation behavior for other critical writes.
 5. **Fix remaining multi-write transactions.** Support request/message writes, batch terminology writes, and other multi-step operations need a deliberate transaction and rollback/error strategy. Verify audit writes rather than assuming they always succeed.
 6. **Review privacy export completeness.** Include required related records, pagination, profile/error handling, audit behavior, deletion/retention policy, and legal review. Do not label a partial result complete.
 
 ### P1 — make data trustworthy
 
-7. **Harden reporting at scale.** Replace multi-request calculations with snapshot-consistent server-side aggregation and explicit dataset/date scopes; load-test and review query plans. Current counted reads cap datasets at 10,000 records and are not a snapshot.
+7. **Harden reporting at scale.** Move numerical aggregation into the database where appropriate and add explicit dataset/date scopes; load-test and review query plans for the snapshot RPC.
 8. **Define metric semantics.** Agree on check eligibility, `warn` verdict behavior, close-out timing, missing values, late follow-ups, and org/personal scope. Avoid using weakly defined metrics as performance or compliance judgments.
 9. **Validate date/time correctly.** Replace permissive date parsing with a deliberately specified timestamp format, timezone policy, and tests for invalid or ambiguous dates.
 10. **Separate demo, development, staging, and production.** Use different credentials and databases; prevent sample records and browser-local notes from looking like live account data.
@@ -592,9 +593,9 @@ For implementation notes and trade-offs, see [`docs/core-architecture-roadmap.md
 |---|---|
 | App shows sample sessions or a sample clinic | Confirm the current route. Interpreter assignment lists now load through the API, but other interpreter screens and the organization workspace still contain sample behavior. |
 | Checklist component test passes but no checklist appears in the normal assignment screen | `/app/assignments` routes through the iframe gate, not the exported `AssignmentsPage`. Complete route/UI integration before claiming the feature works end to end. |
-| Hosted assignment creation or update returns an error after deployment | Check server logs without exposing secrets, service-role setup, project/schema configuration, and whether migrations 005/006 were applied before the API revision. |
+| Hosted assignment creation or update returns an error after deployment | Check server logs without exposing secrets, service-role setup, project/schema configuration, and whether the required migrations 005–009 were applied before the API revision. |
 | A stale edit returns `409` | Refresh the assignment, review the latest state, and retry with the latest `updated_at`; do not blindly overwrite another user's change. |
-| Quality/report endpoint fails for a large organization | Hosted counted reads intentionally fail above 10,000 rows per dataset and on certain incomplete reads. The long-term fix is scalable server-side aggregation. |
+| Quality/report endpoint fails for a large organization | Check migration 009, server resources and query execution. The snapshot RPC materializes all matching inputs and has not been load-tested at scale. |
 | Local unsupported quality cards show unavailable | SQLite lacks equivalent documentation/follow-up storage. Do not interpret unavailable data as a failure rate. |
 | Hosted sign-in works differently from local sign-in | Local SQLite users and hosted Supabase Auth users are separate; check environment configuration, email confirmation, cookies, and active membership. |
 | Support subject is missing in hosted mode | Check migration 003 and the deployed handler version. Do not assume ticket and message creation is atomic. |

@@ -75,36 +75,43 @@ export function computeQualityIndicators({
   const dueFollowups = followups.filter((f) => f.due_date);
   const completedFollowups = dueFollowups.filter((f) => f.status === 'completed');
 
+  // Avoid quadratic scans when producing missed references for large reports.
+  const withDevicePassSet = new Set(withDevicePass);
+  const onTimeSet = new Set(onTime);
+  const noTechExceptionSet = new Set(noTechException);
+  const documentedSet = new Set(documented);
+  const timelyCloseoutSet = new Set(timelyCloseout);
+
   return [
     {
       key: 'device_check_coverage',
       numerator: withDevicePass.length,
       denominator: completed.length,
-      missedRefs: completed.filter((a) => !withDevicePass.includes(a)).map((a) => a.ref),
+      missedRefs: completed.filter((a) => !withDevicePassSet.has(a)).map((a) => a.ref),
     },
     {
       key: 'on_time_starts',
       numerator: onTime.length,
       denominator: completed.length,
-      missedRefs: completed.filter((a) => !onTime.includes(a)).map((a) => a.ref),
+      missedRefs: completed.filter((a) => !onTimeSet.has(a)).map((a) => a.ref),
     },
     {
       key: 'no_technical_exceptions',
       numerator: noTechException.length,
       denominator: completed.length,
-      missedRefs: completed.filter((a) => !noTechException.includes(a)).map((a) => a.ref),
+      missedRefs: completed.filter((a) => !noTechExceptionSet.has(a)).map((a) => a.ref),
     },
     {
       key: 'documentation_submitted',
       numerator: documented.length,
       denominator: completed.length,
-      missedRefs: completed.filter((a) => !documented.includes(a)).map((a) => a.ref),
+      missedRefs: completed.filter((a) => !documentedSet.has(a)).map((a) => a.ref),
     },
     {
       key: 'timely_closeout',
       numerator: timelyCloseout.length,
       denominator: completed.length,
-      missedRefs: completed.filter((a) => !timelyCloseout.includes(a)).map((a) => a.ref),
+      missedRefs: completed.filter((a) => !timelyCloseoutSet.has(a)).map((a) => a.ref),
     },
     {
       key: 'followups_completed',
