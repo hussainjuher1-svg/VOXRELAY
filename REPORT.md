@@ -1,23 +1,24 @@
-# Core system report
+# Current implementation report
 
 ## Completed in this pass
 
-- Added local SQLite organizations' membership records with one active membership per user, session membership resolution, and organization-admin membership creation for local invite signup. Existing local org admins with a known organization are backfilled without reactivating removed memberships.
-- Added local organization assignment offers and authorization: staff can offer to active members and view their organization's assignments, while only the assigned interpreter can mutate or delete them. Cross-organization access is denied, and private checklist and note fields are redacted from organization staff responses. Assignment creation/transition events and audits are written in the same SQLite transaction.
-- Added a disposable SQLite handler test with seeded membership fixtures: organization offer → accept → device check evidence → ready → start → close-out, cross-org GET/POST/PATCH/DELETE denials, and same-org staff restrictions and redaction. This is not a browser, real invite-to-membership, or hosted end-to-end test.
+- Consolidated README into one code-grounded guide, preserving the historical `WorkspaceGate`/`AssignmentsPage` distinction, migrations 005–007 and later migrations, required mutation versions, and idempotency caveats.
+- Hardened assignment timestamps to require complete ISO calendar date-times with seconds and an explicit `Z` or `±HH:MM` offset; invalid dates, timezone-less inputs and rollover times are rejected. Unit tests cover leap years, offsets and invalid forms.
+- Fixed local signup redemption of an already-approved organization-linked interpreter invite to create an active interpreter membership. Existing disposable SQLite handler tests cover an offer → accept → ready → session → close-out and cross-org GET/POST/PATCH/DELETE denials; memberships are seeded for that lifecycle test.
+- Added in-memory idempotency keys to the interpreter iframe, React creation form and React ICS import. Retries with unchanged payload use the same key; conflicts are surfaced. Keys do not survive a page reload. JSDOM tests cover iframe/React manual form retries and conflicts; the ICS import retry path is not independently tested.
+- Routed `/app/assignments` and `/app/assignments/:id` to API-backed React `AssignmentsPage`, with checklist, offer actions and visible loading failures. Session-focus routes already use React. JSDOM route tests mock authentication and APIs; they are not real browser end-to-end tests.
 
 ## Verification
 
-After this slice, `npx tsc -b`, `npm run lint`, `npm test` (53 files / 316 tests), and `npm run build` all passed. Build retains the large-chunk warning. Hosted API tests use mocks, iframe tests use JSDOM, and PostgreSQL migrations are tested with PGlite rather than a running PostgreSQL server; none proves real hosted or browser integration.
+After each behavior slice, `npx tsc -b`, `npm run lint`, `npm test`, and `npm run build` were run. Latest full test run: **54 files / 322 tests passed**. The first route-slice lint run failed on memoization dependencies; after fixing it, lint, typecheck, build and focused route tests passed. Build retains a large-chunk warning. Hosted tests use mocks, UI tests use JSDOM, and migration tests use PGlite, not real PostgreSQL.
 
-## Still outstanding
+## Remaining gaps
 
-- Organization and membership parity is incomplete: local member administration and interpreter invitation/acceptance have not been implemented, and the lifecycle test seeds membership records directly. Other local organization resources and policies have not been audited for hosted parity.
-- Existing assignment-creation clients still do not supply/reuse idempotency keys; unkeyed POST retries can duplicate. All mutation clients' conflict recovery has not been fully audited.
-- `/app/*` remains a mixture of iframe workspaces and API-backed React routes. The requested routing unification and sample-data removal have not been done.
-- Transactional persistence and error handling for device checks, availability, rates, billing, support, and invites still require the requested review and work. README has not undergone the requested full duplicate-section cleanup.
-- Reporting snapshot RPC materializes its inputs in memory and requires load testing. Existing hosted migrations are not validated against a real PostgreSQL server or hosted service.
+- Local organization parity is **not complete**: member invitation issuance, membership administration, and broader local organization resources still need implementation and authorization tests. The interpreter invite test uses a pre-seeded approved access request, not a real invite issuance workflow.
+- Other `/app/*` routes still use iframe workspaces; the React assignment page does not yet offer rescheduling or organization-wide assignment management. A real signed-in browser test of the new route and session flow is still needed.
+- Assignment creation keys are kept only in page memory, so reload/crash recovery remains unresolved. ICS import retry behavior needs a dedicated test. External unkeyed callers remain non-idempotent.
+- The requested broader persistence review and real PostgreSQL/hosted integration and load testing remain outstanding. No live production data, deployment, or merge was touched.
 
-## Safety and owner action
+## Safety
 
-No live production data, real staging, deployment, or merge was touched. Before any real PostgreSQL/staging migration, the owner must verify the historical service-role credential exposure documented in `HANDOFF.md` and rotate the key if necessary; do not share credentials in chat.
+Before any real PostgreSQL/staging migration, the owner must verify the historical service-role credential exposure documented in `HANDOFF.md` and rotate the key if necessary. Do not share credentials in chat.

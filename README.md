@@ -4,9 +4,9 @@ VOXRELAY is a work-in-progress workspace for the operational work around human i
 
 ## Current status and routes
 
-The actual route table is in `src/App.tsx`. **`/app/assignments` currently renders `WorkspaceGate`, not the API-backed `AssignmentsPage` in `src/pages/AppWorkspace.tsx`.** The gate selects an interpreter or organization iframe. A component test of `AssignmentsPage` does not establish that it is reachable through this route.
+The actual route table is in `src/App.tsx`. **`/app/assignments` previously rendered `WorkspaceGate` rather than the API-backed `AssignmentsPage`.** The assignments list and detail routes now render that React page directly. `WorkspaceGate` still selects an interpreter or organization iframe for several other routes; a mocked route test is not proof of a real browser workflow.
 
-- The interpreter iframe loads and creates assignments, supports selected assignment transitions and checklist edits, and manages account terminology through APIs. Other tools still include sample or browser-local behavior. Typed private notes are browser-local and speech dictation is disabled; they are not account-isolated.
+- The interpreter iframe loads and creates assignments, supports selected assignment transitions and checklist edits, and manages account terminology through APIs when the iframe is reached. Other tools still include sample or browser-local behavior. Typed private notes are browser-local and speech dictation is disabled; they are not account-isolated.
 - The organization iframe contains sample data and is not a persistent team workspace.
 - `/app/session/:id`, `/app/reports`, `/app/quality`, `/app/settings` and several other routes use React pages directly. Check `src/App.tsx` before assuming a particular URL is API-backed.
 - Local SQLite supports organization assignment offers and membership-scoped assignment access. Local membership administration and interpreter invitations are incomplete. The organization lifecycle test seeds memberships directly; it is not a complete invitation workflow.
@@ -70,7 +70,7 @@ Hosted reporting gathers minimized inputs in one database statement snapshot, wi
 ## Repository map
 
 - `src/App.tsx`, `src/pages/WorkspaceGate.tsx`: routing and iframe selection.
-- `src/pages/AppWorkspace.tsx`: API-backed React workspace pages, including the currently unrouted assignment page.
+- `src/pages/AppWorkspace.tsx`: API-backed React workspace pages, including the routed assignment page.
 - `public/interpreter-workspace.*`, `public/organization-workspace.*`: embedded workspaces and preview behavior.
 - `api/auth.js`, `api/assignments.js`, `api/ops.js`, `api/terms.js`, `api/support.js`, `api/admin.js`: HTTP handlers.
 - `api/_lib/`: authentication, authorization, local SQLite, validation, readiness and reporting helpers.
@@ -80,4 +80,4 @@ Hosted reporting gathers minimized inputs in one database statement snapshot, wi
 
 ## Verification and remaining work
 
-The test suite includes synthetic SQLite handler tests, mocked Supabase API tests, JSDOM component tests and PGlite migration tests. These are useful but do not replace real browser flows, disposable real-PostgreSQL migration tests, hosted integration, permission review or load testing. Outstanding work includes membership/invite parity, reload-safe creation recovery, unifying the iframe and React routes, and reviewing transactional persistence across device checks, availability, rates, billing and support.
+The test suite includes synthetic SQLite handler tests, mocked Supabase API tests, JSDOM component tests and PGlite migration tests. These are useful but do not replace real browser flows, disposable real-PostgreSQL migration tests, hosted integration, permission review or load testing. Outstanding work includes membership/invite parity, reload-safe creation recovery, completing unification of the remaining iframe and React routes, and reviewing transactional persistence across device checks, availability, rates, billing and support.

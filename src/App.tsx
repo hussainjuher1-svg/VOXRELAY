@@ -26,6 +26,7 @@ const CharacterLab = lazy(() => import('./pages/CharacterLab').then((m) => ({ de
 const DesignSystemPage = lazy(() => import('./pages/DesignSystem').then((m) => ({ default: m.DesignSystemPage })));
 const LoginPage = lazy(() => import('./pages/Auth').then((m) => ({ default: m.LoginPage })));
 const ResetPasswordPage = lazy(() => import('./pages/Auth').then((m) => ({ default: m.ResetPasswordPage })));
+const AssignmentsPage = lazy(() => import('./pages/AppWorkspace').then((m) => ({ default: m.AssignmentsPage })));
 const OpsDashboardPage = lazy(() => import('./pages/AppWorkspace').then((m) => ({ default: m.OpsDashboardPage })));
 const SessionFocusPage = lazy(() => import('./pages/AppWorkspace').then((m) => ({ default: m.SessionFocusPage })));
 const ReportsPage = lazy(() => import('./pages/AppWorkspace').then((m) => ({ default: m.ReportsPage })));
@@ -127,8 +128,8 @@ export function AppRoutes() {
 
             <Route path="/app" element={<WorkspaceGate />} />
             <Route path="/app/ops" element={<OpsDashboardPage />} />
-            <Route path="/app/assignments" element={<WorkspaceGate />} />
-            <Route path="/app/assignments/:id" element={<WorkspaceGate />} />
+            <Route path="/app/assignments" element={<AssignmentsPage />} />
+            <Route path="/app/assignments/:id" element={<AssignmentsPage />} />
             <Route path="/app/assignments/:id/close" element={<SessionFocusPage />} />
             <Route path="/app/session/:id" element={<SessionFocusPage />} />
             <Route path="/app/availability" element={<WorkspaceGate />} />

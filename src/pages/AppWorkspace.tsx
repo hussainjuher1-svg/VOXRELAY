@@ -288,8 +288,11 @@ function PreparationChecklist({ assignment, saving, onSave }: {
 
 export function AssignmentsPage() {
   const { session, user } = useAuth();
+  const accessToken = session?.access_token;
+  const { id: routeAssignmentId } = useParams();
   const [items, setItems] = useState<AssignmentItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [icsSlots, setIcsSlots] = useState<Array<{ startAt: string; durationMinutes: number }>>([]);
   const createAttempt = useRef<{ payload: string; key: string } | null>(null);
   const importAttempts = useRef(new Map<object, { payload: string; key: string }>());
@@ -305,16 +308,15 @@ export function AssignmentsPage() {
   const [searchFilter, setSearchFilter] = useState<string>('');
 
   const refresh = useCallback(async () => {
-    const res = await fetch('/api/assignments', {
-      headers: buildHeaders(session?.access_token),
-      credentials: 'same-origin',
-    });
-    if (res.ok) {
+    try {
+      const res = await fetch('/api/assignments', { headers: buildHeaders(accessToken), credentials: 'same-origin' });
+      if (!res.ok) throw new Error('load failed');
       const json = await res.json();
-      setItems(json.data || []);
-    }
-    setLoading(false);
-  }, [session?.access_token]);
+      if (!Array.isArray(json.data)) throw new Error('invalid response');
+      setItems(json.data); setLoadError(false);
+    } catch { setLoadError(true); }
+    finally { setLoading(false); }
+  }, [accessToken]);
 
   useEffect(() => {
     let active = true;
@@ -325,12 +327,14 @@ export function AssignmentsPage() {
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error('load failed'))))
       .then((json) => {
         if (active) {
-          setItems(json.data || []);
+          if (!Array.isArray(json.data)) throw new Error('invalid response');
+          setItems(json.data);
+          setLoadError(false);
           setLoading(false);
         }
       })
       .catch(() => {
-        if (active) setLoading(false);
+        if (active) { setLoadError(true); setLoading(false); }
       });
     return () => {
       active = false;
@@ -378,7 +382,7 @@ export function AssignmentsPage() {
 
   async function transitionStatus(
     id: string,
-    action: 'start_preparation' | 'mark_ready' | 'start_session' | 'close_out' | 'cancel'
+    action: 'accept' | 'decline' | 'start_preparation' | 'mark_ready' | 'start_session' | 'close_out' | 'cancel'
   ) {
     setFeedback(null);
     const updatedAt = items.find((item) => item.id === id)?.updated_at;
@@ -680,6 +684,10 @@ export function AssignmentsPage() {
         )}
         {loading ? (
           <Skeleton height={80} />
+        ) : loadError ? (
+          <div role="alert">Could not load assignments. <button type="button" onClick={() => void refresh()}>Retry</button></div>
+        ) : routeAssignmentId && !items.some((item) => item.id === routeAssignmentId) ? (
+          <EmptyState title="Assignment not found" description="This assignment is unavailable to your account." />
         ) : items.length === 0 ? (
           <EmptyState
             illustration={<EmptyAssignmentsIllustration />}
@@ -690,6 +698,7 @@ export function AssignmentsPage() {
         ) : (
           <div className="workspace-grid">
             {items
+              .filter((a) => !routeAssignmentId || a.id === routeAssignmentId)
               .filter((a) => statusFilter === 'all' || a.status === statusFilter)
               .filter((a) => !searchFilter.trim() || matchesSearch(`${a.ref} ${a.language_pair} ${a.modality}`, searchFilter))
               .map((a) => (
@@ -710,6 +719,10 @@ export function AssignmentsPage() {
 
                 <PreparationChecklist assignment={a} saving={checklistSaving} onSave={(checklist) => saveChecklist(a, checklist)} />
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
+                  {a.status === 'offered' && <>
+                    <Button size="sm" onClick={() => void transitionStatus(a.id, 'accept')}>Accept offer</Button>
+                    <Button size="sm" variant="secondary" onClick={() => void transitionStatus(a.id, 'decline')}>Decline offer</Button>
+                  </>}
                   {(a.status === 'scheduled' || a.status === 'rescheduled' || a.status === 'preparation_required') && (
                     <Button size="sm" variant="secondary" disabled={checklistSaving} onClick={() => void transitionStatus(a.id, 'mark_ready')}>
                       Mark ready
@@ -719,6 +732,9 @@ export function AssignmentsPage() {
                     <Button size="sm" disabled={checklistSaving} onClick={() => void transitionStatus(a.id, 'start_session')}>
                       Start session
                     </Button>
+                  )}
+                  {['scheduled', 'rescheduled', 'preparation_required', 'ready'].includes(a.status) && (
+                    <Button size="sm" variant="ghost" onClick={() => void transitionStatus(a.id, 'cancel')}>Cancel assignment</Button>
                   )}
                   {a.status === 'in_progress' && (
                     <Button size="sm" onClick={() => void transitionStatus(a.id, 'close_out')}>
