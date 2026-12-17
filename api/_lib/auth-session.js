@@ -359,6 +359,7 @@ export async function resolveActor(req, res, { skipMembership = false } = {}) {
   preventAuthCache(res);
   return {
     mode: 'local',
+    membership: db.prepare("SELECT org_id, role, status FROM memberships WHERE user_id = ? AND status = 'active'").get(row.id) || null,
     sessionId: row.session_id,
     user: {
       id: row.id,

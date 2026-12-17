@@ -59,19 +59,27 @@ function creationKey(req, data) {
   return { key: digest(raw), payload: digest(JSON.stringify(data)) };
 }
 
+function localAssignment(row, viewer) {
+  const data = { ...row, checklist: JSON.parse(row.checklist_json || '[]') };
+  delete data.checklist_json;
+  return serializeAssignment(data, viewer);
+}
+function localStaff(actor, orgId) {
+  return Boolean(orgId && actor.membership?.org_id === orgId && ['owner', 'admin', 'coordinator'].includes(actor.membership.role));
+}
+
 async function handleLocal(req, res, actor) {
   const db = actor.db;
   const url = new URL(req.url, 'http://localhost');
   const id = req.query?.id || url.searchParams.get('id');
 
   if (req.method === 'GET' && !id) {
-    const rows = db.prepare('SELECT * FROM assignments WHERE owner_id = ? ORDER BY start_at ASC').all(actor.user.id);
-    return sendJson(res, 200, {
-      data: rows.map((r) => ({
-        ...r,
-        checklist: JSON.parse(r.checklist_json || '[]'),
-      })),
-    });
+    const scope = req.query?.scope || url.searchParams.get('scope');
+    const orgView = scope === 'org' && localStaff(actor, actor.membership?.org_id);
+    const rows = orgView
+      ? db.prepare('SELECT * FROM assignments WHERE org_id = ? ORDER BY start_at ASC').all(actor.membership.org_id)
+      : db.prepare('SELECT * FROM assignments WHERE owner_id = ? ORDER BY start_at ASC').all(actor.user.id);
+    return sendJson(res, 200, { data: rows.map((row) => localAssignment(row, actor.user.id)) });
   }
 
   if (req.method === 'POST') {
@@ -79,9 +87,7 @@ async function handleLocal(req, res, actor) {
     const parsed = assignmentCreateSchema.safeParse(body);
     if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0].message });
     const d = parsed.data;
-    // Local organization membership/offer authorization is not implemented.
-    // Reject explicitly rather than silently creating a personal assignment.
-    if (d.org_id || d.assignee_user_id) return sendJson(res, 501, { error: 'Local organization assignments are not supported.' });
+    if (d.assignee_user_id && !d.org_id) return sendJson(res, 400, { error: 'Organization is required for an assignee.' });
     const key = creationKey(req, d);
     const ref = `VR-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
     const newId = crypto.randomUUID();
@@ -89,6 +95,15 @@ async function handleLocal(req, res, actor) {
     let created;
     db.exec('BEGIN IMMEDIATE');
     try {
+      let ownerId = actor.user.id;
+      if (d.org_id) {
+        const membership = db.prepare("SELECT role FROM memberships WHERE user_id = ? AND org_id = ? AND status = 'active'").get(actor.user.id, d.org_id);
+        if (!membership) { db.exec('ROLLBACK'); return sendJson(res, 404, { error: 'Organization not found.' }); }
+        if (!['owner','admin','coordinator'].includes(membership.role)) { db.exec('ROLLBACK'); return sendJson(res, 403, { error: 'You do not have permission for this action.' }); }
+        ownerId = d.assignee_user_id || actor.user.id;
+        if (!db.prepare("SELECT 1 FROM memberships WHERE user_id = ? AND org_id = ? AND status = 'active'").get(ownerId, d.org_id)) { db.exec('ROLLBACK'); return sendJson(res, 404, { error: 'Member not found in this organization.' }); }
+      }
+      const offered = ownerId !== actor.user.id;
       if (key) {
         const prior = db.prepare('SELECT payload_hash, original_json FROM assignment_create_keys WHERE actor_id = ? AND key_hash = ?').get(actor.user.id, key.key);
         if (prior) {
@@ -99,26 +114,31 @@ async function handleLocal(req, res, actor) {
         }
       }
       db.prepare(
-      `INSERT INTO assignments (id, ref, owner_id, start_at, duration_minutes, time_zone, language_pair, modality, category, status, checklist_json, personal_note, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'scheduled', ?, ?, ?, ?)`
+      `INSERT INTO assignments (id, ref, owner_id, org_id, start_at, duration_minutes, time_zone, language_pair, modality, category, status, offer_state, checklist_json, personal_note, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).run(
       newId,
       ref,
-      actor.user.id,
+      ownerId,
+      d.org_id || null,
       d.start_at,
       d.duration_minutes,
       d.time_zone,
       d.language_pair,
       d.modality,
       d.category,
+      offered ? 'offered' : 'scheduled',
+      offered ? 'pending' : null,
       JSON.stringify(d.checklist),
       d.personal_note,
       now,
       now
     );
-      writeLocalAudit(db, { actorId: actor.user.id, area: 'assignments', type: 'created', objectRef: ref, result: 'ok' });
+      const eventType = offered ? 'offer_created' : 'created';
+      db.prepare('INSERT INTO assignment_events (assignment_id,actor_id,type,created_at) VALUES (?,?,?,?)').run(newId, actor.user.id, eventType, now);
+      writeLocalAudit(db, { actorId: actor.user.id, area: 'assignments', type: eventType, objectRef: ref, result: 'ok' });
       const row = db.prepare('SELECT * FROM assignments WHERE id = ?').get(newId);
-      created = { ...row, checklist: JSON.parse(row.checklist_json || '[]') };
+      created = localAssignment(row, actor.user.id);
       if (key) db.prepare('INSERT INTO assignment_create_keys (actor_id,key_hash,payload_hash,assignment_id,original_json) VALUES (?,?,?,?,?)').run(actor.user.id, key.key, key.payload, newId, JSON.stringify(created));
       db.exec('COMMIT');
     } catch (error) {
@@ -129,11 +149,11 @@ async function handleLocal(req, res, actor) {
   }
 
   if (req.method === 'GET' && id) {
-    const row = db.prepare('SELECT * FROM assignments WHERE id = ? AND owner_id = ?').get(id, actor.user.id);
-    if (!row) return sendJson(res, 404, { error: 'Assignment not found.' });
-    const checks = localReadinessChecks(db, actor.user.id, row.id, row.start_at);
+    const row = db.prepare('SELECT * FROM assignments WHERE id = ?').get(id);
+    if (!row || (row.owner_id !== actor.user.id && !localStaff(actor, row.org_id))) return sendJson(res, 404, { error: 'Assignment not found.' });
+    const checks = localReadinessChecks(db, row.owner_id, row.id, row.start_at);
     const events = db
-      .prepare('SELECT * FROM session_events WHERE assignment_id = ? ORDER BY created_at ASC')
+      .prepare('SELECT * FROM assignment_events WHERE assignment_id = ? ORDER BY id ASC')
       .all(id);
     const checklist = JSON.parse(row.checklist_json || '[]');
     const readiness = computeReadiness({
@@ -142,12 +162,13 @@ async function handleLocal(req, res, actor) {
       assignmentId: row.id,
       startAt: row.start_at,
     });
-    return sendJson(res, 200, { data: { ...row, checklist }, events, readiness });
+    return sendJson(res, 200, { data: localAssignment(row, actor.user.id), events, readiness });
   }
 
   if (req.method === 'PATCH' && id) {
-    const row = db.prepare('SELECT * FROM assignments WHERE id = ? AND owner_id = ?').get(id, actor.user.id);
-    if (!row) return sendJson(res, 404, { error: 'Assignment not found.' });
+    const row = db.prepare('SELECT * FROM assignments WHERE id = ?').get(id);
+    if (!row || (row.owner_id !== actor.user.id && !localStaff(actor, row.org_id))) return sendJson(res, 404, { error: 'Assignment not found.' });
+    if (row.owner_id !== actor.user.id) return sendJson(res, 403, { error: 'Only the assigned interpreter can update this stage.' });
     const body = await readJsonBody(req);
     const parsed = assignmentPatchSchema.safeParse(body);
     if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0].message });
@@ -192,10 +213,13 @@ async function handleLocal(req, res, actor) {
     try {
       change = db.prepare(
       `UPDATE assignments
-       SET status = ?, start_at = ?, duration_minutes = ?, exception_category = ?, started_at = ?, ended_at = ?, checklist_json = ?, personal_note = ?, updated_at = ?
+       SET status = ?, start_at = ?, duration_minutes = ?, exception_category = ?, started_at = ?, ended_at = ?, checklist_json = ?, personal_note = ?, updated_at = ?, offer_state = ?
        WHERE id = ? AND owner_id = ? AND updated_at = ?`
-    ).run(nextStatus, nextStart, nextDuration, nextException, nextStarted, nextEnded, nextChecklist, nextNote, now, id, actor.user.id, row.updated_at);
-      if (change.changes) writeLocalAudit(db, { actorId: actor.user.id, area: 'assignments', type: rule.event, objectRef: row.ref, result: 'ok' });
+    ).run(nextStatus, nextStart, nextDuration, nextException, nextStarted, nextEnded, nextChecklist, nextNote, now, rule.offerState || row.offer_state, id, actor.user.id, row.updated_at);
+      if (change.changes) {
+        db.prepare('INSERT INTO assignment_events (assignment_id,actor_id,type,created_at) VALUES (?,?,?,?)').run(id, actor.user.id, rule.event, now);
+        writeLocalAudit(db, { actorId: actor.user.id, area: 'assignments', type: rule.event, objectRef: row.ref, result: 'ok' });
+      }
       db.exec('COMMIT');
     } catch (error) {
       db.exec('ROLLBACK');
@@ -210,12 +234,13 @@ async function handleLocal(req, res, actor) {
       assignmentId: updated.id,
       startAt: updated.start_at,
     });
-    return sendJson(res, 200, { data: { ...updated, checklist }, readiness });
+    return sendJson(res, 200, { data: localAssignment(updated, actor.user.id), readiness });
   }
 
   if (req.method === 'DELETE' && id) {
-    const row = db.prepare('SELECT * FROM assignments WHERE id = ? AND owner_id = ?').get(id, actor.user.id);
-    if (!row) return sendJson(res, 404, { error: 'Assignment not found.' });
+    const row = db.prepare('SELECT * FROM assignments WHERE id = ?').get(id);
+    if (!row || (row.owner_id !== actor.user.id && !localStaff(actor, row.org_id))) return sendJson(res, 404, { error: 'Assignment not found.' });
+    if (row.owner_id !== actor.user.id) return sendJson(res, 403, { error: 'Only the assigned interpreter can delete this assignment.' });
     const body = await readJsonBody(req);
     if (typeof body.expected_updated_at !== 'string' || !body.expected_updated_at || body.expected_updated_at.length > 80) return sendJson(res, 400, { error: 'Assignment version is required.' });
     db.exec('BEGIN IMMEDIATE');

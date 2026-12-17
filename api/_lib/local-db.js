@@ -91,6 +91,15 @@ export function getLocalDb() {
       created_at TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS memberships (
+      id TEXT PRIMARY KEY, org_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+      user_id TEXT NOT NULL REFERENCES local_users(id) ON DELETE CASCADE,
+      role TEXT NOT NULL CHECK(role IN ('owner','admin','coordinator','interpreter')),
+      status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','removed')),
+      created_at TEXT NOT NULL, UNIQUE(org_id,user_id)
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_local_memberships_one_active ON memberships(user_id) WHERE status = 'active';
+
     CREATE TABLE IF NOT EXISTS assignments (
       id TEXT PRIMARY KEY,
       ref TEXT NOT NULL UNIQUE,
@@ -109,6 +118,11 @@ export function getLocalDb() {
       personal_note TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS assignment_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, assignment_id TEXT NOT NULL REFERENCES assignments(id) ON DELETE CASCADE,
+      actor_id TEXT NOT NULL, type TEXT NOT NULL, created_at TEXT NOT NULL
     );
 
     CREATE TABLE IF NOT EXISTS assignment_create_keys (
@@ -232,6 +246,8 @@ export function getLocalDb() {
 
   // Safe schema evolution for existing .data/voxrelay.sqlite files
   const safeAlters = [
+    'ALTER TABLE assignments ADD COLUMN org_id TEXT REFERENCES organizations(id)',
+    'ALTER TABLE assignments ADD COLUMN offer_state TEXT',
     'ALTER TABLE assignments ADD COLUMN exception_category TEXT',
     'ALTER TABLE assignments ADD COLUMN started_at TEXT',
     'ALTER TABLE assignments ADD COLUMN ended_at TEXT',
@@ -251,6 +267,11 @@ export function getLocalDb() {
   }
 
   db.exec(`
+    INSERT INTO memberships(id,org_id,user_id,role,status,created_at)
+    SELECT lower(hex(randomblob(16))), u.org_id, u.id, 'admin', 'active', u.created_at
+      FROM local_users u JOIN organizations o ON o.id = u.org_id
+      WHERE u.role = 'org_admin' AND NOT EXISTS (SELECT 1 FROM memberships m WHERE m.user_id = u.id);
+    CREATE INDEX IF NOT EXISTS idx_local_assignments_org ON assignments(org_id);
     CREATE INDEX IF NOT EXISTS idx_device_checks_readiness_assignment ON device_checks(user_id, result, assignment_id);
     CREATE INDEX IF NOT EXISTS idx_device_checks_readiness_time ON device_checks(user_id, result, created_at);
   `);

@@ -147,14 +147,65 @@ describe('Local assignment lifecycle, readiness gating and device-check parity',
     expect(db.prepare('SELECT original_json FROM assignment_create_keys WHERE actor_id = ?').get(userId).original_json).toBeNull();
   });
 
-  it('rejects unsupported local organization offers instead of silently creating a personal assignment', async () => {
+  it('rejects offers to organizations where the caller has no membership', async () => {
     const res = createMockRes();
     await assignmentsHandler(createMockReq({ method: 'POST', url: '/api/assignments', headers: { cookie }, body: {
       start_at: '2027-01-01T10:00:00.000Z', duration_minutes: 30, language_pair: 'en-bn', modality: 'video_remote',
       org_id: '00000000-0000-4000-8000-000000000001', assignee_user_id: '00000000-0000-4000-8000-000000000002',
     } }), res);
-    expect(res.statusCode).toBe(501);
+    expect(res.statusCode).toBe(404);
     expect(getLocalDb().prepare('SELECT count(*) AS n FROM assignments WHERE owner_id = ?').get(userId).n).toBe(0);
+  });
+
+  it('isolates local organizations across offer, acceptance, readiness, start and closeout', async () => {
+    const db = getLocalDb();
+    const { createLocalSession } = await import('../api/_lib/auth-session.js');
+    const org = '00000000-0000-4000-8000-000000000001', otherOrg = '00000000-0000-4000-8000-000000000002';
+    const member = '00000000-0000-4000-8000-000000000003', outsider = '00000000-0000-4000-8000-000000000004';
+    const now = '2026-01-01T00:00:00.000Z';
+    db.prepare('INSERT INTO organizations(id,name,created_by,created_at) VALUES (?,?,?,?)').run(org, 'A', userId, now);
+    db.prepare('INSERT INTO organizations(id,name,created_by,created_at) VALUES (?,?,?,?)').run(otherOrg, 'B', outsider, now);
+    for (const id of [member, outsider]) db.prepare('INSERT INTO local_users(id,email,full_name,role,password_hash,created_at) VALUES (?,?,?,?,?,?)').run(id, id + '@vox.test', '', 'interpreter', 'unused', now);
+    for (const [id, orgId, role] of [[userId, org, 'admin'], [member, org, 'interpreter'], [outsider, otherOrg, 'admin']]) {
+      db.prepare('INSERT INTO memberships(id,org_id,user_id,role,status,created_at) VALUES (?,?,?,?,?,?)').run('m-' + id, orgId, id, role, 'active', now);
+    }
+    const memberCookie = 'voxrelay_session=' + createLocalSession(db, member).rawToken;
+    const outsiderCookie = 'voxrelay_session=' + createLocalSession(db, outsider).rawToken;
+    const invoke = async (method, url, who, body) => { const res = createMockRes(); await assignmentsHandler(createMockReq({ method, url, headers: { cookie: who }, body }), res); return res; };
+    const body = { org_id: org, assignee_user_id: member, start_at: '2027-01-01T10:00:00Z', duration_minutes: 30, language_pair: 'en-bn', modality: 'video_remote', checklist: [{ label: 'prepare', done: true }], personal_note: 'private' };
+    try {
+      expect((await invoke('POST', '/api/assignments', outsiderCookie, body)).statusCode).toBe(404);
+      expect((await invoke('POST', '/api/assignments', cookie, { ...body, assignee_user_id: outsider })).statusCode).toBe(404);
+      expect((await invoke('POST', '/api/assignments', memberCookie, body)).statusCode).toBe(403);
+      const offered = await invoke('POST', '/api/assignments', cookie, body);
+      expect(offered.statusCode).toBe(201); expect(offered.json().data.status).toBe('offered');
+      expect(offered.json().data).not.toHaveProperty('personal_note'); expect(offered.json().data).not.toHaveProperty('checklist_json');
+      const id = offered.json().data.id, url = `/api/assignments?id=${id}`;
+      expect((await invoke('GET', url, outsiderCookie)).statusCode).toBe(404);
+      expect((await invoke('PATCH', url, outsiderCookie, { action: 'accept', expected_updated_at: offered.json().data.updated_at })).statusCode).toBe(404);
+      expect((await invoke('DELETE', url, outsiderCookie, { expected_updated_at: offered.json().data.updated_at })).statusCode).toBe(404);
+      expect((await invoke('PATCH', url, cookie, { action: 'accept', expected_updated_at: offered.json().data.updated_at })).statusCode).toBe(403);
+      expect((await invoke('DELETE', url, cookie, { expected_updated_at: offered.json().data.updated_at })).statusCode).toBe(403);
+      const staffView = await invoke('GET', '/api/assignments?scope=org', cookie);
+      expect(staffView.json().data[0]).not.toHaveProperty('personal_note');
+      expect(staffView.json().data[0]).not.toHaveProperty('checklist');
+      let current = offered.json().data;
+      const transition = async (action, extra = {}) => { const res = await invoke('PATCH', url, memberCookie, { action, expected_updated_at: current.updated_at, ...extra }); expect(res.statusCode).toBe(200); current = res.json().data; };
+      await transition('accept'); expect(current.offer_state).toBe('accepted');
+      db.prepare('INSERT INTO device_checks(id,user_id,assignment_id,result,peak_level,created_at) VALUES (?,?,?,?,?,?)').run('org-device', member, id, 'pass', 0, now);
+      await transition('mark_ready'); expect(current.status).toBe('ready');
+      await transition('start_session'); await transition('close_out', { exception_category: 'none' }); expect(current.status).toBe('completed');
+      const detail = await invoke('GET', url, memberCookie);
+      expect(detail.json().events.map((event) => event.type)).toEqual(['offer_created','offer_accepted','marked_ready','session_started','closed_out']);
+      expect(detail.json().data.personal_note).toBe('private');
+    } finally {
+      db.prepare('DELETE FROM assignments WHERE org_id = ?').run(org);
+      db.prepare('DELETE FROM device_checks WHERE user_id = ?').run(member);
+      db.prepare('DELETE FROM memberships WHERE user_id IN (?,?,?)').run(userId, member, outsider);
+      db.prepare('DELETE FROM local_sessions WHERE user_id IN (?,?)').run(member, outsider);
+      db.prepare('DELETE FROM local_users WHERE id IN (?,?)').run(member, outsider);
+      db.prepare('DELETE FROM organizations WHERE id IN (?,?)').run(org, otherOrg);
+    }
   });
 
   it('rejects non-ISO start_at and impossible calendar dates at validation time', async () => {

@@ -752,6 +752,8 @@ export default async function handler(req, res) {
            VALUES (?, ?, ?, ?, ?, ?, 'en', ?)`
         ).run(id, email, data.fullName || '', assignedRole, assignedOrgId, hashPassword(data.password), now);
 
+        if (assignedOrgId) db.prepare("INSERT INTO memberships (id,org_id,user_id,role,status,created_at) VALUES (?,?,?,'admin','active',?)").run(crypto.randomUUID(), assignedOrgId, id, now);
+
         writeLocalAudit(db, {
           actorId: id,
           area: 'auth',
