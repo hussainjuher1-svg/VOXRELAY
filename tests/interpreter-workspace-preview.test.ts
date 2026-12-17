@@ -19,7 +19,7 @@ describe('independent interpreter design preview', () => {
   it('uses the provided design, local fonts and an external script compatible with CSP', () => {
     const page = openWorkspace();
     expect(page.querySelector('h1')?.textContent).toContain('Welcome back');
-    expect(page.querySelector('.demo-note')?.textContent).toMatch(/examples.*not saved.*terminology is saved.*sensitive/i);
+    expect(page.querySelector('.demo-note')?.textContent).toMatch(/assignments and terminology use your account.*examples.*not saved.*sensitive/i);
     expect(page.querySelectorAll('.gd .cd')).toHaveLength(4);
     expect(html).toContain('<script src="/interpreter-workspace.js" defer></script>');
     expect(html).not.toContain('fonts.googleapis.com');
@@ -31,19 +31,17 @@ describe('independent interpreter design preview', () => {
     (page.querySelector('#sv') as HTMLElement).click();
     expect(page.querySelector('#svm')?.textContent).toMatch(/not saved/i);
   });
-  it('shows fictional sessions without fake accept or decline actions', () => {
+  it('keeps the session layout when account data cannot be loaded', () => {
     const page = openWorkspace('#assignments');
     expect(page.querySelector('h1')?.textContent).toContain('sessions');
-    const pending = [...page.querySelectorAll<HTMLElement>('.pick')].find(el => el.textContent?.includes('Pediatric'))!;
-    pending.click();
-    expect(page.querySelector('#adet')?.textContent).toContain('Pending');
-    expect(page.querySelector('#adet')?.textContent).not.toMatch(/accept booking|decline/i);
+    expect(page.querySelector('#pg')?.textContent).not.toContain('Pediatric intake');
   });
-  it('does not claim to save a session when the preview form is submitted', () => {
+  it('provides a privacy-conscious assignment form', () => {
     const page = openWorkspace();
     (page.querySelector('[data-d="log"]') as HTMLElement).click();
-    page.querySelector('#log-form')!.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
-    expect(page.querySelector('#log-status')?.textContent).toMatch(/no session was saved/i);
+    expect(page.querySelector('#log-form')).not.toBeNull();
+    expect(page.querySelector('#lf-client')).toBeNull();
+    expect(page.querySelector('#lf-start')).not.toBeNull();
   });
   it('disables speech dictation while preserving typed notes', () => {
     const page = openWorkspace('#notes');

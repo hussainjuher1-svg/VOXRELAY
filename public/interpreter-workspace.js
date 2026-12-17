@@ -45,12 +45,8 @@ function renderSidebar(){
 }
 
 /* Independent Interpreter Data (Distinct from Organization Admin) */
-var SESSIONS=[
-  {t:"Cardiology follow-up",p:"English ↔ Urdu",d:"Tue 10:00",dt:"Tue 16 Dec · 10:00",m:45,rate:68,type:"Direct client",mode:"Video",s:"Confirmed",st:"ok",f:"Private patient · Dr. Rahman",n:"Medication changes since last visit. Patient prefers short sentences."},
-  {t:"Pharmacy counseling",p:"English ↔ Bengali",d:"Wed 14:30",dt:"Wed 17 Dec · 14:30",m:30,rate:45,type:"Direct client",mode:"Video",s:"Confirmed",st:"ok",f:"Northgate Pharmacy",n:"New prescription counseling. Review dosage and side-effect terms."},
-  {t:"Pediatric intake",p:"English ↔ Hindi",d:"Fri 16:15",dt:"Fri 19 Dec · 16:15",m:60,rate:85,type:"Clinic invite",mode:"On site",s:"Pending",st:"wr",f:"Lakeview Children's Health",n:"First visit with a parent. Intake forms and vaccination history."},
-  {t:"Telehealth orientation",p:"English ↔ Arabic",d:"Sat 09:00",dt:"Sat 20 Dec · 09:00",m:30,rate:45,type:"Clinic invite",mode:"Video",s:"Pending",st:"wr",f:"Community Health Network",n:"Walkthrough of video visit process for new patients."}
-];
+var SESSIONS=[];
+var sessionsLoading=true, sessionsError='';
 var sesSel=0,sesFlt="";
 
 var D=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
@@ -176,27 +172,41 @@ var turns=[
   {r:3,l:"English",t:"Family member says the patient cannot sleep at night.",s:42,a:1}
 ];
 
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function sessionTime(a){var d=new Date(a.start_at);return Number.isNaN(d.getTime())?'Time unavailable':d.toLocaleString()}
+function sessionStatus(a){return String(a.status||'unknown').replace(/_/g,' ')}
 function sesRow(a){
-  var p=a.d.split(" ");
-  return '<div class="rw"><div class="tm"><small>'+p[0]+'</small><b>'+p[1]+'</b></div><div class="ti"><b>'+a.t+'</b><small>'+a.f+' · '+a.p+' · '+a.m+' min · '+a.type+'</small></div><span class="ch '+a.st+'">'+a.s+'</span></div>';
+  return '<div class="rw"><div class="tm"><small>Start</small><b>'+esc(sessionTime(a))+'</b></div><div class="ti"><b>'+esc(a.ref)+'</b><small>'+esc(a.language_pair)+' · '+esc(a.duration_minutes)+' min · '+esc(a.modality)+'</small></div><span class="ch pl">'+esc(sessionStatus(a))+'</span></div>';
+}
+async function loadSessions(){
+  var generation=pageGeneration; sessionsLoading=true;sessionsError='';
+  try{
+    var response=await fetch('/api/assignments',{credentials:'same-origin'});
+    if(!response.ok)throw new Error('Could not load your sessions. Please retry.');
+    var json=await response.json();if(!Array.isArray(json.data))throw new Error('Invalid sessions response.');
+    if(generation!==pageGeneration)return;
+    SESSIONS=json.data;sessionsLoading=false;renderSidebar();
+  }catch(err){if(generation!==pageGeneration)return;sessionsLoading=false;sessionsError=err.message||'Could not load your sessions. Please retry.';SESSIONS=[];renderSidebar()}
+  if(currentPage==='overview')renderOverviewSessions();
+  if(currentPage==='sessions')initSessions(true);
+}
+function renderOverviewSessions(){
+  if(!$('overview-sessions'))return;
+  $('overview-sessions').innerHTML=sessionsLoading?'<p class="sb">Loading sessions…</p>':sessionsError?'<p class="sb" role="alert">'+esc(sessionsError)+'</p><button type="button" class="bt ol sm" id="retry-sessions">Retry</button>':SESSIONS.length?SESSIONS.slice(0,3).map(sesRow).join(''):'<p class="sb">No assignments scheduled yet.</p>';
+  if($('retry-sessions'))$('retry-sessions').onclick=loadSessions;
+  if($('overview-count'))$('overview-count').textContent=sessionsLoading?'—':sessionsError?'Unavailable':String(SESSIONS.length);
 }
 
 var P={
   overview:function(){
-    var conf=SESSIONS.filter(function(a){return a.s==="Confirmed"}).length;
-    var mins=SESSIONS.filter(function(a){return a.s==="Confirmed"}).reduce(function(acc,a){return acc+a.m},0);
-    var est=SESSIONS.filter(function(a){return a.s==="Confirmed"}).reduce(function(acc,a){return acc+a.rate},0);
-    var hrs=(mins/60).toFixed(1).replace(/\.0$/,'');
     return '<header class="ph"><h1 class="pt">Welcome back, <em>interpreter.</em></h1>'+
-      '<p class="lead">Your solo practice has '+ic('se','sky','<b data-n="'+conf+'">'+conf+'</b> booked sessions')+', '+ic('sc','peach','<b>'+hrs+' hrs</b> scheduled')+' and '+ic('tm','butter','<b data-n="'+LG.length+'">'+LG.length+'</b> languages')+' in the sample language list.</p></header>'+
+      '<p class="lead">Your practice has '+ic('se','sky','<b id="overview-count">—</b> assignments')+'. Review your schedule and prepare for upcoming work.</p></header>'+
       '<div class="gd">'+
         '<section class="cd c7"><div class="ch2"><div><h2>Upcoming sessions</h2><p class="sb">Direct client bookings and clinic invitations.</p></div><button type="button" class="bt ol sm" data-go="sessions">View all</button></div>'+
-          SESSIONS.slice(0,3).map(sesRow).join('')+
+          '<div id="overview-sessions" aria-live="polite"></div>'+
         '</section>'+
-        '<section class="cd c5 t-bu"><div class="ch2"><div><h2>Weekly practice</h2><p class="sb">Your independent hours &amp; earnings.</p></div><span class="ch pl">$'+prefs.rate+'/hr</span></div>'+
-          '<p style="font-family:var(--serif);font-size:42px;line-height:1;margin:14px 0 6px">$'+est+'</p>'+
-          '<p class="sb" style="margin-bottom:18px">Estimated from '+conf+' confirmed sessions ('+hrs+' hrs). Standard notice: '+prefs.minNotice+'.</p>'+
-          '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="bt sm" data-d="log">Log session</button><button type="button" class="bt ol sm" data-go="rates">Edit rates</button></div>'+
+        '<section class="cd c5 t-bu"><div class="ch2"><div><h2>Weekly practice</h2><p class="sb">Rates and weekly availability are still a preview and are not saved.</p></div></div>'+
+          '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="bt sm" data-d="log">Create assignment</button><button type="button" class="bt ol sm" data-go="rates">View schedule preview</button></div>'+
         '</section>'+
         '<section class="cd c7"><div class="ch2"><div><h2>Personal prep toolkit</h2><p class="sb">Explore preparation tools below.</p></div></div>'+
           '<div class="ni"><div><b>Private terminology</b><small>Open your saved terminology.</small></div><button type="button" class="bt ol sm" data-go="terminology">Open terms</button></div>'+
@@ -206,13 +216,13 @@ var P={
         '<section class="cd c5 t-lav"><div class="ch2"><div><h2>Privacy boundary</h2><p class="sb">Design concept; security integration comes later.</p></div><span class="ch pl">Preview</span></div>'+
           '<div class="ni"><span>Audio &amp; video checks</span><span class="ch pl">Browser permissions</span></div>'+
           '<div class="ni"><span>Custom glossaries</span><span class="ch pl">Account records</span></div>'+
-          '<div class="ni"><span>Booked hours</span><span class="ch pl">Examples</span></div>'+
+          '<div class="ni"><span>Assignments</span><span class="ch pl">Account records</span></div>'+
         '</section>'+
       '</div>';
   },
   sessions:function(){
-    return '<header class="ph"><h1 class="pt">My <em>sessions.</em></h1><p class="ps" style="margin:0">Track direct client bookings alongside clinic invitations. Example bookings shown for the design preview.</p></header>'+
-      '<div class="fl" id="fl"><button type="button" aria-pressed="true" data-f="">All</button><button type="button" aria-pressed="false" data-f="Confirmed">Confirmed</button><button type="button" aria-pressed="false" data-f="Pending">Pending</button><button type="button" aria-pressed="false" data-f="Direct client">Direct client</button></div>'+
+    return '<header class="ph"><h1 class="pt">My <em>sessions.</em></h1><p class="ps" style="margin:0">Review your saved assignments and offers.</p></header>'+
+      '<div class="fl" id="fl"><button type="button" aria-pressed="true" data-f="">All</button><button type="button" aria-pressed="false" data-f="scheduled">Scheduled</button><button type="button" aria-pressed="false" data-f="offered">Offered</button><button type="button" aria-pressed="false" data-f="completed">Completed</button></div>'+
       '<div class="gd"><div class="c5" id="alist"></div><div class="cd c7 det" id="adet"></div></div>';
   },
   rates:function(){
@@ -314,7 +324,8 @@ function navigateTo(page){
       e.textContent='0';requestAnimationFrame(f);
     });
   }
-  if(page==='sessions')initSessions();
+  if(page==='sessions'){initSessions();loadSessions()}
+  if(page==='overview'){renderOverviewSessions();loadSessions()}
   if(page==='rates')initRates();
   if(page==='terminology')initTerminology();
   if(page==='device')initDevice();
@@ -323,20 +334,17 @@ function navigateTo(page){
 
 function initSessions(){
   function render(){
-    var list=SESSIONS.map(function(a,i){return[a,i]}).filter(function(x){
-      if(!sesFlt)return true;
-      return x[0].s===sesFlt||x[0].type===sesFlt;
-    });
+    if(currentPage!=='sessions')return;
+    if(sessionsLoading){$('alist').innerHTML='<div class="cd" role="status">Loading sessions…</div>';$('adet').innerHTML='';return}
+    if(sessionsError){$('alist').innerHTML='<div class="cd" role="alert">'+esc(sessionsError)+' <button type="button" class="bt ol sm" id="retry-sessions">Retry</button></div>';$('adet').innerHTML='';$('retry-sessions').onclick=loadSessions;return}
+    var list=SESSIONS.map(function(a,i){return[a,i]}).filter(function(x){return !sesFlt||x[0].status===sesFlt});
     if(!list.length){$('alist').innerHTML='<div class="cd">No sessions match this filter.</div>';$('adet').innerHTML='';return}
     if(!list.some(function(x){return x[1]===sesSel}))sesSel=list[0][1];
-    $('alist').innerHTML=list.map(function(x){
-      var a=x[0];
-      return '<button type="button" class="pick" data-i="'+x[1]+'" aria-pressed="'+(x[1]===sesSel)+'"><div><b>'+a.t+'</b><small>'+a.dt+' · '+a.p+'</small></div><span class="ch '+a.st+'">'+a.s+'</span></button>';
-    }).join('');
+    $('alist').innerHTML=list.map(function(x){var a=x[0];return '<button type="button" class="pick" data-i="'+x[1]+'" aria-pressed="'+(x[1]===sesSel)+'"><div><b>'+esc(a.ref)+'</b><small>'+esc(sessionTime(a))+' · '+esc(a.language_pair)+'</small></div><span class="ch pl">'+esc(sessionStatus(a))+'</span></button>'}).join('');
     var a=SESSIONS[sesSel];
-    $('adet').innerHTML='<div class="ch2"><div><h2>'+a.t+'</h2><p class="sb">'+a.f+' · '+a.type+'</p></div><span class="ch '+a.st+'">'+a.s+'</span></div>'+
-      '<dl><dt>When</dt><dd>'+a.dt+'</dd><dt>Language pair</dt><dd>'+a.p+'</dd><dt>Duration &amp; fee</dt><dd>'+a.m+' min · '+a.mode+' · $'+a.rate+'</dd><dt>Session notes</dt><dd>'+a.n+'</dd></dl>'+
-      '<div style="display:flex;gap:10px;flex-wrap:wrap">'+'<button type="button" class="bt" data-go="terminology">Prepare terms</button><button type="button" class="bt ol" data-go="notes">Open notes</button>'+'</div>';
+    $('adet').innerHTML='<div class="ch2"><div><h2>'+esc(a.ref)+'</h2><p class="sb">Saved assignment</p></div><span class="ch pl">'+esc(sessionStatus(a))+'</span></div>'+
+      '<dl><dt>When</dt><dd>'+esc(sessionTime(a))+'</dd><dt>Language pair</dt><dd>'+esc(a.language_pair)+'</dd><dt>Duration &amp; modality</dt><dd>'+esc(a.duration_minutes)+' min · '+esc(a.modality)+'</dd></dl>'+
+      '<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="bt" data-go="terminology">Prepare terms</button><button type="button" class="bt ol" data-go="notes">Open notes</button></div>';
     document.querySelectorAll('.pick').forEach(function(b){b.onclick=function(){sesSel=+b.dataset.i;render()}});
   }
   document.querySelectorAll('#fl button').forEach(function(b){b.onclick=function(){sesFlt=b.dataset.f;document.querySelectorAll('#fl button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});render()}});
@@ -503,23 +511,33 @@ function initNotes(){
 var DR=$('dr'),OV=$('ov');
 function openDrawer(kind){
   if(kind==='log'){
-    DR.innerHTML='<button type="button" class="x" data-x aria-label="Close">✕</button><h2>Log a session</h2><p class="sb" style="margin:0 0 20px">Preview the form. No session will be saved or sent.</p>'+
+    DR.innerHTML='<button type="button" class="x" data-x aria-label="Close">✕</button><h2>Create an assignment</h2><p class="sb" style="margin:0 0 20px">Add timing and language details only. Do not enter patient or client identifiers.</p>'+
       '<form id="log-form">'+
-        '<div class="f"><label for="lf-title">Session title</label><input id="lf-title" required placeholder="e.g. Orthopedic follow-up"></div>'+
-        '<div class="f"><label for="lf-client">Client or clinic</label><input id="lf-client" required placeholder="e.g. Private patient · Dr. Karim"></div>'+
-        '<div class="f"><label for="lf-lang">Language pair</label><input id="lf-lang" required value="English ↔ Urdu"></div>'+
-        '<div class="f"><label for="lf-dur">Duration (minutes)</label><input id="lf-dur" type="number" min="15" step="15" value="45"></div>'+
-        '<button type="submit" class="bt clay">Preview session</button><p id="log-status" class="sb" role="status"></p>'+
+        '<div class="f"><label for="lf-lang">Language pair</label><input id="lf-lang" required maxlength="64" placeholder="e.g. English ↔ Urdu"></div>'+
+        '<div class="f"><label for="lf-start">Start date and time</label><input id="lf-start" type="datetime-local" required></div>'+
+        '<div class="f"><label for="lf-dur">Duration (minutes)</label><input id="lf-dur" type="number" min="1" max="1440" step="1" required value="45"></div>'+
+        '<div class="f"><label for="lf-mode">Modality</label><select id="lf-mode"><option value="video_remote">Video remote</option><option value="over_the_phone">Phone</option><option value="onsite">On site</option><option value="scheduled">Scheduled</option><option value="relay">Relay</option></select></div>'+
+        '<button type="submit" class="bt clay">Save assignment</button><p id="log-status" class="sb" role="status"></p>'+
       '</form>';
     DR.classList.add('on');OV.classList.add('on');
-    $('log-form').onsubmit=function(e){
-      e.preventDefault();
-      $('log-status').textContent='Preview only — no session was saved.';
+    $('log-form').onsubmit=async function(e){
+      e.preventDefault();var form=this,button=form.querySelector('button[type=submit]'),status=$('log-status'),start=new Date($('lf-start').value);
+      if(Number.isNaN(start.getTime())){status.textContent='Please enter a valid start time.';return}
+      button.disabled=true;status.textContent='Saving…';
+      try{
+        var response=await fetch('/api/assignments',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+          start_at:start.toISOString(),duration_minutes:Number($('lf-dur').value),language_pair:$('lf-lang').value.trim(),modality:$('lf-mode').value,time_zone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'
+        })});
+        var json=await response.json().catch(function(){return {}});
+        if(!response.ok)throw new Error(json.error||'Unable to save assignment.');
+        status.textContent='Assignment saved.';form.reset();
+        if(currentPage==='overview'||currentPage==='sessions')loadSessions();
+      }catch(err){status.textContent=err.message||'Unable to save assignment.'}finally{button.disabled=false}
     };
     return;
   }
-  DR.innerHTML='<button type="button" class="x" data-x aria-label="Close">✕</button><h2>Privacy &amp; help</h2><p class="sb">This is a design preview, not a live practice workspace.</p>'+
-    '<div class="ni"><div><b>Example data</b><small>Sessions, rates and figures are fictional. Changes are not saved to an account.</small></div></div>'+
+  DR.innerHTML='<button type="button" class="x" data-x aria-label="Close">✕</button><h2>Privacy &amp; help</h2><p class="sb">Some tools remain previews; assignments and terminology are connected to your account.</p>'+
+    '<div class="ni"><div><b>Example data</b><small>Rates and some tools are examples. Assignments and terminology use your account.</small></div></div>'+
     '<div class="ni"><div><b>Notes</b><small>The shorthand pad is stored in this browser. Do not enter sensitive information. Dictation is unavailable; typed notes remain on this browser.</small></div></div>';
   DR.classList.add('on');OV.classList.add('on');
 }

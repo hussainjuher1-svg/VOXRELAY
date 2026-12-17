@@ -6,7 +6,7 @@ VOXRELAY is a work-in-progress operational workspace for interpreters and organi
 
 This README is a practical map of the repository, not a certification or proof that a deployment is production-ready. It describes the **current working tree**, including changes that may not yet be committed, pushed, migrated, or deployed. Check `git status`, the deployed revision, and the actual database migration history before relying on any feature described here.
 
-> **Important correction:** Earlier project updates described the new preparation checklist as available in the normal assignments workspace. The checklist component exists and has a component test, but `/app/assignments` currently routes through `WorkspaceGate` to an embedded workspace instead of rendering `AssignmentsPage` from `src/pages/AppWorkspace.tsx`. The embedded workspaces contain sample data and are not equivalent to the API-backed React pages. Connecting the real workflows to the primary workspace is a **highest-priority production task**.
+> **Important correction:** Earlier project updates described the new preparation checklist as available in the normal assignments workspace. The checklist component exists and has a component test, but `/app/assignments` currently routes through `WorkspaceGate` to an embedded workspace instead of rendering `AssignmentsPage` from `src/pages/AppWorkspace.tsx`. The embedded workspaces are only partially integrated and are not equivalent to the API-backed React pages. Connecting the real workflows to the primary workspace is a **highest-priority production task**.
 
 ## Contents
 
@@ -69,7 +69,7 @@ This distinction is essential when planning the next development phase.
 |---|---|---|
 | Public website | React public pages and shared layout in `src/pages/Public.tsx` and `src/components/` | A public page does not prove the underlying feature is production-ready. |
 | Authentication | Local session and hosted Supabase authentication paths exist in `api/auth.js` and the frontend auth context | A successful local sign-in is not proof that hosted signup, email, cookies, membership, or deployment configuration works. |
-| Main interpreter workspace | `/app` and several `/app/*` routes use `WorkspaceGate` and an iframe loading `public/interpreter-workspace.html` and `.js` | The embedded interface contains sample sessions and temporary/browser-local behavior; terminology now uses account APIs. It should not yet be treated as a fully live account dashboard. |
+| Main interpreter workspace | `/app` and several `/app/*` routes use `WorkspaceGate` and an iframe loading `public/interpreter-workspace.html` and `.js` | The embedded interface loads and creates account assignments and uses account terminology APIs; rates, notes and other tools still include preview or browser-local behavior. It is not yet a fully live workspace. |
 | Main organization workspace | `WorkspaceGate` can load `public/organization-workspace.html` and `.js` | It contains hard-coded example organization, interpreters, sessions, and interface interactions. Do not treat these as persisted organization records or actual invites. |
 | API-backed React pages | `src/pages/AppWorkspace.tsx` includes real API callers for several workflows | Not every exported page is currently mounted at its expected route. In particular, `AssignmentsPage` is not what `/app/assignments` renders. |
 | Checklist UI | A checklist component and API action exist in `AppWorkspace.tsx` and `api/assignments.js` | The component test does not prove a signed-in user can reach it through the primary iframe workspace. |
@@ -590,7 +590,7 @@ For implementation notes and trade-offs, see [`docs/core-architecture-roadmap.md
 
 | Symptom | What to check |
 |---|---|
-| App shows sample sessions or a sample clinic | Confirm the current route. `WorkspaceGate` currently loads embedded sample workspaces. Do not assume those records came from your account. |
+| App shows sample sessions or a sample clinic | Confirm the current route. Interpreter assignment lists now load through the API, but other interpreter screens and the organization workspace still contain sample behavior. |
 | Checklist component test passes but no checklist appears in the normal assignment screen | `/app/assignments` routes through the iframe gate, not the exported `AssignmentsPage`. Complete route/UI integration before claiming the feature works end to end. |
 | Hosted assignment creation or update returns an error after deployment | Check server logs without exposing secrets, service-role setup, project/schema configuration, and whether migrations 005/006 were applied before the API revision. |
 | A stale edit returns `409` | Refresh the assignment, review the latest state, and retry with the latest `updated_at`; do not blindly overwrite another user's change. |
