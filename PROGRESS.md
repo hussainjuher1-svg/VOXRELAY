@@ -59,3 +59,7 @@ No production data, live migrations, deployments, or merges. Only synthetic test
 - Normalize terminology language inputs to NFC and trim whitespace; recognized long English CLDR names are saved as standard language codes, while unknown over-limit names are rejected rather than truncated. A test checks every current iframe language choice fits the 24-code-point API limit; the iframe layout was not changed.
 - Until local memberships and offer authorization exist, reject local organization/assignee creation explicitly rather than silently creating a personal assignment. This is a safety guard, not the requested local organization implementation.
 - Focused terminology/security tests passed (9 tests), and local assignment lifecycle tests passed (14 tests).
+
+### Hardening verification and remaining scope
+- `npx tsc -b`, `npm run lint`, `npm test` (53 files, 314 tests), and `npm run build` passed. The first full test run caught an outdated schema test; updated it and reran successfully. Build retains the large-chunk warning.
+- Hosted idempotent creation, snapshot-consistent uncapped reporting, and local organization/membership workflows remain unimplemented; see `REPORT.md`. Local organization offer requests fail closed instead of silently becoming personal assignments. No live migration, production access, deployment or merge.

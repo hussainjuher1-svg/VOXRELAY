@@ -44,9 +44,12 @@ describe('validate: schemas, code points & safeMeta', () => {
     expect(
       assignmentPatchSchema.safeParse({
         action: 'close_out',
+        expected_updated_at: '2026-11-24T09:00:00Z',
         exception_category: 'none',
       }).success
     ).toBe(true);
+
+    expect(assignmentPatchSchema.safeParse({ action: 'close_out', exception_category: 'none' }).success).toBe(false);
 
     expect(
       contactRequestSchema.safeParse({
