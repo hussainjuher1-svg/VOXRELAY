@@ -536,7 +536,7 @@ function initNotes(){
 }
 
 /* Slide-in Drawer (Log New Independent Session & Privacy Help) */
-var DR=$('dr'),OV=$('ov');
+var DR=$('dr'),OV=$('ov'),pendingAssignmentCreation=null;
 function openDrawer(kind){
   if(kind==='log'){
     DR.innerHTML='<button type="button" class="x" data-x aria-label="Close">✕</button><h2>Create an assignment</h2><p class="sb" style="margin:0 0 20px">Add timing and language details only. Do not enter patient or client identifiers.</p>'+
@@ -553,14 +553,14 @@ function openDrawer(kind){
       if(Number.isNaN(start.getTime())){status.textContent='Please enter a valid start time.';return}
       button.disabled=true;status.textContent='Saving…';
       try{
-        var response=await fetch('/api/assignments',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-          start_at:start.toISOString(),duration_minutes:Number($('lf-dur').value),language_pair:$('lf-lang').value.trim(),modality:$('lf-mode').value,time_zone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'
-        })});
+        var payload=JSON.stringify({start_at:start.toISOString(),duration_minutes:Number($('lf-dur').value),language_pair:$('lf-lang').value.trim(),modality:$('lf-mode').value,time_zone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'});
+        if(!pendingAssignmentCreation||pendingAssignmentCreation.payload!==payload)pendingAssignmentCreation={payload:payload,key:crypto.randomUUID()};
+        var response=await fetch('/api/assignments',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Idempotency-Key':pendingAssignmentCreation.key},body:payload});
         var json=await response.json().catch(function(){return {}});
         if(!response.ok)throw new Error(json.error||'Unable to save assignment.');
-        status.textContent='Assignment saved.';form.reset();
+        pendingAssignmentCreation=null;status.textContent='Assignment saved.';form.reset();
         if(currentPage==='overview'||currentPage==='sessions')loadSessions();
-      }catch(err){status.textContent=err.message||'Unable to save assignment.'}finally{button.disabled=false}
+      }catch(err){status.textContent=err.message||'Could not confirm creation. Retry with the same details.'}finally{button.disabled=false}
     };
     return;
   }

@@ -291,6 +291,8 @@ export function AssignmentsPage() {
   const [items, setItems] = useState<AssignmentItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [icsSlots, setIcsSlots] = useState<Array<{ startAt: string; durationMinutes: number }>>([]);
+  const createAttempt = useRef<{ payload: string; key: string } | null>(null);
+  const importAttempts = useRef(new Map<object, { payload: string; key: string }>());
   const [pair, setPair] = useState('EN-AR');
   const [modality, setModality] = useState('video_remote');
   const [duration, setDuration] = useState(45);
@@ -352,25 +354,23 @@ export function AssignmentsPage() {
     try {
       const startIso = parsedDate.toISOString();
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+      const payload = JSON.stringify({ start_at: startIso, duration_minutes: duration, time_zone: tz, language_pair: pair, modality });
+      if (!createAttempt.current || createAttempt.current.payload !== payload) createAttempt.current = { payload, key: crypto.randomUUID() };
       const res = await fetch('/api/assignments', {
         method: 'POST',
-        headers: buildHeaders(session?.access_token, true),
-        credentials: 'same-origin',
-        body: JSON.stringify({
-          start_at: startIso,
-          duration_minutes: duration,
-          time_zone: tz,
-          language_pair: pair,
-          modality,
-        }),
+        headers: { ...buildHeaders(session?.access_token, true), 'Idempotency-Key': createAttempt.current.key },
+        credentials: 'same-origin', body: payload,
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setFeedback({ kind: 'error', text: data.error || 'Could not create assignment.' });
         return;
       }
+      createAttempt.current = null;
       setFeedback({ kind: 'success', text: `Created ${data.data?.ref || 'assignment'}.` });
       await refresh();
+    } catch {
+      setFeedback({ kind: 'error', text: 'Could not confirm creation. Retry with the same details to avoid duplicates.' });
     } finally {
       setBusy(false);
     }
@@ -454,6 +454,7 @@ export function AssignmentsPage() {
     if (!file) return;
     file.text().then((txt) => {
       const parsed = parseIcsTimingOnly(txt);
+      importAttempts.current.clear();
       setIcsSlots(parsed);
       if (parsed.length === 0) {
         setFeedback({ kind: 'error', text: 'No valid VEVENT timing slots (DTSTART/DTEND) found in that .ics file.' });
@@ -474,23 +475,30 @@ export function AssignmentsPage() {
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
       let savedCount = 0;
+      const remaining = [...icsSlots];
       for (const slot of icsSlots.slice(0, 20)) {
-        const res = await fetch('/api/assignments', {
-          method: 'POST',
-          headers: buildHeaders(session?.access_token, true),
-          credentials: 'same-origin',
-          body: JSON.stringify({
-            start_at: slot.startAt,
-            duration_minutes: slot.durationMinutes,
-            time_zone: tz,
-            language_pair: pair,
-            modality,
-          }),
-        });
-        if (res.ok) savedCount += 1;
+        const payload = JSON.stringify({ start_at: slot.startAt, duration_minutes: slot.durationMinutes, time_zone: tz, language_pair: pair, modality });
+        let attempt = importAttempts.current.get(slot);
+        if (!attempt || attempt.payload !== payload) { attempt = { payload, key: crypto.randomUUID() }; importAttempts.current.set(slot, attempt); }
+        let res: Response;
+        try {
+          res = await fetch('/api/assignments', { method: 'POST', headers: { ...buildHeaders(session?.access_token, true), 'Idempotency-Key': attempt.key }, credentials: 'same-origin', body: payload });
+        } catch {
+          setIcsSlots(remaining);
+          setFeedback({ kind: 'error', text: `Imported ${savedCount}; could not confirm the next slot. Retry with the same details.` });
+          await refresh(); return;
+        }
+        if (!res.ok) {
+          const json = await res.json().catch(() => ({}));
+          setIcsSlots(remaining);
+          setFeedback({ kind: 'error', text: json.error || `Imported ${savedCount}; could not save the next slot.` });
+          await refresh(); return;
+        }
+        savedCount += 1;
+        remaining.shift(); importAttempts.current.delete(slot);
       }
-      setIcsSlots([]);
-      setFeedback({ kind: 'success', text: `Imported ${savedCount} timing slot(s) into schedule.` });
+      setIcsSlots(remaining);
+      setFeedback({ kind: 'success', text: `Imported ${savedCount} timing slot(s) into schedule.${remaining.length ? ' More slots remain.' : ''}` });
       await refresh();
     } finally {
       setBusy(false);
@@ -597,6 +605,7 @@ export function AssignmentsPage() {
             if (file) {
               void file.text().then((txt) => {
                 const parsed = parseIcsTimingOnly(txt);
+                importAttempts.current.clear();
                 setIcsSlots(parsed);
                 if (parsed.length === 0) {
                   setFeedback({

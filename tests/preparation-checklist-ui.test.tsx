@@ -35,3 +35,26 @@ it('adds and completes preparation items using versioned updates', async () => {
   expect(calls[0]).toMatchObject({ action: 'update_preparation', expected_updated_at: assignment.updated_at, checklist: [{ label: 'Review glossary', done: false }] });
   expect(calls[1]).toMatchObject({ checklist: [{ label: 'Review glossary', done: true }] });
 });
+
+it('reuses a creation key after an uncertain response and does not retry a conflict automatically', async () => {
+  const keys: string[] = [];
+  vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) => {
+    if (init?.method === 'POST') {
+      keys.push((init.headers as Record<string, string>)['Idempotency-Key']);
+      if (keys.length === 1) throw new Error('network');
+      if (keys.length === 2) return { ok: false, status: 409, json: async () => ({ error: 'Idempotency key already used with different input.' }) };
+      return { ok: true, json: async () => ({ data: { ref: 'VR-NEW' } }) };
+    }
+    return { ok: true, json: async () => ({ data: [] }) };
+  }));
+  render(<MemoryRouter><AssignmentsPage /></MemoryRouter>);
+  const button = await screen.findByRole('button', { name: 'Create assignment' });
+  fireEvent.click(button);
+  await screen.findByText(/Could not confirm creation/);
+  fireEvent.click(button);
+  await screen.findByText(/Idempotency key already used/);
+  expect(keys).toHaveLength(2); expect(keys[0]).toBeTruthy(); expect(keys[1]).toBe(keys[0]);
+  fireEvent.click(button);
+  await screen.findByText('Created VR-NEW.');
+  expect(keys[2]).toBe(keys[0]);
+});
