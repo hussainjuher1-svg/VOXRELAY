@@ -25,8 +25,23 @@ export function safeMeta(raw = {}) {
   return out;
 }
 
+const isoDateTime = z
+  .string()
+  .min(1, 'Start time is required')
+  .refine((v) => !Number.isNaN(Date.parse(v)), 'Start time must be a valid ISO date-time');
+
+const validIsoDate = z
+  .string()
+  .trim()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Valid YYYY-MM-DD date is required.')
+  .refine((v) => {
+    const [y, m, d] = v.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+  }, 'Date must be a valid calendar date.');
+
 export const assignmentCreateSchema = z.object({
-  start_at: z.string().min(1, 'Start time is required'),
+  start_at: isoDateTime,
   duration_minutes: z.number().int().positive().max(24 * 60),
   time_zone: z.string().min(1).max(64).default('UTC'),
   language_pair: z.string().min(1, 'Language pair is required').max(64),
@@ -52,7 +67,7 @@ export const assignmentPatchSchema = z.object({
     'close_out',
     'cancel',
   ]),
-  start_at: z.string().optional(),
+  start_at: isoDateTime.optional(),
   duration_minutes: z.number().int().positive().max(24 * 60).optional(),
   exception_category: z
     .enum(['none', 'late_start', 'patient_no_show', 'technical_issue', 'cancelled_late', 'other'])
@@ -70,7 +85,7 @@ export const contactRequestSchema = z.object({
   country: maxCodePoints(80, 'Country').optional().default(''),
   languages: maxCodePoints(160, 'Languages').optional().default(''),
   message: maxCodePoints(1000, 'Message').trim().min(1, 'Message is required'),
-  consent: z.boolean().optional().default(true),
+  consent: z.literal(true, { message: 'Consent is required to submit an access request.' }),
   locale: z.enum(['en', 'ar']).optional().default('en'),
   website: z.string().max(120).optional().default(''),
 });
@@ -121,7 +136,7 @@ export const billingMarkPaidSchema = z.object({
 });
 
 export const availabilityCreateSchema = z.object({
-  date: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, 'Valid YYYY-MM-DD date is required.'),
+  date: validIsoDate,
   kind: z.enum(['unavailable', 'custom']).default('unavailable'),
   window_label: maxCodePoints(80, 'Hours window').optional().default(''),
 });

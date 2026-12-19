@@ -32,8 +32,56 @@ export async function readJsonBody(req, maxBytes = 256 * 1024) {
   }
 }
 
+export function getClientIp(req) {
+  const headers = req?.headers || {};
+  const isVercel = process.env.VERCEL === '1';
+  if (isVercel) {
+    const vercelIp = String(headers['x-vercel-forwarded-for'] || '').split(',')[0].trim();
+    if (vercelIp) return vercelIp;
+    const realIp = String(headers['x-real-ip'] || '').trim();
+    if (realIp) return realIp;
+  }
+  const realIp = String(headers['x-real-ip'] || '').trim();
+  if (realIp) return realIp;
+  if (req?.socket?.remoteAddress) return String(req.socket.remoteAddress).trim();
+  const xff = String(headers['x-forwarded-for'] || '').split(',')[0].trim();
+  return xff || 'unknown';
+}
+
+export function logApiError(area, req, err) {
+  const requestId =
+    req?.headers?.['x-vercel-id'] ||
+    req?.headers?.['x-request-id'] ||
+    crypto.randomUUID();
+  console.error(
+    JSON.stringify({
+      level: 'error',
+      service: 'voxrelay-api',
+      area,
+      requestId,
+      method: req?.method || 'UNKNOWN',
+      path: String(req?.url || '').split('?')[0],
+      errorName: err instanceof Error ? err.name : 'Error',
+      message: err instanceof Error ? err.message : String(err),
+    })
+  );
+}
+
+export function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export function isUuid(value) {
+  return typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
 export function hashKey(raw) {
-  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY || 'voxrelay-local-salt';
+  const secret = process.env.SESSION_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || 'voxrelay-local-salt';
   return crypto.createHmac('sha256', secret).update(String(raw)).digest('hex');
 }
 
@@ -68,6 +116,7 @@ export function enforceLocalRateLimit(db, bucketKey, { maxRequests = 15, windowM
 
   db.exec('BEGIN IMMEDIATE');
   try {
+    db.prepare('DELETE FROM rate_events WHERE key_hash = ? AND created_at < ?').run(keyHash, since);
     const row = db
       .prepare('SELECT COUNT(*) AS count FROM rate_events WHERE key_hash = ? AND created_at >= ?')
       .get(keyHash, since);

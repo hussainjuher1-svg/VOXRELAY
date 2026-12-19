@@ -43,20 +43,15 @@ describe('Public homepage layout, accessibility, Radix primitives, and routing',
     expect(
       screen.getByRole('heading', { level: 1, name: /infrastructure for the humans between languages/i })
     ).toBeInTheDocument();
-    expect(screen.getByText(/HUMAN-LED · NEVER AI-REPLACED/i)).toBeInTheDocument();
     expect(container.querySelector('.vx-hero-visual')).toBeNull();
     expect(container.querySelector('.pub-header')).toBeNull();
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
 
-    expect(screen.getByRole('heading', { level: 2, name: /one workflow, four honest stages/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: /calm on the inside\. alive where it counts/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /test mic live/i })).toBeInTheDocument();
-    expect(screen.getByRole('progressbar', { name: /live microphone input level/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /round-trip \(live\)/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: /built against real friction/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: /what voxrelay will not do/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: /ai, on your terms/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: /ready when you are/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /built for the person/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /a clearer start/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /clear about/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /a few things/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /your craft/i })).toBeInTheDocument();
 
     // No floating Assistant button on public homepage
     expect(screen.queryByRole('button', { name: /work assistant/i })).not.toBeInTheDocument();
@@ -91,9 +86,9 @@ describe('Public homepage layout, accessibility, Radix primitives, and routing',
     cleanup();
 
     renderAt('/faq');
-    expect(screen.getByRole('heading', { level: 1, name: /canonical answers synced/i })).toBeInTheDocument();
-    expect(screen.getByText('KB-01')).toBeInTheDocument();
-    expect(screen.getByText(/what voxrelay does and never does/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /a little clarity/i })).toBeInTheDocument();
+    expect(screen.getByText(/what can i prepare in voxrelay\?/i)).toBeInTheDocument();
+    expect(screen.getByText(/does voxrelay record my conversations\?/i)).toBeInTheDocument();
     cleanup();
 
     renderAt('/design');

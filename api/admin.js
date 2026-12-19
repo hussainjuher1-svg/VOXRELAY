@@ -2,7 +2,8 @@ import crypto from 'node:crypto';
 import { z } from 'zod';
 import { enforceSameOrigin, resolveActor } from './_lib/auth-session.js';
 import { HttpError, isPlatformAdminActor } from './_lib/authz.js';
-import { readJsonBody, sendJson } from './_lib/core.js';
+import { logApiError, readJsonBody, sendJson } from './_lib/core.js';
+import { sendTransactionalEmail } from './_lib/email.js';
 import { buildInviteEmail } from './_lib/email-templates.js';
 import { enqueueOutboxEmail, getLocalDb, hashSecret, writeLocalAudit } from './_lib/local-db.js';
 import { authenticateRequest } from './_lib/supabase.js';
@@ -14,8 +15,8 @@ const reviewSchema = z.object({
 });
 
 export default async function handler(req, res) {
-  if (!['GET','HEAD','OPTIONS'].includes(String(req.method||'GET').toUpperCase())) enforceSameOrigin(req);
   try {
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(String(req.method || 'GET').toUpperCase())) enforceSameOrigin(req);
     const actor = await resolveActor(req, res);
     const db = actor?.mode === 'local' ? actor.db : getLocalDb();
 
@@ -242,19 +243,40 @@ export default async function handler(req, res) {
         return sendJson(res, 200, { ok: true, status: 'rejected' });
       }
 
+      let emailDispatched = false;
+      if (rpcResult.email) {
+        const mail = buildInviteEmail({
+          locale: 'en',
+          fullName: rpcResult.name || '',
+          role: rpcResult.audience || 'interpreter',
+          inviteUrl,
+          expiresInDays: 7,
+        });
+        const mailResult = await sendTransactionalEmail({
+          to: rpcResult.email,
+          subject: mail.subject,
+          text: mail.textBody,
+          html: mail.htmlBody,
+        });
+        emailDispatched = Boolean(mailResult.dispatched);
+      }
+
       return sendJson(res, 200, {
         ok: true,
         status: 'approved',
         inviteUrl,
         orgId: rpcResult.org_id || null,
-        emailDispatched: false,
-        note: 'Share the generated invite URL manually; automated email delivery is not configured.',
+        emailDispatched,
+        note: emailDispatched
+          ? 'Invitation email dispatched.'
+          : 'Share the generated invite URL manually; automated email delivery is not configured.',
       });
     }
 
     return sendJson(res, 405, { error: 'Method not allowed' });
   } catch (err) {
     if (err instanceof HttpError) return sendJson(res, err.status, { error: err.message });
+    logApiError('admin', req, err);
     return sendJson(res, 500, { error: 'Admin review request failed.' });
   }
 }

@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { enforceSameOrigin, resolveActor } from './_lib/auth-session.js';
 import { evaluateAssistantRequest, matchTopic } from './_lib/assistant.js';
 import { can, canReadDoc, canReviewDoc, HttpError, isPlatformAdminActor, requireCapability } from './_lib/authz.js';
-import { enforceRateLimit, readJsonBody, sendJson, streamRoute } from './_lib/core.js';
+import { enforceLocalRateLimit, enforceRateLimit, getClientIp, isUuid, logApiError, readJsonBody, sendJson, streamRoute } from './_lib/core.js';
 import { getLocalDb, writeLocalAudit } from './_lib/local-db.js';
 import { computeBillingAmountCents, computeQualityIndicators, summarizeReports } from './_lib/ops-metrics.js';
 import { authenticateRequest } from './_lib/supabase.js';
@@ -316,12 +316,23 @@ async function handleLocalOps(req, res, actor, resource) {
 }
 
 export default async function handler(req, res) {
-  if (!['GET','HEAD','OPTIONS'].includes(String(req.method||'GET').toUpperCase())) enforceSameOrigin(req);
   try {
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(String(req.method || 'GET').toUpperCase())) enforceSameOrigin(req);
     const url = new URL(req.url, 'http://localhost');
     const resource = req.query?.resource || url.searchParams.get('resource') || 'dashboard';
 
     if (resource === 'network_probe') {
+      const localDb = getLocalDb();
+      const clientIp = getClientIp(req);
+      if (localDb) {
+        enforceLocalRateLimit(localDb, `probe:${clientIp}`, { maxRequests: 60, windowMs: 60_000 });
+      } else {
+        const probeActor = await resolveActor(req, res);
+        if (!probeActor) return sendJson(res, 401, { error: 'Sign in required for network probe.' });
+        if (probeActor.supabase) {
+          await enforceRateLimit(probeActor.supabase, `probe:${probeActor.user.id}`, { maxRequests: 60, windowMs: 60_000 });
+        }
+      }
       if (req.method === 'GET') {
         const size = Math.min(262144, Math.max(1024, Number(url.searchParams.get('bytes') || 65536)));
         res.statusCode = 200;
@@ -410,11 +421,16 @@ export default async function handler(req, res) {
         : ctx.supabase.from('assignments').select('*').eq('owner_id', ctx.userId);
       const { data: assignments } = await scopeFilter;
       const ids = (assignments || []).map((a) => a.id);
+      const ownerIds = [...new Set((assignments || []).map((a) => a.owner_id).filter(Boolean))];
       const [{ data: events }, { data: checks }, { data: docs }, { data: followups }] = await Promise.all([
         ids.length ? ctx.supabase.from('assignment_events').select('*').in('assignment_id', ids) : { data: [] },
-        ctx.supabase.from('device_checks').select('*').eq('user_id', ctx.userId),
+        ctx.membership && ownerIds.length
+          ? ctx.supabase.from('device_checks').select('*').in('user_id', ownerIds)
+          : ctx.supabase.from('device_checks').select('*').eq('user_id', ctx.userId),
         ids.length ? ctx.supabase.from('session_docs').select('*').in('assignment_id', ids) : { data: [] },
-        ctx.supabase.from('followups').select('*').or(`proposer_id.eq.${ctx.userId},assignee_id.eq.${ctx.userId}`),
+        ctx.membership
+          ? ctx.supabase.from('followups').select('*').eq('org_id', ctx.membership.org_id)
+          : ctx.supabase.from('followups').select('*').or(`proposer_id.eq.${ctx.userId},assignee_id.eq.${ctx.userId}`),
       ]);
       return sendJson(res, 200, {
         indicators: computeQualityIndicators({
@@ -476,6 +492,7 @@ export default async function handler(req, res) {
         const body = await readJsonBody(req);
         const parsed = billingMarkPaidSchema.safeParse(body);
         if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0]?.message || 'Billing record ID required.' });
+        if (!isUuid(parsed.data.id)) return sendJson(res, 400, { error: 'Invalid billing record ID.' });
         const { data: rec, error } = await ctx.supabase
           .from('billing_records')
           .update({ status: 'paid', paid_at: new Date().toISOString() })
@@ -596,6 +613,7 @@ export default async function handler(req, res) {
         const url = new URL(req.url, 'http://localhost');
         const id = req.query?.id || url.searchParams.get('id');
         if (!id) return sendJson(res, 400, { error: 'Override ID is required.' });
+        if (!isUuid(id)) return sendJson(res, 400, { error: 'Invalid override ID.' });
         const { error } = await ctx.supabase.from('availability_overrides').delete().eq('id', id).eq('user_id', ctx.userId);
         if (error) throw new Error(error.message);
         return sendJson(res, 200, { ok: true });
@@ -693,39 +711,93 @@ export default async function handler(req, res) {
       const parsed = sessionDocSchema.safeParse(body);
       if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0].message });
       const d = parsed.data;
+
+      // RT-01: Always verify the target assignment exists and belongs to the actor (or actor's org for review)
+      const { data: assignment } = await ctx.supabase
+        .from('assignments')
+        .select('id, owner_id, org_id')
+        .eq('id', d.assignment_id)
+        .maybeSingle();
+      if (!assignment) {
+        return sendJson(res, 404, { error: 'Documentation not found.' });
+      }
+      const isAssignmentOwner = assignment.owner_id === ctx.userId;
+      const isSameOrgStaff = Boolean(
+        assignment.org_id &&
+        ctx.membership?.org_id === assignment.org_id &&
+        can(ctx.membership.role, 'ops.org.view')
+      );
+      if (!isAssignmentOwner && !isSameOrgStaff) {
+        return sendJson(res, 404, { error: 'Documentation not found.' });
+      }
+
       const { data: existing } = await ctx.supabase
         .from('session_docs')
         .select('*')
         .eq('assignment_id', d.assignment_id)
         .maybeSingle();
 
-      if (existing && d.action === 'approve') {
+      if (d.action === 'approve') {
+        if (!existing) return sendJson(res, 404, { error: 'Documentation not found.' });
         if (!canReviewDoc(existing, ctx)) {
           return sendJson(res, 403, { error: 'Cannot approve this documentation record.' });
         }
-        const { data: updated } = await ctx.supabase
+        const { data: updated, error } = await ctx.supabase
           .from('session_docs')
           .update({
             status: 'approved',
             reviewed_by: ctx.userId,
             reviewed_at: new Date().toISOString(),
             review_result: 'approved',
+            updated_at: new Date().toISOString(),
           })
           .eq('id', existing.id)
           .select('*')
           .single();
+        if (error) throw new Error(error.message);
         return sendJson(res, 200, { data: updated });
       }
 
+      if (d.action === 'reopen') {
+        if (!existing) return sendJson(res, 404, { error: 'Documentation not found.' });
+        const canReopen = existing.status === 'approved'
+          ? canReviewDoc(existing, ctx)
+          : isAssignmentOwner || canReviewDoc(existing, ctx);
+        if (!canReopen) {
+          return sendJson(res, 403, { error: 'Cannot reopen this documentation record.' });
+        }
+        const { data: reopened, error } = await ctx.supabase
+          .from('session_docs')
+          .update({
+            status: 'draft',
+            reviewed_by: null,
+            reviewed_at: null,
+            review_result: null,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', existing.id)
+          .select('*')
+          .single();
+        if (error) throw new Error(error.message);
+        return sendJson(res, 200, { data: reopened });
+      }
+
+      // save_draft / submit are strictly interpreter-owner actions and cannot silently overwrite approved records
+      if (!isAssignmentOwner) {
+        return sendJson(res, 403, { error: 'Only the assigned interpreter can edit this documentation.' });
+      }
       if (existing && !canReadDoc(existing, ctx)) {
         return sendJson(res, 404, { error: 'Documentation not found.' });
+      }
+      if (existing?.status === 'approved') {
+        return sendJson(res, 409, { error: 'Approved documentation must be reopened by a reviewer before editing.' });
       }
 
       const nextStatus = d.action === 'submit' ? 'submitted' : 'draft';
       const payload = {
         assignment_id: d.assignment_id,
         author_id: existing?.author_id || ctx.userId,
-        org_id: ctx.membership?.org_id || null,
+        org_id: assignment.org_id || null,
         encounter_type: d.encounter_type,
         mode: d.mode,
         intervention_counts: d.intervention_counts,
@@ -744,9 +816,97 @@ export default async function handler(req, res) {
       return sendJson(res, 200, { data: saved });
     }
 
+    if (resource === 'session_event') {
+      if (req.method === 'GET') {
+        const assignmentId = req.query?.assignment_id || url.searchParams.get('assignment_id') || '';
+        if (!assignmentId || !isUuid(assignmentId)) return sendJson(res, 200, { data: [] });
+        const { data: owned } = await ctx.supabase
+          .from('assignments')
+          .select('id')
+          .eq('id', assignmentId)
+          .eq('owner_id', ctx.userId)
+          .maybeSingle();
+        if (!owned) return sendJson(res, 404, { error: 'Assignment not found.' });
+        const { data, error } = await ctx.supabase
+          .from('assignment_events')
+          .select('*')
+          .eq('assignment_id', assignmentId)
+          .order('created_at', { ascending: true });
+        if (error) throw new Error(error.message);
+        return sendJson(res, 200, { data: data || [] });
+      }
+      if (req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const parsed = sessionEventCreateSchema.safeParse(body);
+        if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0]?.message || 'Invalid session event.' });
+        const assignmentId = parsed.data.assignment_id || '';
+        if (!isUuid(assignmentId)) return sendJson(res, 400, { error: 'Valid assignment ID is required.' });
+        const { data: owned } = await ctx.supabase
+          .from('assignments')
+          .select('id')
+          .eq('id', assignmentId)
+          .eq('owner_id', ctx.userId)
+          .maybeSingle();
+        if (!owned) return sendJson(res, 404, { error: 'Assignment not found.' });
+        const { data: rec, error } = await ctx.supabase
+          .from('assignment_events')
+          .insert({
+            assignment_id: assignmentId,
+            actor_id: ctx.userId,
+            type: parsed.data.type,
+            metadata: {},
+          })
+          .select('*')
+          .single();
+        if (error) throw new Error(error.message);
+        return sendJson(res, 201, { data: rec });
+      }
+    }
+
+    if (resource === 'gdpr_export' && req.method === 'GET') {
+      const [
+        { data: assignments },
+        { data: terms },
+        { data: deviceChecks },
+        { data: diagnostics },
+        { data: billing },
+        { data: availability },
+        { data: tickets },
+        { data: audit },
+      ] = await Promise.all([
+        ctx.supabase.from('assignments').select('*').eq('owner_id', ctx.userId),
+        ctx.supabase.from('terms').select('*').eq('owner_id', ctx.userId),
+        ctx.supabase.from('device_checks').select('*').eq('user_id', ctx.userId),
+        ctx.supabase.from('diagnostics_runs').select('*').eq('user_id', ctx.userId),
+        ctx.supabase.from('billing_records').select('*').eq('user_id', ctx.userId),
+        ctx.supabase.from('availability_overrides').select('*').eq('user_id', ctx.userId),
+        ctx.supabase.from('support_requests').select('*').eq('requester_id', ctx.userId),
+        ctx.supabase.from('audit_events').select('*').eq('actor_id', ctx.userId).order('created_at', { ascending: false }).limit(200),
+      ]);
+      return sendJson(res, 200, {
+        exportedAt: new Date().toISOString(),
+        account: {
+          id: ctx.userId,
+          email: ctx.user?.email || null,
+          role: ctx.membership?.role || 'interpreter',
+        },
+        records: {
+          assignments: assignments || [],
+          terms: terms || [],
+          deviceChecks: deviceChecks || [],
+          diagnostics: diagnostics || [],
+          billing: billing || [],
+          availability: availability || [],
+          supportTickets: tickets || [],
+          auditEvents: audit || [],
+        },
+      });
+    }
+
     return sendJson(res, 404, { error: 'Unknown ops resource.' });
   } catch (err) {
     if (err instanceof HttpError) return sendJson(res, err.status, { error: err.message });
+    logApiError('ops', req, err);
     return sendJson(res, 500, { error: 'Operations request failed.' });
   }
 }

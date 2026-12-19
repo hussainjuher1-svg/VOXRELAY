@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { clearSessionCookie, createLocalSession, enforceSameOrigin, getRememberMeFromRequest, parseCookies, resolveActor, setSessionCookie } from './_lib/auth-session.js';
 import { HttpError } from './_lib/authz.js';
-import { enforceLocalRateLimit, enforceRateLimit, hashKey, readJsonBody, sendJson } from './_lib/core.js';
+import { enforceLocalRateLimit, enforceRateLimit, getClientIp, hashKey, logApiError, readJsonBody, sendJson } from './_lib/core.js';
 import { enqueueOutboxEmail, getLocalDb, hashPassword, hashSecret, verifyPassword, writeLocalAudit } from './_lib/local-db.js';
 import { getServiceClient, getSupabaseConfig } from './_lib/supabase.js';
 
@@ -25,7 +25,6 @@ const authActionSchema = z.discriminatedUnion('action', [
     email: z.string().trim().email().max(160),
     password: z.string().min(12, 'Use at least 12 characters for your password.').max(128),
     fullName: z.string().trim().max(120).optional().default(''),
-    role: z.enum(['interpreter', 'org_admin']).optional().default('interpreter'),
     inviteToken: z.string().max(160).optional(),
     rememberMe: z.boolean().optional().default(false),
   }),
@@ -50,10 +49,6 @@ const authActionSchema = z.discriminatedUnion('action', [
     action: z.literal('revoke_all'),
   }),
 ]);
-
-function getClientIp(req) {
-  return req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket?.remoteAddress || 'unknown';
-}
 
 async function cleanupProvisioning({ service, userId, reserved }) {
   const cleanupErrors = [];
@@ -211,6 +206,19 @@ async function handleSupabaseSignup(data, req, res) {
   await enforceRateLimit(service, `signup:email:${hashKey(email)}`, { maxRequests: 5, windowMs: 3600_000 });
 
   let reserved = null;
+
+  // RT-05: Block public uninvited signup from squatting on an email with an active approved/reserved org invite
+  if (!data.inviteToken) {
+    const { data: activeInvite } = await service
+      .from('access_requests')
+      .select('id')
+      .eq('email', email)
+      .in('status', ['approved', 'reserved'])
+      .maybeSingle();
+    if (activeInvite) {
+      return sendJson(res, 409, { error: 'Unable to complete signup with this email address.' });
+    }
+  }
 
   if (data.inviteToken) {
     const { data: reserveRes, error: reserveErr } = await service.rpc('reserve_access_invite', {
@@ -466,8 +474,7 @@ export default async function handler(req, res) {
     return sendJson(res, 405, { error: 'Method not allowed' });
   }
 
-  try {
-    const body = await readJsonBody(req);
+  const body = await readJsonBody(req);
     const parsed = authActionSchema.safeParse(body);
     if (!parsed.success) {
       return sendJson(res, 400, { error: parsed.error.issues[0]?.message || 'Invalid auth request' });
@@ -498,10 +505,14 @@ export default async function handler(req, res) {
       const actor = await resolveActor(req, res, { skipMembership: true });
       if (!actor) return sendJson(res, 401, { error: 'Authentication required.' });
       if (actor.mode === 'supabase') {
+        if (actor.supabase) {
+          await enforceRateLimit(actor.supabase, `revoke:${actor.user.id}`, { maxRequests: 20, windowMs: 900_000 });
+        }
         await revokeSupabaseSessions(req, res, actor, 'revoke_session', data.sessionId);
         clearSessionCookie(req, res);
       }
       if (actor.mode === 'local') {
+        enforceLocalRateLimit(db, `revoke:${actor.user.id}`, { maxRequests: 20, windowMs: 900_000 });
         db.prepare('DELETE FROM local_sessions WHERE id = ? AND user_id = ?').run(data.sessionId, actor.user.id);
         writeLocalAudit(db, { actorId: actor.user.id, area: 'auth', type: 'revoke_session', result: 'ok' });
         if (actor.sessionId === data.sessionId) {
@@ -515,10 +526,16 @@ export default async function handler(req, res) {
       const actor = await resolveActor(req, res, { skipMembership: true });
       if (!actor) return sendJson(res, 401, { error: 'Authentication required.' });
       if (actor.mode === 'local') {
+        enforceLocalRateLimit(db, `revoke:${actor.user.id}`, { maxRequests: 20, windowMs: 900_000 });
         db.prepare('DELETE FROM local_sessions WHERE user_id = ?').run(actor.user.id);
         writeLocalAudit(db, { actorId: actor.user.id, area: 'auth', type: 'revoke_all_sessions', result: 'ok' });
       }
-      if (actor.mode === 'supabase') await revokeSupabaseSessions(req, res, actor, 'revoke_all');
+      if (actor.mode === 'supabase') {
+        if (actor.supabase) {
+          await enforceRateLimit(actor.supabase, `revoke:${actor.user.id}`, { maxRequests: 20, windowMs: 900_000 });
+        }
+        await revokeSupabaseSessions(req, res, actor, 'revoke_all');
+      }
       expireSupabaseCookies(req, res);
       clearSessionCookie(req, res);
       return sendJson(res, 200, { ok: true });
@@ -681,15 +698,12 @@ export default async function handler(req, res) {
 
       return sendJson(res, 200, {
         ok: true,
-        user: { id: user.id, email: user.email, full_name: user.full_name, role: user.role },
+        user: { id: user.id, email: user.email, full_name: user.full_name, role: user.role, org_id: user.org_id || null },
       });
     }
   } catch (err) {
     if (err instanceof HttpError) return sendJson(res, err.status, { error: err.message });
-    return sendJson(res, 500, { error: 'Authentication error.' });
-  }
-  } catch (err) {
-    if (err instanceof HttpError) return sendJson(res, err.status, { error: err.message });
+    logApiError('auth', req, err);
     return sendJson(res, 500, { error: 'Authentication error.' });
   }
 }

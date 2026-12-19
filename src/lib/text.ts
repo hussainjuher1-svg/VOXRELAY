@@ -48,7 +48,7 @@ export function decodeCsvBytes(bytes: Uint8Array): string {
 
 function escapeCsvCell(value: string | number | boolean | null | undefined): string {
   const s = String(value ?? '');
-  const neutralized = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  const neutralized = /^\s*[=+\-@\t\r]/.test(s) ? `'${s}` : s;
   if (/[",\n\r]/.test(neutralized)) {
     return `"${neutralized.replace(/"/g, '""')}"`;
   }

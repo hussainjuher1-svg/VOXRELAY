@@ -72,7 +72,27 @@ export function buildWorkspaceSnapshot({ db, userId }) {
   return { assignments, terms, openTickets };
 }
 
-export async function runAssistantStream({ mode = 'ask', question, locale = 'en', db, userId, emit }) {
+export async function buildWorkspaceSnapshotAsync({ db, supabase, userId }) {
+  if (!userId) return { assignments: 0, terms: 0, openTickets: 0 };
+  if (db) return buildWorkspaceSnapshot({ db, userId });
+  if (!supabase) return { assignments: 0, terms: 0, openTickets: 0 };
+  try {
+    const [aRes, tRes, sRes] = await Promise.all([
+      supabase.from('assignments').select('id', { count: 'exact', head: true }).eq('owner_id', userId),
+      supabase.from('terms').select('id', { count: 'exact', head: true }).eq('owner_id', userId),
+      supabase.from('support_requests').select('id', { count: 'exact', head: true }).eq('requester_id', userId).neq('status', 'closed'),
+    ]);
+    return {
+      assignments: Number(aRes?.count || 0),
+      terms: Number(tRes?.count || 0),
+      openTickets: Number(sRes?.count || 0),
+    };
+  } catch {
+    return { assignments: 0, terms: 0, openTickets: 0 };
+  }
+}
+
+export async function runAssistantStream({ mode = 'ask', question, locale = 'en', db, supabase = null, userId, emit }) {
   const sanitized = redactPii(question).trim();
   const lang = locale === 'ar' ? 'ar' : locale === 'bn' ? 'bn' : 'en';
 
@@ -201,7 +221,7 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
 
   // Ask mode: grounded KB + workspace records + optional Anthropic provider
   const kbMatches = searchKnowledgeBase(sanitized, lang, 2);
-  const snapshot = buildWorkspaceSnapshot({ db, userId });
+  const snapshot = await buildWorkspaceSnapshotAsync({ db, supabase, userId });
 
   if (kbMatches.length === 0) {
     const ungrounded =

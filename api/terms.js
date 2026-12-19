@@ -1,14 +1,14 @@
 import crypto from 'node:crypto';
 import { enforceSameOrigin, resolveActor } from './_lib/auth-session.js';
 import { HttpError } from './_lib/authz.js';
-import { readJsonBody, sendJson } from './_lib/core.js';
+import { isUuid, logApiError, readJsonBody, sendJson } from './_lib/core.js';
 import { getLocalDb } from './_lib/local-db.js';
 import { authenticateRequest } from './_lib/supabase.js';
 import { termCreateSchema } from './_lib/validate.js';
 
 export default async function handler(req, res) {
-  if (!['GET','HEAD','OPTIONS'].includes(String(req.method||'GET').toUpperCase())) enforceSameOrigin(req);
   try {
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(String(req.method || 'GET').toUpperCase())) enforceSameOrigin(req);
     const actor = await resolveActor(req, res);
     const db = actor?.mode === 'local' ? actor.db : getLocalDb();
 
@@ -99,6 +99,7 @@ export default async function handler(req, res) {
 
     if (req.method === 'DELETE') {
       if (!id) return sendJson(res, 400, { error: 'Term ID is required.' });
+      if (!isUuid(id)) return sendJson(res, 400, { error: 'Invalid term ID.' });
       const { error } = await ctx.supabase.from('terms').delete().eq('id', id).eq('owner_id', ctx.userId);
       if (error) throw new Error(error.message);
       return sendJson(res, 200, { ok: true });
@@ -107,6 +108,7 @@ export default async function handler(req, res) {
     return sendJson(res, 405, { error: 'Method not allowed.' });
   } catch (err) {
     if (err instanceof HttpError) return sendJson(res, err.status, { error: err.message });
+    logApiError('terms', req, err);
     return sendJson(res, 500, { error: 'Terminology request failed.' });
   }
 }

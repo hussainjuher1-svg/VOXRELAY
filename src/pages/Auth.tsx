@@ -121,7 +121,71 @@ export function LoginPage() {
 export function ResetPasswordPage() {
   const [password, setPassword] = useState('');
   const [status, setStatus] = useState<string | null>(null);
+  const [verifying, setVerifying] = useState(() => Boolean(supabase));
+  const [recoveryReady, setRecoveryReady] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    let active = true;
+    const client = supabase;
+    if (!client) return;
+
+    const { data: authListener } = client.auth.onAuthStateChange((event) => {
+      if (!active) return;
+      if (event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN') {
+        setRecoveryReady(true);
+        setStatus(null);
+      }
+    });
+
+    (async () => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get('code');
+        const tokenHash = params.get('token_hash');
+        const type = params.get('type');
+
+        if (code) {
+          const { error } = await client.auth.exchangeCodeForSession(code);
+          if (!active) return;
+          if (error) {
+            setStatus('This password reset link is invalid or has expired. Request a new link.');
+          } else {
+            setRecoveryReady(true);
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+          return;
+        }
+
+        if (tokenHash && type === 'recovery') {
+          const { error } = await client.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' });
+          if (!active) return;
+          if (error) {
+            setStatus('This password reset link is invalid or has expired. Request a new link.');
+          } else {
+            setRecoveryReady(true);
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+          return;
+        }
+
+        const { data } = await client.auth.getSession();
+        if (active && data?.session) {
+          setRecoveryReady(true);
+        }
+      } catch {
+        if (active) setStatus('Unable to verify recovery link. Please request a new reset email.');
+      } finally {
+        if (active) setVerifying(false);
+      }
+    })();
+
+    return () => {
+      active = false;
+      authListener?.subscription?.unsubscribe();
+    };
+  }, []);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -129,13 +193,23 @@ export function ResetPasswordPage() {
       setStatus('Supabase is not configured.');
       return;
     }
+    if (!recoveryReady) {
+      setStatus('Open this page from a valid password reset link in your email.');
+      return;
+    }
     if (password.length < 12) {
       setStatus('Use at least 12 characters.');
       return;
     }
-    const { error } = await supabase.auth.updateUser({ password });
-    if (error) setStatus(error.message);
-    else navigate('/app', { replace: true });
+    setSubmitting(true);
+    setStatus(null);
+    try {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) setStatus(error.message);
+      else navigate('/app', { replace: true });
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -150,11 +224,15 @@ export function ResetPasswordPage() {
               type="password"
               required
               minLength={12}
+              autoComplete="new-password"
+              disabled={verifying || submitting}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
           </Field>
-          <Button type="submit">Update password</Button>
+          <Button type="submit" loading={submitting} disabled={verifying}>
+            {verifying ? 'Verifying recovery link…' : 'Update password'}
+          </Button>
           {status && <p className="form-error">{status}</p>}
         </form>
       </section>

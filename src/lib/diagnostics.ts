@@ -212,14 +212,20 @@ export async function probeWebRtcStack(): Promise<EnvironmentReport['webrtc']> {
   const t0 = performance.now();
   const types = new Set<string>();
   let count = 0;
+  let pc: RTCPeerConnection | null = null;
   try {
-    const pc = new RTCPeerConnection({ iceServers: [] });
+    pc = new RTCPeerConnection({ iceServers: [] });
     pc.createDataChannel('voxrelay-probe');
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
 
     await new Promise<void>((resolve) => {
       const timer = window.setTimeout(resolve, 1200);
+      if (!pc) {
+        window.clearTimeout(timer);
+        resolve();
+        return;
+      }
       pc.onicecandidate = (ev) => {
         if (!ev.candidate) {
           window.clearTimeout(timer);
@@ -231,7 +237,6 @@ export async function probeWebRtcStack(): Promise<EnvironmentReport['webrtc']> {
         if (m) types.add(m[1]);
       };
     });
-    pc.close();
     return {
       supported: true,
       iceCandidatesGathered: count,
@@ -240,6 +245,8 @@ export async function probeWebRtcStack(): Promise<EnvironmentReport['webrtc']> {
     };
   } catch {
     return { supported: true, iceCandidatesGathered: count, gatheringMs: null, candidateTypes: Array.from(types) };
+  } finally {
+    pc?.close();
   }
 }
 

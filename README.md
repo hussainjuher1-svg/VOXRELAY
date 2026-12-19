@@ -199,11 +199,12 @@ Empty operational states until real work is created. Curated guidance is referen
 
 ```bash
 npm run lint       # ESLint: application, API and test files
+npm run typecheck  # Standalone TypeScript check (tsc --noEmit)
 npm test           # Vitest regression suite
 npm run build      # tsc -b, then Vite production build
 ```
 
-The current hardening workspace also adds `npm run typecheck` for standalone `tsc -b` checking. The app TypeScript project does not fully typecheck server JavaScript.
+`npm run typecheck` checks the TypeScript application code (`tsc --noEmit`); it does not typecheck server JavaScript in `api/`.
 
 The CI workflow runs lint, tests and build on its configured triggers. Whether these checks are **required to merge** depends on repository branch-protection settings; this README does not assert those settings are enforced.
 
@@ -262,12 +263,12 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 For an **empty disposable test database only**, the existing baseline sequence is:
 
 ```text
-roles → db/schema.sql → migration 001 → migration 002 → db/lockdown.sql
+roles → db/schema.sql → migration 001 → migration 002 → migration 003 → db/lockdown.sql
 ```
 
-Core schema plus lockdown alone is insufficient: migrations supply required RPCs. Direct SQL tests do not validate PostgREST's exposed-schema allow-list.
+Core schema plus lockdown alone is insufficient: migrations supply required RPCs, constraints, and indexes. Direct SQL tests do not validate PostgREST's exposed-schema allow-list.
 
-**Pending hardening dependency:** this working branch contains additional, separately uncommitted hardening work for migration `003_support_atomicity_and_query_indexes.sql`. The updated remote support handler requires that migration **before handler deployment**. The baseline sequence above alone is not sufficient for that updated handler. Publish and review the SQL, handler and tests together; review index-build locking before a live rollout. This README-only publication does not ship those changes.
+**Production hardening migration (`db/migrations/003_production_hardening.sql`):** idempotently adds a unique partial index on `access_requests(invite_token_hash)`, 15 hot-path and functional query indexes, non-negative/positive `CHECK` constraints on `billing_records`, `billing_settings`, and `assignments`, an append-only immutability trigger on `voxrelay.audit_events`, and bounded `rate_events` pruning (`prune_rate_events()` plus in-lock pruning inside `consume_rate_limit()`). Run `db/lockdown.sql` after `003_production_hardening.sql` so dynamic RLS, sequence/function revokes, and `ALTER DEFAULT PRIVILEGES` apply across all `voxrelay` objects.
 
 **Never bootstrap an existing production installation.** Live changes require schema/configuration preflight, a reviewed upgrade, a written recovery plan and explicit human approval. Nothing here authorizes a production migration, schema-exposure change, permission change or deployment.
 
