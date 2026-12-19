@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
+import fs from 'node:fs';
+import path from 'node:path';
 import '@testing-library/jest-dom/vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -44,15 +46,7 @@ function renderLogin(initialPath = '/login?mode=signup') {
   );
 }
 
-function clickCreateAccountSubmit() {
-  const submitBtn = screen
-    .getAllByRole('button', { name: /create account/i })
-    .find((btn) => (btn as HTMLButtonElement).type === 'submit');
-  if (!submitBtn) throw new Error('Submit button not found');
-  fireEvent.click(submitBtn);
-}
-
-describe('Auth.tsx frontend fail-closed behavior against /api/auth rate limits & 5xx responses', () => {
+describe('Auth.tsx & welcome-login.html fail-closed signup/resend contract', () => {
   beforeEach(() => {
     mockSignUp.mockReset();
     mockResend.mockReset();
@@ -64,147 +58,45 @@ describe('Auth.tsx frontend fail-closed behavior against /api/auth rate limits &
     vi.restoreAllMocks();
   });
 
-  it('does not fall back to supabase.auth.signUp() when /api/auth returns 503 (e.g. rate-limit DB unavailable)', async () => {
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
-      if (!init?.method || init.method === 'GET') {
-        return new Response(JSON.stringify({ authenticated: false, user: null, sessions: [] }), { status: 200 });
-      }
-      return new Response(JSON.stringify({ error: 'Rate limit verification unavailable. Try again shortly.' }), {
-        status: 503,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    });
-
-    renderLogin('/login?mode=signup');
-    fireEvent.change(screen.getByLabelText(/work email/i), { target: { value: 'interp@clinic.org' } });
-    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: 'ValidStrongPassword123!' } });
-    clickCreateAccountSubmit();
-
-    await waitFor(() => {
-      expect(screen.getByRole('status')).toHaveTextContent(/rate limit verification unavailable/i);
-    });
+  it('mounts /welcome-login.html preserving query params and never invokes client supabase.auth.signUp or resend', async () => {
+    const view = renderLogin('/login?mode=signup&returnTo=%2Fapp');
+    const frame = view.container.querySelector('iframe');
+    expect(frame).toBeInTheDocument();
+    expect(frame).toHaveAttribute('src', '/welcome-login.html?mode=signup&returnTo=%2Fapp');
     expect(mockSignUp).not.toHaveBeenCalled();
-  });
-
-  it('does not fall back to supabase.auth.signUp() or supabase.auth.resend() when /api/auth returns 429', async () => {
-    let callCount = 0;
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
-      if (!init?.method || init.method === 'GET') {
-        return new Response(JSON.stringify({ authenticated: false, user: null, sessions: [] }), { status: 200 });
-      }
-      const body = JSON.parse(String(init.body || '{}'));
-      if (body.action === 'signup' && callCount === 0) {
-        callCount++;
-        return new Response(JSON.stringify({ error: 'Too many signup attempts. Please retry later.' }), { status: 429 });
-      }
-      if (body.action === 'signup') {
-        return new Response(
-          JSON.stringify({ ok: true, requiresConfirmation: true, confirmationEmailSent: true }),
-          { status: 201 }
-        );
-      }
-      if (body.action === 'resend_confirmation') {
-        return new Response(JSON.stringify({ error: 'Too many confirmation requests.' }), { status: 429 });
-      }
-      return new Response('{}', { status: 500 });
-    });
-
-    renderLogin('/login?mode=signup');
-    fireEvent.change(screen.getByLabelText(/work email/i), { target: { value: 'ratelimited@clinic.org' } });
-    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: 'ValidStrongPassword123!' } });
-    clickCreateAccountSubmit();
-
-    await waitFor(() => {
-      expect(screen.getByRole('status')).toHaveTextContent(/too many signup attempts/i);
-    });
-    expect(mockSignUp).not.toHaveBeenCalled();
-
-    // Now simulate successful signup showing the resend button, then 429 on resend
-    clickCreateAccountSubmit();
-    await waitFor(() => {
-      expect(screen.getByRole('button', { name: /resend confirmation email/i })).toBeInTheDocument();
-    });
-    fireEvent.click(screen.getByRole('button', { name: /resend confirmation email/i }));
-    await waitFor(() => {
-      expect(screen.getByRole('status')).toHaveTextContent(/too many confirmation requests/i);
-    });
     expect(mockResend).not.toHaveBeenCalled();
   });
 
-  it('does not fall back to supabase.auth.resend() when /api/auth resend_confirmation returns 503', async () => {
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
-      if (!init?.method || init.method === 'GET') {
-        return new Response(JSON.stringify({ authenticated: false, user: null, sessions: [] }), { status: 200 });
-      }
-      const body = JSON.parse(String(init.body || '{}'));
-      if (body.action === 'signup') {
-        return new Response(
-          JSON.stringify({
-            ok: true,
-            requiresConfirmation: true,
-            confirmationEmailSent: false,
-            confirmationWarning: 'Account created, but confirmation email could not be sent yet.',
-          }),
-          { status: 201 }
-        );
-      }
-      if (body.action === 'resend_confirmation') {
-        return new Response(JSON.stringify({ error: 'Authentication service is not configured.' }), { status: 503 });
-      }
-      return new Response('{}', { status: 500 });
-    });
+  it('rejects untrusted cross-origin postMessage events on the login bridge', async () => {
+    const view = renderLogin('/login');
+    const frame = view.container.querySelector('iframe');
+    expect(frame?.contentWindow).toBeTruthy();
 
-    renderLogin('/login?mode=signup');
-    fireEvent.change(screen.getByLabelText(/work email/i), { target: { value: 'resend503@clinic.org' } });
-    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: 'ValidStrongPassword123!' } });
-    clickCreateAccountSubmit();
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        origin: 'https://evil.example',
+        source: frame!.contentWindow!,
+        data: {
+          type: 'voxrelay-auth-signin-request',
+          requestId: 'req-cross-origin',
+          email: 'interp@clinic.org',
+          password: 'ValidStrongPassword123!',
+        },
+      })
+    );
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /resend confirmation email/i })).toBeInTheDocument();
+      expect(mockSignInWithPassword).not.toHaveBeenCalled();
+      expect(mockSignUp).not.toHaveBeenCalled();
     });
-
-    fireEvent.click(screen.getByRole('button', { name: /resend confirmation email/i }));
-    await waitFor(() => {
-      expect(screen.getByRole('status')).toHaveTextContent(/authentication service is not configured/i);
-    });
-    expect(mockResend).not.toHaveBeenCalled();
   });
 
-  it('completes normal signup and confirmation resend cleanly through /api/auth', async () => {
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
-      if (!init?.method || init.method === 'GET') {
-        return new Response(JSON.stringify({ authenticated: false, user: null, sessions: [] }), { status: 200 });
-      }
-      const body = JSON.parse(String(init.body || '{}'));
-      if (body.action === 'signup') {
-        return new Response(
-          JSON.stringify({ ok: true, requiresConfirmation: true, confirmationEmailSent: true }),
-          { status: 201 }
-        );
-      }
-      if (body.action === 'resend_confirmation') {
-        return new Response(
-          JSON.stringify({ ok: true, confirmationEmailSent: true }),
-          { status: 200 }
-        );
-      }
-      return new Response('{}', { status: 500 });
-    });
-
-    renderLogin('/login?mode=signup');
-    fireEvent.change(screen.getByLabelText(/work email/i), { target: { value: 'normal.user@clinic.org' } });
-    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: 'ValidStrongPassword123!' } });
-    clickCreateAccountSubmit();
-
-    await waitFor(() => {
-      expect(screen.getByRole('status')).toHaveTextContent(/check your inbox to confirm your email/i);
-    });
-    const resendBtn = screen.getByRole('button', { name: /resend confirmation email/i });
-    fireEvent.click(resendBtn);
-    await waitFor(() => {
-      expect(screen.getByRole('status')).toHaveTextContent(/confirmation link re-sent to normal\.user@clinic\.org/i);
-    });
-    expect(mockSignUp).not.toHaveBeenCalled();
-    expect(mockResend).not.toHaveBeenCalled();
+  it('welcome-login.html routes signup strictly through /api/auth and fails closed on non-OK responses', () => {
+    const html = fs.readFileSync(path.resolve('public/welcome-login.html'), 'utf8');
+    expect(html).toContain("fetch('/api/auth'");
+    expect(html).toContain("action:'signup'");
+    expect(html).toMatch(/if\(!r\.ok\)\{showMsg\('error'/);
+    expect(html).not.toContain('supabase.auth.signUp');
+    expect(html).not.toContain('supabase.auth.resend');
   });
 });

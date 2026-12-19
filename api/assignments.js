@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { enforceSameOrigin, resolveActor } from './_lib/auth-session.js';
 import { HttpError, requireCapability, serializeAssignment } from './_lib/authz.js';
-import { readJsonBody, sendJson } from './_lib/core.js';
+import { isUuid, logApiError, readJsonBody, sendJson } from './_lib/core.js';
 import { getLocalDb, writeLocalAudit } from './_lib/local-db.js';
 import { computeReadiness } from './_lib/readiness.js';
 import { authenticateRequest } from './_lib/supabase.js';
@@ -126,8 +126,8 @@ async function handleLocal(req, res, actor) {
 }
 
 export default async function handler(req, res) {
-  if (!['GET','HEAD','OPTIONS'].includes(String(req.method||'GET').toUpperCase())) enforceSameOrigin(req);
   try {
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(String(req.method || 'GET').toUpperCase())) enforceSameOrigin(req);
     const actor = await resolveActor(req, res);
     if (actor?.mode === 'local') {
       return await handleLocal(req, res, actor);
@@ -199,8 +199,8 @@ export default async function handler(req, res) {
           category: d.category,
           status,
           offer_state: offerState,
-          checklist: d.checklist,
-          personal_note: d.personal_note,
+          checklist: ownerId === ctx.userId ? d.checklist : [],
+          personal_note: ownerId === ctx.userId ? d.personal_note : '',
         })
         .select('*')
         .single();
@@ -217,8 +217,10 @@ export default async function handler(req, res) {
     }
 
     if (!id) return sendJson(res, 400, { error: 'Assignment ID is required.' });
+    if (!isUuid(id)) return sendJson(res, 400, { error: 'Invalid assignment ID.' });
 
-    const { data: assignment } = await ctx.supabase.from('assignments').select('*').eq('id', id).maybeSingle();
+    const { data: assignment, error: lookupError } = await ctx.supabase.from('assignments').select('*').eq('id', id).maybeSingle();
+    if (lookupError) throw new Error(lookupError.message);
     if (!assignment) return sendJson(res, 404, { error: 'Assignment not found.' });
 
     const isOwner = assignment.owner_id === ctx.userId;
@@ -289,8 +291,17 @@ export default async function handler(req, res) {
         patch.status = readiness.ready ? 'ready' : 'preparation_required';
       }
 
-      const { data: updated, error } = await ctx.supabase.from('assignments').update(patch).eq('id', id).select('*').single();
+      const { data: updated, error } = await ctx.supabase
+        .from('assignments')
+        .update(patch)
+        .eq('id', id)
+        .eq('status', assignment.status)
+        .select('*')
+        .maybeSingle();
       if (error) throw new Error(error.message);
+      if (!updated) {
+        return sendJson(res, 409, { error: 'Assignment status changed concurrently. Refresh and retry.' });
+      }
 
       await ctx.supabase.from('assignment_events').insert({
         assignment_id: id,
@@ -302,9 +313,30 @@ export default async function handler(req, res) {
       return sendJson(res, 200, { data: serializeAssignment(updated, ctx.userId) });
     }
 
+    if (req.method === 'DELETE') {
+      if (!isOwner) return sendJson(res, 403, { error: 'Only the assigned interpreter can delete this assignment.' });
+      const { error } = await ctx.supabase
+        .from('assignments')
+        .delete()
+        .eq('id', id)
+        .eq('owner_id', ctx.userId);
+      if (error) throw new Error(error.message);
+      await ctx.supabase.from('audit_events').insert({
+        actor_id: ctx.userId,
+        org_id: assignment.org_id || null,
+        area: 'assignments',
+        type: 'deleted',
+        object_ref: assignment.ref,
+        result: 'ok',
+        metadata: {},
+      });
+      return sendJson(res, 200, { ok: true });
+    }
+
     return sendJson(res, 405, { error: 'Method not allowed.' });
   } catch (err) {
     if (err instanceof HttpError) return sendJson(res, err.status, { error: err.message });
+    logApiError('assignments', req, err);
     return sendJson(res, 500, { error: 'Unable to process assignment request.' });
   }
 }

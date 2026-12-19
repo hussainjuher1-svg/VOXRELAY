@@ -1,14 +1,14 @@
 import crypto from 'node:crypto';
 import { enforceSameOrigin, resolveActor } from './_lib/auth-session.js';
 import { HttpError } from './_lib/authz.js';
-import { readJsonBody, sendJson } from './_lib/core.js';
+import { enforceLocalRateLimit, enforceRateLimit, escapeHtml, getClientIp, logApiError, readJsonBody, sendJson } from './_lib/core.js';
 import { enqueueOutboxEmail, getLocalDb, writeLocalAudit } from './_lib/local-db.js';
 import { authenticateRequest } from './_lib/supabase.js';
 import { supportTicketSchema } from './_lib/validate.js';
 
 export default async function handler(req, res) {
-  if (!['GET','HEAD','OPTIONS'].includes(String(req.method||'GET').toUpperCase())) enforceSameOrigin(req);
   try {
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(String(req.method || 'GET').toUpperCase())) enforceSameOrigin(req);
     const actor = await resolveActor(req, res);
     const db = actor?.mode === 'local' ? actor.db : getLocalDb();
 
@@ -29,6 +29,8 @@ export default async function handler(req, res) {
       }
 
       if (req.method === 'POST') {
+        const rateKey = actor?.user?.id ? `support:user:${actor.user.id}` : `support:ip:${getClientIp(req)}`;
+        enforceLocalRateLimit(db, rateKey, { maxRequests: 10, windowMs: 900_000 });
         const body = await readJsonBody(req);
         const parsed = supportTicketSchema.safeParse(body);
         if (!parsed.success) {
@@ -57,7 +59,7 @@ export default async function handler(req, res) {
           kind: 'support_ticket',
           subject: `Support ticket opened: ${parsed.data.subject}`,
           textBody: `Ticket ${ticketId} has been logged in the human support queue.\n\nCategory: ${parsed.data.category}\nStatus: open`,
-          htmlBody: `<p>Your support ticket (<strong>${parsed.data.subject}</strong>) is open in the human support queue.</p>`,
+          htmlBody: `<p>Your support ticket (<strong>${escapeHtml(parsed.data.subject)}</strong>) is open in the human support queue.</p>`,
         });
 
         writeLocalAudit(db, {
@@ -94,6 +96,7 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
+      await enforceRateLimit(ctx.supabase, `support:user:${ctx.userId}`, { maxRequests: 10, windowMs: 900_000 });
       const body = await readJsonBody(req);
       const parsed = supportTicketSchema.safeParse(body);
       if (!parsed.success) {
@@ -127,6 +130,7 @@ export default async function handler(req, res) {
     return sendJson(res, 405, { error: 'Method not allowed.' });
   } catch (err) {
     if (err instanceof HttpError) return sendJson(res, err.status, { error: err.message });
+    logApiError('support', req, err);
     return sendJson(res, 500, { error: 'Support request failed.' });
   }
 }

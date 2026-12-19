@@ -102,7 +102,7 @@ export function OverviewPage() {
     };
   }, [session?.access_token]);
 
-  const readyCount = assignments.filter((a) => a.status === 'ready' || a.status === 'in_session').length;
+  const readyCount = assignments.filter((a) => a.status === 'ready' || a.status === 'in_progress').length;
   const nextUp = assignments.find((a) => a.status !== 'completed' && a.status !== 'cancelled') || assignments[0];
 
   return (
@@ -600,7 +600,7 @@ export function AssignmentsPage() {
                   {a.modality} · {a.duration_minutes} min
                 </p>
                 <p className="mono-ltr" style={{ fontSize: 12 }}>
-                  UTC: {new Date(a.start_at).toISOString().slice(0, 16).replace('T', ' ')}Z
+                  UTC: {Number.isNaN(Date.parse(a.start_at)) ? 'Invalid date' : `${new Date(a.start_at).toISOString().slice(0, 16).replace('T', ' ')}Z`}
                 </p>
 
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>

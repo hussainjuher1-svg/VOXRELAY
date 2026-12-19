@@ -41,6 +41,7 @@ function LandingRedesign() {
     if (!root) return;
 
     // Multilingual rotating word in hero headline (demo behavior, preserved).
+    let cleanupRotate: (() => void) | null = null;
     const rotateWord = root.querySelector<HTMLElement>('[data-vx-rotate-word]');
     const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     let rotateTimer: number | undefined;
@@ -89,8 +90,7 @@ function LandingRedesign() {
       reduceMotion?.addEventListener('change', onMotionChange);
       document.addEventListener('visibilitychange', onVisibility);
       restartRotate();
-      // store cleanup refs on element dataset isn't needed; we'll clean up below
-      (rotateWord as any).__cleanupRotate = () => {
+      cleanupRotate = () => {
         stopRotate();
         reduceMotion?.removeEventListener('change', onMotionChange);
         document.removeEventListener('visibilitychange', onVisibility);
@@ -292,8 +292,7 @@ function LandingRedesign() {
     });
 
     return () => {
-      const rw = root.querySelector<HTMLElement>('[data-vx-rotate-word]') as any;
-      if (rw && rw.__cleanupRotate) rw.__cleanupRotate();
+      cleanupRotate?.();
       menuCleanups.forEach((fn) => fn());
       pillCleanups.forEach((fn) => fn());
       cleanups.forEach((fn) => fn());
@@ -651,7 +650,7 @@ export function PrivacyPage() {
               <p className="editorial-prose">
                 {isAr
                   ? 'لا تُخزن كلمات المرور أو بيانات المرضى أو الهوية السريرية في ملفات تعريف الارتباط. يمكنك إدارة التفضيلات أو مسح ملفات تعريف الارتباط الاختيارية من الإعدادات > Cookie management، كما يمكنك تسجيل الخروج أو إبطال الجلسات لمسح جلسات المصادقة.'
-                  : 'Passwords, patient data, clinical content, and unnecessary identifiers are never stored in cookies. You can manage cookie preferences and clear optional cookies from Settings &gt; Cookie management, and sign out or revoke sessions to clear auth sessions.'}
+                  : 'Passwords, patient data, clinical content, and unnecessary identifiers are never stored in cookies. You can manage cookie preferences and clear optional cookies from Settings > Cookie management, and sign out or revoke sessions to clear auth sessions.'}
               </p>
             </section>
           </article>
@@ -876,6 +875,7 @@ export function ContactPage() {
   const [country, setCountry] = useState('');
   const [languages, setLanguages] = useState('');
   const [message, setMessage] = useState('');
+  const [consent, setConsent] = useState(false);
   const [website, setWebsite] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -897,6 +897,7 @@ export function ContactPage() {
           country,
           languages,
           message,
+          consent,
           website,
         }),
       });
@@ -1042,6 +1043,24 @@ export function ContactPage() {
                   value={website}
                   onChange={(e) => setWebsite(e.target.value)}
                 />
+              </div>
+
+              <div className="form-consent-row" style={{ marginTop: 12, marginBottom: 12 }}>
+                <label htmlFor="contact-consent" style={{ display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'pointer', fontSize: 14 }}>
+                  <input
+                    id="contact-consent"
+                    type="checkbox"
+                    required
+                    checked={consent}
+                    onChange={(e) => setConsent(e.target.checked)}
+                    style={{ marginTop: 3 }}
+                  />
+                  <span>
+                    {isAr
+                      ? 'أوافق على معالجة تفاصيل طلب الوصول هذه لمراجعة الحساب والرد عليه وفق سياسة الخصوصية، وأؤكد عدم إدراج أي بيانات مرضى.'
+                      : 'I consent to VOXRELAY processing this access request to review and respond per the Privacy Policy, and confirm no patient identifiers are included.'}
+                  </span>
+                </label>
               </div>
 
               <div className="form-submit-row">

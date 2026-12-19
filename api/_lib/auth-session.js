@@ -10,10 +10,12 @@ export const REMEMBER_ME_COOKIE_NAME = 'voxrelay_remember_me';
 export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30 days persistent
 export const SESSION_BROWSER_MAX_AGE_SECONDS = 60 * 60 * 24; // 1 day server-side for browser-session mode
 
-function isSecureRequest(req) {
-  const xfProto = String(req.headers?.['x-forwarded-proto'] || '').toLowerCase();
-  if (xfProto) return xfProto === 'https';
-  return process.env.NODE_ENV === 'production';
+export function isSecureRequest(req) {
+  if (process.env.NODE_ENV === 'production' || process.env.VERCEL === '1') {
+    return true;
+  }
+  const xfProto = String(req?.headers?.['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+  return xfProto === 'https';
 }
 
 export function parseCookies(req) {
@@ -59,17 +61,17 @@ export function setRememberMeCookie(req, res, rememberMe) {
   if (rememberMe) {
     appendSetCookie(
       res,
-      `${REMEMBER_ME_COOKIE_NAME}=1; Path=/; SameSite=Lax; Max-Age=${SESSION_MAX_AGE_SECONDS}${secure}`
+      `${REMEMBER_ME_COOKIE_NAME}=1; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_MAX_AGE_SECONDS}${secure}`
     );
   } else {
     // Browser-session cookie (no Max-Age/Expires) so it clears when browser session ends.
-    appendSetCookie(res, `${REMEMBER_ME_COOKIE_NAME}=0; Path=/; SameSite=Lax${secure}`);
+    appendSetCookie(res, `${REMEMBER_ME_COOKIE_NAME}=0; Path=/; HttpOnly; SameSite=Lax${secure}`);
   }
 }
 
 export function clearRememberMeCookie(req, res) {
   const secure = isSecureRequest(req) ? '; Secure' : '';
-  appendSetCookie(res, `${REMEMBER_ME_COOKIE_NAME}=; Path=/; SameSite=Lax; Max-Age=0${secure}`);
+  appendSetCookie(res, `${REMEMBER_ME_COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`);
 }
 
 export function setSessionCookie(reqOrRes, resOrToken, tokenOrOpts, maybeOpts) {
@@ -98,8 +100,8 @@ export function setSessionCookie(reqOrRes, resOrToken, tokenOrOpts, maybeOpts) {
   if (req) setRememberMeCookie(req, res, rememberMe);
   else {
     const sec = secure;
-    if (rememberMe) appendSetCookie(res, `${REMEMBER_ME_COOKIE_NAME}=1; Path=/; SameSite=Lax; Max-Age=${SESSION_MAX_AGE_SECONDS}${sec}`);
-    else appendSetCookie(res, `${REMEMBER_ME_COOKIE_NAME}=0; Path=/; SameSite=Lax${sec}`);
+    if (rememberMe) appendSetCookie(res, `${REMEMBER_ME_COOKIE_NAME}=1; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_MAX_AGE_SECONDS}${sec}`);
+    else appendSetCookie(res, `${REMEMBER_ME_COOKIE_NAME}=0; Path=/; HttpOnly; SameSite=Lax${sec}`);
   }
 }
 
@@ -109,7 +111,7 @@ export function clearSessionCookie(reqOrRes, maybeRes) {
   const secure = req ? (isSecureRequest(req) ? '; Secure' : '') : (process.env.NODE_ENV === 'production' ? '; Secure' : '');
   appendSetCookie(res, `${SESSION_COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`);
   if (req) clearRememberMeCookie(req, res);
-  else appendSetCookie(res, `${REMEMBER_ME_COOKIE_NAME}=; Path=/; SameSite=Lax; Max-Age=0${secure}`);
+  else appendSetCookie(res, `${REMEMBER_ME_COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`);
 }
 
 export function createLocalSession(db, userId, userAgent = '', { rememberMe = false } = {}) {
@@ -119,6 +121,8 @@ export function createLocalSession(db, userId, userAgent = '', { rememberMe = fa
   const now = new Date();
   const lifetime = rememberMe ? SESSION_MAX_AGE_SECONDS : SESSION_BROWSER_MAX_AGE_SECONDS;
   const expiresAt = new Date(now.getTime() + lifetime * 1000).toISOString();
+  const nowIso = now.toISOString();
+  db.prepare('DELETE FROM local_sessions WHERE user_id = ? AND expires_at <= ?').run(userId, nowIso);
   db.prepare(
     `INSERT INTO local_sessions (id, user_id, token_hash, user_agent, expires_at, created_at)
      VALUES (?, ?, ?, ?, ?, ?)`
@@ -191,35 +195,80 @@ function preventAuthCache(res) {
   res.setHeader('Pragma', 'no-cache');
 }
 
+function normalizeOrigin(raw) {
+  if (!raw || typeof raw !== 'string') return null;
+  try {
+    const parsed = new URL(raw.trim());
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    return parsed.origin;
+  } catch {
+    return null;
+  }
+}
+
+function getAllowedOrigins(req) {
+  const allowed = new Set();
+  const isProd = process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
+
+  const appOrigin = normalizeOrigin(process.env.APP_ORIGIN || '');
+  if (appOrigin) allowed.add(appOrigin);
+
+  if (process.env.VERCEL_URL) {
+    const preview = normalizeOrigin(`https://${String(process.env.VERCEL_URL).replace(/^https?:\/\//, '')}`);
+    if (preview) allowed.add(preview);
+  }
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    const prodUrl = normalizeOrigin(`https://${String(process.env.VERCEL_PROJECT_PRODUCTION_URL).replace(/^https?:\/\//, '')}`);
+    if (prodUrl) allowed.add(prodUrl);
+  }
+
+  const host = String(req?.headers?.host || '').trim();
+  if (host && !/[\s/@]/.test(host)) {
+    if (isProd) {
+      if (allowed.size === 0) {
+        const httpsHost = normalizeOrigin(`https://${host}`);
+        if (httpsHost) allowed.add(httpsHost);
+      }
+    } else {
+      const httpsHost = normalizeOrigin(`https://${host}`);
+      const httpHost = normalizeOrigin(`http://${host}`);
+      if (httpsHost) allowed.add(httpsHost);
+      if (httpHost) allowed.add(httpHost);
+    }
+  }
+  return allowed;
+}
+
 export function enforceSameOrigin(req) {
   const method = String(req.method || 'GET').toUpperCase();
   if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) return;
-  const origin = req.headers?.origin;
-  if (!origin) {
-    // Non-browser or same-origin requests may omit Origin; allow if no cross-site signal.
-    const secFetchSite = String(req.headers?.['sec-fetch-site'] || '').toLowerCase();
-    if (secFetchSite && secFetchSite !== 'same-origin' && secFetchSite !== 'same-site' && secFetchSite !== 'none') {
+
+  const isProd = process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
+  const secFetchSite = String(req.headers?.['sec-fetch-site'] || '').trim().toLowerCase();
+  // Reject cross-site AND same-site (sibling subdomain) state-changing browser requests.
+  if (secFetchSite && secFetchSite !== 'same-origin' && secFetchSite !== 'none') {
+    throw new HttpError(403, 'Cross-origin request rejected.');
+  }
+
+  const allowedOrigins = getAllowedOrigins(req);
+  const rawOrigin = req.headers?.origin;
+  if (rawOrigin) {
+    const originNorm = normalizeOrigin(rawOrigin);
+    if (!originNorm || (allowedOrigins.size > 0 && !allowedOrigins.has(originNorm))) {
+      throw new HttpError(403, 'Cross-origin request rejected.');
+    }
+    if (isProd && allowedOrigins.size === 0) {
       throw new HttpError(403, 'Cross-origin request rejected.');
     }
     return;
   }
-  const host = req.headers?.['x-forwarded-host'] || req.headers?.host;
-  if (!host) return;
-  const proto = String(req.headers?.['x-forwarded-proto'] || 'https').split(',')[0].trim();
-  let expected;
-  try {
-    expected = `${new URL(origin).protocol}//${host}`;
-  } catch {
-    expected = null;
-  }
-  const originNorm = origin.replace(/\/$/, '');
-  const ok =
-    originNorm === `${proto}://${host}` ||
-    originNorm === `https://${host}` ||
-    originNorm === `http://${host}` ||
-    (expected && originNorm === expected);
-  if (!ok) {
-    throw new HttpError(403, 'Cross-origin request rejected.');
+
+  // When Origin is omitted on cookie-authenticated production requests, require same-origin Sec-Fetch-Site or valid Referer.
+  if (isProd && req.headers?.cookie && secFetchSite !== 'same-origin') {
+    const refOrigin = normalizeOrigin(req.headers?.referer || '');
+    if (!refOrigin || !allowedOrigins.has(refOrigin)) {
+      throw new HttpError(403, 'Cross-origin request rejected.');
+    }
   }
 }
 
@@ -283,9 +332,9 @@ export async function resolveActor(req, res, { skipMembership = false } = {}) {
       if (service && !skipMembership) {
         const result = await withAuthTimeout(service.from('memberships')
           .select('org_id, role, status').eq('user_id', verifiedUser.id)
-          .eq('status', 'active').maybeSingle());
+          .eq('status', 'active').order('created_at', { ascending: true }).limit(1));
         if (result.error) throw new HttpError(503, 'Membership verification is unavailable.');
-        membership = result.data || null;
+        membership = Array.isArray(result.data) ? (result.data[0] || null) : (result.data || null);
       }
       preventAuthCache(res);
       return { mode: 'supabase', user: verifiedUser, accessToken: token,
@@ -306,7 +355,7 @@ export async function resolveActor(req, res, { skipMembership = false } = {}) {
   const tokenHash = hashSecret(rawToken);
   const row = db
     .prepare(
-      `SELECT s.id AS session_id, s.expires_at, u.id, u.email, u.full_name, u.role, u.locale
+      `SELECT s.id AS session_id, s.expires_at, u.id, u.email, u.full_name, u.role, u.org_id, u.locale
        FROM local_sessions s
        JOIN local_users u ON u.id = s.user_id
        WHERE s.token_hash = ?`
@@ -328,6 +377,7 @@ export async function resolveActor(req, res, { skipMembership = false } = {}) {
       email: row.email,
       full_name: row.full_name,
       role: row.role,
+      org_id: row.org_id || null,
       locale: row.locale || 'en',
     },
     db,

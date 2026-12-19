@@ -10,7 +10,11 @@ function isInterpreterRole(role?: string) {
 
 export function WorkspaceGate() {
   const { user } = useAuth();
-  const role = (user as any)?.role || (user as any)?.app_metadata?.role || 'interpreter';
+  const appMeta = user && 'app_metadata' in user ? user.app_metadata : undefined;
+  const role =
+    (user && 'role' in user && typeof user.role === 'string' ? user.role : undefined) ||
+    (typeof appMeta?.role === 'string' ? appMeta.role : undefined) ||
+    'interpreter';
   if (isInterpreterRole(role)) return <InterpreterWorkspacePage />;
   return <OrgWorkspacePage />;
 }

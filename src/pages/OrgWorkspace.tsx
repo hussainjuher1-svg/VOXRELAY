@@ -33,11 +33,16 @@ export function OrgWorkspacePage() {
   const location = useLocation();
   const frameRef = useRef<HTMLIFrameElement | null>(null);
 
+  const userMeta = user && 'user_metadata' in user ? user.user_metadata : undefined;
+  const appMeta = user && 'app_metadata' in user ? user.app_metadata : undefined;
   const email =
-    (user as any)?.email ||
-    (user as any)?.user_metadata?.email ||
+    user?.email ||
+    (typeof userMeta?.email === 'string' ? userMeta.email : undefined) ||
     'admin@organization.com';
-  const role = (user as any)?.role || (user as any)?.app_metadata?.role || 'organization';
+  const role =
+    (user && 'role' in user && typeof user.role === 'string' ? user.role : undefined) ||
+    (typeof appMeta?.role === 'string' ? appMeta.role : undefined) ||
+    'organization';
 
   const desiredHash = PATH_TO_HASH[location.pathname] || null;
   const initialSrc = desiredHash
@@ -55,7 +60,8 @@ export function OrgWorkspacePage() {
     }
 
     function onMessage(ev: MessageEvent) {
-      const data = ev.data as any;
+      if (ev.origin !== window.location.origin) return;
+      const data = ev.data as Record<string, unknown> | null;
       if (!data || typeof data !== 'object') return;
       if (data.type === 'voxrelay-ready') {
         sendUser();
