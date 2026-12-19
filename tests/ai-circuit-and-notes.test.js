@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getAiAdapter, getAiCircuitStatus, resetAiCircuitForTests } from '../api/_lib/ai-adapter.js';
-import { runAssistantStream, runNotesFlow } from '../api/_lib/assistant-engine.js';
+import { extractNavDirective, runAssistantStream, runNotesFlow, sanitizeNavRoute } from '../api/_lib/assistant-engine.js';
 
 describe('Bidirectional Gemini <-> Groq circuit breaker & AI Note-Taker flow', () => {
   beforeEach(() => {
@@ -120,5 +120,68 @@ describe('Bidirectional Gemini <-> Groq circuit breaker & AI Note-Taker flow', (
     expect(res.text).toContain('confirmed');
     expect(res.text).toContain('increased leads to');
     expect(res.text.toLowerCase()).not.toContain('um ');
+  });
+
+  it('routes sign-in directly and chains signed-out annotator requests through /login?returnTo=/app/notes', async () => {
+    const signInEvents = [];
+    await runAssistantStream({
+      mode: 'ask',
+      question: 'Can you put me into the sign-in page?',
+      locale: 'en',
+      userId: null,
+      emit: (e) => signInEvents.push(e),
+    });
+    expect(signInEvents.find((e) => e.type === 'navigate')?.to).toBe('/login');
+
+    const signedOutAnnotator = [];
+    await runAssistantStream({
+      mode: 'ask',
+      question: 'Can you put me into the annotator?',
+      locale: 'en',
+      userId: null,
+      emit: (e) => signedOutAnnotator.push(e),
+    });
+    expect(signedOutAnnotator.find((e) => e.type === 'navigate')?.to).toBe('/login?returnTo=%2Fapp%2Fnotes');
+
+    const signedInAnnotator = [];
+    await runAssistantStream({
+      mode: 'ask',
+      question: 'Can you put me into the annotator?',
+      locale: 'en',
+      userId: 'interpreter-1',
+      emit: (e) => signedInAnnotator.push(e),
+    });
+    expect(signedInAnnotator.find((e) => e.type === 'navigate')?.to).toBe('/app/notes');
+  });
+
+  it('strips [[NAV:...]] directives from streamed AI text and rejects external open redirects', async () => {
+    expect(sanitizeNavRoute('https://evil.com')).toBeNull();
+    expect(sanitizeNavRoute('//evil.com')).toBeNull();
+    expect(extractNavDirective('Hi! [[NAV:https://evil.com]]')).toEqual({ cleanText: 'Hi!', navTo: null });
+
+    vi.stubEnv('GEMINI_API_KEY', 'fake-gemini-key');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        new Response(
+          JSON.stringify({
+            candidates: [{ content: { parts: [{ text: 'Taking you to **Sign In** first, then straight into **Annotator**!\n[[NAV:/app/notes]]' }] } }],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      ),
+    );
+
+    const events = [];
+    await runAssistantStream({
+      mode: 'ask',
+      question: 'Can you put me into the annotator?',
+      locale: 'en',
+      userId: null,
+      emit: (e) => events.push(e),
+    });
+    const deltaText = events.filter((e) => e.type === 'delta').map((e) => e.text).join('');
+    expect(deltaText).not.toContain('[[NAV:');
+    expect(events.find((e) => e.type === 'navigate')?.to).toBe('/login?returnTo=%2Fapp%2Fnotes');
   });
 });

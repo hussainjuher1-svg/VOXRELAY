@@ -331,6 +331,12 @@
   background: var(--helper-terracotta-soft);
 }
 .floating-assistant-drawer .assistant-msg-actions button:disabled { opacity: .55; cursor: default; }
+.floating-assistant-drawer .assistant-nav-badge {
+  font-family: var(--helper-sans);
+  color: var(--helper-terracotta);
+  background: var(--helper-terracotta-soft);
+  border-color: rgba(162, 54, 36, 0.18);
+}
 
 /* Bottom dock: suggestions + composer */
 .floating-assistant-drawer .assistant-composer-area {

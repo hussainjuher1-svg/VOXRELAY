@@ -92,3 +92,36 @@ it('supports multi-line questions and submits them through the existing endpoint
   const call = fetch.mock.calls.find(([url]) => url === '/api/assistant');
   expect(JSON.parse(call![1].body).question).toBe('Device check?\nWhere can I find it?');
 });
+
+it('displays Claude-style thinking indicator while streaming and executes safe navigate events', async () => {
+  const encoded = new TextEncoder().encode(
+    'data: {"type":"meta","direct":true}\n\ndata: {"type":"delta","text":"Taking you to Sign In first ✨"}\n\ndata: {"type":"navigate","to":"/login?returnTo=%2Fapp%2Fnotes"}\n\ndata: {"type":"done"}\n\n',
+  );
+  let resolveRead!: (v: { done: boolean; value?: Uint8Array }) => void;
+  const pendingRead = new Promise<{ done: boolean; value?: Uint8Array }>((res) => {
+    resolveRead = res;
+  });
+  const read = vi.fn().mockImplementationOnce(() => pendingRead).mockResolvedValueOnce({ done: true });
+  const fetch = vi.fn().mockResolvedValue({ ok: true, body: { getReader: () => ({ read }) } });
+  vi.stubGlobal('fetch', fetch);
+
+  renderAt('/');
+  fireEvent.click(screen.getByRole('button', { name: 'Open VoxRelay assistant' }));
+  fireEvent.change(screen.getByLabelText('Assistant message'), { target: { value: 'Can you put me into the annotator?' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+
+  expect(await screen.findByRole('status', { name: /Thinking/i })).toBeInTheDocument();
+
+  resolveRead({ done: false, value: encoded });
+  expect(await screen.findByText(/Taking you to Sign In first/i)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /Opening \/login\?returnTo=%2Fapp%2Fnotes/i })).toBeInTheDocument();
+
+  await waitFor(
+    () =>
+      expect(screen.getByTitle('VOXRELAY Sign in')).toHaveAttribute(
+        'src',
+        '/welcome-login.html?returnTo=%2Fapp%2Fnotes',
+      ),
+    { timeout: 2000 },
+  );
+});

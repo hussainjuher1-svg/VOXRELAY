@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { ArrowUp, PenLine, Sparkles, Volume2 } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ArrowUp, ExternalLink, PenLine, Sparkles, Volume2 } from 'lucide-react';
 import { useAuth, useLocale } from '../context/hooks';
 import { BrandMark } from './BrandLogo';
 import { Button } from './ui/Button';
@@ -141,12 +141,48 @@ interface ChatMessage {
   role: 'user' | 'assistant';
   mode: 'ask' | 'research';
   text: string;
+  navTo?: string;
   citations?: Citation[];
   escalate?: boolean;
   showFaqChips?: boolean;
   redactedCount?: number;
   proposedTerms?: ProposedTerm[];
   feedback?: 'up' | 'down' | null;
+}
+
+function AssistantThinking({ isAr, phaseLabel }: { isAr: boolean; phaseLabel?: string }) {
+  const phases = useMemo(
+    () =>
+      isAr
+        ? ['جارٍ التفكير…', 'مراجعة مسارات VOXRELAY…', 'صياغة رد واضح…']
+        : ['Thinking…', 'Checking VoxRelay workflows…', 'Shaping a clear reply…'],
+    [isAr],
+  );
+  const [phaseIdx, setPhaseIdx] = useState(0);
+
+  useEffect(() => {
+    if (phaseLabel) return;
+    const timer = window.setInterval(() => {
+      setPhaseIdx((prev) => (prev + 1) % phases.length);
+    }, 1350);
+    return () => window.clearInterval(timer);
+  }, [phaseLabel, phases]);
+
+  const activeText = phaseLabel || phases[phaseIdx];
+
+  return (
+    <div className="assistant-thinking" role="status" aria-live="polite" aria-label={activeText}>
+      <span className="assistant-thinking-glyph" aria-hidden="true">
+        <Sparkles size={13} strokeWidth={1.9} />
+      </span>
+      <div className="assistant-thinking-body">
+        <span key={activeText} className="assistant-thinking-label">
+          {activeText}
+        </span>
+        <span className="assistant-thinking-bar" aria-hidden="true" />
+      </div>
+    </div>
+  );
 }
 
 export function AssistantTrigger({
@@ -204,8 +240,16 @@ export function AssistantDock({
 }) {
   const { locale } = useLocale();
   const { pathname } = useLocation();
-  const { session } = useAuth();
+  const navigate = useNavigate();
+  const { session, isAuthenticated } = useAuth();
   const isAr = locale === 'ar';
+  const navTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (navTimerRef.current) window.clearTimeout(navTimerRef.current);
+    };
+  }, []);
 
   const [mode, setMode] = useState<'ask' | 'research'>('ask');
   const [input, setInput] = useState('');
@@ -393,17 +437,22 @@ export function AssistantDock({
       setStreaming(true);
       setActiveSteps([]);
 
+      if (navTimerRef.current) {
+        window.clearTimeout(navTimerRef.current);
+        navTimerRef.current = null;
+      }
+
       try {
         const headers: Record<string, string> = {
           'Content-Type': 'application/json',
           Accept: 'text/event-stream',
         };
-        if (!publicMode && session?.access_token) {
+        if (session?.access_token) {
           headers.Authorization = `Bearer ${session.access_token}`;
         }
         const res = await fetch('/api/assistant', {
           method: 'POST',
-          credentials: publicMode ? 'omit' : 'same-origin',
+          credentials: !publicMode || isAuthenticated ? 'same-origin' : 'omit',
           headers,
           body: JSON.stringify({
             question: q,
@@ -423,6 +472,7 @@ export function AssistantDock({
         let publicAnswer = '';
         let publicError = false;
         let publicUsedAi = false;
+        let pendingNavTo: string | null = null;
 
         while (true) {
           const { done, value } = await reader.read();
@@ -444,6 +494,11 @@ export function AssistantDock({
               if (publicMode) publicAnswer += evt.text;
               else setMessages((prev) =>
                 prev.map((m) => (m.id === assistantId ? { ...m, text: m.text + evt.text } : m))
+              );
+            } else if (evt.type === 'navigate' && typeof evt.to === 'string' && evt.to.startsWith('/') && !evt.to.startsWith('//')) {
+              pendingNavTo = evt.to;
+              setMessages((prev) =>
+                prev.map((m) => (m.id === assistantId ? { ...m, navTo: evt.to } : m))
               );
             } else if (evt.type === 'citations') {
               setMessages((prev) =>
@@ -488,6 +543,14 @@ export function AssistantDock({
         if (publicMode && !publicError) {
           setMessages((prev) => prev.map((m) => m.id === assistantId ? { ...m, text: publicUsedAi ? publicAnswer : publicAssistantReply(publicAnswer, isAr) } : m));
         }
+        if (pendingNavTo && !publicError) {
+          const targetRoute = pendingNavTo;
+          navTimerRef.current = window.setTimeout(() => {
+            navigate(targetRoute);
+            onOpenChange(false);
+            navTimerRef.current = null;
+          }, 650);
+        }
       } catch {
         setMessages((prev) =>
           prev.map((m) =>
@@ -507,7 +570,7 @@ export function AssistantDock({
         setActiveSteps([]);
       }
     },
-    [isAr, locale, mode, pathname, publicMode, session, streaming]
+    [isAr, isAuthenticated, locale, mode, navigate, onOpenChange, pathname, publicMode, session, streaming]
   );
 
   useEffect(() => {
@@ -660,13 +723,23 @@ export function AssistantDock({
           return (
             <div key={msg.id} className={`assistant-msg assistant-msg--${msg.role}`}>
               {isTyping ? (
-                <div className="assistant-typing-dots" aria-label={isAr ? 'يكتب الآن...' : 'VOXRELAY is typing...'}>
-                  <span />
-                  <span />
-                  <span />
-                </div>
+                <AssistantThinking isAr={isAr} phaseLabel={activeSteps[activeSteps.length - 1]} />
               ) : (
-                <AssistantFormattedBody text={msg.text} />
+                <>
+                  <AssistantFormattedBody text={msg.text} />
+                  {msg.navTo ? (
+                    <Link
+                      to={msg.navTo}
+                      className="assistant-nav-badge"
+                      onClick={() => onOpenChange(false)}
+                    >
+                      <ExternalLink size={12} aria-hidden="true" />
+                      <span>
+                        {isAr ? `جارٍ الفتح: ${msg.navTo}` : `Opening ${msg.navTo}`}
+                      </span>
+                    </Link>
+                  ) : null}
+                </>
               )}
 
               {msg.showFaqChips && (
@@ -762,13 +835,23 @@ export function AssistantDock({
                   ) : null}
                 </div>
                 {isTyping ? (
-                  <div className="assistant-typing-dots" aria-label={isAr ? 'يكتب الآن...' : 'VOXRELAY is typing...'}>
-                    <span />
-                    <span />
-                    <span />
-                  </div>
+                  <AssistantThinking isAr={isAr} phaseLabel={activeSteps[activeSteps.length - 1]} />
                 ) : (
-                  <AssistantFormattedBody text={msg.text} />
+                  <>
+                    <AssistantFormattedBody text={msg.text} />
+                    {msg.navTo ? (
+                      <Link
+                        to={msg.navTo}
+                        className="assistant-nav-badge"
+                        onClick={() => onOpenChange(false)}
+                      >
+                        <ExternalLink size={12} aria-hidden="true" />
+                        <span>
+                          {isAr ? `جارٍ الفتح: ${msg.navTo}` : `Opening ${msg.navTo}`}
+                        </span>
+                      </Link>
+                    ) : null}
+                  </>
                 )}
 
                 {msg.showFaqChips && (

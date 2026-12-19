@@ -15,6 +15,114 @@ const HUMAN_ESCALATE_RE = /\b(human|person|agent|staff|coordinator|escalate|tick
 const GREETING_RE = /^(hi|hello|hey|yo|bro|mate|friend|good\s+(morning|afternoon|evening)|greetings|salam|assalamu\s+alaikum|hola|thanks|thank\s+you|ok|okay|cool|test|مرحبا|أهلا|السلام\s+عليكم|شكرا|হ্যালো|হাই|ধন্যবাদ)[\s!.,?]*$/i;
 const IDENTITY_RE = /^(what\s+is\s+(your|ur)\s+name|who\s+are\s+you|what\s+are\s+you|what\s+can\s+you\s+do|about\s+you|introduce\s+yourself|ما\s+اسمك|من\s+أنت|তোমার\s+নাম\s+কি|তুমি\s+কে)[\s!.,?]*$/i;
 
+const ALLOWED_NAV_PATHS = new Set([
+  '/',
+  '/how-it-works',
+  '/interpreters',
+  '/organizations',
+  '/privacy',
+  '/faq',
+  '/contact',
+  '/status',
+  '/login',
+  '/reset-password',
+  '/app',
+  '/app/assignments',
+  '/app/terminology',
+  '/app/device-check',
+  '/app/notes',
+  '/app/reports',
+  '/app/quality',
+  '/app/billing',
+  '/app/settings',
+  '/app/support',
+  '/app/admin',
+]);
+
+const NAV_ACTION_VERB_RE = /\b(put\s+me|take\s+me|bring\s+me|send\s+me|get\s+me|move\s+me|switch\s+me|redirect\s+me|head\s+to|go\s+to|open|navigate(?:\s+me)?\s+to|enter|launch|visit)\b|افتح|انتقل|خذني|সাইন\s*ইন|খোলো/i;
+
+const NAV_ROUTE_ALIASES = [
+  { route: '/app/notes', label: 'Annotator & Private Notes', match: /\b(annotator|note[\s-]*taker|flow\s+notes|private\s+notes|notes)\b|تدوين\s+الملاحظات/i },
+  { route: '/app/terminology', label: 'Terminology Glossary', match: /\b(terminology|glossary|glossaries|dictionary|terms\s+page)\b|القاموس|المصطلحات/i },
+  { route: '/app/device-check', label: 'Device & Mic Check', match: /\b(device[\s-]*check|mic[\s-]*check|microphone\s+(?:check|test)|audio\s+test|camera\s+check|headset\s+check)\b|فحص\s+الجهاز|الميكروفون/i },
+  { route: '/app/assignments', label: 'Assignments & Schedule', match: /\b(assignments?|schedule|calendar|\.ics)\b|المهام|الجدول/i },
+  { route: '/app/reports', label: 'Reports', match: /\b(reports?)\b/i },
+  { route: '/app/quality', label: 'Quality', match: /\b(quality)\b/i },
+  { route: '/app/billing', label: 'Billing', match: /\b(billing|invoices?)\b/i },
+  { route: '/app/settings', label: 'Settings', match: /\b(settings?|account\s+settings|gdpr\s+export)\b/i },
+  { route: '/app/support', label: 'Workspace Support', match: /\b(workspace\s+support|support\s+page|helpdesk)\b/i },
+  { route: '/app/admin', label: 'Admin Review', match: /\b(admin\s+(?:panel|page|review))\b/i },
+  { route: '/login?mode=signup', label: 'Create Account', match: /\b(sign[\s-]*up|signup|register|create\s+(?:an?\s+)?account)\b/i },
+  { route: '/login', label: 'Sign In', match: /\b(sign[\s-]*in|signin|log[\s-]*in|login)\b|تسجيل\s+الدخول/i },
+  { route: '/reset-password', label: 'Reset Password', match: /\b(reset[\s-]*password|forgot\s+password)\b/i },
+  { route: '/contact', label: 'Access Request & Contact', match: /\b(contact|request\s+access|onboarding\s+queue)\b/i },
+  { route: '/privacy', label: 'Privacy & Boundaries', match: /\b(privacy(?:\s+page)?|t0[\s–-]+t3)\b/i },
+  { route: '/faq', label: 'FAQ', match: /\b(faq)\b/i },
+  { route: '/status', label: 'System Status', match: /\b(status\s+page|system\s+status)\b/i },
+  { route: '/interpreters', label: 'Interpreters Guide', match: /\b(interpreters?\s+page|interpreters?\s+guide)\b/i },
+  { route: '/organizations', label: 'Organizations Guide', match: /\b(organizations?\s+page|organizations?\s+guide|orgs?\s+page)\b/i },
+  { route: '/how-it-works', label: 'How It Works', match: /\b(how\s+it\s+works)\b/i },
+  { route: '/app', label: 'Workspace', match: /\b(workspace|dashboard|interpreter\s+workspace)\b/i },
+  { route: '/', label: 'Home Page', match: /\b(home\s*page|landing\s*page|main\s*page)\b/i },
+];
+
+export function sanitizeNavRoute(raw) {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith('/') || trimmed.startsWith('//') || /[\s\\<>]/.test(trimmed)) return null;
+  try {
+    const parsed = new URL(trimmed, 'https://voxrelay.local');
+    if (parsed.origin !== 'https://voxrelay.local') return null;
+    if (!ALLOWED_NAV_PATHS.has(parsed.pathname)) return null;
+    if (parsed.pathname === '/login') {
+      const returnTo = parsed.searchParams.get('returnTo');
+      const modeParam = parsed.searchParams.get('mode');
+      if (returnTo) {
+        const cleanReturn = sanitizeNavRoute(returnTo);
+        if (!cleanReturn || !cleanReturn.startsWith('/app')) return '/login';
+        return `/login?returnTo=${encodeURIComponent(cleanReturn)}`;
+      }
+      if (modeParam === 'signup') return '/login?mode=signup';
+      return '/login';
+    }
+    return parsed.pathname;
+  } catch {
+    return null;
+  }
+}
+
+export function chainAuthIfNeeded(targetRoute, isAuthenticated) {
+  const safe = sanitizeNavRoute(targetRoute);
+  if (!safe) return null;
+  if (!isAuthenticated && (safe === '/app' || safe.startsWith('/app/'))) {
+    return `/login?returnTo=${encodeURIComponent(safe)}`;
+  }
+  return safe;
+}
+
+export function extractNavDirective(text) {
+  let navTo = null;
+  const cleaned = String(text || '')
+    .replace(/\[\[\s*NAV\s*:\s*([^\]\s]+)\s*\]\]/gi, (_, route) => {
+      if (!navTo) navTo = sanitizeNavRoute(route);
+      return '';
+    })
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  return { cleanText: cleaned, navTo };
+}
+
+export function detectNavigationIntent(question) {
+  const text = String(question || '').trim();
+  if (!text || !NAV_ACTION_VERB_RE.test(text)) return null;
+  for (const entry of NAV_ROUTE_ALIASES) {
+    if (entry.match.test(text)) {
+      return { route: entry.route, label: entry.label };
+    }
+  }
+  return null;
+}
+
 const DOMAIN_RESEARCH_BRIEFS = [
   {
     match: /\b(cardio|heart|chest|ecg|ekg|triage|emergency|hospital|clinic|medical|intake|consent|قلب|طوارئ|عيادة)\b/i,
@@ -261,6 +369,7 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
   }
 
   // Ask mode: grounded KB + workspace records + optional Gemini <-> Groq circuit-breaker adapter
+  const navIntent = detectNavigationIntent(sanitized);
   const kbMatches = searchKnowledgeBase(sanitized, lang, 3);
   const snapshot = await buildWorkspaceSnapshotAsync({ db, supabase, userId });
 
@@ -273,11 +382,15 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
           return `[${m.id}] ${m.title[lang] || m.title.en} (${m.href}): ${m.summary[lang] || m.summary.en}${bullets ? ` — ${bullets}` : ''}`;
         })
         .join('\n');
+      const authStateLine = userId
+        ? 'USER AUTH STATE: SIGNED IN (user has an active workspace session and can open `/app/*` directly).'
+        : 'USER AUTH STATE: SIGNED OUT (public visitor — for ANY `/app/*` destination such as `/app/notes`, you MUST chain sign-in first with `[[NAV:/login?returnTo=/app/notes]]`).';
       const snapshotContext = userId
         ? `Authenticated workspace snapshot: ${snapshot.assignments} assignments, ${snapshot.terms} personal glossary terms, ${snapshot.openTickets} open support tickets.`
         : 'Caller is not signed in (public visitor mode). Do not invent personal assignment or ticket counts.';
       const userPrompt = [
         `USER QUESTION: ${sanitized}`,
+        authStateLine,
         snapshotContext,
         `RETRIEVED KNOWLEDGE BASE:\n${kbContext || 'No direct keyword match — answer strictly from the verified VOXRELAY App Map or refuse politely if off-topic.'}`,
       ].join('\n\n');
@@ -287,9 +400,23 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
         temperature: 0.35,
         maxTokens: 280,
       });
+      const { cleanText, navTo } = extractNavDirective(aiRes.text);
+      const rawNavTarget = navTo || navIntent?.route || null;
+      const finalNavTarget = rawNavTarget ? chainAuthIfNeeded(rawNavTarget, Boolean(userId)) : null;
+
       emit({ type: 'meta', provider: aiRes.provider, model: aiRes.model });
-      emit({ type: 'delta', text: aiRes.text });
-      if (!GREETING_RE.test(sanitized) && !IDENTITY_RE.test(sanitized) && kbMatches.length > 0) {
+      emit({
+        type: 'delta',
+        text:
+          cleanText ||
+          (finalNavTarget
+            ? `Taking you to [${finalNavTarget.startsWith('/login?returnTo=') ? 'Sign In' : navIntent?.label || 'that page'}](${finalNavTarget}) now! ✨`
+            : aiRes.text),
+      });
+      if (finalNavTarget) {
+        emit({ type: 'navigate', to: finalNavTarget });
+      }
+      if (!GREETING_RE.test(sanitized) && !IDENTITY_RE.test(sanitized) && kbMatches.length > 0 && !finalNavTarget) {
         emit({
           type: 'citations',
           items: kbMatches.slice(0, 2).map((m) => ({ id: m.id, title: m.title[lang] || m.title.en, href: m.href })),
@@ -300,8 +427,27 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
       }
       return;
     } catch {
-      // Automatic fallback to deterministic greeting or KB answer if all configured AI providers fail.
+      // Automatic fallback to deterministic greeting, navigation, or KB answer if all configured AI providers fail.
     }
+  }
+
+  if (navIntent) {
+    const finalNavTarget = chainAuthIfNeeded(navIntent.route, Boolean(userId));
+    const needsAuthFirst = Boolean(!userId && navIntent.route.startsWith('/app') && finalNavTarget);
+    const navReply =
+      lang === 'ar'
+        ? needsAuthFirst
+          ? `بالتأكيد! سأنقلك الآن إلى [تسجيل الدخول](${finalNavTarget}) أولاً، وبعدها مباشرة إلى **${navIntent.label}** ✨`
+          : `بالتأكيد! أفتح لك الآن [${navIntent.label}](${finalNavTarget}) ✨`
+        : needsAuthFirst
+          ? `On it! Taking you to [Sign In](${finalNavTarget}) first — as soon as you sign in, you’ll land straight in **${navIntent.label}** ✨`
+          : `Opening [${navIntent.label}](${finalNavTarget}) for you now! ✨`;
+    emit({ type: 'meta', direct: true });
+    emit({ type: 'delta', text: navReply });
+    if (finalNavTarget) {
+      emit({ type: 'navigate', to: finalNavTarget });
+    }
+    return;
   }
 
   if (GREETING_RE.test(sanitized)) {
