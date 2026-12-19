@@ -172,6 +172,16 @@ details.g2 summary::after{content:"+";font-size:16px}details.g2[open] summary::a
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chips button,.spt{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 11px;font-size:var(--xs);cursor:pointer}.chips button:hover{border-color:var(--ink)}
 .prt{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--hair);font-size:var(--sm)}.prt:first-child{border-top:0}
 .tm-ctl{display:inline-flex;align-items:center;gap:8px}
+.live-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--hair)}
+.live-pill{display:inline-flex;align-items:center;gap:8px}
+.live-dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+.bt.clay .live-dot{animation:live-pulse 1.5s ease-in-out infinite}
+@keyframes live-pulse{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.2)}}
+.pad-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--hair);font-size:var(--xs);color:var(--mut)}
+.mic-quiet{border:1px solid var(--line);background:var(--paper);color:var(--mut);border-radius:999px;padding:3px 10px;font-family:var(--mono);font-size:11px;cursor:default;opacity:.78}
+.radar-sec{padding-top:12px;margin-top:12px;border-top:1px solid rgba(26,24,20,.10)}
+.radar-sec:first-of-type{padding-top:0;margin-top:0;border-top:0}
+.radar-lbl{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#5a564b;margin:0 0 8px}
 .flow-out{margin:14px 0;font-family:var(--sans);font-size:14.5px;line-height:1.6;color:var(--ink)}
 .flow-out h3{font-family:var(--serif);font-weight:400;font-size:21px;line-height:1.25;margin:14px 0 6px;color:var(--ink)}.flow-out h3:first-child{margin-top:0}
 .flow-out ul,.flow-out ol{margin:6px 0 10px;padding-left:20px;display:grid;gap:6px}.flow-out li::marker{color:var(--red)}

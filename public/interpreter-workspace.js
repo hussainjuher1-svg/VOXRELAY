@@ -163,6 +163,7 @@ var TERMS={
   Hindi:[["Arrhythmia","अनियमित धड़कन"],["Blood thinner","खून पतला करने की दवा"],["Follow-up","दोबारा जाँच"]]
 };
 
+var activeNoteSession=null,noteLive=false;
 var RN=["Provider","Patient","Family or other","Interpreter"],curSpk=0,sec=0;
 var turns=[
   {r:0,l:"English",t:"How have you been feeling since we changed your blood thinner?",s:12,a:1},
@@ -222,11 +223,12 @@ var P={
   },
   sessions:function(){
     return '<header class="ph"><h1 class="pt">My <em>sessions.</em></h1><p class="ps" style="margin:0">Review your saved assignments and offers.</p></header>'+
-      '<div class="fl" id="fl"><button type="button" aria-pressed="true" data-f="">All</button><button type="button" aria-pressed="false" data-f="scheduled">Scheduled</button><button type="button" aria-pressed="false" data-f="offered">Offered</button><button type="button" aria-pressed="false" data-f="completed">Completed</button></div>'+
+      '<div class="fl" id="fl"><button type="button" aria-pressed="true" data-f="">All</button><button type="button" aria-pressed="false" data-f="scheduled">Scheduled</button><button type="button" aria-pressed="false" data-f="offered">Offered</button><button type="button" aria-pressed="false" data-f="completed">Completed</button><button type="button" class="bt ol sm" id="ics-btn" style="margin-left:auto">Import .ics</button><input type="file" id="ics-file" accept=".ics,text/calendar" hidden></div>'+
+      '<p id="ics-status" class="sb" role="status" style="margin:-10px 0 16px"></p>'+
       '<div class="gd"><div class="c5" id="alist"></div><div class="cd c7 det" id="adet"></div></div>';
   },
   rates:function(){
-    return '<header class="ph"><h1 class="pt">Schedule &amp; <em>rates.</em></h1><p class="ps" style="margin:0">Control your working hours, hourly rate, and booking buffer as an independent interpreter.</p></header>'+
+    return '<header class="ph"><h1 class="pt">Schedule &amp; <em>rates.</em></h1><p class="ps" style="margin:0">Control your working hours, hourly rate, and blocked dates as an independent interpreter.</p></header>'+
       '<div class="gd">'+
         '<div class="cd c7"><h2 style="margin-bottom:16px">Weekly open hours</h2><div id="avl"></div><div style="display:flex;gap:12px;align-items:center;margin-top:20px"><button type="button" class="bt" id="sv">Save schedule</button><span id="svm" role="status" style="font-size:14px;color:var(--mut)"></span></div></div>'+
         '<div class="cd c5 t-bu"><h2 style="margin-bottom:6px">Independent terms</h2><p class="sb" style="margin-bottom:18px">Your personal booking defaults.</p>'+
@@ -234,6 +236,16 @@ var P={
           '<div class="f"><label for="pr-notice">Minimum notice</label><select id="pr-notice"><option'+(prefs.minNotice==='1 hour'?' selected':'')+'>1 hour</option><option'+(prefs.minNotice==='2 hours'?' selected':'')+'>2 hours</option><option'+(prefs.minNotice==='24 hours'?' selected':'')+'>24 hours</option></select></div>'+
           '<div class="f"><label for="pr-buf">Break between sessions</label><select id="pr-buf"><option'+(prefs.buffer==='10 min'?' selected':'')+'>10 min</option><option'+(prefs.buffer==='15 min'?' selected':'')+'>15 min</option><option'+(prefs.buffer==='30 min'?' selected':'')+'>30 min</option></select></div>'+
           '<button type="button" class="bt" id="sv-prefs">Update preferences</button><span id="pvm" style="margin-left:10px;font-size:13px;color:var(--mut)"></span>'+
+        '</div>'+
+        '<div class="cd c12"><div class="ch2"><div><h2>Saved date exceptions &amp; custom hours</h2><p class="sb">Block specific dates or set custom availability saved directly to your account.</p></div></div>'+
+          '<form id="avail-form" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:14px 0 8px">'+
+            '<div style="display:grid;gap:4px"><label for="av-date" style="font-size:12px;font-weight:500">Date</label><input class="inp" id="av-date" type="date" required></div>'+
+            '<div style="display:grid;gap:4px"><label for="av-kind" style="font-size:12px;font-weight:500">Status</label><select class="sel" id="av-kind"><option value="unavailable">Unavailable</option><option value="custom">Custom hours</option></select></div>'+
+            '<div style="display:grid;gap:4px;flex:1;min-width:160px"><label for="av-win" style="font-size:12px;font-weight:500">Window (optional)</label><input class="inp" id="av-win" maxlength="80" placeholder="e.g. 13:00–17:00 or Morning only"></div>'+
+            '<button type="submit" class="bt sm">Save date</button>'+
+          '</form>'+
+          '<p id="av-status" class="sb" role="status"></p>'+
+          '<div id="av-list" style="margin-top:8px"></div>'+
         '</div>'+
       '</div>';
   },
@@ -268,23 +280,59 @@ var P={
       '<div class="cd" style="margin-top:24px"><h2>Before you join</h2><p class="sb" style="margin-bottom:12px">Quick room checklist.</p><div class="chk"><label><input type="checkbox">Quiet room with the door closed</label><label><input type="checkbox">Notifications and other calls silenced</label><label><input type="checkbox">Camera at eye level, light in front of you</label><label><input type="checkbox">Briefing and terminology reviewed</label></div></div>';
   },
   notes:function(){
-    return '<header class="ph"><h1 class="pt">Private <em>notes.</em></h1><p class="ps" style="margin:0">Capture live interpreter shorthand, hard-to-spell terms, and speaker flow. Notes are stored in this browser and may be visible to others using it. Speech dictation is unavailable; you can type notes.</p></header>'+
+    var sBadge=activeNoteSession?'<span class="ch ok">'+esc(activeNoteSession.ref)+' · '+esc(activeNoteSession.language_pair)+'</span>':'';
+    return '<header class="ph"><h1 class="pt">Private <em>notes.</em></h1><p class="ps" style="margin:0">One quiet space for during-interpretation shorthand, speaker tagging, and live detail capture. Notes are stored in this browser only; speech dictation is unavailable.</p></header>'+
       '<div class="gd">'+
         '<div class="c8" style="display:grid;gap:20px;align-content:start">'+
-          '<div class="cd"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px"><button type="button" class="bt" id="mic" disabled aria-describedby="live"><span id="mictx">Dictation unavailable</span></button><span id="live" style="font-size:14px;color:var(--mut);font-style:italic;flex:1">Type notes below instead (prefixes like dr:, pt:, int: auto-tag speakers · Alt+1–4).</span><div class="tm-ctl"><span id="tm" style="font-family:var(--mono);font-size:14px;color:var(--mut)">00:00</span><button type="button" class="bt ol sm" id="tm-btn">Start clock</button></div></div>'+
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div id="who" style="display:flex;gap:6px;flex-wrap:wrap"></div><select class="sel" id="dl" aria-label="Dictation language"><option value="en-US">English</option><option value="ur-PK">Urdu</option><option value="bn-BD">Bengali</option><option value="hi-IN">Hindi</option><option value="ar-SA">Arabic</option><option value="es-US">Spanish</option></select></div>'+
-            '<div class="convo" id="convo"></div>'+
-            '<form id="tf" style="display:flex;gap:8px;margin-top:10px"><input class="inp" id="ti" autocomplete="off" style="flex:1" placeholder="Type rapid line (e.g. dr: follow up Tuesday 3pm)" aria-label="Type what was said"><button class="bt sm" type="submit">Add</button></form>'+
-            '<div id="smp" style="display:flex;align-items:center;gap:10px;margin-top:12px"><span class="ch pl">Sample conversation</span><button class="bt ol sm" id="smc" type="button">Clear sample</button></div></div>'+
-          '<div class="cd"><h2>My shorthand</h2><p class="sb" style="margin-bottom:12px">Browser-stored notes; do not enter sensitive information. Press Ctrl+Enter for instant Flow Clean.</p><div class="chips" id="sym" style="margin-bottom:12px"></div><textarea class="pad" id="pad" placeholder="Rapid shorthand during interpretation… e.g. pt consent ✓ · dosage ↑ → confirm Tues 3pm"></textarea>'+
-            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="bt sm clay" data-ai="tidy">Flow clean</button><button type="button" class="bt sm" data-ai="details">Capture details</button><button type="button" class="bt ol sm" data-ai="summary">Summarize</button><button type="button" class="bt ol sm" data-ai="actions">Action items</button><button type="button" class="bt ol sm" data-ai="label">Label speakers</button><button type="button" class="bt ol sm" data-ai="debrief">Debrief prompts</button><button type="button" class="bt ol sm" id="cp">Copy all</button><button type="button" class="bt ol sm" id="cl">Clear</button></div></div>'+
+          '<div class="cd">'+
+            '<div class="live-bar">'+
+              '<div class="live-pill">'+
+                '<button type="button" class="'+(noteLive?'bt sm clay':'bt sm')+'" id="live-toggle" aria-pressed="'+(noteLive?'true':'false')+'"><span class="live-dot" aria-hidden="true"></span><span>'+(noteLive?'Live note taker · On':'Turn on Note Taker')+'</span></button>'+
+                sBadge+
+              '</div>'+
+              '<div class="tm-ctl">'+
+                '<span id="tm" style="font-family:var(--mono);font-size:14px;color:var(--mut)">00:00</span>'+
+                '<select class="sel" id="dl" aria-label="Dictation language" style="height:34px"><option value="en-US">English</option><option value="ur-PK">Urdu</option><option value="bn-BD">Bengali</option><option value="hi-IN">Hindi</option><option value="ar-SA">Arabic</option><option value="es-US">Spanish</option></select>'+
+              '</div>'+
+            '</div>'+
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">'+
+              '<div id="who" style="display:flex;gap:6px;flex-wrap:wrap"></div>'+
+              '<button type="button" class="bt ol sm" id="turns-toggle">Speaker log</button>'+
+            '</div>'+
+            '<div id="turns-wrap">'+
+              '<form id="tf" style="display:flex;gap:8px;margin-bottom:10px"><input class="inp" id="ti" autocomplete="off" style="flex:1;height:38px" placeholder="Quick speaker line (e.g. dr: echo Wed 3:30pm · Alt+1–4)" aria-label="Type what was said"><button class="bt sm" type="submit">Add</button></form>'+
+              '<div class="convo" id="convo" style="margin:0 0 12px"></div>'+
+              '<div id="smp" style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><span class="ch pl">Sample conversation</span><button class="bt ol sm" id="smc" type="button">Clear sample</button></div>'+
+            '</div>'+
+            '<div class="chips" id="sym" style="margin-bottom:10px"></div>'+
+            '<textarea class="pad" id="pad" placeholder="Jot shorthand freely during interpretation… (e.g. dr: echo Wed 3:30pm · dosage ↑ → verify pharmacy ✓ · Ctrl+Enter to Flow clean)"></textarea>'+
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+
+              '<button type="button" class="bt sm clay" data-ai="tidy">Flow clean</button>'+
+              '<button type="button" class="bt sm" data-ai="details">Capture details</button>'+
+              '<button type="button" class="bt ol sm" data-ai="summary">Summarize</button>'+
+              '<button type="button" class="bt ol sm" data-ai="actions">Action items</button>'+
+              '<button type="button" class="bt ol sm" data-ai="label">Label speakers</button>'+
+              '<button type="button" class="bt ol sm" data-ai="debrief">Debrief prompts</button>'+
+              '<button type="button" class="bt ol sm" id="cp">Copy all</button>'+
+              '<button type="button" class="bt ol sm" id="cl">Clear</button>'+
+            '</div>'+
+            '<div class="pad-foot">'+
+              '<span>Notes stay in memory for this preview only; never enter patient identifiers.</span>'+
+              '<button type="button" class="mic-quiet" id="mic" disabled aria-describedby="live"><span id="mictx">Dictation unavailable</span></button>'+
+            '</div>'+
+            '<span id="live" hidden>Type notes below instead.</span>'+
+          '</div>'+
           '<div class="cd" id="out" hidden><h2 id="oh"></h2><div id="ob" class="flow-out"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="bt sm" id="oa">Add to notes</button><button type="button" class="bt ol sm" id="oc">Copy result</button></div></div>'+
         '</div>'+
         '<div class="c4" style="display:grid;gap:20px;align-content:start">'+
-          '<div class="cd"><h2>In this session</h2><p class="sb" style="margin-bottom:10px">Speakers and languages heard.</p><div id="parts"></div></div>'+
-          '<div class="cd"><h2>Languages heard</h2><div class="chips" id="lh2" style="margin-top:12px"></div></div>'+
-          '<div class="cd"><h2>Terms spotted</h2><p class="sb" style="margin-bottom:10px">Matched from your terminology.</p><div class="chips" id="sp"></div></div>'+
-          '<div class="cd"><h2>Quick dictionary</h2><p class="sb" style="margin-bottom:10px">Tap to insert into notes.</p><div class="chips" id="tc"></div></div>'+
+          '<div class="cd t-bu">'+
+            '<h2>Live detail radar</h2>'+
+            '<p class="sb" style="margin-bottom:14px">Auto-captured as you type — never miss dates, numbers, or spellings.</p>'+
+            '<div class="radar-sec"><p class="radar-lbl">Numbers, times &amp; dates</p><div class="chips" id="radar-nums"><span class="sb">Dates, times, and numbers appear here.</span></div></div>'+
+            '<div class="radar-sec"><p class="radar-lbl">Glossary terms spotted</p><div class="chips" id="sp"></div></div>'+
+            '<div class="radar-sec"><p class="radar-lbl">Speakers &amp; languages</p><div id="parts"></div><div class="chips" id="lh2" style="margin-top:8px"></div></div>'+
+          '</div>'+
+          '<div class="cd"><h2>Quick dictionary</h2><p class="sb" style="margin-bottom:10px">Tap to insert into your pad.</p><div class="chips" id="tc"></div></div>'+
         '</div>'+
       '</div>';
   }
@@ -333,7 +381,38 @@ function navigateTo(page){
   if(page==='notes')initNotes();
 }
 
+function parseIcsDateVal(raw){
+  var clean=String(raw||'').trim();
+  var m=clean.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/i);
+  if(!m)return null;
+  var y=+m[1],mo=+m[2]-1,d=+m[3],h=+(m[4]||9),mi=+(m[5]||0),s=+(m[6]||0);
+  var dt=m[7]?new Date(Date.UTC(y,mo,d,h,mi,s)):new Date(y,mo,d,h,mi,s);
+  return Number.isNaN(dt.getTime())?null:dt;
+}
+function parseIcsTimingSlots(icsText){
+  var unfolded=String(icsText||'').replace(/\r?\n[ \t]/g,'');
+  var lines=unfolded.split(/\r?\n/),slots=[],cur=null;
+  lines.forEach(function(line){
+    if(/^BEGIN:VEVENT$/i.test(line.trim())){cur={};return}
+    if(/^END:VEVENT$/i.test(line.trim())){
+      if(cur&&cur.start){
+        var mins=cur.end?Math.max(15,Math.min(1440,Math.round((cur.end-cur.start)/60000))):45;
+        slots.push({start_at:cur.start.toISOString(),duration_minutes:mins});
+      }
+      cur=null;return;
+    }
+    if(!cur)return;
+    var dm=line.match(/^(DTSTART|DTEND)(?:;[^:]*)?:(.+)$/i);
+    if(dm){
+      var dt=parseIcsDateVal(dm[2]);
+      if(dt){if(dm[1].toUpperCase()==='DTSTART')cur.start=dt;else cur.end=dt;}
+    }
+  });
+  return slots.slice(0,25);
+}
+
 function initSessions(){
+  var sessionEvents={};
   function render(){
     if(currentPage!=='sessions')return;
     if(sessionsLoading){$('alist').innerHTML='<div class="cd" role="status">Loading sessions…</div>';$('adet').innerHTML='';return}
@@ -348,15 +427,50 @@ function initSessions(){
     if(['scheduled','rescheduled','preparation_required'].indexOf(a.status)>=0)actions+='<button type="button" class="bt ol sm" data-action="mark_ready">Mark ready</button>';
     if(editable)actions+='<button type="button" class="bt sm" data-action="start_session">Start session</button><button type="button" class="bt ol sm" data-action="cancel">Cancel assignment</button>';
     if(a.status==='in_progress')actions+='<label for="close-reason">Close-out category</label><select id="close-reason"><option value="">Choose category</option><option value="none">No exception</option><option value="late_start">Late start</option><option value="patient_no_show">No show</option><option value="technical_issue">Technical issue</option><option value="cancelled_late">Cancelled late</option><option value="other">Other</option></select><button type="button" class="bt sm" data-action="close_out">Complete</button>';
+    var evRows=Array.isArray(sessionEvents[a.id])?sessionEvents[a.id]:[];
+    var liveMarkersHtml=a.status==='in_progress'
+      ?'<div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--hair)">'+
+          '<p class="mn" style="margin-bottom:8px">Live session markers</p>'+
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">'+
+            '<button type="button" class="bt ol sm" data-marker="clarification">+ Clarification</button>'+
+            '<button type="button" class="bt ol sm" data-marker="pace_pause">+ Pace pause</button>'+
+            '<button type="button" class="bt ol sm" data-marker="technical_issue">+ Technical issue</button>'+
+          '</div>'+
+          '<div id="marker-list" class="chips">'+(evRows.length?evRows.map(function(ev){var t=new Date(ev.created_at);return '<span class="spt">'+esc(String(ev.type||'').replace(/_/g,' '))+' · '+(Number.isNaN(t.getTime())?'':esc(t.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})))+'</span>'}).join(''):'<span class="sb">Tap above to mark operational pauses or clarifications.</span>')+'</div>'+
+        '</div>'
+      :'';
     var checklist=items.map(function(item,i){return '<div><label><input type="checkbox" data-check="'+i+'" '+(item.done?'checked ':'')+(editable?'':'disabled')+'> '+esc(item.label)+'</label> '+(editable?'<button type="button" class="bt ol sm" data-remove="'+i+'" aria-label="Remove '+esc(item.label)+'">Remove</button>':'')+'</div>'}).join('');
     var addForm=editable&&items.length<30?'<form id="checklist-form"><label for="checklist-item">New preparation item</label><input id="checklist-item" maxlength="160" required><button type="submit" class="bt ol sm">Add item</button></form>':'';
     var reschedule=editable?'<form id="reschedule-form"><label for="reschedule-start">New start time</label><input id="reschedule-start" type="datetime-local"><label for="reschedule-duration">New duration (minutes)</label><input id="reschedule-duration" type="number" min="1" max="1440"><button type="submit" class="bt ol sm">Reschedule</button></form>':'';
     $('adet').innerHTML='<div class="ch2"><div><h2>'+esc(a.ref)+'</h2><p class="sb">Saved assignment</p></div><span class="ch pl">'+esc(sessionStatus(a))+'</span></div>'+
       '<dl><dt>When</dt><dd>'+esc(sessionTime(a))+'</dd><dt>Language pair</dt><dd>'+esc(a.language_pair)+'</dd><dt>Duration &amp; modality</dt><dd>'+esc(a.duration_minutes)+' min · '+esc(a.modality)+'</dd></dl>'+
       '<section aria-label="Preparation checklist"><h3>Preparation checklist</h3>'+(checklist||'<p class="sb">No checklist items yet.</p>')+addForm+'</section>'+
-      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">'+actions+'</div>'+reschedule+
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">'+actions+'</div>'+liveMarkersHtml+reschedule+
       '<p id="session-feedback" role="status">'+esc(sessionFeedback)+'</p>'+
-      '<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="bt" data-go="terminology">Prepare terms</button><button type="button" class="bt ol" data-go="device">Device check</button></div>';
+      '<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="bt clay" id="launch-notes">Turn on Note Taker</button><button type="button" class="bt" data-go="terminology">Prepare terms</button><button type="button" class="bt ol" data-go="device">Device check</button></div>';
+    if(a.status==='in_progress'&&!sessionEvents[a.id]){
+      fetch('/api/ops?resource=session_event&assignment_id='+encodeURIComponent(a.id),{credentials:'same-origin'})
+        .then(function(r){return r.ok?r.json():null})
+        .then(function(j){if(j&&Array.isArray(j.data)){sessionEvents[a.id]=j.data;if(currentPage==='sessions'&&SESSIONS[sesSel]&&SESSIONS[sesSel].id===a.id)render()}})
+        .catch(function(){});
+    }
+    if($('launch-notes'))$('launch-notes').onclick=function(){
+      activeNoteSession={id:a.id,ref:a.ref,language_pair:a.language_pair};
+      noteLive=true;
+      var pair=String(a.language_pair||'').toLowerCase();
+      LG.forEach(function(row){if(pair.indexOf(row[0].toLowerCase())>=0)curLang=row[0]});
+      navigateTo('notes');
+    };
+    $('adet').querySelectorAll('[data-marker]').forEach(function(btn){
+      btn.onclick=async function(){
+        btn.disabled=true;
+        try{
+          var r=await fetch('/api/ops?resource=session_event',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({assignment_id:a.id,type:btn.dataset.marker})});
+          var j=await r.json().catch(function(){return {}});
+          if(r.ok&&j.data){sessionEvents[a.id]=(sessionEvents[a.id]||[]).concat([j.data]);sessionFeedback='Marker logged.';render()}
+        }catch(e){}finally{btn.disabled=false}
+      };
+    });
     async function update(action,extra){
       var controls=$('adet').querySelectorAll('button,input,select');controls.forEach(function(c){c.disabled=true});$('session-feedback').textContent='Saving…';
       try{
@@ -376,7 +490,26 @@ function initSessions(){
     if($('reschedule-form'))$('reschedule-form').onsubmit=function(e){e.preventDefault();var start=$('reschedule-start').value,duration=$('reschedule-duration').value,extra={};if(start){var date=new Date(start);if(Number.isNaN(date.getTime())){$('session-feedback').textContent='Enter a valid date.';return}extra.start_at=date.toISOString()}if(duration)extra.duration_minutes=Number(duration);if(!start&&!duration){$('session-feedback').textContent='Provide a new start or duration.';return}update('reschedule',extra)};
     document.querySelectorAll('.pick').forEach(function(b){b.onclick=function(){sesSel=+b.dataset.i;sessionFeedback='';render()}});
   }
-  document.querySelectorAll('#fl button').forEach(function(b){b.onclick=function(){sesFlt=b.dataset.f;document.querySelectorAll('#fl button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});render()}});
+  document.querySelectorAll('#fl button[data-f]').forEach(function(b){b.onclick=function(){sesFlt=b.dataset.f;document.querySelectorAll('#fl button[data-f]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});render()}});
+  if($('ics-btn')&&$('ics-file')){
+    $('ics-btn').onclick=function(){$('ics-file').click()};
+    $('ics-file').onchange=async function(){
+      var file=this.files&&this.files[0];this.value='';if(!file)return;
+      $('ics-status').textContent='Reading timing slots from .ics (discarding titles & attendees)…';
+      try{
+        var txt=await file.text(),slots=parseIcsTimingSlots(txt);
+        if(!slots.length){$('ics-status').textContent='No VEVENT DTSTART entries found in this .ics file.';return}
+        var tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',imported=0;
+        for(var idx=0;idx<slots.length;idx++){
+          var sl=slots[idx],body=JSON.stringify({start_at:sl.start_at,duration_minutes:sl.duration_minutes,language_pair:'Interpreter session',modality:'video_remote',time_zone:tz});
+          var res=await fetch('/api/assignments',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Idempotency-Key':crypto.randomUUID()},body:body});
+          if(res.ok)imported++;
+        }
+        $('ics-status').textContent='Imported '+imported+' timing-only session'+(imported===1?'':'s')+' (event titles and attendees discarded).';
+        await loadSessions();
+      }catch(err){$('ics-status').textContent='Unable to import .ics file.'}
+    };
+  }
   render();
 }
 
@@ -393,6 +526,40 @@ function initRates(){
     prefs.buffer=$('pr-buf').value;
     $('pvm').textContent='Preview only — not saved.';
   };
+  var generation=pageGeneration;
+  function currentRates(){return currentPage==='rates'&&pageGeneration===generation}
+  async function loadAvail(){
+    if(!$('av-list'))return;
+    try{
+      var r=await fetch('/api/ops?resource=availability',{credentials:'same-origin'});
+      var j=await r.json().catch(function(){return {}});
+      if(!currentRates()||!r.ok||!Array.isArray(j.data))return;
+      var box=$('av-list');box.innerHTML='';
+      if(!j.data.length){box.innerHTML='<p class="sb">No saved date blocks or custom windows yet.</p>';return}
+      j.data.forEach(function(item){
+        var row=document.createElement('div');row.className='ni';
+        var info=document.createElement('div');
+        var b=document.createElement('b');b.textContent=item.date+' · '+(item.kind==='custom'?'Custom hours':'Unavailable');
+        var sm=document.createElement('small');sm.textContent=item.window_label||'Full day';
+        info.appendChild(b);info.appendChild(sm);
+        var rm=document.createElement('button');rm.type='button';rm.className='bt ol sm';rm.textContent='Remove';
+        rm.onclick=async function(){rm.disabled=true;try{await fetch('/api/ops?resource=availability&id='+encodeURIComponent(item.id),{method:'DELETE',credentials:'same-origin'});await loadAvail()}finally{rm.disabled=false}};
+        row.appendChild(info);row.appendChild(rm);box.appendChild(row);
+      });
+    }catch(e){}
+  }
+  if($('avail-form'))$('avail-form').onsubmit=async function(e){
+    e.preventDefault();var dt=$('av-date').value,kd=$('av-kind').value,wn=$('av-win').value.trim();
+    if(!dt)return;
+    $('av-status').textContent='Saving…';
+    try{
+      var r=await fetch('/api/ops?resource=availability',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({date:dt,kind:kd,window_label:wn})});
+      var j=await r.json().catch(function(){return {}});
+      if(!r.ok)throw new Error(j.error||'Could not save date.');
+      $('av-status').textContent='Date saved to account.';$('avail-form').reset();await loadAvail();
+    }catch(err){$('av-status').textContent=err.message||'Could not save date.'}
+  };
+  void loadAvail();
 }
 
 function initTerminology(){
@@ -457,10 +624,19 @@ function initDevice(){
   function idle(){for(var i=0;i<bars.length;i++)bars[i].style.height=(6+Math.abs(Math.sin(i*.6))*8)+'px'}idle();
   var gum=function(c){return navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?navigator.mediaDevices.getUserMedia(c):Promise.reject()};
   function micTest(){return new Promise(function(res){var b=$('b-mic');b.disabled=true;$('r-mic').textContent='Listening for 3 seconds…';
-    function fin(msg,good){if(!current()){res();return}b.disabled=false;b.textContent='Test again';$('r-mic').textContent=msg;st('mic',good?1:2,good?'Ready':'Blocked');res()}
+    function saveDeviceCheck(good,peak){
+      fetch('/api/ops?resource=device_check',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({result:good?'pass':'fail',peak_level:Math.min(100,Math.round((peak/255)*100)),latency_ms:null,assignment_id:activeNoteSession?activeNoteSession.id:null})})
+        .then(function(r){if(r.ok&&current()&&good)$('r-mic').textContent='Voice clear · readiness saved to account.'})
+        .catch(function(){});
+    }
+    function fin(msg,good,peak){if(!current()){res();return}b.disabled=false;b.textContent='Test again';$('r-mic').textContent=msg;st('mic',good?1:2,good?'Ready':'Blocked');if(typeof peak==='number')saveDeviceCheck(good,peak);res()}
     gum({audio:true}).then(function(s){if(!current()){s.getTracks().forEach(function(t){t.stop()});res();return}activeStreams.push(s);var C=window.AudioContext||window.webkitAudioContext;if(!C){s.getTracks().forEach(function(t){t.stop()});fin('Audio analysis is not available in this browser.',false);return}var c=new C(),an=c.createAnalyser();an.fftSize=64;c.createMediaStreamSource(s).connect(an);var d=new Uint8Array(an.frequencyBinCount),pk=0;
       mt=setInterval(function(){an.getByteFrequencyData(d);for(var i=0;i<bars.length;i++){var v=d[i%d.length];if(v>pk)pk=v;bars[i].style.height=(6+v/255*44)+'px'}},60);
-      setTimeout(function(){clearInterval(mt);s.getTracks().forEach(function(t){t.stop()});c.close();if(current())idle();fin(pk>25?'Voice is coming through clearly.':'Very quiet. Check mic or mute switch.',pk>25)},3000)}).catch(function(){fin('Microphone permission blocked in this browser preview.',false)})})}
+      setTimeout(function(){clearInterval(mt);s.getTracks().forEach(function(t){t.stop()});c.close();if(current())idle();fin(pk>25?'Voice is coming through clearly.':'Very quiet. Check mic or mute switch.',pk>25,pk)},3000)}).catch(function(){fin('Microphone permission blocked in this browser preview.',false)})})}
+  fetch('/api/ops?resource=device_check',{credentials:'same-origin'})
+    .then(function(r){return r.ok?r.json():null})
+    .then(function(j){if(!current()||!j||!Array.isArray(j.data)||!j.data.length)return;var last=j.data[0];if(last.result==='pass')st('mic',1,'Saved pass');else if(last.result==='fail')st('mic',2,'Failed')})
+    .catch(function(){});
   $('b-mic').onclick=micTest;
   $('b-hp').onclick=function(){var C=window.AudioContext||window.webkitAudioContext;if(!C){$('r-hp').textContent='Browser cannot play test tone.';return}
     var c=new C(),o=c.createOscillator(),g=c.createGain(),p=c.createStereoPanner?c.createStereoPanner():null;o.frequency.value=440;g.gain.value=.1;o.connect(g);
@@ -511,16 +687,35 @@ function initNotes(){
     closeList();
     return html.join('');
   }
+  function updateLiveUi(){
+    var btn=$('live-toggle');
+    if(btn){
+      btn.className=noteLive?'bt sm clay':'bt sm';
+      btn.setAttribute('aria-pressed',noteLive?'true':'false');
+      var lbl=btn.querySelector('span:last-child');
+      if(lbl)lbl.textContent=noteLive?'Live note taker · On':'Turn on Note Taker';
+    }
+  }
   function startClock(){
+    noteLive=true;updateLiveUi();
     if(window.__vxClockTimer)return;
-    var btn=$('tm-btn');if(btn)btn.textContent='Pause';
     window.__vxClockTimer=setInterval(function(){sec+=1;var t=$('tm');if(t)t.textContent=mmss(sec)},1000);
   }
-  function toggleClock(){
-    if(window.__vxClockTimer){clearInterval(window.__vxClockTimer);window.__vxClockTimer=null;var b=$('tm-btn');if(b)b.textContent='Resume'}
-    else startClock();
+  function stopClock(){
+    noteLive=false;updateLiveUi();
+    if(window.__vxClockTimer){clearInterval(window.__vxClockTimer);window.__vxClockTimer=null}
   }
-  if($('tm-btn'))$('tm-btn').onclick=toggleClock;
+  if($('live-toggle'))$('live-toggle').onclick=function(){
+    if(noteLive)stopClock();else{startClock();pad.focus()}
+  };
+  if(noteLive)startClock();
+  var turnsOpen=turns.some(function(t){return !t.a});
+  function syncTurnsWrap(){
+    if($('turns-wrap'))$('turns-wrap').hidden=!turnsOpen;
+    if($('turns-toggle'))$('turns-toggle').textContent=turnsOpen?'Hide turns':'Turn log ('+turns.length+')';
+  }
+  if($('turns-toggle'))$('turns-toggle').onclick=function(){turnsOpen=!turnsOpen;syncTurnsWrap()};
+  syncTurnsWrap();
   function selectSpeaker(idx){
     curSpk=idx;
     document.querySelectorAll('#who button').forEach(function(x,j){x.setAttribute('aria-pressed',j===idx)});
@@ -534,7 +729,19 @@ function initNotes(){
     return {speaker:spk,text:m[2].trim()};
   }
   function ins(s){var a=pad.selectionStart||pad.value.length;pad.value=pad.value.slice(0,a)+s+pad.value.slice(pad.selectionEnd||a);pad.focus();pad.selectionStart=pad.selectionEnd=a+s.length;sv()}
-  function spot(){var t=(turns.map(function(x){return x.t}).join(' ')+' '+pad.value).toLowerCase(),seen={},box=$('sp');box.innerHTML='';Object.keys(TERMS).forEach(function(k){TERMS[k].forEach(function(x){var key=x[0].toLowerCase();if(seen[key]||t.indexOf(key)<0)return;seen[key]=1;box.appendChild(el('span','spt',x[0]+' · '+x[1]))})});if(!box.children.length)box.innerHTML='<span class="sb">Terms appear here as you work.</span>'}
+  function spot(){
+    var rawAll=turns.map(function(x){return x.t}).join(' ')+' '+pad.value;
+    var t=rawAll.toLowerCase(),seen={},box=$('sp');box.innerHTML='';
+    Object.keys(TERMS).forEach(function(k){TERMS[k].forEach(function(x){var key=x[0].toLowerCase();if(seen[key]||t.indexOf(key)<0)return;seen[key]=1;box.appendChild(el('span','spt',x[0]+' · '+x[1]))})});
+    if(!box.children.length)box.innerHTML='<span class="sb">Terms appear here as you work.</span>';
+    var nBox=$('radar-nums');
+    if(nBox){
+      var hits=rawAll.match(/\b(?:\d+(?:\.\d+)?\s*(?:mg|ml|mcg|days?|weeks?|months?|hours?|am|pm|%)|\d{1,2}:\d{2}|(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*)\b/gi)||[];
+      var seenN={};nBox.innerHTML='';
+      hits.forEach(function(h){var k=h.toLowerCase();if(seenN[k])return;seenN[k]=1;nBox.appendChild(el('span','spt',h))});
+      if(!nBox.children.length)nBox.innerHTML='<span class="sb">Dates, times, and numbers appear here.</span>';
+    }
+  }
   function sv(){try{localStorage.removeItem("vx-notes")}catch(e){}spot()}
   function rend(){
     var c=$('convo');c.innerHTML='';
@@ -555,7 +762,7 @@ function initNotes(){
   }
   RN.forEach(function(n,i){var b=el('button','bt ol sm',n);b.type='button';b.title='Shortcut: Alt+'+(i+1);b.setAttribute('aria-pressed',i===curSpk);b.onclick=function(){selectSpeaker(i)};$('who').appendChild(b)});
   ['→','↑','↓','=','≠','✓','?','!','Follow-up:','Clarified:','Spelling:'].forEach(function(s){var b=el('button','',s);b.type='button';b.onclick=function(){ins(s+' ')};$('sym').appendChild(b)});
-  $('tf').onsubmit=function(e){e.preventDefault();var v=$('ti').value.trim();if(!v)return;startClock();var parsed=parsePrefixAndText(v);if(!parsed.text)return;turns.push({r:parsed.speaker,l:$('dl').options[$('dl').selectedIndex].text,t:parsed.text,s:sec,a:0});$('ti').value='';rend()};
+  $('tf').onsubmit=function(e){e.preventDefault();var v=$('ti').value.trim();if(!v)return;startClock();var parsed=parsePrefixAndText(v);if(!parsed.text)return;turns.push({r:parsed.speaker,l:$('dl').options[$('dl').selectedIndex].text,t:parsed.text,s:sec,a:0});$('ti').value='';turnsOpen=true;syncTurnsWrap();rend()};
   $('smc').onclick=function(){turns=turns.filter(function(t){return !t.a});rend()};
   pad.oninput=function(){if(pad.value.trim())startClock();sv()};$('cl').onclick=function(){pad.value='';sv()};
   $('cp').onclick=function(){copyText(this,turns.map(function(t){return '['+mmss(t.s)+'] '+RN[t.r]+' ('+t.l+'): '+t.t}).join('\n')+(pad.value?'\n\nMy notes:\n'+pad.value:''),'Copy all')};
