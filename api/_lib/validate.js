@@ -120,6 +120,15 @@ export const assistantRequestSchema = z.object({
   route: z.string().max(120).optional(),
   tier: z.string().max(16).optional(),
   category: z.string().max(64).optional(),
+  history: z
+    .array(
+      z.object({
+        role: z.enum(['user', 'assistant']),
+        text: maxCodePoints(1200, 'History message').min(1),
+      }),
+    )
+    .max(14)
+    .optional(),
 });
 
 // Preserve short user-facing names; resolve longer CLDR language names to their

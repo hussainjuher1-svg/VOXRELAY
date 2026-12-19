@@ -113,7 +113,7 @@ export function extractNavDirective(text) {
   return { cleanText: cleaned, navTo };
 }
 
-export function detectNavigationIntent(question) {
+export function detectNavigationIntent(question, history = []) {
   const text = String(question || '').trim();
   if (!text) return null;
   if (/^\/[a-z0-9/_-]*$/i.test(text)) {
@@ -129,7 +129,41 @@ export function detectNavigationIntent(question) {
       return { route: entry.route, label: entry.label };
     }
   }
+  if (/\b(there|it|that\s+page|that\s+tool|inside)\b/i.test(text) && Array.isArray(history) && history.length > 0) {
+    for (let i = history.length - 1; i >= 0; i -= 1) {
+      const turn = history[i];
+      if (turn?.role !== 'assistant' || typeof turn?.text !== 'string') continue;
+      const routeMatch = turn.text.match(
+        /(?:\/login(?:\?(?:mode=signup|returnTo=[^\s)\]]+))?|\/app\/[a-z0-9_-]+|\/app|\/contact|\/privacy|\/faq|\/status|\/interpreters|\/organizations|\/how-it-works|\/reset-password)/i,
+      );
+      if (routeMatch) {
+        const safe = sanitizeNavRoute(routeMatch[0]);
+        if (safe) return { route: safe, label: safe === '/login' ? 'Sign In' : safe };
+      }
+    }
+  }
   return null;
+}
+
+function normalizeConversationHistory(history) {
+  if (!Array.isArray(history)) return [];
+  const cleaned = [];
+  for (const item of history.slice(-12)) {
+    const role = item?.role === 'assistant' ? 'assistant' : item?.role === 'user' ? 'user' : null;
+    const text = redactPii(item?.text || '').trim().slice(0, 1000);
+    if (role && text) {
+      cleaned.push({ role, text });
+    }
+  }
+  return cleaned;
+}
+
+function shouldAttachCitations(question, replyText, kbMatches, finalNavTarget) {
+  if (finalNavTarget || !kbMatches || kbMatches.length === 0) return false;
+  if (GREETING_RE.test(question) || IDENTITY_RE.test(question)) return false;
+  const domainQuery = /\b(voxrelay|mic|microphone|audio|camera|headset|device|terminology|glossary|assign|schedule|\.ics|privacy|phi|pii|record|transcrib|hipaa|t0|t1|t2|t3|invite|access|contact|support|login|sign[\s-]*in|account|billing|report|quality|session|notes|annotator|workspace|interpreter|organization)\b/i.test(question);
+  const mentionsVoxRoute = /\bVOXRELAY\b|\/(?:app|contact|privacy|how-it-works|interpreters|organizations)/i.test(replyText || '');
+  return domainQuery || mentionsVoxRoute;
 }
 
 const DOMAIN_RESEARCH_BRIEFS = [
@@ -211,8 +245,9 @@ export async function buildWorkspaceSnapshotAsync({ db, supabase, userId }) {
   }
 }
 
-export async function runAssistantStream({ mode = 'ask', question, locale = 'en', role = 'visitor', route = '/', db, supabase = null, userId, emit }) {
+export async function runAssistantStream({ mode = 'ask', question, locale = 'en', role = 'visitor', route = '/', history = [], db, supabase = null, userId, emit }) {
   const sanitized = redactPii(question).trim();
+  const safeHistory = normalizeConversationHistory(history);
   const lang = locale === 'ar' ? 'ar' : locale === 'bn' ? 'bn' : 'en';
 
   if (!sanitized) {
@@ -378,7 +413,8 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
   }
 
   // Ask mode: grounded KB + workspace records + optional Gemini <-> Groq circuit-breaker adapter
-  const navIntent = detectNavigationIntent(sanitized);
+  const isFirstTurn = safeHistory.length === 0;
+  const navIntent = detectNavigationIntent(sanitized, safeHistory);
   const kbMatches = searchKnowledgeBase(sanitized, lang, 3);
   const snapshot = await buildWorkspaceSnapshotAsync({ db, supabase, userId });
 
@@ -388,7 +424,7 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
       emit({
         type: 'step',
         step: 'understanding',
-        label: lang === 'ar' ? 'تحليل الطلب وسياق مساحة العمل…' : 'Understanding intent & auth state…',
+        label: lang === 'ar' ? 'تحليل الطلب وسياق المحادثة…' : isFirstTurn ? 'Understanding intent & auth state…' : 'Reading conversation context…',
       });
       const kbContext = kbMatches
         .map((m) => {
@@ -404,8 +440,8 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
             ? `تجهيز المسار الآمن نحو ${navIntent.label}…`
             : `Resolving route & access check for ${navIntent.label}…`
           : lang === 'ar'
-            ? 'مراجعة قاعدة المعرفة ومسارات VOXRELAY…'
-            : 'Checking VoxRelay knowledge & workflows…',
+            ? 'مراجعة قاعدة المعرفة وسياق الحديث…'
+            : 'Checking VoxRelay knowledge & reply structure…',
       });
       const authStateLine = userId
         ? 'USER AUTH STATE: SIGNED IN (user has an active workspace session and can open `/app/*` directly).'
@@ -414,16 +450,18 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
         ? `Authenticated workspace snapshot: ${snapshot.assignments} assignments, ${snapshot.terms} personal glossary terms, ${snapshot.openTickets} open support tickets.`
         : 'Caller is not signed in (public visitor mode). Do not invent personal assignment or ticket counts.';
       const userPrompt = [
-        `USER QUESTION: ${sanitized}`,
+        `USER MESSAGE: ${sanitized}`,
+        `CONVERSATION STATE: ${isFirstTurn ? 'First turn of conversation.' : `Ongoing conversation (${safeHistory.length} prior turns in history — DO NOT re-greet or act like a stranger).`}`,
         authStateLine,
         snapshotContext,
-        `RETRIEVED KNOWLEDGE BASE:\n${kbContext || 'No direct keyword match — answer strictly from the verified VOXRELAY App Map or refuse politely if off-topic.'}`,
+        `RETRIEVED KNOWLEDGE BASE:\n${kbContext || 'No VOXRELAY KB article matched (general conversation or open topic — answer naturally and helpfully in context!).'}`,
       ].join('\n\n');
       const aiRes = await adapter.complete({
         systemPrompt: buildAgentSystemPrompt({ locale: lang, mode: 'ask', role, route }),
         userPrompt,
-        temperature: 0.35,
-        maxTokens: 480,
+        history: safeHistory,
+        temperature: 0.48,
+        maxTokens: 560,
       });
       const { cleanText, navTo } = extractNavDirective(aiRes.text);
       const rawNavTarget = navTo || navIntent?.route || null;
@@ -441,13 +479,13 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
       if (finalNavTarget) {
         emit({ type: 'navigate', to: finalNavTarget });
       }
-      if (!GREETING_RE.test(sanitized) && !IDENTITY_RE.test(sanitized) && kbMatches.length > 0 && !finalNavTarget) {
+      if (shouldAttachCitations(sanitized, cleanText || aiRes.text, kbMatches, finalNavTarget)) {
         emit({
           type: 'citations',
           items: kbMatches.slice(0, 2).map((m) => ({ id: m.id, title: m.title[lang] || m.title.en, href: m.href })),
         });
       }
-      if (GREETING_RE.test(sanitized)) {
+      if (isFirstTurn && GREETING_RE.test(sanitized)) {
         emit({ type: 'quick_chips', show: true });
       }
       return;

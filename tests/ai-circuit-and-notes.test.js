@@ -194,4 +194,40 @@ describe('Bidirectional Gemini <-> Groq circuit breaker & AI Note-Taker flow', (
     expect(deltaText).not.toContain('[[NAV:');
     expect(events.find((e) => e.type === 'navigate')?.to).toBe('/login?returnTo=%2Fapp%2Fnotes');
   });
+
+  it('forwards multi-turn history to Gemini and resolves contextual follow-up navigation', async () => {
+    vi.stubEnv('GEMINI_API_KEY', 'fake-gemini-key');
+    let sentBody = null;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url, init) => {
+        sentBody = JSON.parse(init.body);
+        return new Response(
+          JSON.stringify({
+            candidates: [{ content: { parts: [{ text: 'Continuing smoothly! Ready whenever you are.' }] } }],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }),
+    );
+
+    const events = [];
+    await runAssistantStream({
+      mode: 'ask',
+      question: 'ok take me there',
+      locale: 'en',
+      userId: null,
+      history: [
+        { role: 'user', text: 'I love doing business' },
+        { role: 'assistant', text: 'Nice! You can organize notes in /app/notes anytime.' },
+      ],
+      emit: (e) => events.push(e),
+    });
+
+    expect(sentBody.contents.length).toBe(3);
+    expect(sentBody.contents[0]).toEqual({ role: 'user', parts: [{ text: 'I love doing business' }] });
+    expect(sentBody.contents[1]).toEqual({ role: 'model', parts: [{ text: 'Nice! You can organize notes in /app/notes anytime.' }] });
+    expect(events.some((e) => e.type === 'quick_chips')).toBe(false);
+    expect(events.find((e) => e.type === 'navigate')?.to).toBe('/login?returnTo=%2Fapp%2Fnotes');
+  });
 });

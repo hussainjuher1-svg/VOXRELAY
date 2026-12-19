@@ -99,6 +99,7 @@ export default async function handler(req, res) {
       locale: parsed.data.locale,
       route: parsed.data.route,
       role: callerRole,
+      history: parsed.data.history || [],
       db,
       supabase: service,
       userId: verifiedUserId,

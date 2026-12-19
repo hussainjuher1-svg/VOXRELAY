@@ -95,7 +95,31 @@ export function getAiCircuitStatus() {
   };
 }
 
-async function callGemini({ apiKey, model, systemPrompt, userPrompt, temperature, maxTokens }) {
+function normalizeHistoryForGemini(history = [], currentPrompt) {
+  const turns = [];
+  for (const item of Array.isArray(history) ? history : []) {
+    const role = item?.role === 'assistant' ? 'model' : item?.role === 'user' ? 'user' : null;
+    const text = typeof item?.text === 'string' ? item.text.trim() : '';
+    if (!role || !text) continue;
+    // Gemini expects conversation contents to begin with a user turn.
+    if (turns.length === 0 && role === 'model') continue;
+    const prev = turns[turns.length - 1];
+    if (prev && prev.role === role) {
+      prev.parts[0].text = `${prev.parts[0].text}\n\n${text}`;
+    } else {
+      turns.push({ role, parts: [{ text }] });
+    }
+  }
+  const prev = turns[turns.length - 1];
+  if (prev && prev.role === 'user') {
+    prev.parts[0].text = `${prev.parts[0].text}\n\n${currentPrompt}`;
+  } else {
+    turns.push({ role: 'user', parts: [{ text: currentPrompt }] });
+  }
+  return turns;
+}
+
+async function callGemini({ apiKey, model, systemPrompt, userPrompt, history = [], temperature, maxTokens }) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), PROVIDER_TIMEOUT_MS);
   try {
@@ -108,7 +132,7 @@ async function callGemini({ apiKey, model, systemPrompt, userPrompt, temperature
       },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: systemPrompt }] },
-        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+        contents: normalizeHistoryForGemini(history, userPrompt),
         generationConfig: {
           temperature,
           maxOutputTokens: maxTokens,
@@ -139,7 +163,19 @@ async function callGemini({ apiKey, model, systemPrompt, userPrompt, temperature
   }
 }
 
-async function callGroq({ apiKey, model, systemPrompt, userPrompt, temperature, maxTokens }) {
+function normalizeHistoryForGroq(history = [], currentPrompt) {
+  const msgs = [];
+  for (const item of Array.isArray(history) ? history : []) {
+    const role = item?.role === 'assistant' ? 'assistant' : item?.role === 'user' ? 'user' : null;
+    const content = typeof item?.text === 'string' ? item.text.trim() : '';
+    if (!role || !content) continue;
+    msgs.push({ role, content });
+  }
+  msgs.push({ role: 'user', content: currentPrompt });
+  return msgs;
+}
+
+async function callGroq({ apiKey, model, systemPrompt, userPrompt, history = [], temperature, maxTokens }) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), PROVIDER_TIMEOUT_MS);
   try {
@@ -153,7 +189,7 @@ async function callGroq({ apiKey, model, systemPrompt, userPrompt, temperature, 
         model,
         messages: [
           { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
+          ...normalizeHistoryForGroq(history, userPrompt),
         ],
         temperature,
         max_tokens: maxTokens,
@@ -212,7 +248,7 @@ export function getAiAdapter() {
   return Object.freeze({
     enabled: true,
     provider: candidates[0].name,
-    async complete({ systemPrompt, userPrompt, temperature = 0.25, maxTokens = 650 }) {
+    async complete({ systemPrompt, userPrompt, history = [], temperature = 0.25, maxTokens = 650 }) {
       const ordered = getOrderedCandidates();
       if (ordered.length === 0) {
         throw new Error('No AI provider is configured.');
@@ -222,8 +258,8 @@ export function getAiAdapter() {
         try {
           const text =
             cfg.name === 'gemini'
-              ? await callGemini({ ...cfg, systemPrompt, userPrompt, temperature, maxTokens })
-              : await callGroq({ ...cfg, systemPrompt, userPrompt, temperature, maxTokens });
+              ? await callGemini({ ...cfg, systemPrompt, userPrompt, history, temperature, maxTokens })
+              : await callGroq({ ...cfg, systemPrompt, userPrompt, history, temperature, maxTokens });
           recordSuccess(cfg.name);
           return { text, provider: cfg.name, model: cfg.model };
         } catch (err) {

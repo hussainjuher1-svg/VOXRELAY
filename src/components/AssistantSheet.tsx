@@ -384,6 +384,10 @@ export function AssistantDock({
   const [mode, setMode] = useState<'ask' | 'research'>('ask');
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const messagesRef = useRef<ChatMessage[]>([]);
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
   const [streaming, setStreaming] = useState(false);
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
@@ -557,6 +561,13 @@ export function AssistantDock({
       const runMode = overrideMode || mode;
       const userId = `u-${Date.now()}`;
       const assistantId = `a-${Date.now()}`;
+      const priorHistory = messagesRef.current
+        .filter((m) => m.text && m.text.trim().length > 0 && !m.showFaqChips)
+        .slice(-10)
+        .map((m) => ({
+          role: m.role,
+          text: m.text.trim().slice(0, 1100),
+        }));
 
       setMessages((prev) => [
         ...prev,
@@ -597,6 +608,7 @@ export function AssistantDock({
             mode: runMode,
             locale,
             route: pathname,
+            ...(priorHistory.length > 0 ? { history: priorHistory } : {}),
           }),
         });
 
