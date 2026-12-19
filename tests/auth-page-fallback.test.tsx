@@ -91,12 +91,15 @@ describe('Auth.tsx & welcome-login.html fail-closed signup/resend contract', () 
     });
   });
 
-  it('welcome-login.html routes signup strictly through /api/auth and fails closed on non-OK responses', () => {
+  it('welcome-login.html loads external /welcome-login.js which routes signup strictly through /api/auth and fails closed', () => {
     const html = fs.readFileSync(path.resolve('public/welcome-login.html'), 'utf8');
-    expect(html).toContain("fetch('/api/auth'");
-    expect(html).toContain("action:'signup'");
-    expect(html).toMatch(/if\(!r\.ok\)\{showMsg\('error'/);
-    expect(html).not.toContain('supabase.auth.signUp');
-    expect(html).not.toContain('supabase.auth.resend');
+    const js = fs.readFileSync(path.resolve('public/welcome-login.js'), 'utf8');
+    expect(html).toContain('<script src="/welcome-login.js" defer></script>');
+    expect(html).not.toMatch(/<script(?![^>]*\bsrc=)/i);
+    expect(js).toContain("fetch('/api/auth'");
+    expect(js).toContain("action:'signup'");
+    expect(js).toMatch(/if\(!r\.ok\)\{showMsg\('error'/);
+    expect(js).not.toContain('supabase.auth.signUp');
+    expect(js).not.toContain('supabase.auth.resend');
   });
 });

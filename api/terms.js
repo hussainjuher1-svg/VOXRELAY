@@ -3,14 +3,14 @@ import { enforceSameOrigin, resolveActor } from './_lib/auth-session.js';
 import { HttpError } from './_lib/authz.js';
 import { isUuid, logApiError, readJsonBody, sendJson } from './_lib/core.js';
 import { getLocalDb } from './_lib/local-db.js';
-import { authenticateRequest } from './_lib/supabase.js';
+import { authenticateRequest, getServiceClient } from './_lib/supabase.js';
 import { termCreateSchema } from './_lib/validate.js';
 
 export default async function handler(req, res) {
   try {
     if (!['GET', 'HEAD', 'OPTIONS'].includes(String(req.method || 'GET').toUpperCase())) enforceSameOrigin(req);
     const actor = await resolveActor(req, res);
-    const db = actor?.mode === 'local' ? actor.db : getLocalDb();
+    const db = actor?.mode === 'local' ? actor.db : (actor?.mode === 'supabase' || getServiceClient()) ? null : getLocalDb();
 
     if (db) {
       if (!actor) return sendJson(res, 401, { error: 'Sign in to manage terminology.' });

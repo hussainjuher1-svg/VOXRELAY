@@ -864,39 +864,56 @@ export default async function handler(req, res) {
     }
 
     if (resource === 'gdpr_export' && req.method === 'GET') {
-      const [
-        { data: assignments },
-        { data: terms },
-        { data: deviceChecks },
-        { data: diagnostics },
-        { data: billing },
-        { data: availability },
-        { data: tickets },
-        { data: audit },
-      ] = await Promise.all([
+      const results = await Promise.all([
+        ctx.supabase.from('profiles').select('*').eq('id', ctx.userId).maybeSingle(),
+        ctx.supabase.from('memberships').select('*').eq('user_id', ctx.userId),
         ctx.supabase.from('assignments').select('*').eq('owner_id', ctx.userId),
         ctx.supabase.from('terms').select('*').eq('owner_id', ctx.userId),
         ctx.supabase.from('device_checks').select('*').eq('user_id', ctx.userId),
-        ctx.supabase.from('diagnostics_runs').select('*').eq('user_id', ctx.userId),
+        ctx.supabase.from('billing_settings').select('*').eq('user_id', ctx.userId).maybeSingle(),
         ctx.supabase.from('billing_records').select('*').eq('user_id', ctx.userId),
         ctx.supabase.from('availability_overrides').select('*').eq('user_id', ctx.userId),
+        ctx.supabase.from('session_docs').select('*').eq('author_id', ctx.userId),
+        ctx.supabase.from('followups').select('*').eq('owner_id', ctx.userId),
         ctx.supabase.from('support_requests').select('*').eq('requester_id', ctx.userId),
         ctx.supabase.from('audit_events').select('*').eq('actor_id', ctx.userId).order('created_at', { ascending: false }).limit(200),
       ]);
+      const firstErr = results.find((r) => r?.error)?.error;
+      if (firstErr) {
+        throw new Error(firstErr.message || 'Failed to assemble GDPR data export.');
+      }
+      const [
+        { data: profile },
+        { data: memberships },
+        { data: assignments },
+        { data: terms },
+        { data: deviceChecks },
+        { data: billingSettings },
+        { data: billing },
+        { data: availability },
+        { data: sessionDocs },
+        { data: followups },
+        { data: tickets },
+        { data: audit },
+      ] = results;
       return sendJson(res, 200, {
         exportedAt: new Date().toISOString(),
         account: {
           id: ctx.userId,
-          email: ctx.user?.email || null,
-          role: ctx.membership?.role || 'interpreter',
+          email: ctx.email || null,
+          role: ctx.membership?.role || ctx.appRole || 'interpreter',
         },
         records: {
+          profile: profile || null,
+          memberships: memberships || [],
           assignments: assignments || [],
           terms: terms || [],
           deviceChecks: deviceChecks || [],
-          diagnostics: diagnostics || [],
+          billingSettings: billingSettings || null,
           billing: billing || [],
           availability: availability || [],
+          sessionDocs: sessionDocs || [],
+          followups: followups || [],
           supportTickets: tickets || [],
           auditEvents: audit || [],
         },

@@ -6,7 +6,7 @@ import { logApiError, readJsonBody, sendJson } from './_lib/core.js';
 import { sendTransactionalEmail } from './_lib/email.js';
 import { buildInviteEmail } from './_lib/email-templates.js';
 import { enqueueOutboxEmail, getLocalDb, hashSecret, writeLocalAudit } from './_lib/local-db.js';
-import { authenticateRequest } from './_lib/supabase.js';
+import { authenticateRequest, getServiceClient } from './_lib/supabase.js';
 
 const reviewSchema = z.object({
   id: z.union([z.string().min(1), z.number().int().positive()]).transform((v) => String(v)),
@@ -18,7 +18,7 @@ export default async function handler(req, res) {
   try {
     if (!['GET', 'HEAD', 'OPTIONS'].includes(String(req.method || 'GET').toUpperCase())) enforceSameOrigin(req);
     const actor = await resolveActor(req, res);
-    const db = actor?.mode === 'local' ? actor.db : getLocalDb();
+    const db = actor?.mode === 'local' ? actor.db : (actor?.mode === 'supabase' || getServiceClient()) ? null : getLocalDb();
 
     if (db) {
       if (!actor) {

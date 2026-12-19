@@ -39,6 +39,10 @@ const authActionSchema = z.discriminatedUnion('action', [
     email: z.string().trim().email().max(160),
   }),
   z.object({
+    action: z.literal('forgot_password'),
+    email: z.string().trim().email().max(160),
+  }),
+  z.object({
     action: z.literal('signout'),
   }),
   z.object({
@@ -187,6 +191,38 @@ async function handleSupabaseResend(data, req, res) {
   });
 }
 
+async function handleSupabaseForgotPassword(data, req, res) {
+  const service = getServiceClient();
+  const { url, anonKey } = getSupabaseConfig();
+  if (!service || !url || !anonKey) {
+    return sendJson(res, 503, { error: 'Authentication service is not configured.' });
+  }
+  const email = data.email.toLowerCase();
+  const ip = getClientIp(req);
+
+  await enforceRateLimit(service, `forgot:ip:${ip}`, { maxRequests: 5, windowMs: 3600_000 });
+  await enforceRateLimit(service, `forgot:email:${hashKey(email)}`, { maxRequests: 3, windowMs: 3600_000 });
+
+  const configuredOrigin = String(process.env.APP_ORIGIN || '').trim().replace(/\/+$/, '');
+  const reqHost = String(req.headers?.host || '').trim();
+  const redirectOrigin = configuredOrigin || (reqHost ? `https://${reqHost}` : '');
+  const redirectTo = redirectOrigin ? `${redirectOrigin}/reset-password` : undefined;
+
+  const anon = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  try {
+    const { error } = await anon.auth.resetPasswordForEmail(email, redirectTo ? { redirectTo } : undefined);
+    if (error) {
+      logApiError('auth:forgot_password', req, error);
+    }
+  } catch (err) {
+    logApiError('auth:forgot_password', req, err);
+  }
+  return sendJson(res, 200, {
+    ok: true,
+    message: 'If an account matches that email, a password reset link has been sent.',
+  });
+}
+
 async function handleSupabaseSignup(data, req, res) {
   const service = getServiceClient();
   if (!service) {
@@ -207,15 +243,19 @@ async function handleSupabaseSignup(data, req, res) {
 
   let reserved = null;
 
-  // RT-05: Block public uninvited signup from squatting on an email with an active approved/reserved org invite
+  // RT-05 / P0 #6: Fail-closed, case-insensitive check blocking public signup from squatting on active invites
   if (!data.inviteToken) {
-    const { data: activeInvite } = await service
+    const escapedEmail = email.replace(/[\\%_]/g, '\\$&');
+    const { data: activeInvites, error: inviteLookupErr } = await service
       .from('access_requests')
       .select('id')
-      .eq('email', email)
+      .ilike('email', escapedEmail)
       .in('status', ['approved', 'reserved'])
-      .maybeSingle();
-    if (activeInvite) {
+      .limit(1);
+    if (inviteLookupErr) {
+      throw new Error(inviteLookupErr.message);
+    }
+    if (Array.isArray(activeInvites) && activeInvites.length > 0) {
       return sendJson(res, 409, { error: 'Unable to complete signup with this email address.' });
     }
   }
@@ -548,6 +588,9 @@ export default async function handler(req, res) {
       if (data.action === 'resend_confirmation') {
         return await handleSupabaseResend(data, req, res);
       }
+      if (data.action === 'forgot_password') {
+        return await handleSupabaseForgotPassword(data, req, res);
+      }
       return sendJson(res, 503, {
         error: 'Local authentication unavailable in serverless mode; use Supabase Auth.',
         allowClientFallback: data.action === 'signin',
@@ -559,6 +602,16 @@ export default async function handler(req, res) {
         ok: true,
         confirmationEmailSent: false,
         message: 'Local workspace accounts do not require email confirmation.',
+      });
+    }
+
+    if (data.action === 'forgot_password') {
+      const email = data.email.toLowerCase();
+      enforceLocalRateLimit(db, `forgot:ip:${ip}`, { maxRequests: 5, windowMs: 3600_000 });
+      enforceLocalRateLimit(db, `forgot:email:${hashKey(email)}`, { maxRequests: 3, windowMs: 3600_000 });
+      return sendJson(res, 200, {
+        ok: true,
+        message: 'If an account matches that email, a password reset link has been sent.',
       });
     }
 
@@ -620,6 +673,16 @@ export default async function handler(req, res) {
             assignedOrgId = invite.org_id;
           } else {
             assignedRole = 'interpreter';
+          }
+        } else {
+          const activeInvite = db
+            .prepare(
+              "SELECT id FROM access_requests WHERE lower(work_email) = ? AND status IN ('approved', 'reserved') LIMIT 1"
+            )
+            .get(email);
+          if (activeInvite) {
+            db.exec('ROLLBACK');
+            return sendJson(res, 409, { error: 'Unable to complete signup with this email address.' });
           }
         }
 

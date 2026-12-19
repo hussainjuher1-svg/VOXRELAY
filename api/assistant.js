@@ -31,8 +31,8 @@ export default async function handler(req, res) {
 
   // Pass res so Supabase cookie rotation persists Set-Cookie before streaming begins (RT-06)
   const actor = await resolveActor(req, res).catch(() => null);
-  const db = getLocalDb();
-  const service = !db ? getServiceClient() : null;
+  const service = actor?.mode === 'local' ? null : getServiceClient();
+  const db = actor?.mode === 'local' ? actor.db : service ? null : getLocalDb();
   const ip = getClientIp(req);
   const bucket = actor?.user?.id ? `assistant:user:${actor.user.id}` : `assistant:ip:${ip}`;
 
@@ -41,6 +41,8 @@ export default async function handler(req, res) {
       await enforceRateLimit(service, bucket, { maxRequests: actor ? 30 : 15, windowMs: 60_000 });
     } else if (db) {
       enforceLocalRateLimit(db, bucket, { maxRequests: actor ? 30 : 15, windowMs: 60_000 });
+    } else if (process.env.NODE_ENV === 'production') {
+      return sendJson(res, 503, { error: 'Assistant rate limiting service is unavailable.' });
     }
   } catch (err) {
     if (err instanceof HttpError) return sendJson(res, err.status, { error: err.message });

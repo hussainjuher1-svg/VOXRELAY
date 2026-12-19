@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/hooks';
+import { resolveWorkspaceRole } from '../lib/workspaceRole';
 
 function roleLabel(role?: string) {
   if (!role) return 'Signed in · interpreter';
@@ -36,15 +37,11 @@ export function InterpreterWorkspacePage() {
   const frameRef = useRef<HTMLIFrameElement | null>(null);
 
   const userMeta = user && 'user_metadata' in user ? user.user_metadata : undefined;
-  const appMeta = user && 'app_metadata' in user ? user.app_metadata : undefined;
   const email =
     user?.email ||
     (typeof userMeta?.email === 'string' ? userMeta.email : undefined) ||
     'interpreter@voxrelay.app';
-  const role =
-    (user && 'role' in user && typeof user.role === 'string' ? user.role : undefined) ||
-    (typeof appMeta?.role === 'string' ? appMeta.role : undefined) ||
-    'interpreter';
+  const role = resolveWorkspaceRole(user);
 
   // Map pathname to hash for deep links like /app/assignments -> #assignments
   const desiredHash = PATH_TO_HASH[location.pathname] || null;
@@ -60,7 +57,7 @@ export function InterpreterWorkspacePage() {
     }
 
     function onMessage(ev: MessageEvent) {
-      if (ev.origin !== window.location.origin) return;
+      if (ev.origin !== window.location.origin || ev.source !== frameRef.current?.contentWindow) return;
       const data = ev.data as Record<string, unknown> | null;
       if (!data || typeof data !== 'object') return;
       if (data.type === 'voxrelay-ready') {

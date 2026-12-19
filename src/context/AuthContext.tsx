@@ -145,6 +145,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             throw new Error('Sign out failed. Please retry.');
           }
           // Clear provider memory/storage only after the server has revoked (or confirmed invalid) the session.
+          try { window.localStorage.removeItem('vx-notes'); } catch { /* ignore storage errors */ }
           if (supabase) await supabase.auth.signOut({ scope: 'local' });
           setLocalUser(null);
           setSession(null);
