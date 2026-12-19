@@ -111,19 +111,21 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
     return;
   }
 
-  if (IDENTITY_RE.test(sanitized)) {
+  const preAdapter = getAiAdapter();
+  if (IDENTITY_RE.test(sanitized) && !preAdapter.enabled) {
     const identityText =
       lang === 'ar'
         ? '### مساعد عمل VOXRELAY\n\n- **الاسم:** مساعد عمل VOXRELAY (Grounded KB).\n- **المهام:** المساعدة في الجدولة واستيراد `.ics`، فحص الجهاز، القاموس، وقواعد الخصوصية.\n- **حدود الأمان:** لا أسجل الصوت ولا أترجم المحادثات الحية (المستوى T3 للبشر فقط).'
         : lang === 'bn'
           ? '### VOXRELAY কর্মক্ষেত্র সহকারী\n\n- **নাম:** VOXRELAY কর্মক্ষেত্র সহকারী (Grounded KB)।\n- **কাজ:** সময়সূচী ও `.ics` আমদানি, ডিভাইস পরীক্ষা, পরিভাষা এবং গোপনীয়তা নীতিতে সাহায্য করা।\n- **সীমা:** আমি কোনো অডিও রেকর্ড করি না বা লাইভ অনুবাদ করি না (T3 মানব-বিচারসীমা)।'
           : "### VOXRELAY Work Assistant\n\n- **Name:** VOXRELAY Work Assistant (grounded workspace & KB helper).\n- **How I help:** Scheduling & `.ics` imports, terminology prep, device readiness, and T0–T3 privacy rules.\n- **Safety boundary:** Zero audio recording and no live translation (T3 human-only).";
+    emit({ type: 'meta', direct: true });
     emit({ type: 'delta', text: identityText });
     emit({ type: 'quick_chips', show: true });
     return;
   }
 
-  if (GREETING_RE.test(sanitized)) {
+  if (GREETING_RE.test(sanitized) && !preAdapter.enabled) {
     if (mode === 'research') {
       const researchPrompt =
         lang === 'ar'
@@ -131,6 +133,7 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
           : lang === 'bn'
             ? '### প্রস্তুতির জন্য সেশনের বিষয় লিখুন\n\n- যেমন: **cardiology intake**, **immigration hearing**, অথবা **video remote setup**।\n- আমি পরিভাষা ও প্রস্তুতির সংক্ষিপ্তসার তৈরি করে দেব।'
             : '### Share a Session Topic for Prep\n\n- Enter a domain or encounter topic (for example: **cardiology intake**, **immigration hearing**, or **VRI audio setup**).\n- I will generate a concise prep brief and suggested glossary terms.';
+      emit({ type: 'meta', direct: true });
       emit({ type: 'delta', text: researchPrompt });
       emit({ type: 'quick_chips', show: true });
       return;
@@ -142,6 +145,7 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
         : lang === 'bn'
           ? 'হ্যালো! আমি VOXRELAY কর্মক্ষেত্র সহকারী। সময়সূচী ও .ics আমদানি, গোপনীয়তা, ডিভাইস পরীক্ষা, বা T0–T3 নীতি সম্পর্কে প্রশ্ন করুন বা নিচের যেকোনো বিষয়ে ক্লিক করুন।'
           : "Hello! I'm the VOXRELAY Work Assistant. How can I help you today? Pick a quick topic below or ask about scheduling, privacy, device readiness, or billing.";
+    emit({ type: 'meta', direct: true });
     emit({ type: 'delta', text: greetingText });
     emit({ type: 'quick_chips', show: true });
     return;
@@ -153,6 +157,7 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
       lang === 'ar'
         ? 'لا يقوم VOXRELAY بالترجمة الفورية أو التحريرية لمحتوى الجلسات، ولا بالتسجيل أو تقديم استشارات طبية أو قانونية. يمكنك استخدام وضع **البحث والتحضير** لإعداد قائمة مصطلحات قبل الجلسة، أو التصعيد لفريق الدعم البشري.'
         : 'VOXRELAY does not translate or interpret live session content, record/transcribe audio, or provide medical or legal advice (T3 human-only boundary). You can switch to **Research** mode for pre-session subject preparation or escalate this question to human support.';
+    emit({ type: 'meta', direct: true });
     emit({ type: 'delta', text: refusalText });
     emit({
       type: 'citations',
@@ -168,6 +173,7 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
       lang === 'ar'
         ? 'يمكنك فتح تذكرة دعم بشري مباشرة من الزر أدناه وسيرفق النظام ملخص سؤالك لفريق الدعم.'
         : 'You can open a human support ticket directly below. Your question summary will be attached so a coordinator or support staff member can follow up.';
+    emit({ type: 'meta', direct: true });
     emit({ type: 'delta', text: msg });
     emit({
       type: 'citations',
@@ -278,22 +284,35 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
       const aiRes = await adapter.complete({
         systemPrompt: buildAgentSystemPrompt({ locale: lang, mode: 'ask', role }),
         userPrompt,
-        temperature: 0.2,
+        temperature: 0.25,
         maxTokens: 550,
       });
       emit({ type: 'meta', provider: aiRes.provider, model: aiRes.model });
       emit({ type: 'delta', text: aiRes.text });
-      emit({
-        type: 'citations',
-        items:
-          kbMatches.length > 0
-            ? kbMatches.slice(0, 2).map((m) => ({ id: m.id, title: m.title[lang] || m.title.en, href: m.href }))
-            : [{ id: 'KB-01', title: lang === 'ar' ? 'ما يفعله VOXRELAY وما لا يفعله أبداً' : 'What VOXRELAY does and never does', href: '/privacy' }],
-      });
+      if (!GREETING_RE.test(sanitized) && !IDENTITY_RE.test(sanitized) && kbMatches.length > 0) {
+        emit({
+          type: 'citations',
+          items: kbMatches.slice(0, 2).map((m) => ({ id: m.id, title: m.title[lang] || m.title.en, href: m.href })),
+        });
+      }
+      if (GREETING_RE.test(sanitized)) {
+        emit({ type: 'quick_chips', show: true });
+      }
       return;
     } catch {
-      // Automatic fallback to deterministic KB answer if all configured AI providers fail.
+      // Automatic fallback to deterministic greeting or KB answer if all configured AI providers fail.
     }
+  }
+
+  if (GREETING_RE.test(sanitized)) {
+    const greetingText =
+      lang === 'ar'
+        ? 'مرحباً! أنا مساعد عمل VOXRELAY. كيف يمكنني مساعدتك اليوم؟'
+        : "Hello! I'm VoxRelay Guide. Ask me about interpreting preparation, assignments, terminology, device checks, or organization coordination.";
+    emit({ type: 'meta', direct: true });
+    emit({ type: 'delta', text: greetingText });
+    emit({ type: 'quick_chips', show: true });
+    return;
   }
 
   if (kbMatches.length === 0) {

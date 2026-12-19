@@ -13,13 +13,13 @@ const circuit = {
 
 function readGeminiConfig() {
   const apiKey = String(process.env.GEMINI_API_KEY || '').trim();
-  const model = String(process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim() || 'gemini-2.5-flash';
+  const model = String(process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim() || 'gemini-3.5-flash-lite';
   return { name: 'gemini', apiKey, model };
 }
 
 function readGroqConfig() {
   const apiKey = String(process.env.GROQ_API_KEY || '').trim();
-  const model = String(process.env.GROQ_MODEL || 'llama-3.3-70b-versatile').trim() || 'llama-3.3-70b-versatile';
+  const model = String(process.env.GROQ_MODEL || 'qwen/qwen3.8-27b').trim() || 'qwen/qwen3.8-27b';
   return { name: 'groq', apiKey, model };
 }
 
@@ -168,7 +168,8 @@ async function callGroq({ apiKey, model, systemPrompt, userPrompt, temperature, 
       err.isQuota = isQuotaOrCreditError(res.status, msg);
       throw err;
     }
-    const text = String(payload?.choices?.[0]?.message?.content || '').trim();
+    const rawText = String(payload?.choices?.[0]?.message?.content || '');
+    const text = rawText.replace(/<think>[\s\S]*?<\/think>\s*/gi, '').trim();
     if (!text) {
       const err = new Error('Empty response from Groq');
       err.status = 502;

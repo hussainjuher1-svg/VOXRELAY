@@ -422,7 +422,7 @@ export function AssistantDock({
             const jsonStr = line.slice(5).trim();
             if (!jsonStr) continue;
             const evt = JSON.parse(jsonStr);
-            if (evt.type === 'meta' && (evt.provider === 'gemini' || evt.provider === 'groq')) {
+            if (evt.type === 'meta' && (evt.provider === 'gemini' || evt.provider === 'groq' || evt.direct === true)) {
               publicUsedAi = true;
             } else if (evt.type === 'step') {
               setActiveSteps((prev) => [...prev, evt.label]);
