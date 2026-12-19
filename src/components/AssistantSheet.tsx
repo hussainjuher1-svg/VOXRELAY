@@ -23,8 +23,16 @@ interface ProposedTerm {
 }
 
 function renderInlineFormatted(text: string) {
-  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  const parts = text.split(/(\[[^\]]+\]\(\/[^\s)]+\)|\*\*[^*]+\*\*|`[^`]+`)/g);
   return parts.map((part, idx) => {
+    const linkMatch = part.match(/^\[([^\]]+)\]\((\/[^\s)]+)\)$/);
+    if (linkMatch) {
+      return (
+        <Link key={idx} to={linkMatch[2]} className="assistant-inline-link">
+          {linkMatch[1]}
+        </Link>
+      );
+    }
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return <strong key={idx}>{part.slice(2, -2)}</strong>;
     }

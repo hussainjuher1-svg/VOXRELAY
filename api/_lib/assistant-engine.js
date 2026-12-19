@@ -284,8 +284,8 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
       const aiRes = await adapter.complete({
         systemPrompt: buildAgentSystemPrompt({ locale: lang, mode: 'ask', role, route }),
         userPrompt,
-        temperature: 0.25,
-        maxTokens: 550,
+        temperature: 0.35,
+        maxTokens: 280,
       });
       emit({ type: 'meta', provider: aiRes.provider, model: aiRes.model });
       emit({ type: 'delta', text: aiRes.text });
