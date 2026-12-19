@@ -13,7 +13,7 @@
   background: #ffffff;
   border: 1px solid #e7e5e4;
   border-radius: 16px;
-  box-shadow: 0 12px 32px -8px rgba(28, 25, 23, 0.06);
+  box-shadow: none;
   padding: 20px 22px;
 }
 
@@ -70,7 +70,7 @@
   background: #ffffff;
   border: 1px solid #e7e5e4;
   border-radius: 16px;
-  box-shadow: 0 12px 32px -8px rgba(28, 25, 23, 0.06);
+  box-shadow: none;
   padding: 24px 26px;
 }
 
@@ -356,11 +356,11 @@
   background: #ffffff;
   border: 1px solid #e7e5e4;
   border-radius: 16px;
-  box-shadow: 0 12px 32px -8px rgba(28, 25, 23, 0.06);
+  box-shadow: none;
   padding: 20px 22px;
   display: grid;
   gap: 6px;
-  transition: transform 150ms ease, box-shadow 180ms ease, border-color 150ms ease;
+  transition: transform 150ms ease, border-color 150ms ease;
 }
 
 .vx-kpi-card > *:not(.vox-border-beam):not(.vox-border-beam-glow),
@@ -375,11 +375,13 @@
 
 .vx-kpi-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 30px -8px rgba(224, 82, 42, 0.18);
+  border-color: rgba(224, 82, 42, 0.45);
+  box-shadow: none;
 }
 
 .vx-kpi-card.is-live-beam {
-  box-shadow: 0 12px 30px -8px rgba(224, 82, 42, 0.18);
+  border-color: rgba(224, 82, 42, 0.45);
+  box-shadow: none;
 }
 
 .vx-kpi-value {
@@ -638,7 +640,7 @@
   background: #ffffff;
   border: 1px solid #e7e5e4;
   border-radius: 16px;
-  box-shadow: 0 12px 32px -8px rgba(28, 25, 23, 0.06);
+  box-shadow: none;
   padding: 20px 22px;
   display: grid;
   gap: 14px;
