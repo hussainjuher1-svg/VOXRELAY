@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { clearSessionCookie, clearWorkspaceCookie, createLocalSession, createSupabaseCookieClient, effectiveAppRole, enforceSameOrigin, getRememberMeFromRequest, getWorkspaceFromRequest, resolveActor, setSessionCookie, setWorkspaceCookie } from './_lib/auth-session.js';
 import { HttpError } from './_lib/authz.js';
-import { enforceLocalRateLimit, enforceRateLimit, hashKey, readJsonBody, sendJson } from './_lib/core.js';
+import { enforceLocalRateLimit, enforceRateLimit, getClientIp, hashKey, logApiError, readJsonBody, sendJson } from './_lib/core.js';
 import { enqueueOutboxEmail, getLocalDb, hashPassword, hashSecret, verifyPassword, writeLocalAudit } from './_lib/local-db.js';
 import { getServiceClient, getSupabaseConfig } from './_lib/supabase.js';
 import { emailAddressSchema } from './_lib/validate.js';
@@ -26,7 +26,6 @@ const authActionSchema = z.discriminatedUnion('action', [
     email: emailAddressSchema,
     password: z.string().min(12, 'Use at least 12 characters for your password.').max(128),
     fullName: z.string().trim().max(120).optional().default(''),
-    role: z.enum(['interpreter', 'org_admin']).optional().default('interpreter'),
     inviteToken: z.string().max(160).optional(),
     rememberMe: z.boolean().optional().default(false),
   }),
@@ -46,6 +45,10 @@ const authActionSchema = z.discriminatedUnion('action', [
     email: emailAddressSchema,
   }),
   z.object({
+    action: z.literal('forgot_password'),
+    email: z.string().trim().email().max(160),
+  }),
+  z.object({
     action: z.literal('signout'),
   }),
   z.object({
@@ -56,10 +59,6 @@ const authActionSchema = z.discriminatedUnion('action', [
     action: z.literal('revoke_all'),
   }),
 ]);
-
-function getClientIp(req) {
-  return req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket?.remoteAddress || 'unknown';
-}
 
 async function cleanupProvisioning({ service, userId, reserved }) {
   const cleanupErrors = [];
@@ -315,6 +314,38 @@ async function handleSupabaseResend(data, req, res) {
   });
 }
 
+async function handleSupabaseForgotPassword(data, req, res) {
+  const service = getServiceClient();
+  const { url, anonKey } = getSupabaseConfig();
+  if (!service || !url || !anonKey) {
+    return sendJson(res, 503, { error: 'Authentication service is not configured.' });
+  }
+  const email = data.email.toLowerCase();
+  const ip = getClientIp(req);
+
+  await enforceRateLimit(service, `forgot:ip:${ip}`, { maxRequests: 5, windowMs: 3600_000 });
+  await enforceRateLimit(service, `forgot:email:${hashKey(email)}`, { maxRequests: 3, windowMs: 3600_000 });
+
+  const configuredOrigin = String(process.env.APP_ORIGIN || '').trim().replace(/\/+$/, '');
+  const reqHost = String(req.headers?.host || '').trim();
+  const redirectOrigin = configuredOrigin || (reqHost ? `https://${reqHost}` : '');
+  const redirectTo = redirectOrigin ? `${redirectOrigin}/reset-password` : undefined;
+
+  const anon = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  try {
+    const { error } = await anon.auth.resetPasswordForEmail(email, redirectTo ? { redirectTo } : undefined);
+    if (error) {
+      logApiError('auth:forgot_password', req, error);
+    }
+  } catch (err) {
+    logApiError('auth:forgot_password', req, err);
+  }
+  return sendJson(res, 200, {
+    ok: true,
+    message: 'If an account matches that email, a password reset link has been sent.',
+  });
+}
+
 async function handleSupabaseSignup(data, req, res) {
   const service = getServiceClient();
   if (!service) {
@@ -334,6 +365,23 @@ async function handleSupabaseSignup(data, req, res) {
   await enforceRateLimit(service, `signup:email:${hashKey(email)}`, { maxRequests: 5, windowMs: 3600_000 });
 
   let reserved = null;
+
+  // RT-05 / P0 #6: Fail-closed, case-insensitive check blocking public signup from squatting on active invites
+  if (!data.inviteToken) {
+    const escapedEmail = email.replace(/[\\%_]/g, '\\$&');
+    const { data: activeInvites, error: inviteLookupErr } = await service
+      .from('access_requests')
+      .select('id')
+      .ilike('email', escapedEmail)
+      .in('status', ['approved', 'reserved'])
+      .limit(1);
+    if (inviteLookupErr) {
+      throw new Error(inviteLookupErr.message);
+    }
+    if (Array.isArray(activeInvites) && activeInvites.length > 0) {
+      return sendJson(res, 409, { error: 'Unable to complete signup with this email address.' });
+    }
+  }
 
   if (data.inviteToken) {
     const { data: reserveRes, error: reserveErr } = await service.rpc('reserve_access_invite', {
@@ -593,8 +641,7 @@ export default async function handler(req, res) {
     return sendJson(res, 405, { error: 'Method not allowed' });
   }
 
-  try {
-    const body = await readJsonBody(req);
+  const body = await readJsonBody(req);
     const parsed = authActionSchema.safeParse(body);
     if (!parsed.success) {
       return sendJson(res, 400, { error: parsed.error.issues[0]?.message || 'Invalid auth request' });
@@ -629,10 +676,14 @@ export default async function handler(req, res) {
       const actor = await resolveActor(req, res, { skipMembership: true });
       if (!actor) return sendJson(res, 401, { error: 'Authentication required.' });
       if (actor.mode === 'supabase') {
+        if (actor.supabase) {
+          await enforceRateLimit(actor.supabase, `revoke:${actor.user.id}`, { maxRequests: 20, windowMs: 900_000 });
+        }
         await revokeSupabaseSessions(req, res, actor, 'revoke_session', data.sessionId);
         clearSessionCookie(req, res);
       }
       if (actor.mode === 'local') {
+        enforceLocalRateLimit(db, `revoke:${actor.user.id}`, { maxRequests: 20, windowMs: 900_000 });
         db.prepare('DELETE FROM local_sessions WHERE id = ? AND user_id = ?').run(data.sessionId, actor.user.id);
         writeLocalAudit(db, { actorId: actor.user.id, area: 'auth', type: 'revoke_session', result: 'ok' });
         if (actor.sessionId === data.sessionId) {
@@ -646,10 +697,16 @@ export default async function handler(req, res) {
       const actor = await resolveActor(req, res, { skipMembership: true });
       if (!actor) return sendJson(res, 401, { error: 'Authentication required.' });
       if (actor.mode === 'local') {
+        enforceLocalRateLimit(db, `revoke:${actor.user.id}`, { maxRequests: 20, windowMs: 900_000 });
         db.prepare('DELETE FROM local_sessions WHERE user_id = ?').run(actor.user.id);
         writeLocalAudit(db, { actorId: actor.user.id, area: 'auth', type: 'revoke_all_sessions', result: 'ok' });
       }
-      if (actor.mode === 'supabase') await revokeSupabaseSessions(req, res, actor, 'revoke_all');
+      if (actor.mode === 'supabase') {
+        if (actor.supabase) {
+          await enforceRateLimit(actor.supabase, `revoke:${actor.user.id}`, { maxRequests: 20, windowMs: 900_000 });
+        }
+        await revokeSupabaseSessions(req, res, actor, 'revoke_all');
+      }
       expireSupabaseCookies(req, res);
       clearSessionCookie(req, res);
       clearWorkspaceCookie(req, res);
@@ -673,6 +730,9 @@ export default async function handler(req, res) {
       if (data.action === 'signin') {
         return await handleSupabaseSignin(data, req, res);
       }
+      if (data.action === 'forgot_password') {
+        return await handleSupabaseForgotPassword(data, req, res);
+      }
       return sendJson(res, 503, {
         error: 'Authentication service is unavailable.',
       });
@@ -683,6 +743,16 @@ export default async function handler(req, res) {
         ok: true,
         confirmationEmailSent: false,
         message: 'Local workspace accounts do not require email confirmation.',
+      });
+    }
+
+    if (data.action === 'forgot_password') {
+      const email = data.email.toLowerCase();
+      enforceLocalRateLimit(db, `forgot:ip:${ip}`, { maxRequests: 5, windowMs: 3600_000 });
+      enforceLocalRateLimit(db, `forgot:email:${hashKey(email)}`, { maxRequests: 3, windowMs: 3600_000 });
+      return sendJson(res, 200, {
+        ok: true,
+        message: 'If an account matches that email, a password reset link has been sent.',
       });
     }
 
@@ -744,6 +814,16 @@ export default async function handler(req, res) {
             assignedOrgId = invite.org_id;
           } else {
             assignedRole = 'interpreter';
+          }
+        } else {
+          const activeInvite = db
+            .prepare(
+              "SELECT id FROM access_requests WHERE lower(work_email) = ? AND status IN ('approved', 'reserved') LIMIT 1"
+            )
+            .get(email);
+          if (activeInvite) {
+            db.exec('ROLLBACK');
+            return sendJson(res, 409, { error: 'Unable to complete signup with this email address.' });
           }
         }
 
@@ -831,15 +911,12 @@ export default async function handler(req, res) {
       return sendJson(res, 200, {
         ok: true,
         workspace,
-        user: { id: user.id, email: user.email, full_name: user.full_name, role: user.role, workspace },
+        user: { id: user.id, email: user.email, full_name: user.full_name, role: user.role, org_id: user.org_id || null, workspace },
       });
     }
   } catch (err) {
     if (err instanceof HttpError) return sendJson(res, err.status, { error: err.message });
-    return sendJson(res, 500, { error: 'Authentication error.' });
-  }
-  } catch (err) {
-    if (err instanceof HttpError) return sendJson(res, err.status, { error: err.message });
+    logApiError('auth', req, err);
     return sendJson(res, 500, { error: 'Authentication error.' });
   }
 }

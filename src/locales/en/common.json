@@ -75,7 +75,7 @@
   "assistant": {
     "title": "Workspace assistant",
     "close": "Close assistant",
-    "intro": "Search workspace guides locally, or navigate directly. Nothing typed here is sent to a server.",
+    "intro": "Search workspace guides or navigate directly. Questions sent to the assistant are processed on the server without recording audio or storing patient identifiers.",
     "searchPlaceholder": "Search help topics...",
     "noMatches": "No matching written guides. Try assignments, privacy, or billing.",
     "goAssignments": "Go to assignments",

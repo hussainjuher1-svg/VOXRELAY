@@ -4,7 +4,7 @@ import { HttpError } from './authz.js';
 
 export function expireSupabaseCookies(req, res) {
   const values = Object.keys(parseCookies(req)).filter((name) => /^sb-.*-auth-token(?:\.\d+)?$/.test(name))
-    .map((name) => `${name}=; Path=/; Max-Age=0; SameSite=Lax${String(req.headers?.['x-forwarded-proto'] || '').includes('https') || process.env.NODE_ENV === 'production' ? '; Secure' : ''}`);
+    .map((name) => `${name}=; Path=/; Max-Age=0; SameSite=Lax${process.env.NODE_ENV === 'production' || process.env.VERCEL === '1' || String(req.headers?.['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase() === 'https' ? '; Secure' : ''}`);
   const previous = res.getHeader?.('Set-Cookie');
   if (values.length) res.setHeader('Set-Cookie', [...(Array.isArray(previous) ? previous : previous ? [previous] : []), ...values]);
 }

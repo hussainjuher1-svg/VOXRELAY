@@ -54,7 +54,8 @@ describe('independent interpreter design preview', () => {
     const pad = page.querySelector<HTMLTextAreaElement>('#pad')!;
     pad.value = 'Synthetic typed note';
     pad.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
-    expect(dom.window.localStorage.getItem('vx-notes')).toBe('Synthetic typed note');
+    expect(pad.value).toBe('Synthetic typed note');
+    expect(dom.window.localStorage.getItem('vx-notes')).toBeNull();
     (page.querySelector('#ti') as HTMLInputElement).value = 'Synthetic typed line';
     page.querySelector('#tf')!.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
     expect(page.querySelector('#convo')?.textContent).toContain('Synthetic typed line');

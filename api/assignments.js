@@ -260,8 +260,8 @@ async function handleLocal(req, res, actor) {
 }
 
 export default async function handler(req, res) {
-  if (!['GET','HEAD','OPTIONS'].includes(String(req.method||'GET').toUpperCase())) enforceSameOrigin(req);
   try {
+    if (!['GET','HEAD','OPTIONS'].includes(String(req.method||'GET').toUpperCase())) enforceSameOrigin(req);
     const actor = await resolveActor(req, res);
     if (actor?.mode === 'local') {
       return await handleLocal(req, res, actor);

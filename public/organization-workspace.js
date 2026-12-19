@@ -51,13 +51,14 @@ $('pi').oninput=function(){pf(this.value)};$('pi').onkeydown=function(e){if(e.ke
 document.addEventListener('keydown',function(e){if(e.key==='Escape')close();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pal(true)}});
 window.addEventListener('hashchange',route);route();
 (function(){
+  if(window.self===window.top){window.location.replace('/login');}
   var b=$('signout-btn');
   if(b){
-    b.addEventListener('click',function(){if(window.parent!==window)window.parent.postMessage({type:'voxrelay-signout'},location.origin)});
+    b.addEventListener('click',function(){if(window.parent!==window)window.parent.postMessage({type:'voxrelay-signout'},window.location.origin)});
   }
   window.addEventListener('message',function(ev){
-    if(ev.source!==window.parent||ev.origin!==location.origin||!ev.data||ev.data.type!=='voxrelay-user')return;
+    if(ev.source!==window.parent||ev.origin!==window.location.origin||!ev.data||ev.data.type!=='voxrelay-user')return;
     if(typeof ev.data.email==='string'&&ev.data.email){var e=$('who-email');if(e)e.textContent=ev.data.email}
   });
-  if(window.parent!==window)try{window.parent.postMessage({type:'voxrelay-ready'},location.origin)}catch(e){}
+  if(window.parent!==window)try{window.parent.postMessage({type:'voxrelay-ready'},window.location.origin)}catch(e){}
 })();

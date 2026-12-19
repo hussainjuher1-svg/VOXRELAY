@@ -173,9 +173,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ action: 'signout' }),
           });
-          if (!response.ok) throw new Error('Sign out failed. Please retry.');
-          // Clear provider memory/storage only after the server has revoked the
-          // session using the cookies it still needs to verify the request.
+          // If the server returns 401, the session is already invalid/expired — clear local state so user isn't trapped.
+          if (!response.ok && response.status !== 401) {
+            throw new Error('Sign out failed. Please retry.');
+          }
+          // Clear provider memory/storage only after the server has revoked (or confirmed invalid) the session.
+          try { window.localStorage.removeItem('vx-notes'); } catch { /* ignore storage errors */ }
           if (supabase) await supabase.auth.signOut({ scope: 'local' });
           markSignOutIntent();
           setLocalUser(null);

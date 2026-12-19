@@ -1,6 +1,8 @@
 import crypto from 'node:crypto';
+import { enforceSameOrigin } from './_lib/auth-session.js';
 import { HttpError } from './_lib/authz.js';
-import { enforceLocalRateLimit, enforceRateLimit, readJsonBody, sendJson } from './_lib/core.js';
+import { enforceLocalRateLimit, enforceRateLimit, escapeHtml, getClientIp, logApiError, readJsonBody, sendJson } from './_lib/core.js';
+import { sendTransactionalEmail } from './_lib/email.js';
 import { buildAccessConfirmationEmail } from './_lib/email-templates.js';
 import { enqueueOutboxEmail, getLocalDb, writeLocalAudit } from './_lib/local-db.js';
 import { getServiceClient } from './_lib/supabase.js';
@@ -12,6 +14,7 @@ export default async function handler(req, res) {
   }
 
   try {
+    enforceSameOrigin(req);
     const raw = await readJsonBody(req);
     const parsed = contactRequestSchema.safeParse(raw);
     if (!parsed.success) {
@@ -25,7 +28,7 @@ export default async function handler(req, res) {
 
     const fullName = (parsed.data.fullName || parsed.data.name || '').trim();
     const { email, audience, organization, country, languages, message, consent, locale } = parsed.data;
-    const ip = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket?.remoteAddress || 'unknown';
+    const ip = getClientIp(req);
 
     const service = getServiceClient();
     if (service) {
@@ -44,11 +47,20 @@ export default async function handler(req, res) {
       if (error) {
         throw new Error(error.message);
       }
+      const confirmation = buildAccessConfirmationEmail({ locale, fullName, email, role: audience });
+      const mailResult = await sendTransactionalEmail({
+        to: email,
+        subject: confirmation.subject,
+        text: confirmation.textBody,
+        html: confirmation.htmlBody,
+      });
       return sendJson(res, 201, {
         ok: true,
         storage: 'supabase',
-        emailDispatched: false,
-        message: 'Request recorded in the review queue.',
+        emailDispatched: Boolean(mailResult.dispatched),
+        message: mailResult.dispatched
+          ? 'Request recorded in the review queue and confirmation email sent.'
+          : 'Request recorded in the review queue.',
       });
     }
 
@@ -81,7 +93,7 @@ export default async function handler(req, res) {
       kind: 'admin_notice',
       subject: `New VOXRELAY access request (${audience})`,
       textBody: `Requester: ${fullName || 'Unspecified'} <${email}>\nOrganization: ${organization || 'None'}\nCountry: ${country || 'Unspecified'}\nLanguages: ${languages || 'Unspecified'}\n\nReview in /app/admin.`,
-      htmlBody: `<p>New access request from <strong>${fullName || email}</strong> (${audience}). Open <code>/app/admin</code> to review.</p>`,
+      htmlBody: `<p>New access request from <strong>${escapeHtml(fullName || email)}</strong> (${escapeHtml(audience)}). Open <code>/app/admin</code> to review.</p>`,
     });
 
     writeLocalAudit(db, { area: 'access', type: 'access_request_created', objectRef: id, result: 'pending' });
@@ -94,6 +106,7 @@ export default async function handler(req, res) {
     });
   } catch (err) {
     if (err instanceof HttpError) return sendJson(res, err.status, { error: err.message });
+    logApiError('contact', req, err);
     return sendJson(res, 500, { error: 'Unable to record request right now.' });
   }
 }

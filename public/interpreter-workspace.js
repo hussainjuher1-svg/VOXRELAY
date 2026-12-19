@@ -480,12 +480,12 @@ function initDevice(){
 
 function copyText(button,text,label){try{navigator.clipboard.writeText(text).then(function(){button.textContent='Copied'},function(){button.textContent='Copy blocked'})}catch(e){button.textContent='Copy blocked'}setTimeout(function(){button.textContent=label},1500)}
 function initNotes(){
-  var pad=$('pad');try{pad.value=localStorage.getItem('vx-notes')||''}catch(e){}
+  var pad=$('pad');try{localStorage.removeItem("vx-notes")}catch(e){}
   function mmss(n){return('0'+Math.floor(n/60)).slice(-2)+':'+('0'+n%60).slice(-2)}
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
   function ins(s){var a=pad.selectionStart||pad.value.length;pad.value=pad.value.slice(0,a)+s+pad.value.slice(pad.selectionEnd||a);pad.focus();pad.selectionStart=pad.selectionEnd=a+s.length;sv()}
   function spot(){var t=(turns.map(function(x){return x.t}).join(' ')+' '+pad.value).toLowerCase(),seen={},box=$('sp');box.innerHTML='';Object.keys(TERMS).forEach(function(k){TERMS[k].forEach(function(x){var key=x[0].toLowerCase();if(seen[key]||t.indexOf(key)<0)return;seen[key]=1;box.appendChild(el('span','spt',x[0]+' · '+x[1]))})});if(!box.children.length)box.innerHTML='<span class="sb">Terms appear here as you work.</span>'}
-  function sv(){try{localStorage.setItem('vx-notes',pad.value)}catch(e){}spot()}
+  function sv(){try{localStorage.removeItem("vx-notes")}catch(e){}spot()}
   function rend(){
     var c=$('convo');c.innerHTML='';
     if(!turns.length)c.innerHTML='<p class="sb">No conversation yet. Type a line below.</p>';
@@ -590,8 +590,9 @@ $('pi').oninput=function(){pf(this.value)};
 $('pi').onkeydown=function(e){if(e.key==='Enter'){var a=$('pl').querySelector('a');if(a)goPal(a)}};
 $('pl').onclick=function(e){var a=e.target.closest('a');if(a)goPal(a)};
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeAll();document.body.classList.remove('open')}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pal(true)}});
-window.addEventListener('message',function(ev){if(ev.source!==window.parent||ev.origin!==location.origin||!ev.data||ev.data.type!=='voxrelay-user')return;signedInEmail=typeof ev.data.email==='string'?ev.data.email:signedInEmail;signedInRole=typeof ev.data.roleLabel==='string'?ev.data.roleLabel:signedInRole;renderSidebar()});
+if(window.self===window.top){window.location.replace('/login');}
+window.addEventListener('message',function(ev){if(ev.source!==window.parent||ev.origin!==window.location.origin||!ev.data||ev.data.type!=='voxrelay-user')return;signedInEmail=typeof ev.data.email==='string'?ev.data.email:signedInEmail;signedInRole=typeof ev.data.roleLabel==='string'?ev.data.roleLabel:signedInRole;renderSidebar()});
 function routeHash(){var h=location.hash.slice(1);return ({assignments:'sessions',availability:'rates','device-check':'device','ai-note-taker':'notes'})[h]||h||'overview'}
 window.addEventListener('hashchange',function(){var h=routeHash();if(P[h]&&h!==currentPage)navigateTo(h)});
 navigateTo(routeHash());
-if(window.parent!==window)window.parent.postMessage({type:'voxrelay-ready'},location.origin);
+if(window.parent!==window)window.parent.postMessage({type:'voxrelay-ready'},window.location.origin);

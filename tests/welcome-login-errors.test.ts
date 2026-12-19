@@ -55,9 +55,16 @@ describe('welcome sign-in and supplied design', () => {
     (doc.querySelector('#roleOrgBtn') as HTMLElement).click();
     [...doc.querySelectorAll<HTMLButtonElement>('.mode-tab')].find(x => x.textContent === 'Request access')!.click();
     fill(doc, '#orgNameInput', 'Test clinic'); fill(doc, '#emailInput', 'coordinator@example.test');
+    const consent = doc.querySelector<HTMLInputElement>('#org-consent')!;
+    expect(consent.checked).toBe(false);
+    submit(doc); await settle();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(doc.querySelector('#formError')?.textContent).toMatch(/consent/i);
+    consent.checked = true;
     submit(doc); await settle();
     expect(fetch.mock.calls[0][0]).toBe('/api/contact');
     expect(JSON.parse(fetch.mock.calls[0][1].body).organization).toBe('Test clinic');
+    expect(JSON.parse(fetch.mock.calls[0][1].body).consent).toBe(true);
     expect(doc.querySelector('#formError')?.textContent).toMatch(/request received/i);
   });
   it('starts with no fixed pair and accepts user-chosen languages without claiming they are saved', async () => {
@@ -105,12 +112,13 @@ describe('welcome sign-in and supplied design', () => {
     expect(modified.defaultPrevented).toBe(false);
     expect(parent.postMessage).not.toHaveBeenCalled();
   });
-  it('does not claim password reset is available', async () => {
+  it('submits forgot_password requests to /api/auth', async () => {
     const { doc, fetch } = loginPage(200);
     [...doc.querySelectorAll<HTMLButtonElement>('.mode-tab')].find(x => x.textContent === 'Forgot password')!.click();
     fill(doc, '#emailInput', 'test@example.test'); submit(doc); await settle();
-    expect(fetch).not.toHaveBeenCalled();
-    expect(doc.querySelector('#formError')?.textContent).toMatch(/not available/i);
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(fetch.mock.calls[0][0]).toBe('/api/auth');
+    expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ action: 'forgot_password', email: 'test@example.test' });
   });
   it('uses local fonts and a CSP-compatible external script', () => {
     expect(html).toContain('<script src="/welcome-login.js" defer></script>');

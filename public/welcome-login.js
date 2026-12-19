@@ -99,13 +99,13 @@
       languages.forEach(language => { const option=document.createElement('option'); option.value=language; options.append(option); });
     } else if (state.mode === 'forgot') {
       $('cardTitle').textContent = 'Reset your password';
-      $('cardSub').textContent = 'Password reset is not available in this workspace yet.';
-      fields.innerHTML = emailField() + '<p class="form-note">Please contact your workspace administrator for help.</p>';
+      $('cardSub').textContent = 'Enter your work email and we will send a password reset link if an account exists.';
+      fields.innerHTML = emailField();
     } else if (state.mode === 'request') {
       $('cardTitle').textContent = 'Request organization access';
       $('cardSub').textContent = 'Tell us about your team. We review every request.';
       fields.innerHTML = '<div class="field-group"><label class="field-label" for="orgNameInput">Organization name</label><input class="field-input" id="orgNameInput" autocomplete="organization" placeholder="Riverside Health Clinic" required></div>' + emailField('Coordinator email') +
-        '<div class="field-row-2"><div class="field-group"><label class="field-label" for="typeInput">Type of organization</label><select class="field-select" id="typeInput"><option>Clinic or hospital</option><option>Language team</option><option>Agency</option><option>Court or public service</option></select></div><div class="field-group"><label class="field-label" for="volumeInput">Monthly interpreting sessions</label><select class="field-select" id="volumeInput"><option>1–10</option><option>11–50</option><option>51–200</option><option>200+</option></select></div></div><div class="field-row-2"><div class="field-group"><label class="field-label" for="languagesInput">Main languages you need</label><input class="field-input" id="languagesInput" placeholder="e.g. Arabic, French"></div><div class="field-group"><label class="field-label" for="countryInput">Country / region</label><input class="field-input" id="countryInput" autocomplete="country-name"></div></div><div class="field-group"><label class="field-label" for="howInput">How do you book interpreters today?</label><textarea class="field-input" id="howInput" rows="3"></textarea><p class="form-note">Please leave out patient or client identifiers.</p></div>';
+        '<div class="field-row-2"><div class="field-group"><label class="field-label" for="typeInput">Type of organization</label><select class="field-select" id="typeInput"><option>Clinic or hospital</option><option>Language team</option><option>Agency</option><option>Court or public service</option></select></div><div class="field-group"><label class="field-label" for="volumeInput">Monthly interpreting sessions</label><select class="field-select" id="volumeInput"><option>1–10</option><option>11–50</option><option>51–200</option><option>200+</option></select></div></div><div class="field-row-2"><div class="field-group"><label class="field-label" for="languagesInput">Main languages you need</label><input class="field-input" id="languagesInput" placeholder="e.g. Arabic, French"></div><div class="field-group"><label class="field-label" for="countryInput">Country / region</label><input class="field-input" id="countryInput" autocomplete="country-name"></div></div><div class="field-group"><label class="field-label" for="howInput">How do you book interpreters today?</label><textarea class="field-input" id="howInput" rows="3"></textarea><p class="form-note">Please leave out patient or client identifiers.</p></div><div class="remember-row"><label class="checkbox-label"><input type="checkbox" id="org-consent" required><span>I consent to VOXRELAY storing this access request to review and follow up (<a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy notice</a>).</span></label></div>';
     } else {
       $('cardTitle').textContent = 'Organization SSO';
       $('cardSub').textContent = 'Single sign-on is not enabled for this workspace yet.';
@@ -163,6 +163,7 @@
       }
     });
   }
+  function checked(id){return Boolean($(id)?.checked);}
   function entered(user) {
     if (window.parent !== window) window.parent.postMessage({type:'voxrelay-auth-success', user, role:state.role}, location.origin);
     else location.href = safeReturnTo();
@@ -171,19 +172,20 @@
     if (state.busy) return;
     message('');
     if (state.mode === 'sso') {message('SSO is not enabled for this workspace yet. Please use email and password.'); return;}
-    if (state.mode === 'forgot') {message('Password reset is not available in this workspace yet. Please contact your workspace administrator.'); return;}
     const email = value('emailInput'), password = $('passwordInput')?.value || '';
     if (!email || !/^[^\s@]+@[^\s@]+$/.test(email)) {message('Please enter a valid work email address.'); return;}
     if (state.mode === 'signin' && !password) {message('Please enter your password.'); return;}
     if (state.mode === 'signup' && (!value('nameInput') || password.length < 12)) {message(!value('nameInput') ? 'Please enter your full name.' : 'Use at least 12 characters for your password.'); return;}
     if (state.mode === 'signup' && (!value('languageFrom') || !value('languageTo'))) {message('Choose or type both languages in your pair.'); return;}
     if (state.mode === 'request' && !value('orgNameInput')) {message('Please enter your organization name.'); return;}
+    if (state.mode === 'request' && !checked('org-consent')) {message('Please confirm consent to submit your organization access request.'); return;}
     let url='/api/auth', payload;
-    if (state.mode === 'signin') payload={action:'signin',email,password,rememberMe:Boolean($('rememberInput')?.checked),workspace:state.role};
+    if (state.mode === 'forgot') payload={action:'forgot_password',email};
+    else if (state.mode === 'signin') payload={action:'signin',email,password,rememberMe:Boolean($('rememberInput')?.checked),workspace:state.role};
     else if (state.mode === 'signup') payload={action:'signup',email,password,fullName:value('nameInput'),rememberMe:false};
     else {
       url='/api/contact'; const org=value('orgNameInput');
-      payload={name:org,email,audience:'organization',organization:org,country:value('countryInput'),languages:value('languagesInput'),message:`Type: ${value('typeInput')}\nMonthly volume: ${value('volumeInput')}\nHow they book today: ${value('howInput') || 'Not specified'}`,consent:true,locale:'en'};
+      payload={name:org,email,audience:'organization',organization:org,country:value('countryInput'),languages:value('languagesInput'),message:`Type: ${value('typeInput')}\nMonthly volume: ${value('volumeInput')}\nHow they book today: ${value('howInput') || 'Not specified'}`,consent:checked('org-consent'),locale:'en'};
     }
     setBusy(true);
     if (window.parent !== window) window.parent.postMessage({type:'voxrelay-auth-loading', active:true, purpose:state.mode === 'signup' ? 'signup' : state.mode === 'request' ? 'create' : 'signin'}, location.origin);

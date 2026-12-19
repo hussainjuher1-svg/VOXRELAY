@@ -110,6 +110,7 @@ function makeQuery(tableName) {
   const matches = (row) =>
     filters.every(([op, col, val]) => {
       if (op === 'eq') return row[col] === val;
+      if (op === 'ilike') return String(row[col] ?? '').toLowerCase() === String(val ?? '').replace(/\\([\\%_])/g, '$1').toLowerCase();
       if (op === 'in') return Array.isArray(val) && val.includes(row[col]);
       if (op === 'gte') return String(row[col]) >= String(val);
       if (op === 'lte') return String(row[col]) <= String(val);
@@ -223,6 +224,10 @@ function makeQuery(tableName) {
     },
     eq(col, val) {
       filters.push(['eq', col, val]);
+      return builder;
+    },
+    ilike(col, val) {
+      filters.push(['ilike', col, val]);
       return builder;
     },
     in(col, vals) {

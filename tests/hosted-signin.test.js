@@ -325,6 +325,8 @@ describe('server-side hosted sign-in (synthetic provider)', () => {
         method: 'POST',
         url: '/api/auth',
         headers: {
+          origin: 'https://voxrelay.example.test',
+          host: 'voxrelay.example.test',
           cookie:
             'sb-127-auth-token=base64-' +
             Buffer.from(JSON.stringify({ access_token: 'not-a-valid-token', refresh_token: 'x' })).toString('base64url') +

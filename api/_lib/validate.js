@@ -92,13 +92,13 @@ export const emailAddressSchema = z
 export const contactRequestSchema = z.object({
   name: maxCodePoints(120, 'Name').optional().default(''),
   fullName: maxCodePoints(120, 'Full name').optional(),
-  email: emailAddressSchema,
+  email: emailAddressSchema.transform((v) => v.toLowerCase()),
   audience: z.enum(['interpreter', 'organization', 'support', 'other']).default('interpreter'),
   organization: maxCodePoints(140, 'Organization').optional().default(''),
   country: maxCodePoints(80, 'Country').optional().default(''),
   languages: maxCodePoints(160, 'Languages').optional().default(''),
   message: maxCodePoints(1000, 'Message').trim().min(1, 'Message is required'),
-  consent: z.boolean().optional().default(true),
+  consent: z.literal(true, { message: 'Consent is required to submit an access request.' }),
   locale: z.enum(['en', 'ar']).optional().default('en'),
   website: z.string().max(120).optional().default(''),
 });
