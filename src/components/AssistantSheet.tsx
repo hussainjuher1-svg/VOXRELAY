@@ -43,7 +43,7 @@ export function AssistantFormattedBody({ text }: { text: string }) {
   const lines = text.split('\n');
   const blocks: Array<
     | { type: 'heading'; text: string }
-    | { type: 'list'; items: string[] }
+    | { type: 'list'; ordered?: boolean; items: string[] }
     | { type: 'para'; text: string }
     | { type: 'table'; header: string[]; rows: string[][] }
   > = [];
@@ -68,14 +68,19 @@ export function AssistantFormattedBody({ text }: { text: string }) {
         continue;
       }
     }
-    if (!line) continue;
-    if (line.startsWith('### ')) {
-      blocks.push({ type: 'heading', text: line.slice(4) });
+    if (!line || /^-{3,}$/.test(line)) continue;
+    if (line.startsWith('### ') || line.startsWith('## ')) {
+      blocks.push({ type: 'heading', text: line.replace(/^#{2,3}\s+/, '') });
     } else if (/^[-•*]\s+/.test(line)) {
       const content = line.replace(/^[-•*]\s+/, '');
       const prev = blocks[blocks.length - 1];
-      if (prev && prev.type === 'list') prev.items.push(content);
-      else blocks.push({ type: 'list', items: [content] });
+      if (prev && prev.type === 'list' && !prev.ordered) prev.items.push(content);
+      else blocks.push({ type: 'list', ordered: false, items: [content] });
+    } else if (/^\d+[.)]\s+/.test(line)) {
+      const content = line.replace(/^\d+[.)]\s+/, '');
+      const prev = blocks[blocks.length - 1];
+      if (prev && prev.type === 'list' && prev.ordered) prev.items.push(content);
+      else blocks.push({ type: 'list', ordered: true, items: [content] });
     } else {
       blocks.push({ type: 'para', text: line });
     }
@@ -104,12 +109,13 @@ export function AssistantFormattedBody({ text }: { text: string }) {
           );
         }
         if (b.type === 'list') {
+          const Tag = b.ordered ? 'ol' : 'ul';
           return (
-            <ul key={i} className="assistant-msg-list">
+            <Tag key={i} className={`assistant-msg-list${b.ordered ? ' assistant-msg-list--ordered' : ''}`}>
               {b.items.map((item, j) => (
                 <li key={j}>{renderInlineFormatted(item)}</li>
               ))}
-            </ul>
+            </Tag>
           );
         }
         return (

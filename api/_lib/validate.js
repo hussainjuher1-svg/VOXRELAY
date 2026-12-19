@@ -117,6 +117,7 @@ export const assistantRequestSchema = z.object({
   question: maxCodePoints(400, 'Question').min(1, 'Question is required'),
   mode: z.enum(['ask', 'research']).default('ask'),
   locale: z.enum(['en', 'bn', 'ar']).default('en'),
+  route: z.string().max(120).optional(),
   tier: z.string().max(16).optional(),
   category: z.string().max(64).optional(),
 });

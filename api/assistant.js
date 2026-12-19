@@ -97,6 +97,7 @@ export default async function handler(req, res) {
       mode: parsed.data.mode,
       question: parsed.data.question,
       locale: parsed.data.locale,
+      route: parsed.data.route,
       role: callerRole,
       db,
       supabase: service,

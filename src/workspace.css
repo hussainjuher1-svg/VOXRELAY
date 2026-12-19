@@ -1430,14 +1430,17 @@
 }
 
 .assistant-msg-list {
-  margin: 0;
+  margin: 4px 0;
   padding-inline-start: 18px;
   display: grid;
-  gap: 4px;
-  font-size: 13px;
-  line-height: 1.5;
+  gap: 6px;
+  font-size: 13.25px;
+  line-height: 1.55;
   color: #292524;
   list-style: disc;
+}
+.assistant-msg-list--ordered {
+  list-style: decimal;
 }
 
 .assistant-inline-code {

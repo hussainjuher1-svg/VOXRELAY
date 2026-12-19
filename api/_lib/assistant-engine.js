@@ -94,7 +94,7 @@ export async function buildWorkspaceSnapshotAsync({ db, supabase, userId }) {
   }
 }
 
-export async function runAssistantStream({ mode = 'ask', question, locale = 'en', role = 'visitor', db, supabase = null, userId, emit }) {
+export async function runAssistantStream({ mode = 'ask', question, locale = 'en', role = 'visitor', route = '/', db, supabase = null, userId, emit }) {
   const sanitized = redactPii(question).trim();
   const lang = locale === 'ar' ? 'ar' : locale === 'bn' ? 'bn' : 'en';
 
@@ -211,7 +211,7 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
           domainContext,
         ].join('\n\n');
         const aiRes = await adapter.complete({
-          systemPrompt: buildAgentSystemPrompt({ locale: lang, mode: 'research', role }),
+          systemPrompt: buildAgentSystemPrompt({ locale: lang, mode: 'research', role, route }),
           userPrompt,
           temperature: 0.25,
           maxTokens: 700,
@@ -282,7 +282,7 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
         `RETRIEVED KNOWLEDGE BASE:\n${kbContext || 'No direct keyword match — answer strictly from the verified VOXRELAY App Map or refuse politely if off-topic.'}`,
       ].join('\n\n');
       const aiRes = await adapter.complete({
-        systemPrompt: buildAgentSystemPrompt({ locale: lang, mode: 'ask', role }),
+        systemPrompt: buildAgentSystemPrompt({ locale: lang, mode: 'ask', role, route }),
         userPrompt,
         temperature: 0.25,
         maxTokens: 550,

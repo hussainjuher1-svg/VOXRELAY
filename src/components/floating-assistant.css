@@ -186,17 +186,40 @@
 [dir="rtl"] .floating-assistant-drawer .assistant-msg--assistant { border-radius: 18px; }
 .floating-assistant-drawer .assistant-msg-meta { display: none; }
 .floating-assistant-drawer .assistant-msg-heading {
-  margin: 0 0 2px;
+  margin: 10px 0 4px;
   color: var(--helper-ink);
-  font: 400 24px/1.15 var(--helper-serif);
+  font: 500 18px/1.28 var(--helper-serif);
+  letter-spacing: -0.015em;
 }
-.floating-assistant-drawer .assistant-msg-text, .floating-assistant-drawer .assistant-msg-list {
+.floating-assistant-drawer .assistant-msg-rich > .assistant-msg-heading:first-child { margin-top: 0; }
+.floating-assistant-drawer .assistant-msg-text {
   color: var(--helper-ink);
-  font-size: 14.5px;
-  line-height: 1.6;
+  font-size: 14px;
+  line-height: 1.62;
   overflow-wrap: anywhere;
 }
-.floating-assistant-drawer .assistant-msg-text + .assistant-msg-text { margin-top: 10px; }
+.floating-assistant-drawer .assistant-msg-list {
+  margin: 6px 0;
+  padding-inline-start: 18px;
+  display: grid;
+  gap: 6px;
+  color: var(--helper-ink);
+  font-size: 13.75px;
+  line-height: 1.56;
+  list-style: disc;
+  overflow-wrap: anywhere;
+}
+.floating-assistant-drawer .assistant-msg-list--ordered {
+  list-style: decimal;
+}
+.floating-assistant-drawer .assistant-msg-list li::marker {
+  color: var(--helper-terracotta);
+}
+.floating-assistant-drawer .assistant-msg-rich strong {
+  font-weight: 600;
+  color: #11151C;
+}
+.floating-assistant-drawer .assistant-msg-text + .assistant-msg-text { margin-top: 8px; }
 .floating-assistant-drawer .assistant-inline-code {
   font-family: var(--helper-mono);
   font-size: 12px;
