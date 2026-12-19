@@ -715,6 +715,33 @@ export async function runNotesFlow({ action = 'tidy', notes = '', turns = [], gl
   };
 }
 
+export async function runNotesAudioTranscribe({ audio_base64, mime_type = 'audio/webm', glossary = [] }) {
+  const adapter = getAiAdapter();
+  if (!adapter.enabled) {
+    return {
+      ok: false,
+      speechDetected: false,
+      transcript: '',
+      provider: 'none',
+      error: 'No AI speech provider key (GROQ_API_KEY or GEMINI_API_KEY) is configured.',
+    };
+  }
+  const promptHint = (glossary || []).slice(0, 25).join(', ');
+  const res = await adapter.transcribeAudio({
+    audioBase64: audio_base64,
+    mimeType: mime_type,
+    promptHint,
+  });
+  const cleanTranscript = redactPii(res.text || '').trim();
+  return {
+    ok: true,
+    speechDetected: Boolean(cleanTranscript),
+    transcript: cleanTranscript,
+    provider: res.provider,
+    model: res.model,
+  };
+}
+
 export function hashQuestion(q) {
   return crypto.createHash('sha256').update(String(q || '')).digest('hex').slice(0, 16);
 }

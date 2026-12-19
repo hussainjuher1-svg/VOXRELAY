@@ -165,13 +165,7 @@ var TERMS={
 
 var activeNoteSession=null,noteLive=false;
 var RN=["Provider","Patient","Family or other","Interpreter"],curSpk=0,sec=0;
-var turns=[
-  {r:0,l:"English",t:"How have you been feeling since we changed your blood thinner?",s:12,a:1},
-  {r:1,l:"Urdu",t:"مجھے سینے میں ہلکا درد رہتا ہے۔",s:21,a:1},
-  {r:3,l:"English",t:"Patient reports mild chest pain.",s:26,a:1},
-  {r:2,l:"Bengali",t:"ও রাতে ঘুমাতে পারে না।",s:38,a:1},
-  {r:3,l:"English",t:"Family member says the patient cannot sleep at night.",s:42,a:1}
-];
+var turns=[];
 
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function sessionTime(a){var d=new Date(a.start_at);return Number.isNaN(d.getTime())?'Time unavailable':d.toLocaleString()}
@@ -281,13 +275,15 @@ var P={
   },
   notes:function(){
     var sBadge=activeNoteSession?'<span class="ch ok">'+esc(activeNoteSession.ref)+' · '+esc(activeNoteSession.language_pair)+'</span>':'';
-    return '<header class="ph"><h1 class="pt">Private <em>notes.</em></h1><p class="ps" style="margin:0">One quiet space for during-interpretation shorthand, speaker tagging, and live detail capture. Notes are stored in this browser only; speech dictation is unavailable.</p></header>'+
+    return '<header class="ph"><h1 class="pt">Private <em>notes.</em></h1><p class="ps" style="margin:0">Real-time interpreter note taker powered by Groq Whisper &amp; Gemini. Audio is processed ephemerally for speech detection only and never stored; zero fake samples.</p></header>'+
       '<div class="gd">'+
         '<div class="c8" style="display:grid;gap:20px;align-content:start">'+
           '<div class="cd">'+
             '<div class="live-bar">'+
               '<div class="live-pill">'+
                 '<button type="button" class="'+(noteLive?'bt sm clay':'bt sm')+'" id="live-toggle" aria-pressed="'+(noteLive?'true':'false')+'"><span class="live-dot" aria-hidden="true"></span><span>'+(noteLive?'Live note taker · On':'Turn on Note Taker')+'</span></button>'+
+                '<button type="button" class="bt ol sm" id="tab-audio-btn" hidden>+ Call tab audio (headphones)</button>'+
+                '<span class="vad-meter" id="vad-meter" aria-live="polite"><span class="vad-bars" id="vad-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="detector-status">Detector idle · Press Turn on Note Taker</span></span>'+
                 sBadge+
               '</div>'+
               '<div class="tm-ctl">'+
@@ -297,15 +293,15 @@ var P={
             '</div>'+
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">'+
               '<div id="who" style="display:flex;gap:6px;flex-wrap:wrap"></div>'+
-              '<button type="button" class="bt ol sm" id="turns-toggle">Speaker log</button>'+
+              '<button type="button" class="bt ol sm" id="turns-toggle">Turn log (0)</button>'+
             '</div>'+
             '<div id="turns-wrap">'+
               '<form id="tf" style="display:flex;gap:8px;margin-bottom:10px"><input class="inp" id="ti" autocomplete="off" style="flex:1;height:38px" placeholder="Quick speaker line (e.g. dr: echo Wed 3:30pm · Alt+1–4)" aria-label="Type what was said"><button class="bt sm" type="submit">Add</button></form>'+
               '<div class="convo" id="convo" style="margin:0 0 12px"></div>'+
-              '<div id="smp" style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><span class="ch pl">Sample conversation</span><button class="bt ol sm" id="smc" type="button">Clear sample</button></div>'+
+              '<div id="smp" hidden style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><span class="ch pl">Detected conversation</span><button class="bt ol sm" id="smc" type="button">Clear turns</button></div>'+
             '</div>'+
             '<div class="chips" id="sym" style="margin-bottom:10px"></div>'+
-            '<textarea class="pad" id="pad" placeholder="Jot shorthand freely during interpretation… (e.g. dr: echo Wed 3:30pm · dosage ↑ → verify pharmacy ✓ · Ctrl+Enter to Flow clean)"></textarea>'+
+            '<textarea class="pad" id="pad" placeholder="Turn on Note Taker to listen via mic/headphones, or jot shorthand directly… (Ctrl+Enter to Flow clean)"></textarea>'+
             '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+
               '<button type="button" class="bt sm clay" data-ai="tidy">Flow clean</button>'+
               '<button type="button" class="bt sm" data-ai="details">Capture details</button>'+
@@ -317,10 +313,9 @@ var P={
               '<button type="button" class="bt ol sm" id="cl">Clear</button>'+
             '</div>'+
             '<div class="pad-foot">'+
-              '<span>Notes stay in memory for this preview only; never enter patient identifiers.</span>'+
-              '<button type="button" class="mic-quiet" id="mic" disabled aria-describedby="live"><span id="mictx">Dictation unavailable</span></button>'+
+              '<span>Audio processed ephemerally by Groq Whisper &amp; Gemini (zero audio saved); never enter patient identifiers.</span>'+
+              '<span class="mic-quiet" id="vad-model-tag">STT: whisper-large-v3-turbo · Flow: gemini</span>'+
             '</div>'+
-            '<span id="live" hidden>Type notes below instead.</span>'+
           '</div>'+
           '<div class="cd" id="out" hidden><h2 id="oh"></h2><div id="ob" class="flow-out"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="bt sm" id="oa">Add to notes</button><button type="button" class="bt ol sm" id="oc">Copy result</button></div></div>'+
         '</div>'+
@@ -353,6 +348,7 @@ function navigateTo(page){
   activeStreams.forEach(function(s){s.getTracks().forEach(function(t){t.stop()})});activeStreams=[];
   if(window.__vxClockTimer){clearInterval(window.__vxClockTimer);window.__vxClockTimer=null}
   if(window.__vxFlowDebounce){clearTimeout(window.__vxFlowDebounce);window.__vxFlowDebounce=null}
+  if(window.__vxStopAudioCapture){window.__vxStopAudioCapture();window.__vxStopAudioCapture=null}
   if(!P[page])page='overview';
   currentPage=page;
   try{if(location.hash.slice(1)!==page)history.replaceState(null,'','#'+page)}catch(e){}
@@ -688,6 +684,161 @@ function initNotes(){
     closeList();
     return html.join('');
   }
+  function setDetectorStatus(msg){
+    var elStatus=$('detector-status');
+    if(elStatus)elStatus.textContent=msg;
+  }
+  function paintVadBars(rms){
+    var barsBox=$('vad-bars');
+    if(!barsBox)return;
+    var kids=barsBox.children, scale=Math.min(1,rms/0.12);
+    for(var i=0;i<kids.length;i++){
+      var h=rms>0.015?Math.round(4+scale*10*(0.65+0.35*Math.sin(Date.now()/120+i))):4;
+      kids[i].style.height=h+'px';
+    }
+  }
+  var audioCtx=null, micStream=null, tabStream=null, vadRaf=null, sliceTimer=null, activeRecorder=null, slicePeakRms=0, isSendingClip=false;
+  function stopAudioCapture(){
+    if(vadRaf){clearInterval(vadRaf);vadRaf=null}
+    if(sliceTimer){clearInterval(sliceTimer);sliceTimer=null}
+    if(activeRecorder&&activeRecorder.state!=='inactive'){try{activeRecorder.stop()}catch(e){}}
+    activeRecorder=null;
+    if(micStream){micStream.getTracks().forEach(function(t){t.stop()});micStream=null}
+    if(tabStream){tabStream.getTracks().forEach(function(t){t.stop()});tabStream=null}
+    if(audioCtx){try{audioCtx.close()}catch(e){}audioCtx=null}
+    paintVadBars(0);
+    if($('tab-audio-btn')){$('tab-audio-btn').hidden=true;$('tab-audio-btn').textContent='+ Call tab audio (headphones)'}
+  }
+  window.__vxStopAudioCapture=stopAudioCapture;
+
+  function blobToBase64(blob){
+    return new Promise(function(resolve,reject){
+      var reader=new FileReader();
+      reader.onloadend=function(){
+        var out=String(reader.result||'');
+        resolve(out.indexOf(',')>=0?out.split(',')[1]:out);
+      };
+      reader.onerror=reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function processRecordedChunk(blob,peak){
+    if(!noteLive||currentPage!=='notes'||isSendingClip)return;
+    if(peak<0.015||blob.size<1400){
+      setDetectorStatus(tabStream?'Listening (Mic + Call) · Quiet (no speech)':'Listening (Mic) · Quiet (no speech)');
+      return;
+    }
+    isSendingClip=true;
+    setDetectorStatus('Speech detected · Transcribing…');
+    try{
+      var b64=await blobToBase64(blob);
+      var glossHint=[];
+      Object.keys(TERMS).forEach(function(k){(TERMS[k]||[]).slice(0,12).forEach(function(row){glossHint.push(row[0])})});
+      var res=await fetch('/api/ops?resource=notes_audio',{
+        method:'POST',
+        credentials:'same-origin',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({audio_base64:b64,mime_type:blob.type||'audio/webm',glossary:glossHint.slice(0,25)})
+      });
+      var json=await res.json().catch(function(){return {}});
+      if(!noteLive||currentPage!=='notes')return;
+      if(res.ok&&json.speechDetected&&json.transcript){
+        turns.push({r:curSpk,l:$('dl').options[$('dl').selectedIndex].text,t:json.transcript,s:sec,a:0});
+        turnsOpen=true;syncTurnsWrap();rend();
+        setDetectorStatus('Captured live via '+(json.model||json.provider||'STT'));
+        scheduleLiveCapture(120);
+      }else{
+        setDetectorStatus('Listening · No clear speech in last slice');
+      }
+    }catch(e){
+      setDetectorStatus('Speech upload paused — check sign-in or type notes');
+    }finally{
+      isSendingClip=false;
+    }
+  }
+
+  function startAudioPipeline(stream){
+    var AC=window.AudioContext||window.webkitAudioContext;
+    var MR=window.MediaRecorder;
+    if(!AC||!MR){setDetectorStatus('Live audio recorder unavailable · type notes below');return}
+    audioCtx=new AC();
+    var dest=audioCtx.createMediaStreamDestination();
+    var analyser=audioCtx.createAnalyser();analyser.fftSize=512;
+    audioCtx.createMediaStreamSource(stream).connect(analyser);
+    audioCtx.createMediaStreamSource(stream).connect(dest);
+    if(tabStream&&tabStream.getAudioTracks().length){
+      audioCtx.createMediaStreamSource(tabStream).connect(analyser);
+      audioCtx.createMediaStreamSource(tabStream).connect(dest);
+    }
+    var buf=new Float32Array(analyser.fftSize);
+    slicePeakRms=0;
+    vadRaf=setInterval(function(){
+      if(!noteLive)return;
+      analyser.getFloatTimeDomainData(buf);
+      var sum=0;for(var i=0;i<buf.length;i++)sum+=buf[i]*buf[i];
+      var rms=Math.sqrt(sum/buf.length);
+      if(rms>slicePeakRms)slicePeakRms=rms;
+      paintVadBars(rms);
+    },80);
+
+    var mime=MR.isTypeSupported&&MR.isTypeSupported('audio/webm;codecs=opus')?'audio/webm;codecs=opus':'audio/webm';
+    function spinSlice(){
+      if(!noteLive||!audioCtx)return;
+      var chunks=[], peakSnapshot=0;
+      try{activeRecorder=new MR(dest.stream,{mimeType:mime})}catch(e){activeRecorder=new MR(dest.stream)}
+      activeRecorder.ondataavailable=function(ev){if(ev.data&&ev.data.size>0)chunks.push(ev.data)};
+      activeRecorder.onstop=function(){
+        var blob=new Blob(chunks,{type:mime});
+        void processRecordedChunk(blob,peakSnapshot);
+      };
+      slicePeakRms=0;
+      activeRecorder.start();
+      setTimeout(function(){
+        peakSnapshot=slicePeakRms;
+        if(activeRecorder&&activeRecorder.state==='recording')activeRecorder.stop();
+      },4500);
+    }
+    spinSlice();
+    sliceTimer=setInterval(spinSlice,4800);
+    setDetectorStatus(tabStream?'Listening (Mic + Call audio) · Speak now':'Listening (Mic) · Speak now');
+  }
+
+  async function beginLiveAudio(){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+      setDetectorStatus('Waiting for voice or typed notes · Mic unavailable in this preview');
+      return;
+    }
+    setDetectorStatus('Requesting microphone…');
+    try{
+      micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+      if(!noteLive||currentPage!=='notes'){stopAudioCapture();return}
+      if($('tab-audio-btn')&&navigator.mediaDevices.getDisplayMedia)$('tab-audio-btn').hidden=false;
+      startAudioPipeline(micStream);
+    }catch(e){
+      setDetectorStatus('Mic blocked or missing · allow mic or type notes below');
+    }
+  }
+
+  if($('tab-audio-btn'))$('tab-audio-btn').onclick=async function(){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)return;
+    try{
+      var ds=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
+      ds.getVideoTracks().forEach(function(t){t.stop()});
+      if(!ds.getAudioTracks().length){setDetectorStatus('No call audio shared — check "Share tab audio"');return}
+      if(tabStream)tabStream.getTracks().forEach(function(t){t.stop()});
+      tabStream=ds;
+      $('tab-audio-btn').textContent='Call tab audio linked ✓';
+      if(micStream){
+        if(vadRaf){clearInterval(vadRaf);vadRaf=null}
+        if(sliceTimer){clearInterval(sliceTimer);sliceTimer=null}
+        if(activeRecorder&&activeRecorder.state!=='inactive'){try{activeRecorder.stop()}catch(e){}}
+        if(audioCtx){try{audioCtx.close()}catch(e){}audioCtx=null}
+        startAudioPipeline(micStream);
+      }
+    }catch(e){}
+  };
+
   function updateLiveUi(){
     var btn=$('live-toggle');
     if(btn){
@@ -709,25 +860,30 @@ function initNotes(){
       }
     },delayMs);
   }
-  function startClock(triggerCapture){
+  function startClock(withMic){
     noteLive=true;updateLiveUi();
     if(!window.__vxClockTimer){
       window.__vxClockTimer=setInterval(function(){sec+=1;var t=$('tm');if(t)t.textContent=mmss(sec)},1000);
     }
-    if(triggerCapture&&(pad.value.trim()||turns.length)){
-      if(turns.length){turnsOpen=true;syncTurnsWrap()}
+    if(withMic&&!micStream){void beginLiveAudio()}
+    if(pad.value.trim()||turns.length){
+      turnsOpen=turns.length>0;syncTurnsWrap();
       scheduleLiveCapture(40);
+    }else if(!withMic){
+      setDetectorStatus('Live typed mode · Waiting for notes');
     }
   }
   function stopClock(){
     noteLive=false;updateLiveUi();
+    stopAudioCapture();
+    setDetectorStatus('Detector paused · Notes kept above');
     if(window.__vxClockTimer){clearInterval(window.__vxClockTimer);window.__vxClockTimer=null}
     if(window.__vxFlowDebounce){clearTimeout(window.__vxFlowDebounce);window.__vxFlowDebounce=null}
   }
   if($('live-toggle'))$('live-toggle').onclick=function(){
-    if(noteLive)stopClock();else{startClock(true);pad.focus()}
+    if(noteLive)stopClock();else{startClock(true)}
   };
-  var turnsOpen=turns.some(function(t){return !t.a});
+  var turnsOpen=turns.length>0;
   function syncTurnsWrap(){
     if($('turns-wrap'))$('turns-wrap').hidden=!turnsOpen;
     if($('turns-toggle'))$('turns-toggle').textContent=turnsOpen?'Hide turns':'Turn log ('+turns.length+')';
@@ -772,7 +928,7 @@ function initNotes(){
       h.appendChild(rl);h.appendChild(el('span','ch pl',t.l));h.appendChild(el('span','ts',mmss(t.s)));h.appendChild(x);
       var p=el('p','',t.t);p.dir='auto';d.appendChild(h);d.appendChild(p);c.appendChild(d);
     });
-    c.scrollTop=c.scrollHeight;$('smp').hidden=!turns.some(function(t){return t.a});
+    c.scrollTop=c.scrollHeight;$('smp').hidden=!turns.length;syncTurnsWrap();
     var pr=$('parts'),by={},lc={};pr.innerHTML='';turns.forEach(function(t){(by[t.r]=by[t.r]||{})[t.l]=1;lc[t.l]=(lc[t.l]||0)+1});
     Object.keys(by).sort().forEach(function(k){var r=el('div','prt');r.appendChild(el('b','',RN[k]));r.appendChild(el('span','',Object.keys(by[k]).join(', ')));pr.appendChild(r)});
     var lh=$('lh2');lh.innerHTML='';Object.keys(lc).forEach(function(k){lh.appendChild(el('span','spt',k+' · '+lc[k]))});
@@ -782,7 +938,7 @@ function initNotes(){
   RN.forEach(function(n,i){var b=el('button','bt ol sm',n);b.type='button';b.title='Shortcut: Alt+'+(i+1);b.setAttribute('aria-pressed',i===curSpk);b.onclick=function(){selectSpeaker(i)};$('who').appendChild(b)});
   ['→','↑','↓','=','≠','✓','?','!','Follow-up:','Clarified:','Spelling:'].forEach(function(s){var b=el('button','',s);b.type='button';b.onclick=function(){ins(s+' ')};$('sym').appendChild(b)});
   $('tf').onsubmit=function(e){e.preventDefault();var v=$('ti').value.trim();if(!v)return;startClock(false);var parsed=parsePrefixAndText(v);if(!parsed.text)return;turns.push({r:parsed.speaker,l:$('dl').options[$('dl').selectedIndex].text,t:parsed.text,s:sec,a:0});$('ti').value='';turnsOpen=true;syncTurnsWrap();rend();scheduleLiveCapture(320)};
-  $('smc').onclick=function(){turns=turns.filter(function(t){return !t.a});rend();if(noteLive)scheduleLiveCapture(200)};
+  $('smc').onclick=function(){turns=[];syncTurnsWrap();rend();if(noteLive)scheduleLiveCapture(200)};
   pad.oninput=function(){if(pad.value.trim())startClock(false);sv();scheduleLiveCapture(1100)};$('cl').onclick=function(){pad.value='';sv()};
   $('cp').onclick=function(){copyText(this,turns.map(function(t){return '['+mmss(t.s)+'] '+RN[t.r]+' ('+t.l+'): '+t.t}).join('\n')+(pad.value?'\n\nMy notes:\n'+pad.value:''),'Copy all')};
   $('oc').onclick=function(){copyText(this,lastAiText||$('ob').textContent,'Copy result')};

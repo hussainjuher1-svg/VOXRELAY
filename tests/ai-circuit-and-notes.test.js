@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getAiAdapter, getAiCircuitStatus, resetAiCircuitForTests } from '../api/_lib/ai-adapter.js';
-import { extractNavDirective, runAssistantStream, runNotesFlow, sanitizeNavRoute } from '../api/_lib/assistant-engine.js';
+import { extractNavDirective, runAssistantStream, runNotesAudioTranscribe, runNotesFlow, sanitizeNavRoute } from '../api/_lib/assistant-engine.js';
 
 describe('Bidirectional Gemini <-> Groq circuit breaker & AI Note-Taker flow', () => {
   beforeEach(() => {
@@ -242,5 +242,45 @@ describe('Bidirectional Gemini <-> Groq circuit breaker & AI Note-Taker flow', (
     expect(res.text).toMatch(/Easy-to-Miss Details/i);
     expect(res.text).toMatch(/3:30pm|5mg/i);
     expect(res.text).toMatch(/Who Said What/i);
+  });
+
+  it('transcribes live audio via Groq whisper-large-v3-turbo and filters silence hallucinations without faking data', async () => {
+    vi.stubEnv('GROQ_API_KEY', 'fake-groq-key');
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            text: 'Thank you.',
+            segments: [{ no_speech_prob: 0.91, text: 'Thank you.' }],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            text: 'Please schedule the echocardiogram for Wednesday at 3:30 PM.',
+            segments: [{ no_speech_prob: 0.04, text: 'Please schedule the echocardiogram for Wednesday at 3:30 PM.' }],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const dummyClip = Buffer.from('fake-webm-bytes-01234567890123456789012345678901234567890123456789').toString('base64');
+    const silentRes = await runNotesAudioTranscribe({ audio_base64: dummyClip, mime_type: 'audio/webm' });
+    expect(silentRes.speechDetected).toBe(false);
+    expect(silentRes.transcript).toBe('');
+
+    const speechRes = await runNotesAudioTranscribe({
+      audio_base64: dummyClip,
+      mime_type: 'audio/webm',
+      glossary: ['echocardiogram'],
+    });
+    expect(speechRes.speechDetected).toBe(true);
+    expect(speechRes.provider).toBe('groq');
+    expect(speechRes.model).toBe('whisper-large-v3-turbo');
+    expect(speechRes.transcript).toContain('echocardiogram');
   });
 });

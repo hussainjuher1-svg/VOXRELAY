@@ -258,3 +258,9 @@ export const notesAiRequestSchema = z.object({
     .default([]),
   locale: z.enum(['en', 'bn', 'ar']).optional().default('en'),
 });
+
+export const notesAudioRequestSchema = z.object({
+  audio_base64: z.string().min(64, 'Audio clip is empty').max(2_200_000, 'Audio clip too large'),
+  mime_type: z.string().trim().max(80).optional().default('audio/webm'),
+  glossary: z.array(z.string().max(120)).max(30).optional().default([]),
+});

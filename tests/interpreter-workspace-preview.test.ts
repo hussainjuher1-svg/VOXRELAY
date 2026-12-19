@@ -43,14 +43,21 @@ describe('independent interpreter design preview', () => {
     expect(page.querySelector('#lf-client')).toBeNull();
     expect(page.querySelector('#lf-start')).not.toBeNull();
   });
-  it('disables speech dictation while preserving typed notes', () => {
+  it('starts empty with zero fake demo turns, preserves typed notes without localStorage, and detects live state honestly', async () => {
     const page = openWorkspace('#notes');
     expect(page.querySelector('h1')?.textContent).toContain('notes');
-    expect(page.querySelector('#pg')?.textContent).toMatch(/stored in this browser.*dictation is unavailable/i);
-    const mic = page.querySelector<HTMLButtonElement>('#mic')!;
-    expect(mic.disabled).toBe(true);
-    expect(mic.textContent).toMatch(/dictation unavailable/i);
+    expect(page.querySelector('#pg')?.textContent).toMatch(/never stored.*zero fake samples/i);
+    expect(page.querySelector('#convo')?.textContent).not.toContain('blood thinner');
     expect(script).not.toMatch(/SpeechRecognition|webkitSpeechRecognition/);
+
+    // Turning on Note Taker with no speech or typed notes does not invent fake output
+    const toggle = page.querySelector<HTMLButtonElement>('#live-toggle')!;
+    toggle.click();
+    await new Promise((r) => setTimeout(r, 80));
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    expect((page.querySelector('#out') as HTMLElement).hidden).toBe(true);
+    expect(page.querySelector('#detector-status')?.textContent).toMatch(/Waiting|Mic/i);
+
     const pad = page.querySelector<HTMLTextAreaElement>('#pad')!;
     pad.value = 'Synthetic typed note';
     pad.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
@@ -61,16 +68,5 @@ describe('independent interpreter design preview', () => {
     expect(page.querySelector('#convo')?.textContent).toContain('Synthetic typed line');
     expect(page.querySelector('[data-ai="actions"]')).not.toBeNull();
     expect(page.querySelector('[data-ai="debrief"]')).not.toBeNull();
-  });
-
-  it('automatically triggers live Capture details when Turn on Note Taker is activated', async () => {
-    const page = openWorkspace('#notes');
-    const toggle = page.querySelector<HTMLButtonElement>('#live-toggle')!;
-    toggle.click();
-    await new Promise((r) => setTimeout(r, 80));
-    expect(toggle.getAttribute('aria-pressed')).toBe('true');
-    expect((page.querySelector('#turns-wrap') as HTMLElement).hidden).toBe(false);
-    expect((page.querySelector('#out') as HTMLElement).hidden).toBe(false);
-    expect(page.querySelector('#oh')?.textContent).toMatch(/Capture details/i);
   });
 });

@@ -233,6 +233,108 @@ function getOrderedCandidates() {
   return [...healthy, ...cooling].map((name) => configs[name]);
 }
 
+const WHISPER_SILENCE_GHOST_RE = /^(?:\[silence\]|thank\s*you[.!]*|thanks\s+for\s+watching[.!]*|you[.!]*|bye[.!]*|subtitle[sd]?\s+by.*|\.+|,+|\s*)$/i;
+
+function isValidSpeechText(raw) {
+  const txt = String(raw || '').trim();
+  if (!txt || txt.length < 2) return false;
+  if (WHISPER_SILENCE_GHOST_RE.test(txt)) return false;
+  return true;
+}
+
+async function callGroqWhisper({ apiKey, audioBase64, mimeType = 'audio/webm', promptHint = '' }) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), PROVIDER_TIMEOUT_MS);
+  try {
+    const cleanMime = String(mimeType || 'audio/webm').split(';')[0].trim() || 'audio/webm';
+    const ext = cleanMime.includes('ogg') ? 'ogg' : cleanMime.includes('mp4') ? 'mp4' : cleanMime.includes('wav') ? 'wav' : 'webm';
+    const form = new FormData();
+    const bytes = Buffer.from(audioBase64, 'base64');
+    form.append('file', new Blob([bytes], { type: cleanMime }), `clip.${ext}`);
+    form.append('model', 'whisper-large-v3-turbo');
+    form.append('response_format', 'verbose_json');
+    form.append('temperature', '0');
+    if (promptHint) {
+      form.append('prompt', String(promptHint).slice(0, 400));
+    }
+    const res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}` },
+      body: form,
+      signal: controller.signal,
+    });
+    const payload = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const msg = payload?.error?.message || `HTTP ${res.status}`;
+      const err = new Error(msg);
+      err.status = res.status;
+      err.isQuota = isQuotaOrCreditError(res.status, msg);
+      throw err;
+    }
+    const segments = Array.isArray(payload?.segments) ? payload.segments : [];
+    const avgNoSpeech = segments.length
+      ? segments.reduce((acc, s) => acc + Number(s?.no_speech_prob || 0), 0) / segments.length
+      : 0;
+    const text = String(payload?.text || '').trim();
+    if (avgNoSpeech > 0.78 || !isValidSpeechText(text)) {
+      return '';
+    }
+    return text;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function callGeminiAudio({ apiKey, model, audioBase64, mimeType = 'audio/webm', promptHint = '' }) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), PROVIDER_TIMEOUT_MS);
+  try {
+    const cleanMime = String(mimeType || 'audio/webm').split(';')[0].trim() || 'audio/webm';
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const instruction = [
+      'Transcribe ONLY clear human speech from this short audio clip verbatim in its original spoken language(s).',
+      'If the clip is silence, static, breathing, or unintelligible background noise with no speech, reply with EXACTLY `[SILENCE]` and nothing else.',
+      'Never translate, never summarize, and never invent words.',
+      promptHint ? `Domain vocabulary hints (preserve exact spelling if heard): ${String(promptHint).slice(0, 300)}` : '',
+    ].filter(Boolean).join('\n');
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
+      body: JSON.stringify({
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              { text: instruction },
+              { inlineData: { mimeType: cleanMime, data: audioBase64 } },
+            ],
+          },
+        ],
+        generationConfig: { temperature: 0, maxOutputTokens: 320 },
+      }),
+      signal: controller.signal,
+    });
+    const payload = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const msg = payload?.error?.message || `HTTP ${res.status}`;
+      const err = new Error(msg);
+      err.status = res.status;
+      err.isQuota = isQuotaOrCreditError(res.status, msg);
+      throw err;
+    }
+    const text = (payload?.candidates?.[0]?.content?.parts || [])
+      .map((p) => (typeof p?.text === 'string' ? p.text : ''))
+      .join('')
+      .trim();
+    return isValidSpeechText(text) ? text : '';
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export function getAiAdapter() {
   const candidates = getOrderedCandidates();
   if (candidates.length === 0) {
@@ -241,6 +343,9 @@ export function getAiAdapter() {
       provider: 'none',
       async complete() {
         throw new Error('No AI provider is configured.');
+      },
+      async transcribeAudio() {
+        throw new Error('No AI audio provider is configured.');
       },
     });
   }
@@ -272,6 +377,32 @@ export function getAiAdapter() {
       }
       const agg = new Error(`All configured AI providers failed (${errors.join(', ')})`);
       agg.code = 'ai_unavailable';
+      throw agg;
+    },
+    async transcribeAudio({ audioBase64, mimeType = 'audio/webm', promptHint = '' }) {
+      const grq = readGroqConfig();
+      const gem = readGeminiConfig();
+      const sttOrder = [];
+      if (grq.apiKey) sttOrder.push({ ...grq, sttModel: 'whisper-large-v3-turbo' });
+      if (gem.apiKey) sttOrder.push({ ...gem, sttModel: gem.model });
+      if (sttOrder.length === 0) {
+        throw new Error('No AI audio provider is configured.');
+      }
+      const errors = [];
+      for (const cfg of sttOrder) {
+        try {
+          const text =
+            cfg.name === 'groq'
+              ? await callGroqWhisper({ apiKey: cfg.apiKey, audioBase64, mimeType, promptHint })
+              : await callGeminiAudio({ apiKey: cfg.apiKey, model: cfg.model, audioBase64, mimeType, promptHint });
+          return { text, provider: cfg.name, model: cfg.sttModel };
+        } catch (err) {
+          const status = Number(err?.status || 0);
+          errors.push(`${cfg.name}:${status || 'err'}`);
+        }
+      }
+      const agg = new Error(`Audio transcription failed (${errors.join(', ')})`);
+      agg.code = 'stt_unavailable';
       throw agg;
     },
   });
