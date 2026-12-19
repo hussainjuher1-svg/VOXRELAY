@@ -232,7 +232,7 @@ export const sessionEventCreateSchema = z.object({
 });
 
 export const notesAiRequestSchema = z.object({
-  action: z.enum(['tidy', 'summary', 'actions', 'debrief', 'label']).default('tidy'),
+  action: z.enum(['tidy', 'details', 'summary', 'actions', 'debrief', 'label']).default('tidy'),
   notes: maxCodePoints(6000, 'Notes').optional().default(''),
   turns: z
     .array(

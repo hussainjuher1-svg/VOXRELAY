@@ -268,17 +268,17 @@ var P={
       '<div class="cd" style="margin-top:24px"><h2>Before you join</h2><p class="sb" style="margin-bottom:12px">Quick room checklist.</p><div class="chk"><label><input type="checkbox">Quiet room with the door closed</label><label><input type="checkbox">Notifications and other calls silenced</label><label><input type="checkbox">Camera at eye level, light in front of you</label><label><input type="checkbox">Briefing and terminology reviewed</label></div></div>';
   },
   notes:function(){
-    return '<header class="ph"><h1 class="pt">Private <em>notes.</em></h1><p class="ps" style="margin:0">Try the notes layout with sample text only. Notes are stored in this browser and may be visible to others using it. Speech dictation is unavailable; you can type notes.</p></header>'+
+    return '<header class="ph"><h1 class="pt">Private <em>notes.</em></h1><p class="ps" style="margin:0">Capture live interpreter shorthand, hard-to-spell terms, and speaker flow. Notes are stored in this browser and may be visible to others using it. Speech dictation is unavailable; you can type notes.</p></header>'+
       '<div class="gd">'+
         '<div class="c8" style="display:grid;gap:20px;align-content:start">'+
-          '<div class="cd"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px"><button type="button" class="bt" id="mic" disabled aria-describedby="live"><span id="mictx">Dictation unavailable</span></button><span id="live" style="font-size:14px;color:var(--mut);font-style:italic;flex:1">Type notes below instead.</span><span id="tm" style="font-family:var(--mono);font-size:14px;color:var(--mut)">00:00</span></div>'+
+          '<div class="cd"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px"><button type="button" class="bt" id="mic" disabled aria-describedby="live"><span id="mictx">Dictation unavailable</span></button><span id="live" style="font-size:14px;color:var(--mut);font-style:italic;flex:1">Type notes below instead (prefixes like dr:, pt:, int: auto-tag speakers · Alt+1–4).</span><div class="tm-ctl"><span id="tm" style="font-family:var(--mono);font-size:14px;color:var(--mut)">00:00</span><button type="button" class="bt ol sm" id="tm-btn">Start clock</button></div></div>'+
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div id="who" style="display:flex;gap:6px;flex-wrap:wrap"></div><select class="sel" id="dl" aria-label="Dictation language"><option value="en-US">English</option><option value="ur-PK">Urdu</option><option value="bn-BD">Bengali</option><option value="hi-IN">Hindi</option><option value="ar-SA">Arabic</option><option value="es-US">Spanish</option></select></div>'+
             '<div class="convo" id="convo"></div>'+
-            '<form id="tf" style="display:flex;gap:8px;margin-top:10px"><input class="inp" id="ti" style="flex:1" placeholder="Type what was said" aria-label="Type what was said"><button class="bt sm" type="submit">Add</button></form>'+
+            '<form id="tf" style="display:flex;gap:8px;margin-top:10px"><input class="inp" id="ti" autocomplete="off" style="flex:1" placeholder="Type rapid line (e.g. dr: follow up Tuesday 3pm)" aria-label="Type what was said"><button class="bt sm" type="submit">Add</button></form>'+
             '<div id="smp" style="display:flex;align-items:center;gap:10px;margin-top:12px"><span class="ch pl">Sample conversation</span><button class="bt ol sm" id="smc" type="button">Clear sample</button></div></div>'+
-          '<div class="cd"><h2>My shorthand</h2><p class="sb" style="margin-bottom:12px">Browser-stored notes; do not enter sensitive information in this preview.</p><div class="chips" id="sym" style="margin-bottom:12px"></div><textarea class="pad" id="pad" placeholder="Your notes here…"></textarea>'+
-            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="bt sm" data-ai="label">Label speakers</button><button type="button" class="bt ol sm" data-ai="tidy">Tidy up</button><button type="button" class="bt ol sm" data-ai="summary">Summarize</button><button type="button" class="bt ol sm" data-ai="actions">Action items</button><button type="button" class="bt ol sm" data-ai="debrief">Debrief prompts</button><button type="button" class="bt ol sm" id="cp">Copy all</button><button type="button" class="bt ol sm" id="cl">Clear</button></div></div>'+
-          '<div class="cd" id="out" hidden><h2 id="oh"></h2><pre id="ob" style="white-space:pre-wrap;font-family:var(--sans);font-size:14px;line-height:1.55;margin:12px 0"></pre><div style="display:flex;gap:8px"><button type="button" class="bt sm" id="oa">Add to notes</button><button type="button" class="bt ol sm" id="oc">Copy result</button></div></div>'+
+          '<div class="cd"><h2>My shorthand</h2><p class="sb" style="margin-bottom:12px">Browser-stored notes; do not enter sensitive information. Press Ctrl+Enter for instant Flow Clean.</p><div class="chips" id="sym" style="margin-bottom:12px"></div><textarea class="pad" id="pad" placeholder="Rapid shorthand during interpretation… e.g. pt consent ✓ · dosage ↑ → confirm Tues 3pm"></textarea>'+
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="bt sm clay" data-ai="tidy">Flow clean</button><button type="button" class="bt sm" data-ai="details">Capture details</button><button type="button" class="bt ol sm" data-ai="summary">Summarize</button><button type="button" class="bt ol sm" data-ai="actions">Action items</button><button type="button" class="bt ol sm" data-ai="label">Label speakers</button><button type="button" class="bt ol sm" data-ai="debrief">Debrief prompts</button><button type="button" class="bt ol sm" id="cp">Copy all</button><button type="button" class="bt ol sm" id="cl">Clear</button></div></div>'+
+          '<div class="cd" id="out" hidden><h2 id="oh"></h2><div id="ob" class="flow-out"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="bt sm" id="oa">Add to notes</button><button type="button" class="bt ol sm" id="oc">Copy result</button></div></div>'+
         '</div>'+
         '<div class="c4" style="display:grid;gap:20px;align-content:start">'+
           '<div class="cd"><h2>In this session</h2><p class="sb" style="margin-bottom:10px">Speakers and languages heard.</p><div id="parts"></div></div>'+
@@ -303,6 +303,7 @@ function navigateTo(page){
   if(pageGeneration > 0 && page !== currentPage && window.parent !== window) window.parent.postMessage({type:'voxrelay-loading-navigation', section:page}, location.origin);
   pageGeneration++;
   activeStreams.forEach(function(s){s.getTracks().forEach(function(t){t.stop()})});activeStreams=[];
+  if(window.__vxClockTimer){clearInterval(window.__vxClockTimer);window.__vxClockTimer=null}
   if(!P[page])page='overview';
   currentPage=page;
   try{if(location.hash.slice(1)!==page)history.replaceState(null,'','#'+page)}catch(e){}
@@ -481,8 +482,57 @@ function initDevice(){
 function copyText(button,text,label){try{navigator.clipboard.writeText(text).then(function(){button.textContent='Copied'},function(){button.textContent='Copy blocked'})}catch(e){button.textContent='Copy blocked'}setTimeout(function(){button.textContent=label},1500)}
 function initNotes(){
   var pad=$('pad');try{localStorage.removeItem("vx-notes")}catch(e){}
+  var lastAiText='';
   function mmss(n){return('0'+Math.floor(n/60)).slice(-2)+':'+('0'+n%60).slice(-2)}
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+  function inlineMd(str){
+    return esc(str)
+      .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+      .replace(/`([^`]+)`/g,'<code>$1</code>');
+  }
+  function renderFlowMd(md){
+    var lines=String(md||'').split(/\r?\n/),html=[],inList=null;
+    function closeList(){if(inList){html.push('</'+inList+'>');inList=null}}
+    lines.forEach(function(rawLine){
+      var line=rawLine.trim();
+      if(!line){closeList();return}
+      if(/^#{2,4}\s+/.test(line)){closeList();html.push('<h3>'+inlineMd(line.replace(/^#{2,4}\s+/,''))+'</h3>');return}
+      if(/^[-•*]\s+/.test(line)){
+        if(inList!=='ul'){closeList();inList='ul';html.push('<ul>')}
+        html.push('<li>'+inlineMd(line.replace(/^[-•*]\s+/,''))+'</li>');return;
+      }
+      if(/^\d+[.)]\s+/.test(line)){
+        if(inList!=='ol'){closeList();inList='ol';html.push('<ol>')}
+        html.push('<li>'+inlineMd(line.replace(/^\d+[.)]\s+/,''))+'</li>');return;
+      }
+      closeList();
+      html.push('<p>'+inlineMd(line)+'</p>');
+    });
+    closeList();
+    return html.join('');
+  }
+  function startClock(){
+    if(window.__vxClockTimer)return;
+    var btn=$('tm-btn');if(btn)btn.textContent='Pause';
+    window.__vxClockTimer=setInterval(function(){sec+=1;var t=$('tm');if(t)t.textContent=mmss(sec)},1000);
+  }
+  function toggleClock(){
+    if(window.__vxClockTimer){clearInterval(window.__vxClockTimer);window.__vxClockTimer=null;var b=$('tm-btn');if(b)b.textContent='Resume'}
+    else startClock();
+  }
+  if($('tm-btn'))$('tm-btn').onclick=toggleClock;
+  function selectSpeaker(idx){
+    curSpk=idx;
+    document.querySelectorAll('#who button').forEach(function(x,j){x.setAttribute('aria-pressed',j===idx)});
+  }
+  function parsePrefixAndText(raw){
+    var m=raw.match(/^(dr|doc|prov|provider|pt|patient|fm|fam|family|int|interpreter)\s*:\s*(.+)$/i);
+    if(!m)return {speaker:curSpk,text:raw};
+    var tag=m[1].toLowerCase();
+    var spk=/^(dr|doc|prov)/.test(tag)?0:/^pt|patient/.test(tag)?1:/^(fm|fam|family)/.test(tag)?2:3;
+    selectSpeaker(spk);
+    return {speaker:spk,text:m[2].trim()};
+  }
   function ins(s){var a=pad.selectionStart||pad.value.length;pad.value=pad.value.slice(0,a)+s+pad.value.slice(pad.selectionEnd||a);pad.focus();pad.selectionStart=pad.selectionEnd=a+s.length;sv()}
   function spot(){var t=(turns.map(function(x){return x.t}).join(' ')+' '+pad.value).toLowerCase(),seen={},box=$('sp');box.innerHTML='';Object.keys(TERMS).forEach(function(k){TERMS[k].forEach(function(x){var key=x[0].toLowerCase();if(seen[key]||t.indexOf(key)<0)return;seen[key]=1;box.appendChild(el('span','spt',x[0]+' · '+x[1]))})});if(!box.children.length)box.innerHTML='<span class="sb">Terms appear here as you work.</span>'}
   function sv(){try{localStorage.removeItem("vx-notes")}catch(e){}spot()}
@@ -503,17 +553,23 @@ function initNotes(){
     var tc=$('tc');tc.innerHTML='';(TERMS[curLang]||[]).forEach(function(t){var b=el('button','',t[0]);b.type='button';b.onclick=function(){ins(t[0]+' ')};tc.appendChild(b)});
     spot();
   }
-  RN.forEach(function(n,i){var b=el('button','bt ol sm',n);b.type='button';b.setAttribute('aria-pressed',i===curSpk);b.onclick=function(){curSpk=i;document.querySelectorAll('#who button').forEach(function(x,j){x.setAttribute('aria-pressed',j===i)})};$('who').appendChild(b)});
-  ['→','↑','↓','=','≠','✓','?','!'].forEach(function(s){var b=el('button','',s);b.type='button';b.onclick=function(){ins(s+' ')};$('sym').appendChild(b)});
-  $('tf').onsubmit=function(e){e.preventDefault();var v=$('ti').value.trim();if(!v)return;turns.push({r:curSpk,l:$('dl').options[$('dl').selectedIndex].text,t:v,s:sec,a:0});$('ti').value='';rend()};
+  RN.forEach(function(n,i){var b=el('button','bt ol sm',n);b.type='button';b.title='Shortcut: Alt+'+(i+1);b.setAttribute('aria-pressed',i===curSpk);b.onclick=function(){selectSpeaker(i)};$('who').appendChild(b)});
+  ['→','↑','↓','=','≠','✓','?','!','Follow-up:','Clarified:','Spelling:'].forEach(function(s){var b=el('button','',s);b.type='button';b.onclick=function(){ins(s+' ')};$('sym').appendChild(b)});
+  $('tf').onsubmit=function(e){e.preventDefault();var v=$('ti').value.trim();if(!v)return;startClock();var parsed=parsePrefixAndText(v);if(!parsed.text)return;turns.push({r:parsed.speaker,l:$('dl').options[$('dl').selectedIndex].text,t:parsed.text,s:sec,a:0});$('ti').value='';rend()};
   $('smc').onclick=function(){turns=turns.filter(function(t){return !t.a});rend()};
-  pad.oninput=sv;$('cl').onclick=function(){pad.value='';sv()};
+  pad.oninput=function(){if(pad.value.trim())startClock();sv()};$('cl').onclick=function(){pad.value='';sv()};
   $('cp').onclick=function(){copyText(this,turns.map(function(t){return '['+mmss(t.s)+'] '+RN[t.r]+' ('+t.l+'): '+t.t}).join('\n')+(pad.value?'\n\nMy notes:\n'+pad.value:''),'Copy all')};
-  $('oc').onclick=function(){copyText(this,$('ob').textContent,'Copy result')};
+  $('oc').onclick=function(){copyText(this,lastAiText||$('ob').textContent,'Copy result')};
 
   /* AI Note-Taker Flow (Gemini <-> Groq failover via /api/ops?resource=notes_ai, with local fallback) */
   function localFlowFallback(k){
     if(k==='label') return turns.length?turns.map(function(t){return '['+mmss(t.s)+'] '+RN[t.r]+' ('+t.l+'): '+t.t}).join('\n'):'No conversation lines yet.';
+    if(k==='details'){
+      var allTxt=[pad.value].concat(turns.map(function(t){return RN[t.r]+': '+t.t})).filter(Boolean).join('\n');
+      if(!allTxt.trim()) return 'Add shorthand lines or session notes first to extract key details.';
+      var nums=(allTxt.match(/\b(?:\d+(?:\.\d+)?\s*(?:mg|ml|mcg|days?|weeks?|months?|hours?|am|pm|%)|\d{1,2}:\d{2}|(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*)\b/gi)||[]);
+      return '### Easy-to-Miss Details\n'+(nums.length?nums.slice(0,8).map(function(d){return '- **'+d+'**'}).join('\n'):'- No numbers or dates detected yet.')+(turns.length?'\n\n### Who Said What\n'+turns.slice(0,6).map(function(t){return '- **'+RN[t.r]+':** '+t.t}).join('\n'):'');
+    }
     if(k==='tidy'){
       var raw=pad.value.trim();
       if(!raw) return 'Write a few shorthand notes above first.';
@@ -530,8 +586,10 @@ function initNotes(){
   }
   async function runFlowAction(b){
     var k=b.dataset.ai,label=b.textContent;
-    if(!pad.value.trim()&&!turns.length){$('oh').textContent=label;$('ob').textContent=localFlowFallback(k);$('out').hidden=false;return}
-    $('oh').textContent=label+' · Shaping flow…';$('ob').textContent='';$('out').hidden=false;
+    if(!pad.value.trim()&&!turns.length){lastAiText=localFlowFallback(k);$('oh').textContent=label;$('ob').innerHTML=renderFlowMd(lastAiText);$('out').hidden=false;return}
+    $('oh').textContent=label+' · Flow AI';
+    $('ob').innerHTML='<div class="flow-thinking"><div class="flow-thinking-bar"><span class="flow-thinking-orb"></span><span>Structuring shorthand, spelling &amp; key details…</span></div><div class="flow-skel"></div><div class="flow-skel"></div><div class="flow-skel"></div></div>';
+    $('out').hidden=false;
     var glossary=[];Object.keys(TERMS).forEach(function(langKey){(TERMS[langKey]||[]).forEach(function(row){glossary.push({term:row[0],translation:row[1]||''})})});
     var flowTurns=turns.map(function(t){return {speaker:RN[t.r],lang:t.l,text:t.t,ts:mmss(t.s)}});
     try{
@@ -539,18 +597,25 @@ function initNotes(){
       var json=await res.json().catch(function(){return {}});
       if(!res.ok||typeof json.text!=='string') throw new Error(json.error||'fallback');
       var badge=json.provider&&json.provider!=='local-flow'?' · '+json.provider:'';
-      $('oh').textContent=label+badge;$('ob').textContent=json.text;
+      lastAiText=json.text;
+      $('oh').textContent=label+badge;$('ob').innerHTML=renderFlowMd(json.text);
     }catch(e){
-      $('oh').textContent=label+' · Local flow';$('ob').textContent=localFlowFallback(k);
+      lastAiText=localFlowFallback(k);
+      $('oh').textContent=label+' · Local flow';$('ob').innerHTML=renderFlowMd(lastAiText);
     }
     $('out').hidden=false;
   }
   document.querySelectorAll('[data-ai]').forEach(function(b){b.onclick=function(){void runFlowAction(b)}});
-  pad.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();var tidyBtn=document.querySelector('[data-ai="tidy"]');if(tidyBtn)void runFlowAction(tidyBtn)}});
-  $('oa').onclick=function(){pad.value+=(pad.value?'\n\n':'')+$('ob').textContent;sv()};
+  function onNotesKey(e){
+    if(e.altKey&&['1','2','3','4'].indexOf(e.key)>=0){e.preventDefault();selectSpeaker(Number(e.key)-1)}
+    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();var tidyBtn=document.querySelector('[data-ai="tidy"]');if(tidyBtn)void runFlowAction(tidyBtn)}
+  }
+  pad.addEventListener('keydown',onNotesKey);
+  $('ti').addEventListener('keydown',onNotesKey);
+  $('oa').onclick=function(){pad.value+=(pad.value?'\n\n':'')+(lastAiText||$('ob').textContent);sv()};
   if(!$('or')){
     var rep=document.createElement('button');rep.type='button';rep.id='or';rep.className='bt ol sm';rep.textContent='Replace shorthand';
-    rep.onclick=function(){if($('ob').textContent){pad.value=$('ob').textContent;sv()}};
+    rep.onclick=function(){var txt=lastAiText||$('ob').textContent;if(txt){pad.value=txt;sv()}};
     var oaBtn=$('oa');if(oaBtn&&oaBtn.parentNode)oaBtn.parentNode.insertBefore(rep,oaBtn.nextSibling);
   }
   rend();

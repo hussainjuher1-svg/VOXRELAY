@@ -230,4 +230,17 @@ describe('Bidirectional Gemini <-> Groq circuit breaker & AI Note-Taker flow', (
     expect(events.some((e) => e.type === 'quick_chips')).toBe(false);
     expect(events.find((e) => e.type === 'navigate')?.to).toBe('/login?returnTo=%2Fapp%2Fnotes');
   });
+
+  it('extracts hard-to-spell terms and easy-to-miss details via runNotesFlow details action', async () => {
+    const res = await runNotesFlow({
+      action: 'details',
+      notes: 'pt echocardio Tues 3:30pm confirm anticoagulants 5mg',
+      turns: [{ speaker: 'Provider', lang: 'English', text: 'Schedule echocardiogram Tuesday at 3:30pm', ts: '00:12' }],
+    });
+    expect(res.ok).toBe(true);
+    expect(res.refused).toBe(false);
+    expect(res.text).toMatch(/Easy-to-Miss Details/i);
+    expect(res.text).toMatch(/3:30pm|5mg/i);
+    expect(res.text).toMatch(/Who Said What/i);
+  });
 });

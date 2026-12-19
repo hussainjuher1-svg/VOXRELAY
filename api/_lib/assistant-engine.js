@@ -596,6 +596,23 @@ export function buildLocalNotesFallback({ action = 'tidy', notes = '', turns = [
     ].join('\n');
   }
 
+  if (action === 'details') {
+    const combined = [cleanNotes, ...safeTurns.map((t) => `${t.speaker}: ${t.text}`)].filter(Boolean).join('\n');
+    const detailMatches = combined.match(/\b(?:\d+(?:\.\d+)?\s*(?:mg|ml|mcg|days?|weeks?|months?|hours?|am|pm|%)|(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|\d{1,2}:\d{2})\b/gi) || [];
+    const hardTerms = [...new Set((combined.match(/\b[a-z]{8,}\b/gi) || []).slice(0, 8))];
+    const parts = [];
+    if (hardTerms.length) {
+      parts.push('### Hard-to-Spell Terms & Proper Words', ...hardTerms.map((w) => `- **${w}**`));
+    }
+    if (detailMatches.length) {
+      parts.push('', '### Easy-to-Miss Details', ...[...new Set(detailMatches)].slice(0, 8).map((d) => `- **${d}**`));
+    }
+    if (safeTurns.length) {
+      parts.push('', '### Who Said What', ...safeTurns.slice(0, 8).map((t) => `- **${t.speaker}:** ${t.text}`));
+    }
+    return parts.join('\n') || 'Add a few session notes or shorthand lines first to extract key details.';
+  }
+
   if (action === 'summary') {
     const langs = [...new Set(safeTurns.map((t) => t.lang))];
     const parts = [];
