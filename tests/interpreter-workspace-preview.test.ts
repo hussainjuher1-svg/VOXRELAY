@@ -62,4 +62,15 @@ describe('independent interpreter design preview', () => {
     expect(page.querySelector('[data-ai="actions"]')).not.toBeNull();
     expect(page.querySelector('[data-ai="debrief"]')).not.toBeNull();
   });
+
+  it('automatically triggers live Capture details when Turn on Note Taker is activated', async () => {
+    const page = openWorkspace('#notes');
+    const toggle = page.querySelector<HTMLButtonElement>('#live-toggle')!;
+    toggle.click();
+    await new Promise((r) => setTimeout(r, 80));
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    expect((page.querySelector('#turns-wrap') as HTMLElement).hidden).toBe(false);
+    expect((page.querySelector('#out') as HTMLElement).hidden).toBe(false);
+    expect(page.querySelector('#oh')?.textContent).toMatch(/Capture details/i);
+  });
 });

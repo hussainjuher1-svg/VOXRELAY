@@ -352,6 +352,7 @@ function navigateTo(page){
   pageGeneration++;
   activeStreams.forEach(function(s){s.getTracks().forEach(function(t){t.stop()})});activeStreams=[];
   if(window.__vxClockTimer){clearInterval(window.__vxClockTimer);window.__vxClockTimer=null}
+  if(window.__vxFlowDebounce){clearTimeout(window.__vxFlowDebounce);window.__vxFlowDebounce=null}
   if(!P[page])page='overview';
   currentPage=page;
   try{if(location.hash.slice(1)!==page)history.replaceState(null,'','#'+page)}catch(e){}
@@ -658,7 +659,7 @@ function initDevice(){
 function copyText(button,text,label){try{navigator.clipboard.writeText(text).then(function(){button.textContent='Copied'},function(){button.textContent='Copy blocked'})}catch(e){button.textContent='Copy blocked'}setTimeout(function(){button.textContent=label},1500)}
 function initNotes(){
   var pad=$('pad');try{localStorage.removeItem("vx-notes")}catch(e){}
-  var lastAiText='';
+  var lastAiText='', flowSeq=0;
   function mmss(n){return('0'+Math.floor(n/60)).slice(-2)+':'+('0'+n%60).slice(-2)}
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
   function inlineMd(str){
@@ -672,17 +673,17 @@ function initNotes(){
     lines.forEach(function(rawLine){
       var line=rawLine.trim();
       if(!line){closeList();return}
-      if(/^#{2,4}\s+/.test(line)){closeList();html.push('<h3>'+inlineMd(line.replace(/^#{2,4}\s+/,''))+'</h3>');return}
+      if(/^#{2,4}\s+/.test(line)){closeList();html.push('<h3 dir="auto">'+inlineMd(line.replace(/^#{2,4}\s+/,''))+'</h3>');return}
       if(/^[-•*]\s+/.test(line)){
         if(inList!=='ul'){closeList();inList='ul';html.push('<ul>')}
-        html.push('<li>'+inlineMd(line.replace(/^[-•*]\s+/,''))+'</li>');return;
+        html.push('<li dir="auto">'+inlineMd(line.replace(/^[-•*]\s+/,''))+'</li>');return;
       }
       if(/^\d+[.)]\s+/.test(line)){
         if(inList!=='ol'){closeList();inList='ol';html.push('<ol>')}
-        html.push('<li>'+inlineMd(line.replace(/^\d+[.)]\s+/,''))+'</li>');return;
+        html.push('<li dir="auto">'+inlineMd(line.replace(/^\d+[.)]\s+/,''))+'</li>');return;
       }
       closeList();
-      html.push('<p>'+inlineMd(line)+'</p>');
+      html.push('<p dir="auto">'+inlineMd(line)+'</p>');
     });
     closeList();
     return html.join('');
@@ -696,19 +697,36 @@ function initNotes(){
       if(lbl)lbl.textContent=noteLive?'Live note taker · On':'Turn on Note Taker';
     }
   }
-  function startClock(){
+  function scheduleLiveCapture(delayMs){
+    if(window.__vxFlowDebounce){clearTimeout(window.__vxFlowDebounce);window.__vxFlowDebounce=null}
+    if(!noteLive)return;
+    var detailsBtn=document.querySelector('[data-ai="details"]');
+    if(!detailsBtn)return;
+    window.__vxFlowDebounce=setTimeout(function(){
+      window.__vxFlowDebounce=null;
+      if(currentPage==='notes'&&noteLive&&(pad.value.trim()||turns.length)){
+        void runFlowAction(detailsBtn,{quiet:Boolean(lastAiText)});
+      }
+    },delayMs);
+  }
+  function startClock(triggerCapture){
     noteLive=true;updateLiveUi();
-    if(window.__vxClockTimer)return;
-    window.__vxClockTimer=setInterval(function(){sec+=1;var t=$('tm');if(t)t.textContent=mmss(sec)},1000);
+    if(!window.__vxClockTimer){
+      window.__vxClockTimer=setInterval(function(){sec+=1;var t=$('tm');if(t)t.textContent=mmss(sec)},1000);
+    }
+    if(triggerCapture&&(pad.value.trim()||turns.length)){
+      if(turns.length){turnsOpen=true;syncTurnsWrap()}
+      scheduleLiveCapture(40);
+    }
   }
   function stopClock(){
     noteLive=false;updateLiveUi();
     if(window.__vxClockTimer){clearInterval(window.__vxClockTimer);window.__vxClockTimer=null}
+    if(window.__vxFlowDebounce){clearTimeout(window.__vxFlowDebounce);window.__vxFlowDebounce=null}
   }
   if($('live-toggle'))$('live-toggle').onclick=function(){
-    if(noteLive)stopClock();else{startClock();pad.focus()}
+    if(noteLive)stopClock();else{startClock(true);pad.focus()}
   };
-  if(noteLive)startClock();
   var turnsOpen=turns.some(function(t){return !t.a});
   function syncTurnsWrap(){
     if($('turns-wrap'))$('turns-wrap').hidden=!turnsOpen;
@@ -716,6 +734,7 @@ function initNotes(){
   }
   if($('turns-toggle'))$('turns-toggle').onclick=function(){turnsOpen=!turnsOpen;syncTurnsWrap()};
   syncTurnsWrap();
+  if(noteLive)startClock(true);
   function selectSpeaker(idx){
     curSpk=idx;
     document.querySelectorAll('#who button').forEach(function(x,j){x.setAttribute('aria-pressed',j===idx)});
@@ -762,9 +781,9 @@ function initNotes(){
   }
   RN.forEach(function(n,i){var b=el('button','bt ol sm',n);b.type='button';b.title='Shortcut: Alt+'+(i+1);b.setAttribute('aria-pressed',i===curSpk);b.onclick=function(){selectSpeaker(i)};$('who').appendChild(b)});
   ['→','↑','↓','=','≠','✓','?','!','Follow-up:','Clarified:','Spelling:'].forEach(function(s){var b=el('button','',s);b.type='button';b.onclick=function(){ins(s+' ')};$('sym').appendChild(b)});
-  $('tf').onsubmit=function(e){e.preventDefault();var v=$('ti').value.trim();if(!v)return;startClock();var parsed=parsePrefixAndText(v);if(!parsed.text)return;turns.push({r:parsed.speaker,l:$('dl').options[$('dl').selectedIndex].text,t:parsed.text,s:sec,a:0});$('ti').value='';turnsOpen=true;syncTurnsWrap();rend()};
-  $('smc').onclick=function(){turns=turns.filter(function(t){return !t.a});rend()};
-  pad.oninput=function(){if(pad.value.trim())startClock();sv()};$('cl').onclick=function(){pad.value='';sv()};
+  $('tf').onsubmit=function(e){e.preventDefault();var v=$('ti').value.trim();if(!v)return;startClock(false);var parsed=parsePrefixAndText(v);if(!parsed.text)return;turns.push({r:parsed.speaker,l:$('dl').options[$('dl').selectedIndex].text,t:parsed.text,s:sec,a:0});$('ti').value='';turnsOpen=true;syncTurnsWrap();rend();scheduleLiveCapture(320)};
+  $('smc').onclick=function(){turns=turns.filter(function(t){return !t.a});rend();if(noteLive)scheduleLiveCapture(200)};
+  pad.oninput=function(){if(pad.value.trim())startClock(false);sv();scheduleLiveCapture(1100)};$('cl').onclick=function(){pad.value='';sv()};
   $('cp').onclick=function(){copyText(this,turns.map(function(t){return '['+mmss(t.s)+'] '+RN[t.r]+' ('+t.l+'): '+t.t}).join('\n')+(pad.value?'\n\nMy notes:\n'+pad.value:''),'Copy all')};
   $('oc').onclick=function(){copyText(this,lastAiText||$('ob').textContent,'Copy result')};
 
@@ -791,22 +810,26 @@ function initNotes(){
     var langs={};turns.forEach(function(t){langs[t.l]=1});
     return 'Session summary ('+turns.length+' turns · Languages: '+Object.keys(langs).join(', ')+'):\n'+(turns.length?turns.map(function(t){return '• '+RN[t.r]+': '+t.t}).join('\n'):'No turns recorded.');
   }
-  async function runFlowAction(b){
-    var k=b.dataset.ai,label=b.textContent;
+  async function runFlowAction(b,opts){
+    var k=b.dataset.ai,label=b.textContent,quiet=Boolean(opts&&opts.quiet),seq=++flowSeq;
     if(!pad.value.trim()&&!turns.length){lastAiText=localFlowFallback(k);$('oh').textContent=label;$('ob').innerHTML=renderFlowMd(lastAiText);$('out').hidden=false;return}
-    $('oh').textContent=label+' · Flow AI';
-    $('ob').innerHTML='<div class="flow-thinking"><div class="flow-thinking-bar"><span class="flow-thinking-orb"></span><span>Structuring shorthand, spelling &amp; key details…</span></div><div class="flow-skel"></div><div class="flow-skel"></div><div class="flow-skel"></div></div>';
+    $('oh').textContent=label+(quiet?' · Updating live…':' · Flow AI');
+    if(!quiet){
+      $('ob').innerHTML='<div class="flow-thinking"><div class="flow-thinking-bar"><span class="flow-thinking-orb"></span><span>Detecting conversation terms &amp; key details…</span></div><div class="flow-skel"></div><div class="flow-skel"></div><div class="flow-skel"></div></div>';
+    }
     $('out').hidden=false;
     var glossary=[];Object.keys(TERMS).forEach(function(langKey){(TERMS[langKey]||[]).forEach(function(row){glossary.push({term:row[0],translation:row[1]||''})})});
     var flowTurns=turns.map(function(t){return {speaker:RN[t.r],lang:t.l,text:t.t,ts:mmss(t.s)}});
     try{
       var res=await fetch('/api/ops?resource=notes_ai',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:k,notes:pad.value,turns:flowTurns,glossary:glossary.slice(0,40),locale:'en'})});
       var json=await res.json().catch(function(){return {}});
+      if(seq!==flowSeq||currentPage!=='notes')return;
       if(!res.ok||typeof json.text!=='string') throw new Error(json.error||'fallback');
       var badge=json.provider&&json.provider!=='local-flow'?' · '+json.provider:'';
       lastAiText=json.text;
       $('oh').textContent=label+badge;$('ob').innerHTML=renderFlowMd(json.text);
     }catch(e){
+      if(seq!==flowSeq||currentPage!=='notes')return;
       lastAiText=localFlowFallback(k);
       $('oh').textContent=label+' · Local flow';$('ob').innerHTML=renderFlowMd(lastAiText);
     }
