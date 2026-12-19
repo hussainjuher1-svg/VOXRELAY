@@ -41,11 +41,15 @@ export function buildAgentSystemPrompt({ locale = 'en', mode = 'ask', role = 'vi
 
   const modeRule =
     mode === 'research'
-      ? 'MODE = RESEARCH PREP: Give a brief, crisp preparation guide (context + 3-5 bilingual glossary terms to review) using tight bullets (~140 words max).'
+      ? 'MODE = RESEARCH PREP: Start with a crisp `### Heading`, a 1-sentence summary, and 3-5 clean bilingual glossary bullets (`- **Term:** translation — short cue`), ~140 words max.'
       : [
-          'MODE = SHORT CLAUDE-STYLE CHAT (CRITICAL — DO NOT WRITE LONG ESSAYS):',
-          '- For greetings ("hi", "hello", "bro", "hey"): reply in **1–2 short, warm sentences** with a friendly emoji (e.g. "Hey! 👋 Happy to help — whether it’s VoxRelay features, interpreter prep, or anything else on your mind. What are we working on?"). NEVER dump a feature list or multiple paragraphs on a greeting.',
-          '- For all other questions: keep total length **30–85 words** (max ~110 words for complex topics). Use **1 crisp opening line** + **2–4 tight bullets** (`- **Label:** short point`).',
+          'MODE = CLAUDE-LEVEL STRUCTURED CHAT (HIGH CRAFT, ZERO BLOAT):',
+          '- For greetings ("hi", "hi bro", "hello", "hey"): reply in **1–2 short, warm, friendly sentences** with an emoji 👋 (e.g., "Hey there! 👋 Good to see you — want help with VoxRelay workflows, session prep, or jumping straight into a tool?"). NEVER dump bullet lists, long intros, or page links on a simple greeting.',
+          '- For informational / workflow / general questions, structure like Claude so it scans effortlessly:',
+          '  1. Start with **1 crisp, friendly opening line** (with a tasteful emoji) answering the core question directly.',
+          '  2. Follow with a clean `### Section` heading when helpful and **2–4 crisp structured bullets** (`- **Label:** short clear point`) or numbered steps (`1. ...`, `2. ...`).',
+          '  3. Add a brief `> **Tip:** ...` callout ONLY when there is a practical shortcut or privacy/safety highlight.',
+          '  4. Keep total length tight (**45–115 words**). Every sentence must earn its space—no filler, no robotic corporate tone.',
         ].join('\n');
 
   const routeHint =

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowUp, ExternalLink, PenLine, Sparkles, Volume2 } from 'lucide-react';
+import { ArrowUp, ChevronDown, ChevronRight, ExternalLink, PenLine, Sparkles, Volume2 } from 'lucide-react';
 import { useAuth, useLocale } from '../context/hooks';
 import { BrandMark } from './BrandLogo';
 import { Button } from './ui/Button';
@@ -47,10 +47,12 @@ function renderInlineFormatted(text: string) {
   });
 }
 
-export function AssistantFormattedBody({ text }: { text: string }) {
+export function AssistantFormattedBody({ text, revealing = false }: { text: string; revealing?: boolean }) {
   const lines = text.split('\n');
   const blocks: Array<
     | { type: 'heading'; text: string }
+    | { type: 'callout'; text: string }
+    | { type: 'divider' }
     | { type: 'list'; ordered?: boolean; items: string[] }
     | { type: 'para'; text: string }
     | { type: 'table'; header: string[]; rows: string[][] }
@@ -76,7 +78,18 @@ export function AssistantFormattedBody({ text }: { text: string }) {
         continue;
       }
     }
-    if (!line || /^-{3,}$/.test(line)) continue;
+    if (!line) continue;
+    if (/^-{3,}$/.test(line)) {
+      blocks.push({ type: 'divider' });
+      continue;
+    }
+    if (line.startsWith('> ')) {
+      const quoteText = line.replace(/^>\s+/, '');
+      const prev = blocks[blocks.length - 1];
+      if (prev && prev.type === 'callout') prev.text = `${prev.text} ${quoteText}`;
+      else blocks.push({ type: 'callout', text: quoteText });
+      continue;
+    }
     if (line.startsWith('### ') || line.startsWith('## ')) {
       blocks.push({ type: 'heading', text: line.replace(/^#{2,3}\s+/, '') });
     } else if (/^[-•*]\s+/.test(line)) {
@@ -97,6 +110,7 @@ export function AssistantFormattedBody({ text }: { text: string }) {
   return (
     <div className="assistant-msg-rich">
       {blocks.map((b, i) => {
+        const isLastBlock = i === blocks.length - 1;
         if (b.type === 'table') {
           return (
             // A focusable scroll region lets keyboard users reach wide tables.
@@ -109,10 +123,22 @@ export function AssistantFormattedBody({ text }: { text: string }) {
             </div>
           );
         }
+        if (b.type === 'divider') {
+          return <hr key={i} className="assistant-msg-divider" />;
+        }
+        if (b.type === 'callout') {
+          return (
+            <blockquote key={i} className="assistant-msg-callout">
+              {renderInlineFormatted(b.text)}
+              {revealing && isLastBlock ? <span className="assistant-stream-caret" aria-hidden="true" /> : null}
+            </blockquote>
+          );
+        }
         if (b.type === 'heading') {
           return (
             <h4 key={i} className="assistant-msg-heading">
               {renderInlineFormatted(b.text)}
+              {revealing && isLastBlock ? <span className="assistant-stream-caret" aria-hidden="true" /> : null}
             </h4>
           );
         }
@@ -121,7 +147,12 @@ export function AssistantFormattedBody({ text }: { text: string }) {
           return (
             <Tag key={i} className={`assistant-msg-list${b.ordered ? ' assistant-msg-list--ordered' : ''}`}>
               {b.items.map((item, j) => (
-                <li key={j}>{renderInlineFormatted(item)}</li>
+                <li key={j}>
+                  {renderInlineFormatted(item)}
+                  {revealing && isLastBlock && j === b.items.length - 1 ? (
+                    <span className="assistant-stream-caret" aria-hidden="true" />
+                  ) : null}
+                </li>
               ))}
             </Tag>
           );
@@ -129,6 +160,7 @@ export function AssistantFormattedBody({ text }: { text: string }) {
         return (
           <p key={i} className="assistant-msg-text">
             {renderInlineFormatted(b.text)}
+            {revealing && isLastBlock ? <span className="assistant-stream-caret" aria-hidden="true" /> : null}
           </p>
         );
       })}
@@ -142,6 +174,8 @@ interface ChatMessage {
   mode: 'ask' | 'research';
   text: string;
   navTo?: string;
+  thoughtSteps?: string[];
+  thoughtDurationMs?: number;
   citations?: Citation[];
   escalate?: boolean;
   showFaqChips?: boolean;
@@ -150,37 +184,130 @@ interface ChatMessage {
   feedback?: 'up' | 'down' | null;
 }
 
-function AssistantThinking({ isAr, phaseLabel }: { isAr: boolean; phaseLabel?: string }) {
-  const phases = useMemo(
+function AssistantThinking({ isAr, steps }: { isAr: boolean; steps: string[] }) {
+  const defaultPhases = useMemo(
     () =>
       isAr
-        ? ['جارٍ التفكير…', 'مراجعة مسارات VOXRELAY…', 'صياغة رد واضح…']
-        : ['Thinking…', 'Checking VoxRelay workflows…', 'Shaping a clear reply…'],
+        ? ['فهم الطلب وسياق المحادثة…', 'التحقق من مسارات VOXRELAY والصلاحيات…', 'صياغة إجابة منظمة وواضحة…']
+        : ['Understanding intent & context…', 'Checking VoxRelay routes & auth state…', 'Structuring a clear reply…'],
     [isAr],
   );
   const [phaseIdx, setPhaseIdx] = useState(0);
+  const [elapsedMs, setElapsedMs] = useState(0);
 
   useEffect(() => {
-    if (phaseLabel) return;
-    const timer = window.setInterval(() => {
-      setPhaseIdx((prev) => (prev + 1) % phases.length);
-    }, 1350);
-    return () => window.clearInterval(timer);
-  }, [phaseLabel, phases]);
+    const start = Date.now();
+    const timerTick = window.setInterval(() => {
+      setElapsedMs(Date.now() - start);
+    }, 100);
+    const phaseTick = window.setInterval(() => {
+      setPhaseIdx((prev) => Math.min(prev + 1, defaultPhases.length - 1));
+    }, 750);
+    return () => {
+      window.clearInterval(timerTick);
+      window.clearInterval(phaseTick);
+    };
+  }, [defaultPhases.length]);
 
-  const activeText = phaseLabel || phases[phaseIdx];
+  const visibleSteps = steps.length > 0 ? steps : defaultPhases.slice(0, phaseIdx + 1);
+  const activeText = visibleSteps[visibleSteps.length - 1] || defaultPhases[0];
+  const elapsedLabel = `${(elapsedMs / 1000).toFixed(1)}s`;
 
   return (
-    <div className="assistant-thinking" role="status" aria-live="polite" aria-label={activeText}>
-      <span className="assistant-thinking-glyph" aria-hidden="true">
-        <Sparkles size={13} strokeWidth={1.9} />
-      </span>
-      <div className="assistant-thinking-body">
-        <span key={activeText} className="assistant-thinking-label">
-          {activeText}
+    <div className="assistant-thinking-card" role="status" aria-live="polite" aria-label={`Thinking: ${activeText}`}>
+      <div className="assistant-thinking-head">
+        <div className="assistant-thinking-title-wrap">
+          <span className="assistant-thinking-orb" aria-hidden="true">
+            <span className="assistant-thinking-orb-aura" />
+            <svg className="assistant-thinking-orb-svg" viewBox="0 0 32 32" fill="none">
+              <circle
+                className="assistant-thinking-halo"
+                cx="16"
+                cy="16"
+                r="13"
+                stroke="#C24C2E"
+                strokeOpacity="0.35"
+                strokeWidth="1.4"
+                strokeDasharray="18 8 6 8"
+                strokeLinecap="round"
+              />
+              <g className="assistant-thinking-star">
+                <path
+                  d="M16 4.5L17.95 13.05L26.5 16L17.95 18.95L16 27.5L14.05 18.95L5.5 16L14.05 13.05L16 4.5Z"
+                  fill="#C24C2E"
+                />
+                <path
+                  d="M16 8.5L17.2 14.2L22.8 16L17.2 17.8L16 23.5L14.8 17.8L9.2 16L14.8 14.2L16 8.5Z"
+                  fill="#F3A261"
+                  fillOpacity="0.72"
+                />
+              </g>
+            </svg>
+          </span>
+          <span key={activeText} className="assistant-thinking-label">
+            {activeText}
+          </span>
+        </div>
+        <span className="assistant-thinking-timer" aria-hidden="true">
+          {elapsedLabel}
         </span>
-        <span className="assistant-thinking-bar" aria-hidden="true" />
       </div>
+
+      <div className="assistant-thinking-trace" aria-hidden="true">
+        {visibleSteps.map((step, idx) => {
+          const isCurrent = idx === visibleSteps.length - 1;
+          return (
+            <div
+              key={`${idx}-${step}`}
+              className={`assistant-thinking-trace-item ${isCurrent ? 'is-active' : 'is-done'}`}
+            >
+              <span className="assistant-thinking-trace-dot" />
+              <span>{step}</span>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="assistant-thinking-skeleton" aria-hidden="true">
+        <span className="assistant-thinking-skel-line" />
+        <span className="assistant-thinking-skel-line" />
+        <span className="assistant-thinking-skel-line" />
+      </div>
+    </div>
+  );
+}
+
+function ThoughtSummaryPill({
+  steps,
+  durationMs,
+  isAr,
+}: {
+  steps?: string[];
+  durationMs?: number;
+  isAr: boolean;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  if (!steps || steps.length === 0 || !durationMs) return null;
+  const secs = Math.max(0.2, durationMs / 1000).toFixed(1);
+
+  return (
+    <div className="assistant-thought-summary">
+      <button
+        type="button"
+        className="assistant-thought-toggle"
+        aria-expanded={expanded}
+        onClick={() => setExpanded((prev) => !prev)}
+      >
+        {expanded ? <ChevronDown size={12} aria-hidden="true" /> : <ChevronRight size={12} aria-hidden="true" />}
+        <span>{isAr ? `فكّر لمدة ${secs} ث` : `Thought for ${secs}s`}</span>
+      </button>
+      {expanded && (
+        <ul className="assistant-thought-steps">
+          {steps.map((s, idx) => (
+            <li key={`${idx}-${s}`}>{s}</li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -244,10 +371,13 @@ export function AssistantDock({
   const { session, isAuthenticated } = useAuth();
   const isAr = locale === 'ar';
   const navTimerRef = useRef<number | null>(null);
+  const revealTimerRef = useRef<number | null>(null);
+  const [revealingId, setRevealingId] = useState<string | null>(null);
 
   useEffect(() => {
     return () => {
       if (navTimerRef.current) window.clearTimeout(navTimerRef.current);
+      if (revealTimerRef.current) window.clearInterval(revealTimerRef.current);
     };
   }, []);
 
@@ -441,6 +571,14 @@ export function AssistantDock({
         window.clearTimeout(navTimerRef.current);
         navTimerRef.current = null;
       }
+      if (revealTimerRef.current) {
+        window.clearInterval(revealTimerRef.current);
+        revealTimerRef.current = null;
+      }
+      setRevealingId(null);
+
+      const thinkStartedAt = Date.now();
+      const collectedSteps: string[] = [];
 
       try {
         const headers: Record<string, string> = {
@@ -469,7 +607,7 @@ export function AssistantDock({
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
         let buffer = '';
-        let publicAnswer = '';
+        let streamedAnswer = '';
         let publicError = false;
         let publicUsedAi = false;
         let pendingNavTo: string | null = null;
@@ -489,12 +627,10 @@ export function AssistantDock({
             if (evt.type === 'meta' && (evt.provider === 'gemini' || evt.provider === 'groq' || evt.direct === true)) {
               publicUsedAi = true;
             } else if (evt.type === 'step') {
+              if (typeof evt.label === 'string' && evt.label) collectedSteps.push(evt.label);
               setActiveSteps((prev) => [...prev, evt.label]);
             } else if (evt.type === 'delta') {
-              if (publicMode) publicAnswer += evt.text;
-              else setMessages((prev) =>
-                prev.map((m) => (m.id === assistantId ? { ...m, text: m.text + evt.text } : m))
-              );
+              streamedAnswer += evt.text;
             } else if (evt.type === 'navigate' && typeof evt.to === 'string' && evt.to.startsWith('/') && !evt.to.startsWith('//')) {
               pendingNavTo = evt.to;
               setMessages((prev) =>
@@ -540,16 +676,71 @@ export function AssistantDock({
             }
           }
         }
-        if (publicMode && !publicError) {
-          setMessages((prev) => prev.map((m) => m.id === assistantId ? { ...m, text: publicUsedAi ? publicAnswer : publicAssistantReply(publicAnswer, isAr) } : m));
-        }
-        if (pendingNavTo && !publicError) {
-          const targetRoute = pendingNavTo;
-          navTimerRef.current = window.setTimeout(() => {
-            navigate(targetRoute);
-            onOpenChange(false);
-            navTimerRef.current = null;
-          }, 650);
+        const thoughtDurationMs = Date.now() - thinkStartedAt;
+        if (!publicError) {
+          const finalText = publicMode
+            ? publicUsedAi
+              ? streamedAnswer
+              : publicAssistantReply(streamedAnswer, isAr)
+            : streamedAnswer;
+
+          const schedulePendingNav = () => {
+            if (!pendingNavTo) return;
+            const targetRoute = pendingNavTo;
+            navTimerRef.current = window.setTimeout(() => {
+              navigate(targetRoute);
+              onOpenChange(false);
+              navTimerRef.current = null;
+            }, 520);
+          };
+
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === assistantId
+                ? {
+                    ...m,
+                    thoughtSteps: collectedSteps.length > 0 ? collectedSteps : undefined,
+                    thoughtDurationMs: collectedSteps.length > 0 ? thoughtDurationMs : undefined,
+                  }
+                : m,
+            ),
+          );
+
+          const prefersReduced =
+            typeof window !== 'undefined' &&
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+          if (prefersReduced || finalText.length <= 16) {
+            setMessages((prev) =>
+              prev.map((m) => (m.id === assistantId ? { ...m, text: finalText } : m)),
+            );
+            schedulePendingNav();
+          } else {
+            const tokens = finalText.match(/\S+\s*/g) || [finalText];
+            let cursor = 0;
+            const stepSize = Math.max(1, Math.ceil(tokens.length / 28));
+            setRevealingId(assistantId);
+            setMessages((prev) =>
+              prev.map((m) => (m.id === assistantId ? { ...m, text: tokens.slice(0, stepSize).join('') } : m)),
+            );
+            cursor = stepSize;
+            revealTimerRef.current = window.setInterval(() => {
+              cursor = Math.min(tokens.length, cursor + stepSize);
+              const partial = tokens.slice(0, cursor).join('');
+              setMessages((prev) =>
+                prev.map((m) => (m.id === assistantId ? { ...m, text: partial } : m)),
+              );
+              if (cursor >= tokens.length) {
+                if (revealTimerRef.current) {
+                  window.clearInterval(revealTimerRef.current);
+                  revealTimerRef.current = null;
+                }
+                setRevealingId(null);
+                schedulePendingNav();
+              }
+            }, 22);
+          }
         }
       } catch {
         setMessages((prev) =>
@@ -723,10 +914,13 @@ export function AssistantDock({
           return (
             <div key={msg.id} className={`assistant-msg assistant-msg--${msg.role}`}>
               {isTyping ? (
-                <AssistantThinking isAr={isAr} phaseLabel={activeSteps[activeSteps.length - 1]} />
+                <AssistantThinking isAr={isAr} steps={activeSteps} />
               ) : (
                 <>
-                  <AssistantFormattedBody text={msg.text} />
+                  {msg.role === 'assistant' && !msg.showFaqChips ? (
+                    <ThoughtSummaryPill steps={msg.thoughtSteps} durationMs={msg.thoughtDurationMs} isAr={isAr} />
+                  ) : null}
+                  <AssistantFormattedBody text={msg.text} revealing={revealingId === msg.id} />
                   {msg.navTo ? (
                     <Link
                       to={msg.navTo}
@@ -835,10 +1029,13 @@ export function AssistantDock({
                   ) : null}
                 </div>
                 {isTyping ? (
-                  <AssistantThinking isAr={isAr} phaseLabel={activeSteps[activeSteps.length - 1]} />
+                  <AssistantThinking isAr={isAr} steps={activeSteps} />
                 ) : (
                   <>
-                    <AssistantFormattedBody text={msg.text} />
+                    {msg.role === 'assistant' && !msg.showFaqChips ? (
+                      <ThoughtSummaryPill steps={msg.thoughtSteps} durationMs={msg.thoughtDurationMs} isAr={isAr} />
+                    ) : null}
+                    <AssistantFormattedBody text={msg.text} revealing={revealingId === msg.id} />
                     {msg.navTo ? (
                       <Link
                         to={msg.navTo}

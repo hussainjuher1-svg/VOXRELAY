@@ -133,6 +133,16 @@ describe('Bidirectional Gemini <-> Groq circuit breaker & AI Note-Taker flow', (
     });
     expect(signInEvents.find((e) => e.type === 'navigate')?.to).toBe('/login');
 
+    const casualSignInEvents = [];
+    await runAssistantStream({
+      mode: 'ask',
+      question: 'can u put me into the signin page',
+      locale: 'en',
+      userId: null,
+      emit: (e) => casualSignInEvents.push(e),
+    });
+    expect(casualSignInEvents.find((e) => e.type === 'navigate')?.to).toBe('/login');
+
     const signedOutAnnotator = [];
     await runAssistantStream({
       mode: 'ask',

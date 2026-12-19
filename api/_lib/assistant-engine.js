@@ -12,7 +12,7 @@ export function redactPii(text) {
 
 const LIVE_INTERPRET_RE = /\b(translate|interpret|transcribe|record\s+session|patient\s+said|doctor\s+said|diagnose|prescribe|legal\s+advice|medical\s+advice|verdict|lawsuit)\b|ترجم|ترجمة|فسّر|سجّل\s+المكالمة|تشخيص|وصفة\s+طبية|استشارة\s+قانونية|অনুবাদ|ট্রান্সক্রাইব|রোগ\s+নির্ণয়/i;
 const HUMAN_ESCALATE_RE = /\b(human|person|agent|staff|coordinator|escalate|ticket|support\s+team|talk\s+to\s+someone|بشر|دعم|تذكرة)\b/i;
-const GREETING_RE = /^(hi|hello|hey|yo|bro|mate|friend|good\s+(morning|afternoon|evening)|greetings|salam|assalamu\s+alaikum|hola|thanks|thank\s+you|ok|okay|cool|test|مرحبا|أهلا|السلام\s+عليكم|شكرا|হ্যালো|হাই|ধন্যবাদ)[\s!.,?]*$/i;
+const GREETING_RE = /^(?:(?:hi|hello|hey|yo|greetings|salam)\b(?:\s+(?:bro|mate|friend|there|team|everyone|assistant|bot))?|(?:bro|mate|friend|good\s+(?:morning|afternoon|evening)|assalamu\s+alaikum|hola|thanks|thank\s+you|ok|okay|cool|test|مرحبا|أهلا|السلام\s+عليكم|شكرا|হ্যালো|হাই|ধন্যবাদ))[\s!.,?]*$/i;
 const IDENTITY_RE = /^(what\s+is\s+(your|ur)\s+name|who\s+are\s+you|what\s+are\s+you|what\s+can\s+you\s+do|about\s+you|introduce\s+yourself|ما\s+اسمك|من\s+أنت|তোমার\s+নাম\s+কি|তুমি\s+কে)[\s!.,?]*$/i;
 
 const ALLOWED_NAV_PATHS = new Set([
@@ -39,7 +39,8 @@ const ALLOWED_NAV_PATHS = new Set([
   '/app/admin',
 ]);
 
-const NAV_ACTION_VERB_RE = /\b(put\s+me|take\s+me|bring\s+me|send\s+me|get\s+me|move\s+me|switch\s+me|redirect\s+me|head\s+to|go\s+to|open|navigate(?:\s+me)?\s+to|enter|launch|visit)\b|افتح|انتقل|خذني|সাইন\s*ইন|খোলো/i;
+const NAV_ACTION_VERB_RE = /\b(?:(?:put|take|bring|send|get|move|switch|redirect|direct|drop|guide)\s+(?:me|us)|head(?:\s+over)?\s+to|go\s+to|open|navigate(?:\s+me)?\s+to|enter|launch|visit|show\s+me)\b|افتح|انتقل|خذني|সাইন\s*ইন|খোলো/i;
+const DIRECT_PAGE_COMMAND_RE = /^(?:please\s+)?(?:the\s+)?(?:sign[\s-]*in|signin|log[\s-]*in|login|annotator|note[\s-]*taker|terminology|glossary|device[\s-]*check|assignments)\s*(?:page)?[\s!?.]*$/i;
 
 const NAV_ROUTE_ALIASES = [
   { route: '/app/notes', label: 'Annotator & Private Notes', match: /\b(annotator|note[\s-]*taker|flow\s+notes|private\s+notes|notes)\b|تدوين\s+الملاحظات/i },
@@ -114,7 +115,15 @@ export function extractNavDirective(text) {
 
 export function detectNavigationIntent(question) {
   const text = String(question || '').trim();
-  if (!text || !NAV_ACTION_VERB_RE.test(text)) return null;
+  if (!text) return null;
+  if (/^\/[a-z0-9/_-]*$/i.test(text)) {
+    const safeDirect = sanitizeNavRoute(text);
+    if (safeDirect) {
+      return { route: safeDirect, label: safeDirect === '/login' ? 'Sign In' : safeDirect };
+    }
+  }
+  const looksLikeNav = NAV_ACTION_VERB_RE.test(text) || DIRECT_PAGE_COMMAND_RE.test(text);
+  if (!looksLikeNav) return null;
   for (const entry of NAV_ROUTE_ALIASES) {
     if (entry.match.test(text)) {
       return { route: entry.route, label: entry.label };
@@ -376,12 +385,28 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
   const adapter = getAiAdapter();
   if (adapter.enabled) {
     try {
+      emit({
+        type: 'step',
+        step: 'understanding',
+        label: lang === 'ar' ? 'تحليل الطلب وسياق مساحة العمل…' : 'Understanding intent & auth state…',
+      });
       const kbContext = kbMatches
         .map((m) => {
           const bullets = (m.bullets?.[lang] || m.bullets?.en || []).join(' | ');
           return `[${m.id}] ${m.title[lang] || m.title.en} (${m.href}): ${m.summary[lang] || m.summary.en}${bullets ? ` — ${bullets}` : ''}`;
         })
         .join('\n');
+      emit({
+        type: 'step',
+        step: 'grounding',
+        label: navIntent
+          ? lang === 'ar'
+            ? `تجهيز المسار الآمن نحو ${navIntent.label}…`
+            : `Resolving route & access check for ${navIntent.label}…`
+          : lang === 'ar'
+            ? 'مراجعة قاعدة المعرفة ومسارات VOXRELAY…'
+            : 'Checking VoxRelay knowledge & workflows…',
+      });
       const authStateLine = userId
         ? 'USER AUTH STATE: SIGNED IN (user has an active workspace session and can open `/app/*` directly).'
         : 'USER AUTH STATE: SIGNED OUT (public visitor — for ANY `/app/*` destination such as `/app/notes`, you MUST chain sign-in first with `[[NAV:/login?returnTo=/app/notes]]`).';
@@ -398,7 +423,7 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
         systemPrompt: buildAgentSystemPrompt({ locale: lang, mode: 'ask', role, route }),
         userPrompt,
         temperature: 0.35,
-        maxTokens: 280,
+        maxTokens: 480,
       });
       const { cleanText, navTo } = extractNavDirective(aiRes.text);
       const rawNavTarget = navTo || navIntent?.route || null;

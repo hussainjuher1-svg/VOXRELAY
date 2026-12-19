@@ -1,5 +1,4 @@
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { defineConfig, loadEnv, type ViteDevServer } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -71,8 +70,8 @@ const devApiPlugin = () => ({
         return next();
       }
       try {
-        const modUrl = pathToFileURL(path.resolve(process.cwd(), 'api', `${segment}.js`)).href;
-        const mod = (await import(/* @vite-ignore */ `${modUrl}?t=${Date.now()}`)) as {
+        const apiFile = path.resolve(process.cwd(), 'api', `${segment}.js`);
+        const mod = (await server.ssrLoadModule(apiFile)) as {
           default: (req: unknown, res: unknown) => Promise<void>;
         };
         const query = Object.fromEntries(parsed.searchParams.entries());
