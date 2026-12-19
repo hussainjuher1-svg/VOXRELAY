@@ -610,7 +610,9 @@ export default async function handler(req, res) {
   if (req.method === 'GET') {
     const actor = await resolveActor(req, res);
     const rememberMe = getRememberMeFromRequest(req);
-    if (!actor) return sendJson(res, 200, { authenticated: false, user: null, sessions: [], rememberMe });
+    const { url, anonKey } = getSupabaseConfig();
+    const providers = { supabase: Boolean(url && anonKey), local: Boolean(getLocalDb()) };
+    if (!actor) return sendJson(res, 200, { authenticated: false, user: null, sessions: [], rememberMe, providers });
 
     let sessions = [];
     if (actor.mode === 'local' && actor.db) {
@@ -634,6 +636,7 @@ export default async function handler(req, res) {
       workspace: effectiveWorkspace,
       sessions,
       rememberMe,
+      providers: { supabase: Boolean(getSupabaseConfig().url && getSupabaseConfig().anonKey), local: Boolean(getLocalDb()) },
     });
   }
 
@@ -883,7 +886,10 @@ export default async function handler(req, res) {
         if (url && anonKey) {
           return await handleSupabaseSignin(data, req, res);
         }
-        return sendJson(res, 401, { error: 'Invalid email or password.' });
+        return sendJson(res, 401, {
+          error: 'Invalid email or password.',
+          hint: 'local_only_no_supabase',
+        });
       }
       if (user.locked_until && new Date(user.locked_until).getTime() > Date.now()) {
         return sendJson(res, 429, { error: 'Account temporarily locked due to repeated failed attempts. Try again shortly.' });
@@ -898,7 +904,10 @@ export default async function handler(req, res) {
           type: lockedUntil ? 'account_locked' : 'signin_failed',
           result: 'denied',
         });
-        return sendJson(res, 401, { error: 'Invalid email or password.' });
+        return sendJson(res, 401, {
+          error: 'Invalid email or password.',
+          hint: 'local_only_no_supabase',
+        });
       }
 
       db.prepare('UPDATE local_users SET failed_attempts = 0, locked_until = NULL WHERE id = ?').run(user.id);

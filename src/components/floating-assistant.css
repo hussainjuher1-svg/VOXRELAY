@@ -4,8 +4,8 @@
 
 /* A compact interactive companion; the button remains keyboard accessible. */
 .floating-assistant-trigger {
-  position: fixed; z-index: 201; inset-inline-end: max(12px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom));
-  display: grid; place-items: center; width: 98px; height: 126px; padding: 0;
+  position: fixed; z-index: 201; inset-inline-end: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));
+  display: grid; place-items: center; width: 84px; height: 108px; padding: 0;
   border: 0; border-radius: 28px; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .floating-assistant-trigger:hover .vox-companion { filter: drop-shadow(0 6px 10px rgba(26, 74, 61, .2)); }
@@ -36,8 +36,8 @@
   bottom: max(18px, env(safe-area-inset-bottom));
   z-index: 200;
   width: min(440px, calc(100vw - 36px));
-  height: min(568px, calc(100dvh - 36px));
-  max-height: calc(100dvh - 36px);
+  height: min(560px, calc(100dvh - 104px));
+  max-height: calc(100dvh - 104px);
   border: 1px solid rgba(255, 255, 255, 0.85);
   border-radius: 26px;
   overflow: hidden;

@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { enforceSameOrigin, resolveActor } from './_lib/auth-session.js';
 import { evaluateAssistantRequest, matchTopic } from './_lib/assistant.js';
+import { runNotesFlow } from './_lib/assistant-engine.js';
 import { can, canReadDoc, canReviewDoc, HttpError, isPlatformAdminActor, requireCapability } from './_lib/authz.js';
 import { enforceLocalRateLimit, enforceRateLimit, getClientIp, logApiError, readJsonBody, sendJson, streamRoute } from './_lib/core.js';
 import { getLocalDb, writeLocalAudit } from './_lib/local-db.js';
@@ -13,6 +14,7 @@ import {
   billingRecordCreateSchema,
   deviceCheckCreateSchema,
   diagnosticsRunSchema,
+  notesAiRequestSchema,
   profileUpdateSchema,
   safeMeta,
   sessionDocSchema,
@@ -350,6 +352,21 @@ async function handleLocalOps(req, res, actor, resource) {
       });
       emit({ type: 'suggest', topics: decision.suggestions });
     });
+  }
+
+  if (resource === 'notes_ai' && req.method === 'POST') {
+    enforceLocalRateLimit(db, `notes_ai:user:${userId}`, { maxRequests: 40, windowMs: 900_000 });
+    const body = await readJsonBody(req);
+    const parsed = notesAiRequestSchema.safeParse(body);
+    if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0]?.message || 'Invalid notes request.' });
+    const result = await runNotesFlow(parsed.data);
+    writeLocalAudit(db, {
+      actorId: userId,
+      area: 'notes',
+      type: `notes_ai_${parsed.data.action}`,
+      result: result.refused ? 'denied' : 'ok',
+    });
+    return sendJson(res, 200, result);
   }
 
   return sendJson(res, 404, { error: 'Unknown ops resource.' });
@@ -997,6 +1014,23 @@ export default async function handler(req, res) {
         .single();
       if (error) throw new Error(error.message);
       return sendJson(res, 200, { data: saved });
+    }
+
+    if (resource === 'notes_ai' && req.method === 'POST') {
+      await enforceRateLimit(ctx.supabase, `notes_ai:user:${ctx.userId}`, { maxRequests: 40, windowMs: 900_000 });
+      const body = await readJsonBody(req);
+      const parsed = notesAiRequestSchema.safeParse(body);
+      if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0]?.message || 'Invalid notes request.' });
+      const result = await runNotesFlow(parsed.data);
+      await ctx.supabase.from('audit_events').insert({
+        actor_id: ctx.userId,
+        org_id: ctx.membership?.org_id || null,
+        area: 'notes',
+        type: `notes_ai_${parsed.data.action}`,
+        result: result.refused ? 'denied' : 'ok',
+        metadata: safeMeta({ provider: result.provider || 'local-flow' }),
+      });
+      return sendJson(res, 200, result);
     }
 
     return sendJson(res, 404, { error: 'Unknown ops resource.' });

@@ -511,27 +511,48 @@ function initNotes(){
   $('cp').onclick=function(){copyText(this,turns.map(function(t){return '['+mmss(t.s)+'] '+RN[t.r]+' ('+t.l+'): '+t.t}).join('\n')+(pad.value?'\n\nMy notes:\n'+pad.value:''),'Copy all')};
   $('oc').onclick=function(){copyText(this,$('ob').textContent,'Copy result')};
 
-  /* Working Client-Side Note Helpers */
-  document.querySelectorAll('[data-ai]').forEach(function(b){
-    b.onclick=function(){
-      var k=b.dataset.ai;$('oh').textContent=b.textContent;
-      if(k==='label'){
-        $('ob').textContent=turns.length?turns.map(function(t){return '['+mmss(t.s)+'] '+RN[t.r]+' ('+t.l+'): '+t.t}).join('\n'):'No conversation lines yet.';
-      }else if(k==='tidy'){
-        var raw=pad.value.trim();
-        $('ob').textContent=raw?raw.replace(/\s+/g,' ').replace(/([.!?])\s*/g,'$1\n'):'Write a few shorthand notes above first.';
-      }else if(k==='actions'){
-        var lines=(turns.map(function(t){return t.t}).join('\n')+'\n'+pad.value).split(/\n+/).filter(Boolean);var picked=lines.filter(function(t){return /\b(follow|call|send|schedule|review|confirm|bring|check|book|ask|next|need|must|should|appointment)\b/i.test(t)});$('ob').textContent=(picked.length?picked:lines.slice(-3)).map(function(t,i){return (i+1)+'. '+t}).join('\n')||'No action items yet.';
-      }else if(k==='debrief'){
-        $('ob').textContent='Debrief prompts:\n- What went well?\n- Were there terms or moments needing follow-up?\n- Did any speaker need clarification?\n- Are there terminology updates to add?';
-      }else{
-        var langs={};turns.forEach(function(t){langs[t.l]=1});
-        $('ob').textContent='Session summary ('+turns.length+' turns · Languages: '+Object.keys(langs).join(', ')+'):\n'+(turns.length?turns.map(function(t){return '• '+RN[t.r]+': '+t.t}).join('\n'):'No turns recorded.');
-      }
-      $('out').hidden=false;
-    };
-  });
+  /* AI Note-Taker Flow (Gemini <-> Groq failover via /api/ops?resource=notes_ai, with local fallback) */
+  function localFlowFallback(k){
+    if(k==='label') return turns.length?turns.map(function(t){return '['+mmss(t.s)+'] '+RN[t.r]+' ('+t.l+'): '+t.t}).join('\n'):'No conversation lines yet.';
+    if(k==='tidy'){
+      var raw=pad.value.trim();
+      if(!raw) return 'Write a few shorthand notes above first.';
+      return raw.replace(/\b(?:um+|uh+|er+|ah+)\b[\s,]*/gi,'').replace(/\s*→\s*/g,' leads to ').replace(/\s*↑\s*/g,' increased ').replace(/\s*↓\s*/g,' decreased ').replace(/\s*≠\s*/g,' differs from ').replace(/\s*✓\s*/g,' confirmed ').replace(/\s+/g,' ').replace(/([.!?])\s*/g,'$1\n');
+    }
+    if(k==='actions'){
+      var lines=(turns.map(function(t){return t.t}).join('\n')+'\n'+pad.value).split(/\n+/).filter(Boolean);
+      var picked=lines.filter(function(t){return /\b(follow|call|send|schedule|review|confirm|bring|check|book|ask|next|need|must|should|appointment)\b/i.test(t)});
+      return (picked.length?picked:lines.slice(-3)).map(function(t,i){return (i+1)+'. '+t}).join('\n')||'No action items yet.';
+    }
+    if(k==='debrief') return 'Debrief prompts:\n- What went well?\n- Were there terms or moments needing follow-up?\n- Did any speaker need clarification?\n- Are there terminology updates to add?';
+    var langs={};turns.forEach(function(t){langs[t.l]=1});
+    return 'Session summary ('+turns.length+' turns · Languages: '+Object.keys(langs).join(', ')+'):\n'+(turns.length?turns.map(function(t){return '• '+RN[t.r]+': '+t.t}).join('\n'):'No turns recorded.');
+  }
+  async function runFlowAction(b){
+    var k=b.dataset.ai,label=b.textContent;
+    if(!pad.value.trim()&&!turns.length){$('oh').textContent=label;$('ob').textContent=localFlowFallback(k);$('out').hidden=false;return}
+    $('oh').textContent=label+' · Shaping flow…';$('ob').textContent='';$('out').hidden=false;
+    var glossary=[];Object.keys(TERMS).forEach(function(langKey){(TERMS[langKey]||[]).forEach(function(row){glossary.push({term:row[0],translation:row[1]||''})})});
+    var flowTurns=turns.map(function(t){return {speaker:RN[t.r],lang:t.l,text:t.t,ts:mmss(t.s)}});
+    try{
+      var res=await fetch('/api/ops?resource=notes_ai',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:k,notes:pad.value,turns:flowTurns,glossary:glossary.slice(0,40),locale:'en'})});
+      var json=await res.json().catch(function(){return {}});
+      if(!res.ok||typeof json.text!=='string') throw new Error(json.error||'fallback');
+      var badge=json.provider&&json.provider!=='local-flow'?' · '+json.provider:'';
+      $('oh').textContent=label+badge;$('ob').textContent=json.text;
+    }catch(e){
+      $('oh').textContent=label+' · Local flow';$('ob').textContent=localFlowFallback(k);
+    }
+    $('out').hidden=false;
+  }
+  document.querySelectorAll('[data-ai]').forEach(function(b){b.onclick=function(){void runFlowAction(b)}});
+  pad.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();var tidyBtn=document.querySelector('[data-ai="tidy"]');if(tidyBtn)void runFlowAction(tidyBtn)}});
   $('oa').onclick=function(){pad.value+=(pad.value?'\n\n':'')+$('ob').textContent;sv()};
+  if(!$('or')){
+    var rep=document.createElement('button');rep.type='button';rep.id='or';rep.className='bt ol sm';rep.textContent='Replace shorthand';
+    rep.onclick=function(){if($('ob').textContent){pad.value=$('ob').textContent;sv()}};
+    var oaBtn=$('oa');if(oaBtn&&oaBtn.parentNode)oaBtn.parentNode.insertBefore(rep,oaBtn.nextSibling);
+  }
   rend();
 }
 

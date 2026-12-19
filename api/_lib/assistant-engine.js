@@ -1,4 +1,6 @@
 import crypto from 'node:crypto';
+import { getAiAdapter } from './ai-adapter.js';
+import { buildAgentSystemPrompt, buildNoteTakerSystemPrompt } from './assistant-prompt.js';
 import { searchKnowledgeBase } from './kb.js';
 
 export function redactPii(text) {
@@ -8,7 +10,7 @@ export function redactPii(text) {
     .replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[REDACTED_ID]');
 }
 
-const LIVE_INTERPRET_RE = /\b(translate|interpret|transcribe|record\s+session|patient\s+said|doctor\s+said|diagnose|prescribe|legal\s+advice|medical\s+advice|verdict|lawsuit)\b/i;
+const LIVE_INTERPRET_RE = /\b(translate|interpret|transcribe|record\s+session|patient\s+said|doctor\s+said|diagnose|prescribe|legal\s+advice|medical\s+advice|verdict|lawsuit)\b|ترجم|ترجمة|فسّر|سجّل\s+المكالمة|تشخيص|وصفة\s+طبية|استشارة\s+قانونية|অনুবাদ|ট্রান্সক্রাইব|রোগ\s+নির্ণয়/i;
 const HUMAN_ESCALATE_RE = /\b(human|person|agent|staff|coordinator|escalate|ticket|support\s+team|talk\s+to\s+someone|بشر|دعم|تذكرة)\b/i;
 const GREETING_RE = /^(hi|hello|hey|yo|bro|mate|friend|good\s+(morning|afternoon|evening)|greetings|salam|assalamu\s+alaikum|hola|thanks|thank\s+you|ok|okay|cool|test|مرحبا|أهلا|السلام\s+عليكم|شكرا|হ্যালো|হাই|ধন্যবাদ)[\s!.,?]*$/i;
 const IDENTITY_RE = /^(what\s+is\s+(your|ur)\s+name|who\s+are\s+you|what\s+are\s+you|what\s+can\s+you\s+do|about\s+you|introduce\s+yourself|ما\s+اسمك|من\s+أنت|তোমার\s+নাম\s+কি|তুমি\s+কে)[\s!.,?]*$/i;
@@ -92,7 +94,7 @@ export async function buildWorkspaceSnapshotAsync({ db, supabase, userId }) {
   }
 }
 
-export async function runAssistantStream({ mode = 'ask', question, locale = 'en', db, supabase = null, userId, emit }) {
+export async function runAssistantStream({ mode = 'ask', question, locale = 'en', role = 'visitor', db, supabase = null, userId, emit }) {
   const sanitized = redactPii(question).trim();
   const lang = locale === 'ar' ? 'ar' : locale === 'bn' ? 'bn' : 'en';
 
@@ -188,6 +190,39 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
     emit({ type: 'step', step: 'synthesizing', label: lang === 'ar' ? 'تلخيص موجز التحضير واقتراح المصطلحات...' : 'Synthesizing prep brief & candidate terms...' });
     await new Promise((r) => setTimeout(r, 60));
 
+    const adapter = getAiAdapter();
+    if (adapter.enabled) {
+      try {
+        const kbContext = kbMatches
+          .map((m) => `[${m.id}] ${m.title[lang] || m.title.en}: ${m.summary[lang] || m.summary.en}`)
+          .join('\n');
+        const domainContext = domain
+          ? `Curated brief (${domain.title}): ${domain.summary}\nSuggested terms: ${domain.proposedTerms.map((t) => `${t.label} -> ${t.target_term}`).join(', ')}`
+          : 'No pre-built domain pack matched; synthesize strictly from interpreting preparation standards and VOXRELAY capabilities.';
+        const userPrompt = [
+          `INTERPRETER PREP TOPIC: ${sanitized}`,
+          `MATCHED KB:\n${kbContext || 'None directly matched.'}`,
+          domainContext,
+        ].join('\n\n');
+        const aiRes = await adapter.complete({
+          systemPrompt: buildAgentSystemPrompt({ locale: lang, mode: 'research', role }),
+          userPrompt,
+          temperature: 0.25,
+          maxTokens: 700,
+        });
+        emit({ type: 'meta', provider: aiRes.provider, model: aiRes.model });
+        emit({ type: 'delta', text: aiRes.text });
+        emit({
+          type: 'citations',
+          items: domain ? domain.sources : kbMatches.map((m) => ({ id: m.id, title: m.title[lang] || m.title.en, href: m.href })),
+        });
+        if (domain?.proposedTerms) emit({ type: 'proposed_terms', terms: domain.proposedTerms });
+        return;
+      } catch {
+        // Automatic fallback to deterministic brief below if all configured AI providers fail.
+      }
+    }
+
     if (domain) {
       const bulletSteps = domain.proposedTerms
         .slice(0, 3)
@@ -219,9 +254,47 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
     return;
   }
 
-  // Ask mode: grounded KB + workspace records + optional Anthropic provider
-  const kbMatches = searchKnowledgeBase(sanitized, lang, 2);
+  // Ask mode: grounded KB + workspace records + optional Gemini <-> Groq circuit-breaker adapter
+  const kbMatches = searchKnowledgeBase(sanitized, lang, 3);
   const snapshot = await buildWorkspaceSnapshotAsync({ db, supabase, userId });
+
+  const adapter = getAiAdapter();
+  if (adapter.enabled) {
+    try {
+      const kbContext = kbMatches
+        .map((m) => {
+          const bullets = (m.bullets?.[lang] || m.bullets?.en || []).join(' | ');
+          return `[${m.id}] ${m.title[lang] || m.title.en} (${m.href}): ${m.summary[lang] || m.summary.en}${bullets ? ` — ${bullets}` : ''}`;
+        })
+        .join('\n');
+      const snapshotContext = userId
+        ? `Authenticated workspace snapshot: ${snapshot.assignments} assignments, ${snapshot.terms} personal glossary terms, ${snapshot.openTickets} open support tickets.`
+        : 'Caller is not signed in (public visitor mode). Do not invent personal assignment or ticket counts.';
+      const userPrompt = [
+        `USER QUESTION: ${sanitized}`,
+        snapshotContext,
+        `RETRIEVED KNOWLEDGE BASE:\n${kbContext || 'No direct keyword match — answer strictly from the verified VOXRELAY App Map or refuse politely if off-topic.'}`,
+      ].join('\n\n');
+      const aiRes = await adapter.complete({
+        systemPrompt: buildAgentSystemPrompt({ locale: lang, mode: 'ask', role }),
+        userPrompt,
+        temperature: 0.2,
+        maxTokens: 550,
+      });
+      emit({ type: 'meta', provider: aiRes.provider, model: aiRes.model });
+      emit({ type: 'delta', text: aiRes.text });
+      emit({
+        type: 'citations',
+        items:
+          kbMatches.length > 0
+            ? kbMatches.slice(0, 2).map((m) => ({ id: m.id, title: m.title[lang] || m.title.en, href: m.href }))
+            : [{ id: 'KB-01', title: lang === 'ar' ? 'ما يفعله VOXRELAY وما لا يفعله أبداً' : 'What VOXRELAY does and never does', href: '/privacy' }],
+      });
+      return;
+    } catch {
+      // Automatic fallback to deterministic KB answer if all configured AI providers fail.
+    }
+  }
 
   if (kbMatches.length === 0) {
     const ungrounded =
@@ -254,8 +327,147 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
   emit({ type: 'delta', text: answerText });
   emit({
     type: 'citations',
-    items: kbMatches.map((m) => ({ id: m.id, title: m.title[lang] || m.title.en, href: m.href })),
+    items: kbMatches.slice(0, 2).map((m) => ({ id: m.id, title: m.title[lang] || m.title.en, href: m.href })),
   });
+}
+
+export function buildLocalNotesFallback({ action = 'tidy', notes = '', turns = [] }) {
+  const cleanNotes = redactPii(notes).trim();
+  const safeTurns = (turns || []).map((t) => ({
+    speaker: String(t.speaker || 'Interpreter'),
+    lang: String(t.lang || 'English'),
+    text: redactPii(t.text).trim(),
+    ts: String(t.ts || '00:00'),
+  })).filter((t) => t.text);
+
+  if (action === 'label') {
+    return safeTurns.length
+      ? safeTurns.map((t) => `[${t.ts}] ${t.speaker} (${t.lang}): ${t.text}`).join('\n')
+      : cleanNotes || 'No session lines yet.';
+  }
+
+  if (action === 'actions') {
+    const lines = (safeTurns.map((t) => t.text).join('\n') + '\n' + cleanNotes)
+      .split(/\n+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const picked = lines.filter((t) =>
+      /\b(follow|call|send|schedule|review|confirm|bring|check|book|ask|next|need|must|should|appointment)\b/i.test(t)
+    );
+    const chosen = picked.length ? picked : lines.slice(-3);
+    return chosen.length ? chosen.map((t, i) => `${i + 1}. ${t}`).join('\n') : 'No action items yet.';
+  }
+
+  if (action === 'debrief') {
+    return [
+      'Debrief prompts:',
+      '- What went smoothly in pacing and turn-taking?',
+      '- Were any specialized terms ambiguous or worth adding to Terminology?',
+      '- Did any speaker need clarification or pace pauses?',
+      '- Are all operational follow-ups captured without patient identifiers?',
+    ].join('\n');
+  }
+
+  if (action === 'summary') {
+    const langs = [...new Set(safeTurns.map((t) => t.lang))];
+    const parts = [];
+    if (safeTurns.length) {
+      parts.push(`Session flow (${safeTurns.length} notes · Languages: ${langs.join(', ') || 'Unspecified'}):`);
+      parts.push(...safeTurns.slice(0, 8).map((t) => `- ${t.speaker}: ${t.text}`));
+    }
+    if (cleanNotes) {
+      parts.push('', 'Interpreter notes:', cleanNotes);
+    }
+    return parts.join('\n') || 'Add a few shorthand lines or session notes first.';
+  }
+
+  // tidy (Flow Clean default): strip fillers, expand shorthand arrows/symbols, tidy punctuation
+  const source = cleanNotes || safeTurns.map((t) => `${t.speaker}: ${t.text}`).join('\n');
+  if (!source) return 'Write a few shorthand notes above first.';
+  return source
+    .replace(/\b(?:um+|uh+|er+|ah+)\b[\s,]*/gi, '')
+    .replace(/\s*→\s*/g, ' leads to ')
+    .replace(/\s*↑\s*/g, ' increased ')
+    .replace(/\s*↓\s*/g, ' decreased ')
+    .replace(/\s*≠\s*/g, ' differs from ')
+    .replace(/\s*✓\s*/g, ' confirmed ')
+    .split(/\n+/)
+    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+    .map((line) => {
+      const cap = line.charAt(0).toUpperCase() + line.slice(1);
+      return /[.!?…]$/.test(cap) ? cap : `${cap}.`;
+    })
+    .join('\n');
+}
+
+export async function runNotesFlow({ action = 'tidy', notes = '', turns = [], glossary = [], locale = 'en' }) {
+  const safeNotes = redactPii(notes).trim();
+  const safeTurns = (turns || []).map((t) => ({
+    speaker: String(t.speaker || 'Interpreter').slice(0, 40),
+    lang: String(t.lang || 'English').slice(0, 40),
+    text: redactPii(t.text).trim(),
+    ts: String(t.ts || '00:00').slice(0, 16),
+  })).filter((t) => t.text);
+
+  const combinedInput = `${safeNotes}\n${safeTurns.map((t) => t.text).join('\n')}`.trim();
+  if (!combinedInput) {
+    return {
+      ok: true,
+      refused: false,
+      provider: 'local-flow',
+      text: buildLocalNotesFallback({ action, notes: safeNotes, turns: safeTurns }),
+    };
+  }
+
+  if (/\b(diagnose|prescribe|legal\s+advice|medical\s+advice|verdict|lawsuit)\b|تشخيص|وصفة\s+طبية/i.test(combinedInput)) {
+    return {
+      ok: true,
+      refused: true,
+      provider: 'policy-guard',
+      text: 'VOXRELAY Note Flow organizes interpreter preparation and operational notes only—it does not generate clinical diagnoses, prescriptions, or legal advice (T3 human-only boundary).',
+    };
+  }
+
+  const adapter = getAiAdapter();
+  if (adapter.enabled && action !== 'label') {
+    try {
+      const glossaryText = (glossary || [])
+        .slice(0, 30)
+        .map((g) => `- ${g.term}${g.translation ? ` = ${g.translation}` : ''}`)
+        .join('\n');
+      const turnText = safeTurns.length
+        ? safeTurns.map((t) => `[${t.ts}] ${t.speaker} (${t.lang}): ${t.text}`).join('\n')
+        : 'None';
+      const userPrompt = [
+        glossaryText ? `INTERPRETER GLOSSARY (preserve exact spelling):\n${glossaryText}` : 'INTERPRETER GLOSSARY: None provided.',
+        `SESSION FLOW LINES:\n${turnText}`,
+        `INTERPRETER SHORTHAND PAD:\n${safeNotes || 'None'}`,
+      ].join('\n\n');
+      const aiRes = await adapter.complete({
+        systemPrompt: buildNoteTakerSystemPrompt({ action, locale }),
+        userPrompt,
+        temperature: 0.15,
+        maxTokens: 900,
+      });
+      return {
+        ok: true,
+        refused: false,
+        provider: aiRes.provider,
+        model: aiRes.model,
+        text: aiRes.text,
+      };
+    } catch {
+      // Automatic fallback to deterministic local flow if all AI providers fail/trip circuit.
+    }
+  }
+
+  return {
+    ok: true,
+    refused: false,
+    provider: 'local-flow',
+    text: buildLocalNotesFallback({ action, notes: safeNotes, turns: safeTurns }),
+  };
 }
 
 export function hashQuestion(q) {

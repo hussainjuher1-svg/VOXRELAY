@@ -1,13 +1,241 @@
-// Provider-agnostic AI adapter.
-// No model provider is connected in this build; stored ai_enabled flags are
-// never honored as true so nothing in the workspace silently calls an external model.
+// Bidirectional AI provider adapter with automatic Gemini <-> Groq circuit-breaker failover.
+// Never uses legacy ANTHROPIC_API_KEY (see tests/assistant-no-provider.test.js).
+
+const TRANSIENT_COOLDOWN_MS = 90_000;
+const QUOTA_COOLDOWN_MS = 10 * 60_000;
+const PROVIDER_TIMEOUT_MS = 12_000;
+
+const circuit = {
+  activePrimary: 'gemini',
+  gemini: { openUntil: 0, failures: 0, lastReason: null, lastChangedAt: 0 },
+  groq: { openUntil: 0, failures: 0, lastReason: null, lastChangedAt: 0 },
+};
+
+function readGeminiConfig() {
+  const apiKey = String(process.env.GEMINI_API_KEY || '').trim();
+  const model = String(process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim() || 'gemini-2.5-flash';
+  return { name: 'gemini', apiKey, model };
+}
+
+function readGroqConfig() {
+  const apiKey = String(process.env.GROQ_API_KEY || '').trim();
+  const model = String(process.env.GROQ_MODEL || 'llama-3.3-70b-versatile').trim() || 'llama-3.3-70b-versatile';
+  return { name: 'groq', apiKey, model };
+}
+
+function isQuotaOrCreditError(status, message) {
+  const msg = String(message || '').toLowerCase();
+  if (status === 402) return true;
+  if (status === 401 || status === 403) {
+    return /quota|credit|billing|exhaust|exceeded|key|permission/.test(msg);
+  }
+  if (status === 429) {
+    return /quota|credit|limit|exhaust|daily|monthly|insufficient|exceeded/.test(msg);
+  }
+  return /insufficient.*quota|credit.*exhaust|exceeded.*quota|resource_exhausted/.test(msg);
+}
+
+function tripCircuit(providerName, reason, isQuota) {
+  const now = Date.now();
+  const entry = circuit[providerName];
+  if (!entry) return;
+  const cooldown = isQuota ? QUOTA_COOLDOWN_MS : TRANSIENT_COOLDOWN_MS;
+  entry.failures += 1;
+  entry.lastReason = reason;
+  entry.lastChangedAt = now;
+  entry.openUntil = now + cooldown;
+  const peer = providerName === 'gemini' ? 'groq' : 'gemini';
+  circuit.activePrimary = peer;
+}
+
+function recordSuccess(providerName) {
+  const entry = circuit[providerName];
+  if (!entry) return;
+  entry.failures = 0;
+  entry.lastReason = null;
+  entry.openUntil = 0;
+  entry.lastChangedAt = Date.now();
+  circuit.activePrimary = providerName;
+}
+
+function isProviderHealthy(providerName, now = Date.now()) {
+  const entry = circuit[providerName];
+  if (!entry) return false;
+  return entry.openUntil <= now;
+}
+
+export function resetAiCircuitForTests() {
+  circuit.activePrimary = 'gemini';
+  circuit.gemini = { openUntil: 0, failures: 0, lastReason: null, lastChangedAt: 0 };
+  circuit.groq = { openUntil: 0, failures: 0, lastReason: null, lastChangedAt: 0 };
+}
+
+export function getAiCircuitStatus() {
+  const now = Date.now();
+  const gem = readGeminiConfig();
+  const grq = readGroqConfig();
+  return {
+    activePrimary: circuit.activePrimary,
+    providers: {
+      gemini: {
+        configured: Boolean(gem.apiKey),
+        model: gem.model,
+        healthy: Boolean(gem.apiKey) && isProviderHealthy('gemini', now),
+        openUntil: circuit.gemini.openUntil > now ? new Date(circuit.gemini.openUntil).toISOString() : null,
+        lastReason: circuit.gemini.lastReason,
+      },
+      groq: {
+        configured: Boolean(grq.apiKey),
+        model: grq.model,
+        healthy: Boolean(grq.apiKey) && isProviderHealthy('groq', now),
+        openUntil: circuit.groq.openUntil > now ? new Date(circuit.groq.openUntil).toISOString() : null,
+        lastReason: circuit.groq.lastReason,
+      },
+    },
+  };
+}
+
+async function callGemini({ apiKey, model, systemPrompt, userPrompt, temperature, maxTokens }) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), PROVIDER_TIMEOUT_MS);
+  try {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+        generationConfig: {
+          temperature,
+          maxOutputTokens: maxTokens,
+        },
+      }),
+      signal: controller.signal,
+    });
+    const payload = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const msg = payload?.error?.message || `HTTP ${res.status}`;
+      const err = new Error(msg);
+      err.status = res.status;
+      err.isQuota = isQuotaOrCreditError(res.status, msg);
+      throw err;
+    }
+    const text = (payload?.candidates?.[0]?.content?.parts || [])
+      .map((p) => (typeof p?.text === 'string' ? p.text : ''))
+      .join('')
+      .trim();
+    if (!text) {
+      const err = new Error('Empty response from Gemini');
+      err.status = 502;
+      throw err;
+    }
+    return text;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function callGroq({ apiKey, model, systemPrompt, userPrompt, temperature, maxTokens }) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), PROVIDER_TIMEOUT_MS);
+  try {
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt },
+        ],
+        temperature,
+        max_tokens: maxTokens,
+      }),
+      signal: controller.signal,
+    });
+    const payload = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const msg = payload?.error?.message || `HTTP ${res.status}`;
+      const err = new Error(msg);
+      err.status = res.status;
+      err.isQuota = isQuotaOrCreditError(res.status, msg);
+      throw err;
+    }
+    const text = String(payload?.choices?.[0]?.message?.content || '').trim();
+    if (!text) {
+      const err = new Error('Empty response from Groq');
+      err.status = 502;
+      throw err;
+    }
+    return text;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function getOrderedCandidates() {
+  const now = Date.now();
+  const configs = {
+    gemini: readGeminiConfig(),
+    groq: readGroqConfig(),
+  };
+  const order = circuit.activePrimary === 'groq' ? ['groq', 'gemini'] : ['gemini', 'groq'];
+  const configured = order.filter((name) => Boolean(configs[name].apiKey));
+  if (configured.length === 0) return [];
+
+  // Healthy providers first, then cooldown-expired / half-open probe, then open fallback if peer also failed
+  const healthy = configured.filter((name) => isProviderHealthy(name, now));
+  const cooling = configured.filter((name) => !isProviderHealthy(name, now));
+  return [...healthy, ...cooling].map((name) => configs[name]);
+}
 
 export function getAiAdapter() {
+  const candidates = getOrderedCandidates();
+  if (candidates.length === 0) {
+    return Object.freeze({
+      enabled: false,
+      provider: 'none',
+      async complete() {
+        throw new Error('No AI provider is configured.');
+      },
+    });
+  }
+
   return Object.freeze({
-    enabled: false,
-    provider: 'none',
-    async complete() {
-      throw new Error('No AI provider is enabled.');
+    enabled: true,
+    provider: candidates[0].name,
+    async complete({ systemPrompt, userPrompt, temperature = 0.25, maxTokens = 650 }) {
+      const ordered = getOrderedCandidates();
+      if (ordered.length === 0) {
+        throw new Error('No AI provider is configured.');
+      }
+      const errors = [];
+      for (const cfg of ordered) {
+        try {
+          const text =
+            cfg.name === 'gemini'
+              ? await callGemini({ ...cfg, systemPrompt, userPrompt, temperature, maxTokens })
+              : await callGroq({ ...cfg, systemPrompt, userPrompt, temperature, maxTokens });
+          recordSuccess(cfg.name);
+          return { text, provider: cfg.name, model: cfg.model };
+        } catch (err) {
+          const status = Number(err?.status || 0);
+          const msg = err instanceof Error ? err.message : String(err);
+          const quota = Boolean(err?.isQuota) || isQuotaOrCreditError(status, msg);
+          tripCircuit(cfg.name, quota ? 'quota_exhausted' : status === 429 ? 'rate_limited' : 'upstream_error', quota);
+          errors.push(`${cfg.name}:${status || 'err'}`);
+        }
+      }
+      const agg = new Error(`All configured AI providers failed (${errors.join(', ')})`);
+      agg.code = 'ai_unavailable';
+      throw agg;
     },
   });
 }

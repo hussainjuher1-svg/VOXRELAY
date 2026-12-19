@@ -201,7 +201,11 @@
       const data=await response.json().catch(() => ({}));
       if (!response.ok) {
         const fallback=state.mode==='signin' && response.status===401 ? 'Invalid email or password.' : state.mode==='signin' && response.status>=500 ? 'Sign-in service unavailable. Please try again later.' : 'Unable to complete the request. Please try again.';
-        message(typeof data.error === 'string' ? data.error : fallback); return;
+        let msg = typeof data.error === 'string' ? data.error : fallback;
+        if (data.hint === 'local_only_no_supabase') {
+          msg = 'No local account matched, and Supabase is not configured in .env.local on this PC. Click "Create account" for a local test login, or add your Supabase keys to .env.local.';
+        }
+        message(msg); return;
       }
       if (state.mode === 'request') {message('Request received. We’ll review it and follow up by email.', true); form.reset(); return;}
       if (data.requiresConfirmation) {message('Please confirm your email before signing in. Check your inbox and spam folder.', true); return;}

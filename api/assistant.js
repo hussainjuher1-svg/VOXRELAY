@@ -90,11 +90,14 @@ export default async function handler(req, res) {
     res.write(wantsSse ? `data: ${JSON.stringify(payload)}\n\n` : `${JSON.stringify(payload)}\n`);
   };
 
+  const callerRole = actor?.membership?.role || actor?.user?.role || (actor ? 'interpreter' : 'visitor');
+
   try {
     await runAssistantStream({
       mode: parsed.data.mode,
       question: parsed.data.question,
       locale: parsed.data.locale,
+      role: callerRole,
       db,
       supabase: service,
       userId: verifiedUserId,

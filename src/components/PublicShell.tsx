@@ -62,7 +62,7 @@ export function PublicShell({
                 : 'A place to prepare. Room for the human conversation.'}
             </p>
             <Link to={user ? '/app' : '/login?mode=signup&returnTo=/app'} className={`pub-footer-workspace ${footerStyles.workspaceLink}`}>
-              {isAr ? 'استكشف مساحة التحضير ↗' : 'Explore the preparation workspace ↗'}
+              {isAr ? 'استكشف مساحة\u00a0التحضير\u00a0↗' : 'Explore the preparation\u00a0workspace\u00a0↗'}
             </Link>
           </div>
 

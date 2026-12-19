@@ -408,6 +408,7 @@ export function AssistantDock({
         let buffer = '';
         let publicAnswer = '';
         let publicError = false;
+        let publicUsedAi = false;
 
         while (true) {
           const { done, value } = await reader.read();
@@ -421,7 +422,9 @@ export function AssistantDock({
             const jsonStr = line.slice(5).trim();
             if (!jsonStr) continue;
             const evt = JSON.parse(jsonStr);
-            if (evt.type === 'step') {
+            if (evt.type === 'meta' && (evt.provider === 'gemini' || evt.provider === 'groq')) {
+              publicUsedAi = true;
+            } else if (evt.type === 'step') {
               setActiveSteps((prev) => [...prev, evt.label]);
             } else if (evt.type === 'delta') {
               if (publicMode) publicAnswer += evt.text;
@@ -469,7 +472,7 @@ export function AssistantDock({
           }
         }
         if (publicMode && !publicError) {
-          setMessages((prev) => prev.map((m) => m.id === assistantId ? { ...m, text: publicAssistantReply(publicAnswer, isAr) } : m));
+          setMessages((prev) => prev.map((m) => m.id === assistantId ? { ...m, text: publicUsedAi ? publicAnswer : publicAssistantReply(publicAnswer, isAr) } : m));
         }
       } catch {
         setMessages((prev) =>

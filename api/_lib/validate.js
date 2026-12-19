@@ -220,3 +220,31 @@ export const sessionEventCreateSchema = z.object({
   assignment_id: z.string().trim().min(1).max(80).optional(),
   type: z.enum(['clarification', 'pace_pause', 'technical_issue']).default('clarification'),
 });
+
+export const notesAiRequestSchema = z.object({
+  action: z.enum(['tidy', 'summary', 'actions', 'debrief', 'label']).default('tidy'),
+  notes: maxCodePoints(6000, 'Notes').optional().default(''),
+  turns: z
+    .array(
+      z.object({
+        speaker: z.string().max(40).default('Interpreter'),
+        lang: z.string().max(40).default('English'),
+        text: maxCodePoints(1000, 'Turn text'),
+        ts: z.string().max(16).optional().default('00:00'),
+      })
+    )
+    .max(80)
+    .optional()
+    .default([]),
+  glossary: z
+    .array(
+      z.object({
+        term: z.string().max(160),
+        translation: z.string().max(200).optional().default(''),
+      })
+    )
+    .max(50)
+    .optional()
+    .default([]),
+  locale: z.enum(['en', 'bn', 'ar']).optional().default('en'),
+});
