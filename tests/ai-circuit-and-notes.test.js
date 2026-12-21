@@ -293,10 +293,24 @@ describe('Bidirectional Gemini <-> Groq circuit breaker & AI Note-Taker flow', (
     const idQ = [];
     await runAssistantStream({ mode: 'ask', question: 'do i need my ID to connect with interpreters', locale: 'en', emit: (e) => idQ.push(e) });
     expect(idQ.find((e) => e.type === 'meta')?.direct).toBe(true);
-    expect(idQ.find((e) => e.type === 'delta')?.text).toMatch(/No government ID is needed/i);
+    expect(idQ.find((e) => e.type === 'delta')?.text).toMatch(/no government ID.*needed/i);
 
     const navTypo = [];
     await runAssistantStream({ mode: 'ask', question: 'i m eanhow to go interpreters', locale: 'en', emit: (e) => navTypo.push(e) });
     expect(navTypo.find((e) => e.type === 'navigate')?.to).toBe('/interpreters');
+
+    const sleepOffline = [];
+    await runAssistantStream({ mode: 'ask', question: "bro i can't sleep", locale: 'en', emit: (e) => sleepOffline.push(e) });
+    expect(sleepOffline.find((e) => e.type === 'meta')?.direct).toBe(true);
+    expect(sleepOffline.find((e) => e.type === 'delta')?.text).not.toMatch(/device check/i);
+
+    const connectOffline = [];
+    await runAssistantStream({ mode: 'ask', question: 'i mean hwere to connect interpreters', locale: 'en', emit: (e) => connectOffline.push(e) });
+    expect(connectOffline.find((e) => e.type === 'meta')?.direct).toBe(true);
+    expect(connectOffline.find((e) => e.type === 'delta')?.text).toMatch(/\/contact/);
+
+    const whatCanUDo = [];
+    await runAssistantStream({ mode: 'ask', question: 'what can u do', locale: 'en', emit: (e) => whatCanUDo.push(e) });
+    expect(whatCanUDo.find((e) => e.type === 'meta')?.direct).toBe(true);
   });
 });

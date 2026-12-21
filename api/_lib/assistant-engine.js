@@ -14,7 +14,7 @@ const LIVE_INTERPRET_RE = /\b(translate|interpret|transcribe|record\s+session|pa
 const HUMAN_ESCALATE_RE = /\b(human|person|agent|staff|coordinator|escalate|ticket|support\s+team|talk\s+to\s+someone|بشر|دعم|تذكرة)\b/i;
 const GREETING_RE = /^(?:(?:hi|hello|hey|yo|greetings|salam)\b(?:\s+(?:bro|mate|friend|there|team|everyone|assistant|bot))?|(?:bro|mate|friend|good\s+(?:morning|afternoon|evening)|assalamu\s+alaikum|hola|thanks|thank\s+you|ok|okay|cool|test|مرحبا|أهلا|السلام\s+عليكم|شكرا|হ্যালো|হাই|ধন্যবাদ))[\s!.,?]*$/i;
 const CASUAL_CHECKIN_RE = /^(?:(?:hi|hey|yo|bro)?\s*,?\s*)?(?:what'?s\s+up|whats\s+up|sup|how\s+are\s+you|how\s+r\s+u|how'?s\s+it\s+going)(?:\s+(?:bro|mate|friend|man))?[\s!.,?]*$/i;
-const IDENTITY_RE = /^(what\s+is\s+(your|ur)\s+name|who\s+are\s+you|what\s+are\s+you|what\s+can\s+you\s+do|about\s+you|introduce\s+yourself|ما\s+اسمك|من\s+أنت|তোমার\s+নাম\s+কি|তুমি\s+কে)[\s!.,?]*$/i;
+const IDENTITY_RE = /^(?:what\s+is\s+(?:your|ur)\s+name|who\s+(?:are|r)\s+(?:you|u)|what\s+(?:are|r)\s+(?:you|u)|what\s+can\s+(?:you|u)\s+do|about\s+(?:you|u)|introduce\s+yourself|ما\s+اسمك|من\s+أنت|তোমার\s+নাম\s+কি|তুমি\s+কে)[\s!.,?]*$/i;
 
 const ALLOWED_NAV_PATHS = new Set([
   '/',
@@ -527,11 +527,20 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
     return;
   }
 
-  if (/\b(need\s+(?:my\s+)?id|government\s+id|connect\s+with\s+interpreters)\b/i.test(sanitized)) {
+  if (/\b(?:need\s+(?:my\s+)?id|government\s+id|connect\s+(?:with\s+)?interpreters?|need\s+to\s+connect|(?:where|hwere|how)\b.*\bconnect\b.*\binterpreters?)\b/i.test(sanitized)) {
     emit({ type: 'meta', direct: true });
     emit({
       type: 'delta',
-      text: "No government ID is needed to request access or connect on VOXRELAY! 👋\n\n- **How onboarding works:** Submit your role, working languages, and work email on [Request Access](/contact) to receive a single-use invite link.\n- **Privacy first:** VOXRELAY never stores patient IDs or PHI.",
+      text: "You can connect and request interpreter or organization access on [Request Access](/contact) — no government ID needed! 👋\n\n- **How it works:** Submit your role, languages, and email at [Contact](/contact) to receive a single-use invite link.\n- **Interpreter tools:** Explore the full workflow at [Interpreters](/interpreters).",
+    });
+    return;
+  }
+
+  if (/\b(can'?t\s+sleep|cant\s+sleep|trouble\s+sleeping|insomnia)\b/i.test(sanitized)) {
+    emit({ type: 'meta', direct: true });
+    emit({
+      type: 'delta',
+      text: "Rough night! 😴 Try stepping away from bright screens for 15 minutes, dimming the room, and taking a few slow breaths (in 4s, hold 7s, out 8s). If sleeplessness keeps sticking around, definitely check in with a doctor too!",
     });
     return;
   }

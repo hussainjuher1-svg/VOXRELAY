@@ -212,30 +212,44 @@ export const KNOWLEDGE_BASE = [
 ];
 
 const STOP_WORDS = new Set([
-  'a', 'an', 'and', 'are', 'as', 'at', 'be', 'by', 'can', 'do', 'does', 'for', 'from',
-  'how', 'in', 'into', 'is', 'it', 'my', 'of', 'on', 'or', 'that', 'the', 'this', 'to',
-  'was', 'what', 'when', 'where', 'which', 'who', 'why', 'will', 'with', 'you', 'your',
+  'a', 'an', 'and', 'are', 'as', 'at', 'be', 'bro', 'by', 'can', 'do', 'does', 'for', 'from',
+  'got', 'hey', 'hi', 'how', 'im', 'in', 'into', 'is', 'it', 'just', 'know', 'like', 'mate',
+  'mean', 'my', 'need', 'no', 'of', 'ok', 'okay', 'on', 'or', 'please', 'pls', 'r', 'that',
+  'the', 'this', 'to', 'u', 'want', 'was', 'what', 'when', 'where', 'which', 'who', 'why',
+  'will', 'with', 'yes', 'yo', 'you', 'your',
   'في', 'من', 'على', 'إلى', 'عن', 'ما', 'هل', 'كيف', 'أو', 'مع', 'هذا', 'هذه',
 ]);
+
+function tokenizeWords(text) {
+  return String(text || '')
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}.-]+/u)
+    .filter(Boolean);
+}
+
+function matchesToken(words, token) {
+  return words.some((w) => w === token || (token.length >= 4 && w.startsWith(token)));
+}
 
 export function searchKnowledgeBase(query, locale = 'en', limit = 4) {
   const q = String(query || '').toLowerCase().trim();
   if (!q) return KNOWLEDGE_BASE.slice(0, limit);
-  const tokens = q
-    .split(/[^\p{L}\p{N}.-]+/u)
-    .filter((t) => t.length >= 2 && !STOP_WORDS.has(t));
+  const tokens = tokenizeWords(q).filter((t) => (t.length >= 3 || /^t[0-3]$/i.test(t) || /\P{ASCII}/u.test(t)) && !STOP_WORDS.has(t));
   if (tokens.length === 0) return [];
   const scored = KNOWLEDGE_BASE.map((entry) => {
     const title = (entry.title[locale] || entry.title.en).toLowerCase();
     const summary = (entry.summary[locale] || entry.summary.en).toLowerCase();
     const kw = entry.keywords.join(' ').toLowerCase();
+    const titleWords = tokenizeWords(title);
+    const summaryWords = tokenizeWords(summary);
+    const kwWords = tokenizeWords(kw);
     let score = 0;
     if (title.includes(q)) score += 10;
     if (summary.includes(q)) score += 6;
     for (const token of tokens) {
-      if (title.includes(token)) score += 4;
-      if (kw.includes(token)) score += 3;
-      if (summary.includes(token)) score += 2;
+      if (matchesToken(titleWords, token)) score += 4;
+      if (matchesToken(kwWords, token)) score += 3;
+      if (matchesToken(summaryWords, token)) score += 2;
     }
     return { entry, score };
   })
