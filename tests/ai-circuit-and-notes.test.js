@@ -283,4 +283,20 @@ describe('Bidirectional Gemini <-> Groq circuit breaker & AI Note-Taker flow', (
     expect(speechRes.model).toBe('whisper-large-v3-turbo');
     expect(speechRes.transcript).toContain('echocardiogram');
   });
+
+  it('handles casual check-ins, ID onboarding questions, and typo-tolerant navigation cleanly without keys', async () => {
+    const checkIn = [];
+    await runAssistantStream({ mode: 'ask', question: "bro what's up", locale: 'en', emit: (e) => checkIn.push(e) });
+    expect(checkIn.find((e) => e.type === 'meta')?.direct).toBe(true);
+    expect(checkIn.find((e) => e.type === 'delta')?.text).toMatch(/Doing great/i);
+
+    const idQ = [];
+    await runAssistantStream({ mode: 'ask', question: 'do i need my ID to connect with interpreters', locale: 'en', emit: (e) => idQ.push(e) });
+    expect(idQ.find((e) => e.type === 'meta')?.direct).toBe(true);
+    expect(idQ.find((e) => e.type === 'delta')?.text).toMatch(/No government ID is needed/i);
+
+    const navTypo = [];
+    await runAssistantStream({ mode: 'ask', question: 'i m eanhow to go interpreters', locale: 'en', emit: (e) => navTypo.push(e) });
+    expect(navTypo.find((e) => e.type === 'navigate')?.to).toBe('/interpreters');
+  });
 });

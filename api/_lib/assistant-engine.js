@@ -13,6 +13,7 @@ export function redactPii(text) {
 const LIVE_INTERPRET_RE = /\b(translate|interpret|transcribe|record\s+session|patient\s+said|doctor\s+said|diagnose|prescribe|legal\s+advice|medical\s+advice|verdict|lawsuit)\b|ترجم|ترجمة|فسّر|سجّل\s+المكالمة|تشخيص|وصفة\s+طبية|استشارة\s+قانونية|অনুবাদ|ট্রান্সক্রাইব|রোগ\s+নির্ণয়/i;
 const HUMAN_ESCALATE_RE = /\b(human|person|agent|staff|coordinator|escalate|ticket|support\s+team|talk\s+to\s+someone|بشر|دعم|تذكرة)\b/i;
 const GREETING_RE = /^(?:(?:hi|hello|hey|yo|greetings|salam)\b(?:\s+(?:bro|mate|friend|there|team|everyone|assistant|bot))?|(?:bro|mate|friend|good\s+(?:morning|afternoon|evening)|assalamu\s+alaikum|hola|thanks|thank\s+you|ok|okay|cool|test|مرحبا|أهلا|السلام\s+عليكم|شكرا|হ্যালো|হাই|ধন্যবাদ))[\s!.,?]*$/i;
+const CASUAL_CHECKIN_RE = /^(?:(?:hi|hey|yo|bro)?\s*,?\s*)?(?:what'?s\s+up|whats\s+up|sup|how\s+are\s+you|how\s+r\s+u|how'?s\s+it\s+going)(?:\s+(?:bro|mate|friend|man))?[\s!.,?]*$/i;
 const IDENTITY_RE = /^(what\s+is\s+(your|ur)\s+name|who\s+are\s+you|what\s+are\s+you|what\s+can\s+you\s+do|about\s+you|introduce\s+yourself|ما\s+اسمك|من\s+أنت|তোমার\s+নাম\s+কি|তুমি\s+কে)[\s!.,?]*$/i;
 
 const ALLOWED_NAV_PATHS = new Set([
@@ -39,8 +40,8 @@ const ALLOWED_NAV_PATHS = new Set([
   '/app/admin',
 ]);
 
-const NAV_ACTION_VERB_RE = /\b(?:(?:put|take|bring|send|get|move|switch|redirect|direct|drop|guide)\s+(?:me|us)|head(?:\s+over)?\s+to|go\s+to|open|navigate(?:\s+me)?\s+to|enter|launch|visit|show\s+me)\b|افتح|انتقل|خذني|সাইন\s*ইন|খোলো/i;
-const DIRECT_PAGE_COMMAND_RE = /^(?:please\s+)?(?:the\s+)?(?:sign[\s-]*in|signin|log[\s-]*in|login|annotator|note[\s-]*taker|terminology|glossary|device[\s-]*check|assignments)\s*(?:page)?[\s!?.]*$/i;
+const NAV_ACTION_VERB_RE = /\b(?:(?:put|take|bring|send|get|move|switch|redirect|direct|drop|guide)\s+(?:me|us)|head(?:\s+over)?\s+to|go(?:\s+to)?|open|navigate(?:\s+me)?\s+to|enter|launch|visit|show\s+me)\b|افتح|انتقل|خذني|সাইন\s*ইন|খোলো/i;
+const DIRECT_PAGE_COMMAND_RE = /^(?:please\s+)?(?:the\s+)?(?:sign[\s-]*in|signin|log[\s-]*in|login|annotator|note[\s-]*taker|terminology|glossary|device[\s-]*check|assignments|interpreters?|organizations?)\s*(?:page)?[\s!?.]*$/i;
 
 const NAV_ROUTE_ALIASES = [
   { route: '/app/notes', label: 'Annotator & Private Notes', match: /\b(annotator|note[\s-]*taker|flow\s+notes|private\s+notes|notes)\b|تدوين\s+الملاحظات/i },
@@ -60,8 +61,8 @@ const NAV_ROUTE_ALIASES = [
   { route: '/privacy', label: 'Privacy & Boundaries', match: /\b(privacy(?:\s+page)?|t0[\s–-]+t3)\b/i },
   { route: '/faq', label: 'FAQ', match: /\b(faq)\b/i },
   { route: '/status', label: 'System Status', match: /\b(status\s+page|system\s+status)\b/i },
-  { route: '/interpreters', label: 'Interpreters Guide', match: /\b(interpreters?\s+page|interpreters?\s+guide)\b/i },
-  { route: '/organizations', label: 'Organizations Guide', match: /\b(organizations?\s+page|organizations?\s+guide|orgs?\s+page)\b/i },
+  { route: '/interpreters', label: 'Interpreters Guide', match: /\b(interpreters?(?:\s+page|\s+guide)?)\b/i },
+  { route: '/organizations', label: 'Organizations Guide', match: /\b(organizations?(?:\s+page|\s+guide)?|orgs?(?:\s+page)?)\b/i },
   { route: '/how-it-works', label: 'How It Works', match: /\b(how\s+it\s+works)\b/i },
   { route: '/app', label: 'Workspace', match: /\b(workspace|dashboard|interpreter\s+workspace)\b/i },
   { route: '/', label: 'Home Page', match: /\b(home\s*page|landing\s*page|main\s*page)\b/i },
@@ -513,14 +514,25 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
     return;
   }
 
-  if (GREETING_RE.test(sanitized)) {
+  if (GREETING_RE.test(sanitized) || CASUAL_CHECKIN_RE.test(sanitized)) {
     const greetingText =
       lang === 'ar'
-        ? 'مرحباً! أنا مساعد عمل VOXRELAY. كيف يمكنني مساعدتك اليوم؟'
-        : "Hello! I'm VoxRelay Guide. Ask me about interpreting preparation, assignments, terminology, device checks, or organization coordination.";
+        ? 'أهلاً بك! 👋 يسعدني مساعدتك اليوم — هل تود استكشاف VOXRELAY أو الانتقال لأحد الأدوات أو سؤالاً سريعاً؟'
+        : CASUAL_CHECKIN_RE.test(sanitized)
+          ? "Doing great, bro! 👋 Ready whenever you are — want to explore VoxRelay, jump straight into a tool, or chat through an idea?"
+          : "Hey there! 👋 Welcome to VoxRelay — ask me anything about interpreter prep, terminology, access, or ask me to open any page for you!";
     emit({ type: 'meta', direct: true });
     emit({ type: 'delta', text: greetingText });
     emit({ type: 'quick_chips', show: true });
+    return;
+  }
+
+  if (/\b(need\s+(?:my\s+)?id|government\s+id|connect\s+with\s+interpreters)\b/i.test(sanitized)) {
+    emit({ type: 'meta', direct: true });
+    emit({
+      type: 'delta',
+      text: "No government ID is needed to request access or connect on VOXRELAY! 👋\n\n- **How onboarding works:** Submit your role, working languages, and work email on [Request Access](/contact) to receive a single-use invite link.\n- **Privacy first:** VOXRELAY never stores patient IDs or PHI.",
+    });
     return;
   }
 
