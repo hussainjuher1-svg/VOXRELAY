@@ -89,7 +89,7 @@ function PillarIcon({ id }: { id: PillarId }) {
 }
 
 export function CraftFolioChapters() {
-  const [activePillar, setActivePillar] = useState<PillarId>('briefings');
+  const [activePillar, setActivePillar] = useState<PillarId | null>(null);
   const [activeDeck, setActiveDeck] = useState<string | null>(null);
   const [checked, setChecked] = useState<Record<string, boolean>>({
     mic: true,

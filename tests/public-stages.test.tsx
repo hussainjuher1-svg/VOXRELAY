@@ -70,6 +70,10 @@ describe('Interactive landing storytelling stages', () => {
     expect(document.getElementById('folio-sage')).not.toBeNull();
     expect(document.getElementById('folio-fjord')).not.toBeNull();
 
+    const pillars = within(within(craft).getByRole('group', { name: /explore voxrelay chapters/i })).getAllByRole('button');
+    expect(pillars).toHaveLength(5);
+    pillars.forEach((btn) => expect(btn).toHaveAttribute('aria-pressed', 'false'));
+
     const deckBtn = within(craft).getByRole('button', { name: 'Legal Deposition' });
     fireEvent.click(deckBtn);
     expect(deckBtn).toHaveAttribute('aria-pressed', 'true');
