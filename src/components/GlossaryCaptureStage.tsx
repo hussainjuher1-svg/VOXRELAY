@@ -40,8 +40,8 @@ const SAMPLES: readonly CaptureSample[] = [
     before: 'Confirm the patient’s ',
     term: 'blood pressure',
     after: ' reading before triage.',
-    translation: 'রক্তচাপ',
-    pair: 'EN ↔ BN',
+    translation: 'tension artérielle',
+    pair: 'EN ↔ FR',
   },
 ];
 

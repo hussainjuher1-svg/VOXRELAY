@@ -49,7 +49,7 @@ const NOTES: readonly PracticeNote[] = [
     mark: 'scripts',
     title: 'Working across scripts & time zones',
     meta: 'Organizations · 5 min read',
-    summary: 'Typography and scheduling details that respect Latin, Bengali, Arabic, and Devanagari side by side.',
+    summary: 'Typography and scheduling details that respect English, French, Arabic, and Japanese side by side.',
     href: '/organizations',
   },
   {
@@ -144,7 +144,10 @@ export function EditorialStoriesShelf() {
       <div className="es-inner">
         <div className="es-head">
           <h2 id="es-heading" className="es-title">
-            Notes from the practice — how we think about calm preparation, local privacy, and working across languages.
+            <strong className="es-title__lead">Notes from the practice.</strong>{' '}
+            <span className="es-title__serif">
+              How we think about calm preparation, local privacy, and working across languages.
+            </span>
           </h2>
         </div>
 

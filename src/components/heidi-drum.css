@@ -27,12 +27,19 @@
   pointer-events: none;
   z-index: 0;
 }
+@keyframes hd-horizon-breathe {
+  0%   { opacity: 0.78; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1.06); }
+}
+
 .hd-horizon {
   position: absolute;
   inset: 0;
-  background: radial-gradient(84% 58% at 50% 112%, rgba(168, 86, 48, 0.34) 0%, rgba(126, 62, 34, 0.1) 46%, transparent 74%);
+  background: radial-gradient(88% 64% at 50% 114%, rgba(182, 96, 52, 0.42) 0%, rgba(132, 64, 34, 0.14) 48%, transparent 74%);
+  transform-origin: center bottom;
   pointer-events: none;
   z-index: 0;
+  animation: hd-horizon-breathe 10s ease-in-out infinite alternate;
 }
 
 .hd-inner {
@@ -179,7 +186,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hd-item,
-  .hd-rule {
+  .hd-rule,
+  .hd-horizon {
+    animation: none !important;
     transition: none !important;
   }
 }

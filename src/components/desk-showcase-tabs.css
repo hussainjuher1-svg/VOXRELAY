@@ -40,11 +40,11 @@
   padding-bottom: clamp(44px, 5vw, 76px);
 }
 
-/* ---- Part 0: Anthropic Engineering Editorial Statement ---- */
+/* ---- Part 0: Monumental mymind Poster Statement with Outlined VR Pill (image-126) ---- */
 .di-statement {
-  max-width: 920px;
+  max-width: 980px;
   margin: 0 auto;
-  padding: clamp(96px, 10vw, 148px) 28px clamp(68px, 7.5vw, 104px);
+  padding: clamp(104px, 11vw, 158px) 28px clamp(78px, 8.5vw, 120px);
   text-align: center;
 }
 .di-statement__kicker {
@@ -54,43 +54,43 @@
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #a84a2a;
+  color: #b83d19;
 }
 .di-statement__title,
 #landing-redesign-root.vox-landing-redesign .di-wrap h2.di-statement__title {
-  margin: 0 auto;
-  max-width: 24ch;
+  margin: 0 auto 28px;
   font-family: 'Newsreader', Georgia, serif;
   font-optical-sizing: auto;
   font-weight: 400;
-  font-size: clamp(2rem, 3.65vw, 3.15rem);
-  line-height: 1.2;
-  letter-spacing: -0.024em;
+  font-size: clamp(2.85rem, 5.8vw, 4.9rem);
+  line-height: 1.04;
+  letter-spacing: -0.034em;
   color: #141413;
 }
-.di-statement__lead {
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
-  font-weight: 600;
-  font-size: 0.96em;
-  letter-spacing: -0.032em;
-  color: #141413;
-}
-.di-inline-badge {
+.di-inline-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 0.92em;
-  height: 0.92em;
-  vertical-align: -0.1em;
-  margin: 0 0.08em;
-  border-radius: 0.24em;
-  background: #141413;
-  color: #faf9f5;
-  box-shadow: 0 8px 18px -10px rgba(20, 20, 19, 0.55);
+  vertical-align: 0.08em;
+  height: 0.78em;
+  padding: 0 0.34em;
+  border-radius: 999px;
+  border: 3px solid #c9441e;
+  color: #c9441e;
+  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-size: 0.6em;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1;
 }
-.di-inline-badge svg {
-  width: 0.62em;
-  height: 0.62em;
+.di-statement__sub {
+  max-width: 48ch;
+  margin: 0 auto;
+  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-size: clamp(1rem, 1.25vw, 1.125rem);
+  font-weight: 400;
+  line-height: 1.56;
+  color: #544e47;
 }
 
 /* ---- Part A: mymind Use Cases Header + Terracotta-Dot Filter Row ---- */
@@ -106,7 +106,7 @@
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #a84a2a;
+  color: #b83d19;
 }
 .di-heading,
 #landing-redesign-root.vox-landing-redesign .di-wrap h2.di-heading {
@@ -114,9 +114,9 @@
   font-family: 'Newsreader', Georgia, serif;
   font-optical-sizing: auto;
   font-weight: 400;
-  font-size: clamp(2.55rem, 5.1vw, 4.15rem);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  font-size: clamp(2.6rem, 5.2vw, 4.3rem);
+  line-height: 1.04;
+  letter-spacing: -0.032em;
   color: #161514;
 }
 
@@ -144,7 +144,7 @@
   color: #141413;
 }
 .di-tag.is-active {
-  color: #b84c27;
+  color: #b83d19;
   font-weight: 600;
 }
 .di-tag__dot {
@@ -154,7 +154,7 @@
   width: 5.5px;
   height: 5.5px;
   border-radius: 50%;
-  background: #b84c27;
+  background: #b83d19;
   transform: translateX(-50%) scale(0);
   opacity: 0;
   transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.34, 1.45, 0.64, 1);
@@ -165,24 +165,19 @@
   animation: di-dot-pop 0.32s cubic-bezier(0.34, 1.45, 0.64, 1);
 }
 
-/* Soft Sculpted Warm Mineral-Sand-Blush Showcase Slab (replacing stark black block!) */
+/* Iconic Full-Bleed Warm Terracotta Search Band with Cascading Card Elevation (image-127/128) */
 .di-band {
-  width: min(1160px, calc(100% - 40px));
-  margin: 0 auto;
-  border-radius: 32px;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
   background:
-    radial-gradient(62% 72% at 18% 12%, rgba(250, 232, 220, 0.85) 0%, transparent 62%),
-    radial-gradient(58% 68% at 84% 82%, rgba(226, 231, 240, 0.72) 0%, transparent 62%),
-    linear-gradient(155deg, #f1eae1 0%, #ede4da 54%, #e9eaee 100%);
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 28px 60px -36px rgba(20, 20, 19, 0.16);
-  color: #141413;
-  padding: clamp(44px, 5vw, 68px) clamp(20px, 4vw, 48px) clamp(46px, 5.2vw, 72px);
+    radial-gradient(62% 58% at 50% 0%, rgba(255, 168, 126, 0.11) 0%, transparent 66%),
+    linear-gradient(180deg, #bc3c18 0%, #a83312 100%);
+  color: #ffffff;
+  padding: clamp(68px, 7.5vw, 108px) clamp(20px, 4vw, 52px) clamp(76px, 8vw, 114px);
 }
 .di-band__inner {
-  width: 100%;
+  width: min(1220px, 100%);
   margin: 0 auto;
   text-align: center;
 }
@@ -191,52 +186,44 @@
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #4f4a43;
+  color: rgba(255, 245, 238, 0.94);
 }
 .di-sub {
   max-width: 52ch;
-  margin: 0 auto clamp(24px, 2.8vw, 32px);
+  margin: 0 auto clamp(30px, 3.4vw, 42px);
   font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 1.56;
-  color: #45413b;
+  font-size: 16.5px;
+  font-weight: 400;
+  line-height: 1.54;
+  color: rgba(255, 248, 243, 0.92);
 }
 
-/* Luminous frosted glass search pill */
+/* Minimalist bottom-hairline search row (image-127/128) */
 .di-search-row {
   display: flex;
   justify-content: center;
-  margin-bottom: clamp(28px, 3.2vw, 38px);
+  margin-bottom: clamp(40px, 4.4vw, 54px);
 }
 .di-search {
-  width: min(500px, 100%);
+  width: min(640px, 100%);
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 11px 14px 11px 18px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 14px 32px -18px rgba(20, 20, 19, 0.18),
-    0 2px 6px rgba(20, 20, 19, 0.04);
-  transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  gap: 12px;
+  padding: 12px 6px 14px;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.44);
+  transition: border-color 0.24s ease;
 }
 .di-search:focus-within {
-  background: #ffffff;
-  border-color: rgba(168, 74, 42, 0.36);
-  box-shadow:
-    0 0 0 3px rgba(168, 74, 42, 0.1),
-    0 18px 36px -18px rgba(20, 20, 19, 0.2);
+  border-bottom-color: #ffffff;
 }
 .di-search__icon {
-  font-size: 18px;
-  color: #a84a2a;
+  font-size: 20px;
+  color: rgba(255, 255, 255, 0.92);
   line-height: 1;
 }
 .di-search input {
@@ -245,109 +232,117 @@
   border: 0;
   outline: none;
   background: transparent;
-  color: #141413;
+  color: #ffffff;
   font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
-  font-size: 15.5px;
+  font-size: 17px;
+  font-weight: 400;
 }
 .di-search input::placeholder {
-  color: #6a645d;
+  color: rgba(255, 245, 238, 0.84);
 }
 .di-search__kbd {
-  padding: 3px 8px;
-  border-radius: 7px;
-  background: #f2eee6;
-  border: 1px solid rgba(20, 20, 19, 0.08);
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.34);
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
   font-size: 12px;
-  color: #4a4640;
+  color: #ffffff;
 }
 
 .di-cards {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 8px 0 18px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(194px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
   align-items: stretch;
+}
+.di-cards:hover .di-card {
+  opacity: 0.78;
 }
 .di-cards:has(> .di-card:only-child) {
   max-width: 680px;
   margin-inline: auto;
 }
 .di-cards:has(> .di-card:only-child) .di-card {
-  padding: 42px 44px 26px;
-  min-height: 280px;
+  padding: 46px 46px 28px;
+  min-height: 292px;
+  background: #ffffff;
 }
 .di-cards:has(> .di-card:only-child) .di-card__quote {
-  font-size: clamp(1.42rem, 2.2vw, 1.88rem);
-  line-height: 1.44;
-  letter-spacing: -0.015em;
+  font-size: clamp(1.5rem, 2.35vw, 2rem);
+  line-height: 1.42;
+  letter-spacing: -0.016em;
 }
 .di-card {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 256px;
-  padding: 26px 22px 18px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.96);
-  color: #141413;
+  min-height: 274px;
+  padding: 30px 22px 20px;
+  border-radius: 12px;
+  background: rgba(255, 245, 239, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  color: #191716;
   text-align: center;
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 2px 6px rgba(20, 20, 19, 0.025),
-    0 22px 44px -26px rgba(20, 20, 19, 0.16);
-  animation: di-card-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
-  transition: transform 0.28s cubic-bezier(0.34, 1.45, 0.64, 1), box-shadow 0.28s ease;
+  box-shadow: 0 18px 36px -22px rgba(68, 18, 6, 0.34);
+  animation: di-card-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition:
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.28s ease,
+    opacity 0.28s ease,
+    box-shadow 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.di-card:hover {
-  transform: translateY(-5px);
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 4px 10px rgba(20, 20, 19, 0.04),
-    0 30px 54px -24px rgba(20, 20, 19, 0.22);
+.di-cards .di-card:hover {
+  z-index: 4;
+  opacity: 1;
+  background: #ffffff;
+  transform: translateY(-10px) scale(1.055);
+  box-shadow: 0 34px 62px -22px rgba(58, 14, 4, 0.48);
 }
 .di-card__marks {
   font-family: 'Newsreader', Georgia, serif;
   font-size: 32px;
   line-height: 0.72;
-  color: #b8892a;
+  color: #191716;
 }
 .di-card__marks--end {
   margin-top: 8px;
 }
 .di-card__quote {
-  margin: 12px 0 6px;
-  font-family: 'Newsreader', 'Noto Serif Bengali', Georgia, serif;
+  margin: 14px 0 6px;
+  font-family: 'Newsreader', Georgia, serif;
   font-optical-sizing: auto;
-  font-size: clamp(1.125rem, 1.35vw, 1.26rem);
-  line-height: 1.5;
-  color: #191817;
+  font-size: clamp(1.125rem, 1.38vw, 1.28rem);
+  line-height: 1.48;
+  color: #191716;
 }
 .di-card__foot {
   margin-top: 16px;
   padding-top: 12px;
-  border-top: 1px solid rgba(20, 20, 19, 0.075);
+  border-top: 1px solid rgba(20, 20, 19, 0.08);
   display: flex;
   justify-content: space-between;
   gap: 8px;
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
   font-size: 12px;
-  color: #57524b;
+  color: #544d47;
 }
 .di-card__foot em {
   font-style: normal;
-  color: #a84a2a;
+  color: #a83c1b;
   font-weight: 500;
 }
 .di-empty {
   grid-column: 1 / -1;
   padding: 40px 20px;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.72);
-  color: #141413;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
   font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
   font-size: 16px;
 }
@@ -665,8 +660,8 @@
 /* ---- Part C: 4-Tab Hairline Progress Showcase ---- */
 .di-tabs-shell {
   width: min(1160px, calc(100% - 40px));
-  margin: 0 auto;
-  scroll-margin-top: 112px;
+  margin: clamp(32px, 4vw, 52px) auto 0;
+  scroll-margin-top: 124px;
   border-radius: 32px;
   background:
     radial-gradient(64% 72% at 78% 36%, rgba(250, 232, 220, 0.54) 0%, transparent 64%),
@@ -676,7 +671,7 @@
   box-shadow:
     inset 0 1px 0 #ffffff,
     0 24px 56px -38px rgba(20, 20, 19, 0.14);
-  padding: clamp(36px, 4.2vw, 52px) clamp(24px, 4vw, 52px) clamp(42px, 4.8vw, 64px);
+  padding: clamp(46px, 5.2vw, 66px) clamp(24px, 4vw, 52px) clamp(46px, 5vw, 68px);
 }
 .di-tablist {
   display: grid;
@@ -830,17 +825,17 @@
 }
 .di-demo__copy h3,
 #landing-redesign-root.vox-landing-redesign .di-wrap .di-demo__copy h3 {
-  margin: 0 0 14px;
-  font-family: 'Inter Tight', 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
-  font-size: clamp(2.1rem, 3.25vw, 2.75rem);
-  font-weight: 500;
-  line-height: 1.08;
-  letter-spacing: -0.036em;
+  margin: 0 0 16px;
+  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-size: clamp(2.15rem, 3.45vw, 2.95rem);
+  font-weight: 400;
+  line-height: 1.07;
+  letter-spacing: -0.032em;
   color: #141413;
 }
 .di-demo__copy p {
-  margin: 0 0 24px;
-  font-family: 'Inter Tight', 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  margin: 0 0 26px;
+  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
   font-size: 16.5px;
   font-weight: 400;
   line-height: 1.56;
@@ -854,13 +849,13 @@
   border: 1px solid rgba(20, 20, 19, 0.16);
   background: #ffffff;
   color: #141413;
-  font-family: 'Inter Tight', 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
   font-size: 14.5px;
   font-weight: 500;
   letter-spacing: -0.01em;
   cursor: pointer;
   box-shadow: 0 8px 20px -16px rgba(20, 20, 19, 0.25);
-  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.22s ease;
+  transition: background-color 0.24s ease, border-color 0.24s ease, color 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .di-action-pill:hover,
 .di-action-pill[aria-pressed='true'] {
@@ -922,7 +917,7 @@
 }
 .di-focus-card__main p {
   margin: 8px 0 0;
-  font-family: 'Inter Tight', 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
   font-size: 16px;
   color: #57524b;
 }
@@ -934,10 +929,10 @@
   gap: 10px 26px;
   padding-top: 16px;
   border-top: 1px solid rgba(20, 20, 19, 0.06);
-  font-family: 'Newsreader', 'Noto Serif Bengali', Georgia, serif;
+  font-family: 'Newsreader', Georgia, serif;
   font-size: 15.5px;
   color: #4f4a43;
-  transition: opacity 0.4s ease, filter 0.4s ease;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .di-focus-card__siblings em {
   margin-right: 6px;
@@ -1027,7 +1022,7 @@
   color: #45413b;
 }
 
-/* Tab 4: Script Recognition — Visible 3-Card Fanned Deck + Editorial Specimen (image-105) */
+/* Tab 4: Script Recognition — Visible 3-Card Fanned Deck + Editorial Specimen (image-129) */
 .di-optic-deck {
   position: relative;
   width: min(560px, 100%);
@@ -1035,16 +1030,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 312px;
-  padding: 16px 0;
+  min-height: 356px;
+  padding: 20px 0;
 }
 .di-optic-peek {
   position: absolute;
   top: 50%;
-  width: 200px;
-  height: 242px;
-  border-radius: 20px;
-  padding: 20px 18px;
+  width: 204px;
+  height: 278px;
+  border-radius: 22px;
+  padding: 22px 18px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -1054,6 +1049,7 @@
   border: 1px solid rgba(20, 20, 19, 0.06);
   box-shadow: 0 22px 44px -26px rgba(20, 20, 19, 0.2);
   pointer-events: none;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
 }
 .di-optic-peek__k {
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
@@ -1062,7 +1058,7 @@
   color: #5d564f;
 }
 .di-optic-peek b {
-  font-family: 'Newsreader', 'Noto Sans Devanagari', Georgia, serif;
+  font-family: 'Newsreader', Georgia, serif;
   font-size: 19px;
   font-weight: 400;
   color: #24211e;
@@ -1075,56 +1071,75 @@
 .di-optic-peek--left {
   left: 0;
   text-align: left;
-  transform: translateY(-50%) rotate(-5deg) scale(0.9);
+  transform: translateY(-50%) rotate(-5.5deg) scale(0.9);
   background: linear-gradient(160deg, #ede4d8 0%, #e1d6c6 100%);
 }
 .di-optic-peek--right {
   right: 0;
   text-align: right;
-  transform: translateY(-50%) rotate(5deg) scale(0.9);
+  transform: translateY(-50%) rotate(5.5deg) scale(0.9);
   background: linear-gradient(160deg, #e7ebf2 0%, #d8dfea 100%);
+}
+.di-optic-deck:hover .di-optic-peek--left {
+  opacity: 0.72;
+  transform: translateY(-52%) translateX(-10px) rotate(-7.5deg) scale(0.92);
+}
+.di-optic-deck:hover .di-optic-peek--right {
+  opacity: 0.72;
+  transform: translateY(-52%) translateX(10px) rotate(7.5deg) scale(0.92);
 }
 .di-optic-card {
   position: relative;
   z-index: 2;
-  width: min(312px, 74%);
+  width: min(304px, 72%);
+  min-height: 320px;
   overflow: hidden;
-  border-radius: 22px;
-  padding: 26px 24px 22px;
+  border-radius: 24px;
+  padding: 28px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   background:
-    radial-gradient(88% 68% at 50% 0%, rgba(255, 255, 255, 0.78) 0%, transparent 66%),
-    linear-gradient(170deg, #f3efe8 0%, #e8e2d8 100%);
-  border: 1px solid rgba(255, 255, 255, 0.92);
+    radial-gradient(88% 68% at 50% 0%, rgba(255, 255, 255, 0.84) 0%, transparent 66%),
+    linear-gradient(170deg, #f3efe8 0%, #e6dfd4 100%);
+  border: 1px solid rgba(255, 255, 255, 0.94);
   color: #141413;
   text-align: left;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    0 30px 64px -26px rgba(20, 20, 19, 0.28);
+    0 32px 66px -26px rgba(20, 20, 19, 0.28);
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.48s cubic-bezier(0.22, 1, 0.36, 1);
 }
-/* Organic multi-scale shimmering optical scan dots fading gracefully toward edges */
+.di-optic-deck:hover .di-optic-card {
+  transform: translateY(-5px) scale(1.02);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 40px 76px -26px rgba(20, 20, 19, 0.34);
+}
+/* Lower-half upward-fading white optical scan dots (image-129) */
 .di-optic-dots {
   position: absolute;
   inset: -6px 0;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.88) 1.4px, transparent 1.65px);
-  background-size: 22px 22px;
-  mask-image: radial-gradient(82% 68% at 50% 56%, #000 18%, transparent 94%);
-  -webkit-mask-image: radial-gradient(82% 68% at 50% 56%, #000 18%, transparent 94%);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.94) 1.5px, transparent 1.8px);
+  background-size: 20px 20px;
+  mask-image: linear-gradient(180deg, transparent 22%, #000 58%, #000 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 22%, #000 58%, #000 100%);
   pointer-events: none;
-  animation: di-optic-pulse 4.2s ease-in-out infinite;
+  animation: di-optic-pulse 4.4s ease-in-out infinite;
 }
 .di-optic-dots--alt {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.65) 2.2px, transparent 2.5px);
-  background-size: 38px 38px;
-  background-position: 11px 9px;
-  animation-delay: -1.8s;
-  opacity: 0.55;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.72) 2.3px, transparent 2.6px);
+  background-size: 36px 36px;
+  background-position: 10px 8px;
+  animation-delay: -2s;
+  opacity: 0.62;
 }
 .di-optic-content {
   position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: 15px;
 }
 .di-optic-head {
   display: flex;
@@ -1140,10 +1155,10 @@
 }
 .di-optic-prose {
   margin: 0;
-  font-family: 'Newsreader', 'Noto Serif Bengali', 'Amiri', Georgia, serif;
+  font-family: 'Newsreader', 'Amiri', Georgia, serif;
   font-optical-sizing: auto;
   font-size: 16.5px;
-  line-height: 1.54;
+  line-height: 1.52;
   color: #1c1916;
 }
 .di-optic-prose--rtl {

@@ -19,13 +19,13 @@ const PILLARS: readonly Pillar[] = [
 
 const SCRIPT_BADGES = [
   { glyph: 'Ñ', code: 'ES', bg: '#141413', fg: '#faf9f5', label: 'Spanish' },
-  { glyph: 'অ', code: 'BN', bg: '#1f2832', fg: '#ecd089', label: 'Bengali' },
+  { glyph: 'Ä', code: 'DE', bg: '#1f2832', fg: '#ecd089', label: 'German' },
   { glyph: 'ع', code: 'AR', bg: '#9e472d', fg: '#fffaf4', label: 'Arabic' },
-  { glyph: 'अ', code: 'HI', bg: '#2b698c', fg: '#ffffff', label: 'Hindi' },
+  { glyph: 'あ', code: 'JA', bg: '#2b698c', fg: '#ffffff', label: 'Japanese' },
   { glyph: 'É', code: 'FR', bg: '#302c28', fg: '#f6f4ef', label: 'French' },
   { glyph: '字', code: 'ZH', bg: '#7c4c34', fg: '#faf6f2', label: 'Mandarin' },
-  { glyph: 'א', code: 'HE', bg: '#6c5a44', fg: '#faf7f0', label: 'Hebrew' },
-  { glyph: 'Я', code: 'RU', bg: '#2e3a4b', fg: '#f2e4bd', label: 'Russian' },
+  { glyph: 'Ã', code: 'PT', bg: '#6c5a44', fg: '#faf7f0', label: 'Portuguese' },
+  { glyph: 'À', code: 'IT', bg: '#2e3a4b', fg: '#f2e4bd', label: 'Italian' },
 ];
 
 const QUICK_DECKS = [
@@ -226,7 +226,7 @@ export function CraftFolioChapters() {
               Every script, settled before you speak
             </h3>
             <p className="cf-folio__p">
-              Organize bilingual terminology in plain sight across Latin, Bengali, Arabic, Devanagari, and CJK — ready locally without cloud transcripts.
+              Organize bilingual terminology in plain sight across English, French, Spanish, Arabic, and Japanese — ready locally without cloud transcripts.
             </p>
             <a className="cf-folio__cta" href="/interpreters">
               For interpreters
@@ -317,7 +317,7 @@ export function CraftFolioChapters() {
               <div className="cf-win__body">
                 <h4>Cardiology Intake</h4>
                 <p className="cf-win__row"><span className="cf-win__sq" />informed consent — consentimiento informado</p>
-                <p className="cf-win__row"><span className="cf-win__sq" />blood pressure — রক্তচাপ</p>
+                <p className="cf-win__row"><span className="cf-win__sq" />blood pressure — tension artérielle</p>
                 <p className="cf-win__row"><span className="cf-win__sq" />outpatient referral — remisión ambulatoria</p>
                 <p className="cf-win__row"><span className="cf-win__sq" />dosage schedule — جدول الجرعات</p>
                 <p className="cf-win__foot">

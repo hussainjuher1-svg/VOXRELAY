@@ -234,7 +234,7 @@ function LandingRedesign() {
     // Marquee languages
     const tr = root.querySelector<HTMLElement>('#tr');
     if (tr && !tr.dataset.ready) {
-      const L = ['বাংলা','Español','Français','العربية','Português','हिन्दी','中文','Kiswahili','Русский','Tagalog'];
+      const L = ['English','Français','Español','Deutsch','العربية','日本語','Português','Italiano','中文','Kiswahili'];
       const h = L.map((x) => `<span>${x}</span>`).join('');
       tr.innerHTML = h + h;
       tr.dataset.ready = 'true';
@@ -244,7 +244,7 @@ function LandingRedesign() {
     const w = root.querySelector<HTMLElement>('#w');
     const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     if (w) {
-      const W = ['زبانوں','langues','idiomas','ভাষার','भाषाओं','lenguas'];
+      const W = ['languages','langues','idiomas','Sprachen','言語','لغات'];
       let wi = 0;
       let timer: number | undefined;
       let fade: number | undefined;

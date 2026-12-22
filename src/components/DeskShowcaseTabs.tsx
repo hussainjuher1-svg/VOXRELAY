@@ -37,8 +37,8 @@ const INDEX_CARDS: readonly IndexCard[] = [
   {
     id: 'c4',
     tag: 'Intake',
-    pair: 'EN ↔ BN',
-    quote: 'blood pressure — রক্তচাপ. Keep numeric units crisp and confirm baseline reading before triage.',
+    pair: 'EN ↔ FR',
+    quote: 'blood pressure — tension artérielle. Keep numeric units crisp and confirm baseline reading before triage.',
     source: 'Morning Intake',
   },
   {
@@ -82,8 +82,8 @@ const LINKED_TERMS = {
   },
   pressure: {
     term: 'blood pressure',
-    pair: 'EN ↔ BN',
-    target: 'রক্তচাপ',
+    pair: 'EN ↔ FR',
+    target: 'tension artérielle',
     context: 'Intake triage · Confirm systolic / diastolic unit clarity.',
   },
 } as const;
@@ -163,23 +163,19 @@ export function DeskShowcaseTabs() {
 
   return (
     <section ref={sectionRef} id="desk-index" className="di-wrap" aria-label="Personal desk index and workspace modes">
-      {/* Editorial Statement Header — Anthropic bold sans lead + inline glyph badge + upright Newsreader */}
+      {/* Monumental mymind poster statement with inline outlined terracotta VR pill (image-126) */}
       <div className="di-statement">
-        <p className="di-statement__kicker">Just prepare calmly</p>
+        <p className="di-statement__kicker">It just works</p>
         <h2 className="di-statement__title">
-          <strong className="di-statement__lead">Just read it.</strong>{' '}
-          <span className="di-inline-badge" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none">
-              <path
-                d="M4.5 12c2-4.6 4-4.6 6 0s4 4.6 6 0c1-2.3 2-3.4 3-3.4"
-                stroke="currentColor"
-                strokeWidth="2.1"
-                strokeLinecap="round"
-              />
-            </svg>
-          </span>{' '}
-          Local prep takes care of the rest. Save terms in a click and stay inside the room.
+          Just read it. Local{' '}
+          <span className="di-inline-pill" aria-hidden="true">VR</span>{' '}
+          prep
+          <br />
+          takes care of the rest.
         </h2>
+        <p className="di-statement__sub">
+          Save terms in a click and stay in the flow. VoxRelay keeps your glossaries, scripts, and cues quiet and close at hand — so you never have to scramble.
+        </p>
       </div>
 
       {/* mymind Use Cases cadence: airy blush-ivory header + terracotta-dot tabs over sculpted soft slab */}
@@ -351,7 +347,7 @@ export function DeskShowcaseTabs() {
               <strong>Cardiology</strong>
             </div>
             <div className="di-mini-deck di-mini-deck--brass">
-              <span>EN ↔ BN</span>
+              <span>EN ↔ FR</span>
               <strong>Intake</strong>
             </div>
           </div>
@@ -420,7 +416,7 @@ export function DeskShowcaseTabs() {
                 </div>
                 <div className="di-focus-card__siblings" aria-hidden="true">
                   <span><em>Legal</em> sin perjuicio</span>
-                  <span><em>Intake</em> রক্তচাপ</span>
+                  <span><em>Intake</em> tension artérielle</span>
                 </div>
               </div>
             </div>
@@ -506,7 +502,7 @@ export function DeskShowcaseTabs() {
               <div className="di-demo__copy">
                 <h3>Find text across scripts</h3>
                 <p>
-                  Search Latin, Bengali, Arabic, and Devanagari terms side by side — highlighted softly with zero cloud upload.
+                  Search English, French, Spanish, and Arabic terms side by side — highlighted softly with zero cloud upload.
                 </p>
               </div>
               <div className="di-optic-deck">
@@ -516,8 +512,8 @@ export function DeskShowcaseTabs() {
                   <small>Settlement brief</small>
                 </div>
                 <div className="di-optic-peek di-optic-peek--right" aria-hidden="true">
-                  <span className="di-optic-peek__k">HI · DEV</span>
-                  <b>सूचित सहमति</b>
+                  <span className="di-optic-peek__k">EN ↔ DE</span>
+                  <b>Einwilligung</b>
                   <small>Outpatient sheet</small>
                 </div>
                 <article className="di-optic-card">
@@ -531,8 +527,8 @@ export function DeskShowcaseTabs() {
                     <p className="di-optic-prose">
                       Confirm <mark>informed consent</mark> calmly before beginning the procedure.
                     </p>
-                    <p className="di-optic-prose di-optic-prose--bn">
-                      প্রক্রিয়ার আগে <mark>অবহিত সম্মতি</mark> নিশ্চিত করুন।
+                    <p className="di-optic-prose">
+                      Confirmez le <mark>consentement éclairé</mark> calmement avant l’intervention.
                     </p>
                     <p className="di-optic-prose di-optic-prose--rtl">
                       تحقق من <mark>الموافقة المستنيرة</mark> قبل الإجراء.

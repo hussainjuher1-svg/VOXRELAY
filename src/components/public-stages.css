@@ -509,42 +509,45 @@
    Default mood: Fjord (deep midnight ocean + luminous ascending sapphire glow)
    ============================================================================ */
 .vr-pledge {
-  --pl-bg: #1c130f;
-  --pl-glow: rgba(178, 92, 48, 0.54);
-  --pl-glow-2: rgba(224, 152, 94, 0.22);
-  --pl-no: #efd1a3;
-  --pl-ink: #faf6f0;
-  --pl-muted: rgba(238, 228, 216, 0.84);
+  --pl-bg: #fdfaf6;
+  --pl-glow: rgba(244, 152, 102, 0.44);
+  --pl-glow-2: rgba(248, 206, 174, 0.34);
+  --pl-no: #a83615;
+  --pl-ink: #1e2229;
+  --pl-muted: #524d47;
 
   position: relative;
   isolation: isolate;
   overflow: hidden;
   scroll-margin-top: 96px;
   width: 100%;
-  padding: clamp(128px, 13vw, 184px) 24px clamp(122px, 12vw, 168px);
-  background-color: var(--pl-bg);
+  padding: clamp(132px, 13.5vw, 190px) 24px clamp(136px, 13.5vw, 184px);
+  background:
+    radial-gradient(62% 54% at 88% 92%, rgba(248, 168, 118, 0.38) 0%, transparent 66%),
+    radial-gradient(58% 52% at 12% 88%, rgba(246, 202, 172, 0.42) 0%, transparent 68%),
+    var(--pl-bg);
   color: var(--pl-ink);
 }
 .vr-pledge[data-mood='clay'] {
-  --pl-bg: #1c130f;
-  --pl-glow: rgba(178, 92, 48, 0.54);
-  --pl-glow-2: rgba(224, 152, 94, 0.22);
-  --pl-no: #efd1a3;
+  --pl-bg: #fdfaf6;
+  --pl-glow: rgba(244, 152, 102, 0.44);
+  --pl-glow-2: rgba(248, 206, 174, 0.34);
+  --pl-no: #a83615;
 }
 
 .vr-pledge__aurora {
   position: absolute;
-  bottom: -24%;
+  bottom: -26%;
   left: 50%;
-  width: min(1560px, 162vw);
-  height: 92%;
+  width: min(1600px, 164vw);
+  height: 82%;
   border-radius: 50%;
-  background: radial-gradient(62% 62% at 50% 72%, var(--pl-glow) 0%, var(--pl-glow-2) 44%, transparent 74%);
+  background: radial-gradient(64% 64% at 50% 78%, var(--pl-glow) 0%, var(--pl-glow-2) 48%, transparent 76%);
   transform: translateX(-50%);
-  filter: blur(46px);
+  filter: blur(52px);
   z-index: 0;
   pointer-events: none;
-  animation: vr-pledge-breathe 10s ease-in-out infinite alternate;
+  animation: vr-pledge-breathe 11s ease-in-out infinite alternate;
 }
 
 /* Strictly centered vertical single-spine stack */
@@ -670,8 +673,8 @@
   justify-self: end;
   text-align: right;
   font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
-  font-size: clamp(1.85rem, 3.6vw, 2.9rem);
-  font-weight: 600;
+  font-size: clamp(2rem, 3.8vw, 3.15rem);
+  font-weight: 700;
   line-height: 1;
   letter-spacing: -0.028em;
   color: var(--pl-no);
@@ -679,11 +682,11 @@
 .vr-pledge__text {
   font-family: 'Newsreader', 'Instrument Serif', Georgia, serif;
   font-optical-sizing: auto;
-  font-size: clamp(2.05rem, 4.1vw, 3.3rem);
+  font-size: clamp(2.15rem, 4.3vw, 3.55rem);
   font-weight: 400;
   line-height: 1.08;
   letter-spacing: -0.026em;
-  color: #fffbf6;
+  color: #22262e;
 }
 .vr-pledge__note {
   grid-column: 2;
