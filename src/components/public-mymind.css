@@ -259,31 +259,70 @@ html[dir='rtl'] .vr-scroll-progress {
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.72) 100%);
-  backdrop-filter: blur(22px) saturate(185%);
-  -webkit-backdrop-filter: blur(22px) saturate(185%);
-  border: 1px solid rgba(255, 255, 255, 0.94);
+  background:
+    linear-gradient(118deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.18) 46%, rgba(255, 255, 255, 0.36) 100%),
+    rgba(255, 255, 255, 0.34);
+  backdrop-filter: blur(14px) saturate(190%) brightness(1.04);
+  -webkit-backdrop-filter: blur(14px) saturate(190%) brightness(1.04);
+  border: 1px solid rgba(255, 255, 255, 0.72);
   border-radius: 999px;
   box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 12px 32px -14px rgba(32, 42, 68, 0.14),
-    0 2px 6px rgba(32, 42, 68, 0.04);
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.24),
+    0 0 0 0.5px rgba(15, 23, 42, 0.06),
+    0 12px 30px -14px rgba(15, 23, 42, 0.14),
+    0 2px 6px rgba(15, 23, 42, 0.04);
   transition:
     background 0.35s var(--vx-ease),
+    backdrop-filter 0.35s var(--vx-ease),
     box-shadow 0.35s var(--vx-ease),
     border-color 0.35s var(--vx-ease),
     transform 0.35s var(--vx-ease);
 }
 html[data-vr-scrolled='true'] #landing-redesign-root.vox-landing-redesign .pill,
 html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.76) 100%);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  border-color: rgba(32, 42, 68, 0.08);
+  background:
+    linear-gradient(118deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.12) 48%, rgba(255, 255, 255, 0.26) 100%),
+    rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(12px) saturate(210%) brightness(1.05);
+  -webkit-backdrop-filter: blur(12px) saturate(210%) brightness(1.05);
+  border-color: rgba(255, 255, 255, 0.62);
   box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 16px 38px -16px rgba(32, 42, 68, 0.18),
-    0 2px 8px rgba(32, 42, 68, 0.05);
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.22),
+    0 0 0 0.5px rgba(15, 23, 42, 0.09),
+    0 16px 38px -14px rgba(15, 23, 42, 0.18),
+    0 3px 10px -2px rgba(15, 23, 42, 0.06);
+}
+#landing-redesign-root.vox-landing-redesign .pill:hover,
+.public-shell .pub-header-inner:hover {
+  border-color: rgba(255, 255, 255, 0.82);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.3),
+    0 0 0 0.5px rgba(15, 23, 42, 0.1),
+    0 18px 42px -14px rgba(15, 23, 42, 0.2),
+    0 4px 12px -2px rgba(15, 23, 42, 0.06);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #landing-redesign-root.vox-landing-redesign .pill,
+  .public-shell .pub-header-inner,
+  html[data-vr-scrolled='true'] #landing-redesign-root.vox-landing-redesign .pill,
+  html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
+    background: rgba(255, 255, 255, 0.92);
+  }
+}
+html[data-vr-scrolled='true'] #landing-redesign-root.vox-landing-redesign .nav-choice .l,
+html[data-vr-scrolled='true'] #landing-redesign-root.vox-landing-redesign .pill .si,
+html[data-vr-scrolled='true'] .public-shell .pub-nav-trigger,
+html[data-vr-scrolled='true'] .public-shell .hdr-signin-link {
+  color: #2b313c;
+}
+html[data-vr-scrolled='true'] #landing-redesign-root.vox-landing-redesign .nav-choice .l:hover,
+html[data-vr-scrolled='true'] #landing-redesign-root.vox-landing-redesign .pill .si:hover,
+html[data-vr-scrolled='true'] .public-shell .pub-nav-trigger:hover,
+html[data-vr-scrolled='true'] .public-shell .hdr-signin-link:hover {
+  color: #0e1014;
 }
 
 #landing-redesign-root.vox-landing-redesign .pill .logo,
