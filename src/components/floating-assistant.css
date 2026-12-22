@@ -6,33 +6,33 @@
 @import '@fontsource/inter-tight/600.css';
 @import '@fontsource/dm-mono/500.css';
 
-/* A compact interactive companion; the button remains keyboard accessible. */
+/* A compact interactive companion; tucked discreetly clear of controls & footer copy. */
 .floating-assistant-trigger {
-  position: fixed; z-index: 201; inset-inline-end: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom));
-  display: grid; place-items: center; width: 52px; height: 66px; padding: 0;
-  border: 0; border-radius: 18px; background: transparent; cursor: pointer; opacity: 0.92;
-  transition: opacity .2s ease; -webkit-tap-highlight-color: transparent;
+  position: fixed; z-index: 201; inset-inline-end: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));
+  display: grid; place-items: center; width: 46px; height: 58px; padding: 0;
+  border: 0; border-radius: 16px; background: transparent; cursor: pointer; opacity: 0.88;
+  transition: opacity .2s ease, transform .25s cubic-bezier(.22, 1, .36, 1); -webkit-tap-highlight-color: transparent;
 }
 .floating-assistant-trigger:hover { opacity: 1; }
-.floating-assistant-trigger:hover .vox-companion { filter: drop-shadow(0 6px 10px rgba(26, 74, 61, .2)); }
-.floating-assistant-trigger .vox-companion { transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+.floating-assistant-trigger:hover .vox-companion { filter: drop-shadow(0 6px 10px rgba(19, 34, 29, .2)); }
+.floating-assistant-trigger .vox-companion { width: 100%; height: 100%; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
 .floating-assistant-trigger:hover .vox-companion { transform: translateY(-3px) rotate(-2deg); }
-.floating-assistant-trigger:focus-visible { outline: 3px solid #a84d35; outline-offset: 2px; }
+.floating-assistant-trigger:focus-visible { outline: 3px solid #c44528; outline-offset: 2px; }
 .floating-assistant-trigger[aria-expanded="true"] { visibility: hidden; pointer-events: none; }
 
-/* Public "VoxRelay helper": editorial paper panel per supplied helper mock. */
+/* Public "VoxRelay helper": unified calm stationery palette (zero static noise). */
 .floating-assistant-drawer.assistant-drawer {
-  --helper-bg-outer: #E8E4D8;
-  --helper-shell-bg: #F5F2EA;
-  --helper-user-bubble: #EAE5D9;
-  --helper-card-bg: #FFFFFF;
-  --helper-ink: #161A22;
-  --helper-muted: #464F60;
-  --helper-soft: #6F7788;
-  --helper-terracotta: #A23624;
-  --helper-terracotta-soft: #FBF0EC;
-  --helper-line: rgba(22, 26, 34, 0.085);
-  --helper-serif: 'Newsreader', Georgia, serif;
+  --helper-bg-outer: #ece6de;
+  --helper-shell-bg: #faf7f2;
+  --helper-user-bubble: #efe9e0;
+  --helper-card-bg: #ffffff;
+  --helper-ink: #13221d;
+  --helper-muted: #3f4e48;
+  --helper-soft: #5d6a64;
+  --helper-terracotta: #c44528;
+  --helper-terracotta-soft: #fbf0eb;
+  --helper-line: rgba(19, 34, 29, 0.085);
+  --helper-serif: 'Newsreader', 'Amiri', Georgia, serif;
   --helper-sans: 'Inter Tight', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --helper-mono: 'DM Mono', ui-monospace, monospace;
   position: fixed;
@@ -44,29 +44,24 @@
   width: min(440px, calc(100vw - 36px));
   height: min(560px, calc(100dvh - 104px));
   max-height: calc(100dvh - 104px);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.88);
   border-radius: 26px;
   overflow: hidden;
   background:
-    radial-gradient(68% 48% at 92% 4%, rgba(182, 199, 238, 0.24) 0%, rgba(182, 199, 238, 0) 70%),
-    radial-gradient(52% 44% at 8% 96%, rgba(162, 54, 36, 0.05) 0%, rgba(162, 54, 36, 0) 70%),
+    radial-gradient(68% 48% at 92% 4%, rgba(232, 240, 242, 0.65) 0%, rgba(232, 240, 242, 0) 70%),
+    radial-gradient(52% 44% at 8% 96%, rgba(196, 69, 40, 0.06) 0%, rgba(196, 69, 40, 0) 70%),
     var(--helper-shell-bg);
   color: var(--helper-ink);
   font-family: var(--helper-sans);
   box-shadow:
-    0 28px 64px -22px rgba(22, 26, 34, 0.20),
-    0 4px 14px -4px rgba(22, 26, 34, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    0 28px 64px -22px rgba(19, 34, 29, 0.22),
+    0 4px 14px -4px rgba(19, 34, 29, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
   isolation: isolate;
 }
 .floating-assistant-drawer.assistant-drawer::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.048;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  content: none;
+  display: none;
 }
 .floating-assistant-drawer .assistant-drawer-head {
   position: relative;

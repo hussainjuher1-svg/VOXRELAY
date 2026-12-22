@@ -1,18 +1,18 @@
 .footer {
   position: relative;
-  background-color: #243649;
+  background-color: #131c24;
   background-image:
     linear-gradient(
       180deg,
-      rgba(24, 38, 56, 0.72) 0%,
-      rgba(22, 34, 48, 0.56) 54%,
-      rgba(16, 20, 22, 0.76) 100%
+      rgba(16, 25, 32, 0.72) 0%,
+      rgba(16, 24, 30, 0.56) 54%,
+      rgba(12, 17, 22, 0.8) 100%
     ),
     url('/images/horizon-hills.jpg');
   background-size: cover;
-  background-position: center 80%;
+  background-position: center 90%;
   background-repeat: no-repeat;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
   padding: 72px 0 28px;
   color: #f6f4ef;
 }
@@ -89,6 +89,7 @@
   width: min(1152px, calc(100% - 64px));
   margin: 44px auto 0;
   padding-top: 22px;
+  padding-inline-end: 58px;
   border-top: 1px solid rgba(255, 255, 255, 0.18);
   display: flex;
   align-items: center;
@@ -96,7 +97,7 @@
   flex-wrap: wrap;
   gap: 14px 24px;
   font-size: 14px;
-  color: rgba(240, 242, 245, 0.78);
+  color: rgba(240, 242, 245, 0.8);
 }
 
 .meta nav {

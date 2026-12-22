@@ -330,25 +330,93 @@ function LandingRedesign() {
 
   const rootRef = useRef<HTMLDivElement>(null);
   const [openingSlot, setOpeningSlot] = useState<HTMLElement | null>(null);
+  const [heroChipsSlot, setHeroChipsSlot] = useState<HTMLElement | null>(null);
+  const [boundariesNoSlot, setBoundariesNoSlot] = useState<HTMLElement | null>(null);
 
-  // Mount the interactive VoxRelayOpening stage right beneath the hero window
-  // without mutating the verbatim landing-redesign-body.html template string.
+  // Mount progressive, non-breaking editorial enhancements (VoxRelayOpening,
+  // hero inline category chips, reading spotlight highlight, and bold NO
+  // refusal anchor column) without mutating landing-redesign-body.html.
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
+    const cleanups: Array<() => void> = [];
+
     const hero = root.querySelector<HTMLElement>('#home > header#top');
-    if (!hero) return;
-    const existing = root.querySelector<HTMLElement>('[data-vr-opening-slot="true"]');
-    const slot = existing ?? document.createElement('div');
-    slot.dataset.vrOpeningSlot = 'true';
-    if (!existing) {
-      hero.insertAdjacentElement('afterend', slot);
+    if (hero) {
+      const existing = root.querySelector<HTMLElement>('[data-vr-opening-slot="true"]');
+      const slot = existing ?? document.createElement('div');
+      slot.dataset.vrOpeningSlot = 'true';
+      if (!existing) {
+        hero.insertAdjacentElement('afterend', slot);
+      }
+      setOpeningSlot(slot);
+      cleanups.push(() => {
+        slot.remove();
+        setOpeningSlot(null);
+      });
+
+      const sub = hero.querySelector<HTMLElement>('.sub');
+      if (sub) {
+        const existingChips = root.querySelector<HTMLElement>('[data-vr-chips-slot="true"]');
+        const chipsSlot = existingChips ?? document.createElement('div');
+        chipsSlot.dataset.vrChipsSlot = 'true';
+        if (!existingChips) {
+          sub.insertAdjacentElement('afterend', chipsSlot);
+        }
+        setHeroChipsSlot(chipsSlot);
+        cleanups.push(() => {
+          chipsSlot.remove();
+          setHeroChipsSlot(null);
+        });
+      }
     }
-    setOpeningSlot(slot);
+
+    const boundsPanel = root.querySelector<HTMLElement>('#clear .bounds__panel');
+    if (boundsPanel) {
+      const existingNo = root.querySelector<HTMLElement>('[data-vr-no-slot="true"]');
+      const noSlot = existingNo ?? document.createElement('div');
+      noSlot.dataset.vrNoSlot = 'true';
+      if (!existingNo) {
+        boundsPanel.insertAdjacentElement('beforebegin', noSlot);
+      }
+      setBoundariesNoSlot(noSlot);
+      cleanups.push(() => {
+        noSlot.remove();
+        setBoundariesNoSlot(null);
+      });
+    }
+
+    // Wrap the core human-led promise in #purpose with a soft canary reading spotlight.
+    const purposeProse = root.querySelector<HTMLElement>('#purpose .stg .sp');
+    if (purposeProse && !purposeProse.dataset.vrSpotlightReady) {
+      const originalHtml = purposeProse.innerHTML;
+      const needle = 'Nothing is recorded. Nothing replaces your judgment.';
+      if (purposeProse.textContent?.includes(needle)) {
+        purposeProse.innerHTML = originalHtml.replace(
+          needle,
+          `<mark class="vr-spotlight">${needle}</mark>`,
+        );
+        purposeProse.classList.add('vr-spotlight-prose');
+        purposeProse.dataset.vrSpotlightReady = 'true';
+        cleanups.push(() => {
+          purposeProse.innerHTML = originalHtml;
+          purposeProse.classList.remove('vr-spotlight-prose');
+          delete purposeProse.dataset.vrSpotlightReady;
+        });
+      }
+    }
+
     return () => {
-      slot.remove();
-      setOpeningSlot(null);
+      cleanups.forEach((fn) => fn());
     };
+  }, []);
+
+  const jumpToShowcaseFeature = useCallback((feature: 'terms' | 'device' | 'assignments' | 'availability') => {
+    const root = rootRef.current;
+    if (!root) return;
+    const choice = root.querySelector<HTMLInputElement>(`#workspace-${feature}`);
+    if (choice) choice.checked = true;
+    root.querySelector<HTMLElement>('#showcase')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, []);
 
   return (
@@ -360,6 +428,36 @@ function LandingRedesign() {
         dangerouslySetInnerHTML={{ __html: landingRedesignHtml }}
       />
       {openingSlot ? createPortal(<VoxRelayOpening />, openingSlot) : null}
+      {heroChipsSlot
+        ? createPortal(
+            <div className="vr-chip-row" role="group" aria-label="Jump to workspace preview">
+              <button type="button" className="vr-inline-chip vr-inline-chip--rose" onClick={() => jumpToShowcaseFeature('terms')}>
+                <i aria-hidden="true" />terminology
+              </button>
+              <button type="button" className="vr-inline-chip vr-inline-chip--sky" onClick={() => jumpToShowcaseFeature('assignments')}>
+                <i aria-hidden="true" />briefings
+              </button>
+              <button type="button" className="vr-inline-chip vr-inline-chip--sage" onClick={() => jumpToShowcaseFeature('device')}>
+                <i aria-hidden="true" />device check
+              </button>
+              <button type="button" className="vr-inline-chip vr-inline-chip--gold" onClick={() => jumpToShowcaseFeature('availability')}>
+                <i aria-hidden="true" />availability
+              </button>
+            </div>,
+            heroChipsSlot,
+          )
+        : null}
+      {boundariesNoSlot
+        ? createPortal(
+            <ul className="vr-no-list" aria-label="What VoxRelay refuses to do">
+              <li><b>NO</b><span>recordings</span></li>
+              <li><b>NO</b><span>call hosting</span></li>
+              <li><b>NO</b><span>AI replacing judgment</span></li>
+              <li><b>NO</b><span>hidden data sharing</span></li>
+            </ul>,
+            boundariesNoSlot,
+          )
+        : null}
     </>
   );
 }

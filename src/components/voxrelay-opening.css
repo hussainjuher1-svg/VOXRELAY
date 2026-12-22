@@ -8,12 +8,12 @@
 
 .vro-section {
   --p: 0;
-  --vro-paper: #f4f1e9;
-  --vro-forest: #13261f;
-  --vro-vermilion: #9b2d24;
-  --vro-ochre: #f2d27a;
-  --vro-blush: #f3ddd6;
-  --vro-mist: #d3e2e8;
+  --vro-paper: #f3ece4;
+  --vro-forest: #173a32;
+  --vro-vermilion: #c44528;
+  --vro-ochre: #f0da8d;
+  --vro-blush: #f4e2db;
+  --vro-mist: #dce8eb;
   --vro-card: #fffdfb;
   --vro-ease: cubic-bezier(0.2, 0.8, 0.1, 1);
   --vro-serif: 'Instrument Serif', Georgia, serif;
@@ -23,7 +23,7 @@
 
   position: relative;
   padding: clamp(20px, 3vw, 36px) 0 clamp(48px, 6vw, 76px);
-  background: var(--mm-canvas, #fcf7f4);
+  background: var(--mm-canvas, #faf7f2);
   font-family: var(--vro-sans);
 }
 
@@ -389,6 +389,7 @@
   gap: 12px;
   flex-wrap: wrap;
   padding-top: 12px;
+  padding-inline-end: clamp(0px, 2vw, 24px);
   border-top: 1px solid rgba(255, 255, 255, 0.16);
   transition: border-color 0.55s var(--vro-ease);
 }
@@ -482,8 +483,8 @@
   border-radius: 999px;
   background: linear-gradient(
     to right,
-    #f2d27a 0%,
-    #f2d27a var(--pct, 0%),
+    #f0da8d 0%,
+    #f0da8d var(--pct, 0%),
     rgba(255, 255, 255, 0.34) var(--pct, 0%),
     rgba(255, 255, 255, 0.34) 100%
   );
@@ -494,10 +495,10 @@
 .vro-calm .vro-scrubber input[type='range'] {
   background: linear-gradient(
     to right,
-    #9b2d24 0%,
-    #9b2d24 var(--pct, 100%),
-    rgba(22, 25, 28, 0.18) var(--pct, 100%),
-    rgba(22, 25, 28, 0.18) 100%
+    #c44528 0%,
+    #c44528 var(--pct, 100%),
+    rgba(19, 34, 29, 0.18) var(--pct, 100%),
+    rgba(19, 34, 29, 0.18) 100%
   );
 }
 

@@ -14,6 +14,8 @@
 @import '@fontsource/ibm-plex-mono/400.css';
 @import '@fontsource/noto-sans-hebrew/400.css';
 @import '@fontsource/noto-sans-devanagari/400.css';
+@import '@fontsource/noto-serif-bengali/bengali-400.css';
+@import '@fontsource/noto-serif-bengali/bengali-600.css';
 @import 'tailwindcss';
 
 :root {
@@ -57,8 +59,8 @@
   --vr-danger: #b91c1c;
   --vr-danger-soft: #fef2f2;
 
-  /* Instrument Serif + Instrument Sans / Amiri + IBM Plex Sans Arabic */
-  --vr-font-serif: 'Instrument Serif', 'Amiri', Georgia, serif;
+  /* Instrument Serif + Instrument Sans / Amiri + Noto Serif Bengali + IBM Plex Sans Arabic */
+  --vr-font-serif: 'Instrument Serif', 'Amiri', 'Noto Serif Bengali', Georgia, serif;
   --vr-font-sans: 'Instrument Sans', 'IBM Plex Sans Arabic', 'Noto Sans Hebrew', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
   --vr-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
