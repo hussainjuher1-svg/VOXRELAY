@@ -835,14 +835,21 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
   letter-spacing: -0.028em;
   color: var(--vx-ink);
 }
+#landing-redesign-root.vox-landing-redesign #purpose,
+#landing-redesign-root.vox-landing-redesign #showcase,
+#landing-redesign-root.vox-landing-redesign #clear,
+#landing-redesign-root.vox-landing-redesign #faq,
+#landing-redesign-root.vox-landing-redesign #capabilities {
+  scroll-margin-top: 96px;
+}
 #landing-redesign-root.vox-landing-redesign #purpose .u,
 #landing-redesign-root.vox-landing-redesign .prep-title .u,
 #landing-redesign-root.vox-landing-redesign #clear .bounds__copy h2 .u {
   text-decoration: none;
   font-style: italic;
   color: var(--vx-spruce);
-  background: linear-gradient(transparent 84%, rgba(184, 137, 42, 0.38) 84% 93%, transparent 93%);
-  padding: 0 0.04em;
+  background: linear-gradient(transparent 91%, rgba(184, 137, 42, 0.32) 91% 95%, transparent 95%);
+  padding: 0 0.03em;
 }
 /* Quiet reading spotlight in pale champagne — calm, authoritative, zero neon */
 #landing-redesign-root.vox-landing-redesign .vr-spotlight-prose {

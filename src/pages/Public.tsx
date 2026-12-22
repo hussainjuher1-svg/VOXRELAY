@@ -2,7 +2,6 @@ import '@fontsource/kalam/700.css';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
-import { VoxRelayOpening } from '../components/VoxRelayOpening';
 import { CraftFolioChapters } from '../components/CraftFolioChapters';
 import { HeidiCapabilityDrum } from '../components/HeidiCapabilityDrum';
 import { GlossaryCaptureStage } from '../components/GlossaryCaptureStage';
@@ -333,7 +332,6 @@ function LandingRedesign() {
   }, []);
 
   const rootRef = useRef<HTMLDivElement>(null);
-  const [openingSlot, setOpeningSlot] = useState<HTMLElement | null>(null);
   const [heroChipsSlot, setHeroChipsSlot] = useState<HTMLElement | null>(null);
   const [craftSlot, setCraftSlot] = useState<HTMLElement | null>(null);
   const [drumSlot, setDrumSlot] = useState<HTMLElement | null>(null);
@@ -341,10 +339,10 @@ function LandingRedesign() {
   const [pledgeSlot, setPledgeSlot] = useState<HTMLElement | null>(null);
   const [footerMarkSlot, setFooterMarkSlot] = useState<HTMLElement | null>(null);
 
-  // Mount progressive, non-breaking editorial enhancements (VoxRelayOpening,
-  // CraftFolioChapters, HeidiCapabilityDrum, hero inline category chips,
-  // reading spotlight, GlossaryCaptureStage, PromisePledgeStage, and monumental
-  // horizon footer wordmark) without mutating landing-redesign-body.html.
+  // Mount progressive, non-breaking editorial enhancements (CraftFolioChapters,
+  // HeidiCapabilityDrum, hero inline category chips, reading spotlight,
+  // GlossaryCaptureStage, PromisePledgeStage, and monumental horizon footer
+  // wordmark) without mutating landing-redesign-body.html.
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -352,23 +350,11 @@ function LandingRedesign() {
 
     const hero = root.querySelector<HTMLElement>('#home > header#top');
     if (hero) {
-      const existing = root.querySelector<HTMLElement>('[data-vr-opening-slot="true"]');
-      const slot = existing ?? document.createElement('div');
-      slot.dataset.vrOpeningSlot = 'true';
-      if (!existing) {
-        hero.insertAdjacentElement('afterend', slot);
-      }
-      setOpeningSlot(slot);
-      cleanups.push(() => {
-        slot.remove();
-        setOpeningSlot(null);
-      });
-
       const existingCraft = root.querySelector<HTMLElement>('[data-vr-craft-slot="true"]');
       const crSlot = existingCraft ?? document.createElement('div');
       crSlot.dataset.vrCraftSlot = 'true';
       if (!existingCraft) {
-        slot.insertAdjacentElement('afterend', crSlot);
+        hero.insertAdjacentElement('afterend', crSlot);
       }
       setCraftSlot(crSlot);
       cleanups.push(() => {
@@ -494,7 +480,6 @@ function LandingRedesign() {
         className="vox-landing-redesign"
         dangerouslySetInnerHTML={{ __html: landingRedesignHtml }}
       />
-      {openingSlot ? createPortal(<VoxRelayOpening />, openingSlot) : null}
       {craftSlot ? createPortal(<CraftFolioChapters />, craftSlot) : null}
       {heroChipsSlot
         ? createPortal(

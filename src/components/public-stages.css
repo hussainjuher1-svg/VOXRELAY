@@ -43,27 +43,28 @@
 .vr-capture {
   position: relative;
   isolation: isolate;
+  scroll-margin-top: 96px;
   background:
     radial-gradient(60% 56% at 50% 42%, rgba(255, 252, 247, 0.92) 0%, rgba(251, 246, 240, 0) 70%),
-    #fbf6f1;
-  color: #0d181c;
-  padding: clamp(104px, 11vw, 152px) 24px clamp(96px, 9.5vw, 140px);
+    #faf8f4;
+  color: #141413;
+  padding: clamp(92px, 9.5vw, 136px) 24px clamp(92px, 9.5vw, 132px);
   overflow: hidden;
 }
-/* mymind-inspired razor-thin elliptical horizon arch framing the tiny centered mark */
+/* mymind-inspired whisper horizon arch cradling the tiny centered emblem */
 .vr-capture__arch {
   position: absolute;
-  top: clamp(78px, 8.8vw, 118px);
+  top: clamp(62px, 7.2vw, 96px);
   left: 50%;
-  width: min(1180px, 128vw);
-  height: 520px;
+  width: min(1040px, 118vw);
+  height: 440px;
   transform: translateX(-50%);
-  border-top: 1px solid rgba(13, 24, 28, 0.1);
+  border-top: 1px solid rgba(20, 20, 19, 0.09);
   border-radius: 50% 50% 0 0 / 100% 100% 0 0;
   pointer-events: none;
   z-index: 0;
-  mask-image: linear-gradient(90deg, transparent 4%, #000 22%, #000 39%, transparent 45%, transparent 55%, #000 61%, #000 78%, transparent 96%);
-  -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 22%, #000 39%, transparent 45%, transparent 55%, #000 61%, #000 78%, transparent 96%);
+  mask-image: linear-gradient(90deg, transparent 8%, #000 24%, #000 41%, transparent 46%, transparent 54%, #000 59%, #000 76%, transparent 92%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 8%, #000 24%, #000 41%, transparent 46%, transparent 54%, #000 59%, #000 76%, transparent 92%);
 }
 .vr-capture__mark {
   width: 36px;
@@ -234,18 +235,20 @@
   position: absolute;
   inset: 0.06em 0 0;
   border-radius: 5px;
-  background: linear-gradient(104deg, rgba(240, 218, 158, 0.44) 0%, rgba(226, 194, 114, 0.34) 100%);
+  background: linear-gradient(104deg, rgba(240, 218, 158, 0.48) 0%, rgba(226, 194, 114, 0.36) 100%);
   border-bottom: 1.5px solid rgba(184, 137, 42, 0.65);
   transform-origin: left center;
-  transform: scaleX(0);
+  transform: scaleX(1);
+  opacity: 0.34;
   z-index: 0;
   transition:
-    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
     background 0.45s ease,
     border-color 0.45s ease;
 }
 .vr-capture__term.is-swept .vr-capture__highlight {
   transform: scaleX(1);
+  opacity: 1;
 }
 .vr-capture__term.is-saved .vr-capture__highlight {
   background: linear-gradient(104deg, rgba(210, 236, 226, 0.62) 0%, rgba(190, 226, 214, 0.48) 100%);
@@ -494,6 +497,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  scroll-margin-top: 96px;
   width: 100%;
   padding: clamp(118px, 12vw, 172px) 24px clamp(68px, 7vw, 96px);
   background-color: var(--pl-bg);

@@ -78,27 +78,28 @@
   letter-spacing: -0.01em;
 }
 
-/* Tactile Cotton-Rag Paper Folio Shell */
+/* Tactile Cotton-Rag Paper Folio Shell — calm Anthropic/Craft proportions */
 .cf-folio {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  width: min(1140px, 100%);
-  border-radius: 36px;
-  padding: clamp(36px, 4.8vw, 66px);
-  border: 1px solid rgba(13, 24, 28, 0.06);
+  width: min(1100px, 100%);
+  border-radius: 28px;
+  padding: clamp(34px, 4.2vw, 56px);
+  border: 1px solid rgba(20, 20, 19, 0.08);
+  scroll-margin-top: 96px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.72),
-    0 26px 64px -38px rgba(13, 24, 28, 0.16);
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 20px 48px -36px rgba(13, 24, 28, 0.14);
 }
 .cf-folio--linen {
-  background: linear-gradient(155deg, #f8edcb 0%, #f1e0a8 56%, #f4e6ba 100%);
+  background: linear-gradient(155deg, #f3ecda 0%, #eae1c8 56%, #efe7d2 100%);
 }
 .cf-folio--sage {
-  background: linear-gradient(155deg, #cbe6d3 0%, #aad6bc 58%, #bde0cb 100%);
+  background: linear-gradient(155deg, #d0e2d8 0%, #bfd6cb 58%, #cbe0d5 100%);
 }
 .cf-folio--fjord {
-  background: linear-gradient(155deg, #cad7f0 0%, #b7cae9 56%, #c6d6ec 100%);
+  background: linear-gradient(155deg, #d3dced 0%, #c6d3e7 56%, #cedaec 100%);
 }
 
 /* Real laid cotton-paper fabric texture layered smoothly via multiply */
@@ -107,10 +108,10 @@
   inset: 0;
   z-index: 0;
   background-image: url('/images/paper-texture.png');
-  background-size: 380px 380px;
+  background-size: 360px 360px;
   background-repeat: repeat;
   mix-blend-mode: multiply;
-  opacity: 0.28;
+  opacity: 0.2;
   pointer-events: none;
 }
 
@@ -135,13 +136,13 @@
   color: rgba(13, 24, 28, 0.62);
 }
 .cf-folio__h3 {
-  margin: 0 0 18px;
+  margin: 0 0 16px;
   font-family: 'Newsreader', 'Instrument Serif', Georgia, serif;
   font-weight: 400;
-  font-size: clamp(2.1rem, 3.6vw, 3.15rem);
-  line-height: 1.07;
-  letter-spacing: -0.03em;
-  color: #0d181c;
+  font-size: clamp(1.9rem, 3.1vw, 2.7rem);
+  line-height: 1.09;
+  letter-spacing: -0.028em;
+  color: #141413;
 }
 .cf-folio__p {
   margin: 0 0 28px;
@@ -186,7 +187,7 @@
 }
 .cf-sage-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.9fr);
   gap: 16px;
 }
 .cf-tile {
@@ -332,23 +333,45 @@
   color: #0d181c;
 }
 
-/* Sage script badges & deck buttons */
+/* Compact refined app-icon script tiles — NEVER giant 140px boxes! */
 .cf-badge-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 62px));
   gap: 10px;
+  justify-content: center;
+  padding: 6px 0;
 }
 .cf-script-badge {
-  aspect-ratio: 1;
+  width: 100%;
+  max-width: 64px;
+  height: 58px;
   border-radius: 14px;
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 1px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 8px 18px -12px rgba(13, 24, 28, 0.42);
+  transition: transform 0.22s cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+.cf-script-badge:hover {
+  transform: translateY(-2px);
+}
+.cf-script-badge__glyph {
+  font-family: 'Newsreader', 'Noto Serif Bengali', 'Amiri', 'Noto Sans Devanagari', Georgia, serif;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.05;
+}
+.cf-script-badge__code {
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 13.5px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  box-shadow: 0 8px 18px -12px rgba(13, 24, 28, 0.45);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  opacity: 0.82;
 }
 .cf-tool-grid {
   display: grid;

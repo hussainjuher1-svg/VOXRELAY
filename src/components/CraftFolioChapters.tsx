@@ -18,14 +18,14 @@ const PILLARS: readonly Pillar[] = [
 ];
 
 const SCRIPT_BADGES = [
-  { code: 'ES', bg: '#0f4c45', fg: '#faf9f5', label: 'Spanish' },
-  { code: 'BN', bg: '#162028', fg: '#ecd089', label: 'Bengali' },
-  { code: 'AR', bg: '#b85334', fg: '#fffaf4', label: 'Arabic' },
-  { code: 'HI', bg: '#2b698c', fg: '#ffffff', label: 'Hindi' },
-  { code: 'FR', bg: '#1f2933', fg: '#f6f4ef', label: 'French' },
-  { code: 'ZH', bg: '#3e5e54', fg: '#f4f7f5', label: 'Mandarin' },
-  { code: 'HE', bg: '#6c5a44', fg: '#faf7f0', label: 'Hebrew' },
-  { code: 'RU', bg: '#2d3748', fg: '#f2e4bd', label: 'Russian' },
+  { glyph: 'Ñ', code: 'ES', bg: '#0f4c45', fg: '#faf9f5', label: 'Spanish' },
+  { glyph: 'অ', code: 'BN', bg: '#162028', fg: '#ecd089', label: 'Bengali' },
+  { glyph: 'ع', code: 'AR', bg: '#9e472d', fg: '#fffaf4', label: 'Arabic' },
+  { glyph: 'अ', code: 'HI', bg: '#2b698c', fg: '#ffffff', label: 'Hindi' },
+  { glyph: 'É', code: 'FR', bg: '#24303a', fg: '#f6f4ef', label: 'French' },
+  { glyph: '字', code: 'ZH', bg: '#3e5e54', fg: '#f4f7f5', label: 'Mandarin' },
+  { glyph: 'א', code: 'HE', bg: '#6c5a44', fg: '#faf7f0', label: 'Hebrew' },
+  { glyph: 'Я', code: 'RU', bg: '#2e3a4b', fg: '#f2e4bd', label: 'Russian' },
 ];
 
 const QUICK_DECKS = [
@@ -248,7 +248,8 @@ export function CraftFolioChapters() {
                       style={{ backgroundColor: b.bg, color: b.fg }}
                       title={b.label}
                     >
-                      {b.code}
+                      <b className="cf-script-badge__glyph">{b.glyph}</b>
+                      <small className="cf-script-badge__code">{b.code}</small>
                     </span>
                   ))}
                 </div>
