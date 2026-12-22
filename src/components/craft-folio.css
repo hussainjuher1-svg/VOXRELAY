@@ -50,7 +50,7 @@
   padding: 6px 8px;
   border: 0;
   background: transparent;
-  color: #162328;
+  color: #2b241e;
   cursor: pointer;
   transition: transform 0.28s cubic-bezier(0.34, 1.45, 0.64, 1), color 0.22s ease;
 }
@@ -73,13 +73,14 @@
   height: 36px;
 }
 .cf-pillar__label {
-  font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
   font-size: 13.5px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 500;
+  letter-spacing: -0.008em;
+  color: #2b241e;
 }
 
-/* Tactile Cotton-Rag Paper Folio Shell — calm Anthropic/Craft proportions */
+/* Tactile Cotton-Rag Paper Folio Shell — ONE cohesive warm editorial paper family */
 .cf-folio {
   position: relative;
   isolation: isolate;
@@ -87,20 +88,20 @@
   width: min(1100px, 100%);
   border-radius: 28px;
   padding: clamp(34px, 4.2vw, 56px);
-  border: 1px solid rgba(20, 20, 19, 0.08);
+  border: 1px solid rgba(120, 92, 68, 0.12);
   scroll-margin-top: 96px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.65),
-    0 20px 48px -36px rgba(20, 20, 19, 0.14);
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 22px 48px -36px rgba(34, 24, 16, 0.16);
 }
 .cf-folio--linen {
-  background: linear-gradient(155deg, #f3ecda 0%, #eae1c8 56%, #efe7d2 100%);
+  background: linear-gradient(155deg, #f6f1ea 0%, #eee7dc 58%, #f3ede3 100%);
 }
 .cf-folio--sage {
-  background: linear-gradient(155deg, #efe6de 0%, #e5d7ca 58%, #ece1d7 100%);
+  background: linear-gradient(155deg, #f2ede6 0%, #e9e2d8 58%, #eee8df 100%);
 }
 .cf-folio--fjord {
-  background: linear-gradient(155deg, #d3dced 0%, #c6d3e7 56%, #cedaec 100%);
+  background: linear-gradient(155deg, #f1ede7 0%, #e6e1d9 58%, #ece7df 100%);
 }
 
 /* Mathematically seamless organic cotton-paper grain (zero square tile seams) */
@@ -108,11 +109,11 @@
   position: absolute;
   inset: 0;
   z-index: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.62'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.58'/%3E%3C/svg%3E");
   background-size: 240px 240px;
   background-repeat: repeat;
   mix-blend-mode: multiply;
-  opacity: 0.14;
+  opacity: 0.11;
   pointer-events: none;
 }
 
@@ -149,7 +150,7 @@
 .cf-folio__p {
   margin: 0 0 28px;
   max-width: 39ch;
-  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
   font-size: 16px;
   font-weight: 400;
   line-height: 1.62;
@@ -168,7 +169,7 @@
   border: 1px solid rgba(120, 92, 68, 0.14);
   color: #141413;
   text-decoration: none;
-  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
   font-size: 14.5px;
   font-weight: 500;
   letter-spacing: -0.008em;
@@ -218,10 +219,10 @@
   content: '';
   position: absolute;
   inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.58'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.52'/%3E%3C/svg%3E");
   background-size: 240px 240px;
   mix-blend-mode: multiply;
-  opacity: 0.085;
+  opacity: 0.065;
   pointer-events: none;
   z-index: 0;
 }
@@ -239,13 +240,13 @@
 .cf-tile__head {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   margin-bottom: 14px;
-  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: #141413;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.008em;
+  color: #2c2620;
 }
 .cf-mini-icon {
   display: inline-flex;
@@ -267,7 +268,7 @@
   background: linear-gradient(155deg, #f5ede2 0%, #ede2d3 100%);
   border: 1px solid rgba(120, 92, 68, 0.11);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
-  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
 }
 .cf-date-card__num {
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
@@ -312,9 +313,9 @@
   background: transparent;
   cursor: pointer;
   text-align: left;
-  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
   font-size: 13px;
-  color: #201c19;
+  color: #26201c;
   transition: background-color 0.16s ease;
 }
 .cf-check-btn:hover {
@@ -339,20 +340,20 @@
 }
 .cf-check-btn.is-done .cf-check-text {
   text-decoration: line-through;
-  color: #776c62;
+  color: #7f7368;
 }
 .cf-tag {
   padding: 2px 8px;
   border-radius: 7px;
-  background: #efe7dc;
-  color: #4f463e;
+  background: #efe8de;
+  color: #4d433a;
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
   font-size: 10.5px;
   font-weight: 500;
   letter-spacing: 0.03em;
 }
 .cf-tag--sky {
-  background: rgba(184, 80, 46, 0.12);
+  background: rgba(168, 54, 21, 0.09);
   color: #9b3516;
 }
 
@@ -449,21 +450,21 @@
 }
 .cf-tool-key {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 14px 10px;
-  border-radius: 14px;
+  gap: 8px;
+  padding: 13px 14px;
+  border-radius: 13px;
   border: 1px solid rgba(120, 92, 68, 0.14);
-  background: linear-gradient(180deg, #fdfbf7 0%, #f1e8dc 100%);
+  background: linear-gradient(180deg, #fdfbf7 0%, #f3ece2 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.94),
-    0 6px 14px -10px rgba(34, 24, 16, 0.22);
-  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
-  font-size: 12.5px;
+    0 5px 12px -10px rgba(34, 24, 16, 0.2);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: -0.006em;
+  letter-spacing: -0.008em;
   color: #362e27;
   text-align: center;
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
@@ -492,7 +493,7 @@
   border: 1px solid rgba(120, 92, 68, 0.14);
   background: linear-gradient(180deg, #fdfbf7 0%, #f2e9dc 100%);
   color: #141413;
-  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
   font-size: 13.5px;
   font-weight: 500;
   letter-spacing: -0.005em;
@@ -548,8 +549,11 @@
   position: relative;
   width: 86%;
   margin-left: auto;
-  background: #fff9f2;
-  border: 5px solid #f6dcc7;
+  background: linear-gradient(170deg, #fffdfa 0%, #f9f3eb 100%);
+  border: 1px solid rgba(168, 74, 42, 0.2);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 30px 60px -26px rgba(34, 24, 16, 0.26);
   z-index: 2;
 }
 .cf-windows:hover .cf-win--back {
@@ -563,61 +567,64 @@
   align-items: center;
   gap: 6px;
   padding: 12px 16px;
-  border-bottom: 1px solid rgba(20, 20, 19, 0.055);
+  border-bottom: 1px solid rgba(120, 92, 68, 0.08);
 }
 .cf-win__bar i {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: #e1e3e6;
+  background: #dfd6ca;
 }
 .cf-win__pill {
   margin: 0 auto;
   padding: 3px 12px;
   border-radius: 8px;
-  background: #efefec;
-  font-family: 'Instrument Sans', system-ui, sans-serif;
+  background: #f0e9df;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
   font-size: 11px;
-  font-weight: 600;
-  color: #3a4a50;
+  font-weight: 500;
+  color: #564c43;
 }
 .cf-win__pill--warm {
-  background: #f0dfd0;
-  color: #4b382a;
+  background: rgba(168, 74, 42, 0.1);
+  color: #8c3718;
 }
 .cf-win__body {
   padding: 18px 22px 22px;
-  font-family: 'Instrument Sans', system-ui, sans-serif;
-  color: #162328;
+  font-family: 'IBM Plex Sans', 'IBM Plex Sans Arabic', 'Amiri', system-ui, sans-serif;
+  color: #211c18;
 }
 .cf-win__body h4 {
-  margin: 0 0 12px;
-  font-family: 'Instrument Sans', system-ui, sans-serif;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  margin: 0 0 14px;
+  font-family: 'Newsreader', Georgia, serif;
+  font-optical-sizing: auto;
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: -0.022em;
+  color: #141413;
 }
 .cf-win__item,
 .cf-win__row {
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin: 0 0 9px;
-  font-size: 13px;
-  color: #2f3e44;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #3d352e;
 }
 .cf-win__sq {
   width: 12px;
   height: 12px;
-  border-radius: 3px;
-  border: 1.4px solid #b9afa5;
+  border-radius: 3.5px;
+  border: 1.3px solid #bfb3a5;
   flex-shrink: 0;
 }
 .cf-win__foot {
   margin: 14px 0 0;
   font-size: 12px;
-  line-height: 1.5;
-  color: #6b5e54;
+  line-height: 1.55;
+  color: #6f6256;
 }
 
 .cf-micro-features {
@@ -630,10 +637,10 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
   font-size: 14.5px;
-  font-weight: 600;
-  color: #141413;
+  font-weight: 500;
+  color: #211c18;
 }
 .cf-micro-features svg {
   width: 24px;
