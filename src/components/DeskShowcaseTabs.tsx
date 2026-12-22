@@ -72,27 +72,42 @@ const STATEMENT_WORDS = ['prep', 'terms', 'cues', 'notes'] as const;
 const SCRIPT_SETS = [
   {
     id: 'consent',
+    label: 'Consent',
     term: 'informed consent',
+    enBefore: 'Confirm ',
+    enAfter: ' calmly before the procedure.',
     fr: 'consentement éclairé',
+    frBefore: 'Vérifier le ',
+    frAfter: ' avant la séance.',
     ar: 'الموافقة المستنيرة',
-    de: 'Einwilligung',
-    es: 'sin perjuicio',
+    arBefore: 'تأكيد ',
+    arAfter: ' بهدوء قبل الإجراء.',
   },
   {
     id: 'pressure',
+    label: 'Pressure',
     term: 'blood pressure',
+    enBefore: 'Verify the baseline ',
+    enAfter: ' reading prior to triage.',
     fr: 'tension artérielle',
+    frBefore: 'Confirmer la ',
+    frAfter: ' avant le triage.',
     ar: 'ضغط الدم',
-    de: 'Blutdruck',
-    es: 'presión arterial',
+    arBefore: 'التحقق من قراءة ',
+    arAfter: ' قبل الفرز.',
   },
   {
     id: 'prejudice',
+    label: 'Legal',
     term: 'without prejudice',
+    enBefore: 'Counsel agreed to speak ',
+    enAfter: ' during settlement.',
     fr: 'sous toutes réserves',
+    frBefore: 'Échanger ',
+    frAfter: ' pendant la médiation.',
     ar: 'دون إجحاف',
-    de: 'unbeschadet',
-    es: 'sin perjuicio',
+    arBefore: 'التحدث ',
+    arAfter: ' خلال جلسة التسوية.',
   },
 ] as const;
 
@@ -132,7 +147,6 @@ export function DeskShowcaseTabs() {
   const [pillPulse, setPillPulse] = useState(0);
   const [scriptSetIdx, setScriptSetIdx] = useState(0);
   const [scriptScanIdx, setScriptScanIdx] = useState(0);
-  const [scriptFocus, setScriptFocus] = useState<'trio' | 'ar' | 'en' | 'fr'>('trio');
   const [scriptsPaused, setScriptsPaused] = useState(false);
   const [receiptChecks, setReceiptChecks] = useState<Record<string, boolean>>({
     mic: true,
@@ -609,174 +623,118 @@ export function DeskShowcaseTabs() {
 
           {activeTab === 'scripts' && (() => {
             const activeScript = SCRIPT_SETS[scriptSetIdx];
-            const arLit = scriptFocus === 'ar' || (scriptFocus === 'trio' && !reduced && (scriptScanIdx === 1 || scriptScanIdx === 3));
-            const frLit = scriptFocus === 'fr' || (scriptFocus === 'trio' && !reduced && (scriptScanIdx === 0 || scriptScanIdx === 3));
-            const enLit = scriptFocus === 'en' || scriptFocus === 'trio';
-            const cycleNext = () => {
-              setScriptSetIdx((s) => (s + 1) % SCRIPT_SETS.length);
-              setScriptScanIdx(0);
-            };
+            const arLit = reduced || scriptScanIdx === 0 || scriptScanIdx === 3;
+            const enLit = reduced || scriptScanIdx === 1 || scriptScanIdx === 3;
+            const frLit = reduced || scriptScanIdx === 2 || scriptScanIdx === 3;
             return (
-              <div className="di-demo di-demo--scripts">
-                <div className="di-demo__copy">
-                  <h3>Find text across scripts</h3>
-                  <p>
-                    One quiet phrase held side by side across Arabic, English, and French — matched privately with zero cloud upload.
-                  </p>
-                  <div className="di-script-controls">
-                    <div className="di-script-seg" role="group" aria-label="Focus script view">
-                      {(
-                        [
-                          { id: 'trio', label: 'All' },
-                          { id: 'ar', label: 'AR' },
-                          { id: 'en', label: 'EN' },
-                          { id: 'fr', label: 'FR' },
-                        ] as const
-                      ).map((opt) => (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          className={`di-script-seg__btn${scriptFocus === opt.id ? ' is-active' : ''}`}
-                          aria-pressed={scriptFocus === opt.id}
-                          onClick={() => {
-                            setScriptFocus(opt.id);
-                            if (opt.id === 'ar') setScriptScanIdx(1);
-                            if (opt.id === 'fr') setScriptScanIdx(0);
-                          }}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                    <button
-                      type="button"
-                      className="di-script-next"
-                      onClick={cycleNext}
-                    >
-                      Next phrase <span aria-hidden="true">→</span>
-                    </button>
+              <div
+                className="di-cosmos-scripts"
+                onMouseEnter={() => setScriptsPaused(true)}
+                onMouseLeave={() => setScriptsPaused(false)}
+              >
+                <div className="di-cosmos-head">
+                  <div className="di-cosmos-head__copy">
+                    <h3>Find text across scripts</h3>
+                    <p>Matched locally · 3 scripts — zero cloud upload.</p>
+                  </div>
+                  <div className="di-cosmos-seg" role="group" aria-label="Switch matched phrase">
+                    {SCRIPT_SETS.map((item, idx) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className={`di-cosmos-seg__btn${idx === scriptSetIdx ? ' is-active' : ''}`}
+                        aria-label={`Inspect ${item.term}`}
+                        aria-pressed={idx === scriptSetIdx}
+                        onClick={() => {
+                          setScriptSetIdx(idx);
+                          setScriptScanIdx(3);
+                        }}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
                   </div>
                 </div>
-                <div
-                  className={`di-scripts-gallery is-focus-${scriptFocus}`}
-                  aria-label="Multilingual script specimen prints"
-                  onMouseEnter={() => setScriptsPaused(true)}
-                  onMouseLeave={() => setScriptsPaused(false)}
-                >
+
+                <div className="di-cosmos-grid" aria-label="Multilingual script specimen cards">
                   <button
                     type="button"
-                    className={`di-script-print di-script-print--left${arLit ? ' is-lit' : ''}`}
-                    onClick={() => {
-                      setScriptFocus(scriptFocus === 'ar' ? 'trio' : 'ar');
-                      setScriptScanIdx(1);
-                    }}
-                    aria-label={`Highlight Arabic match: ${activeScript.ar}`}
+                    className={`di-cosmos-card${arLit ? ' is-lit' : ''}`}
+                    onClick={() => setScriptScanIdx(0)}
                   >
-                    <span className="di-script-card__top">
-                      <span className="di-script-card__code">AR · 01</span>
-                      <span className="di-script-card__dir">RTL</span>
+                    <span className="di-cosmos-frame">
+                      <span key={`${activeScript.id}-ar`} className="di-cosmos-sheet" dir="rtl" lang="ar">
+                        <span className="di-cosmos-sheet__lines" aria-hidden="true">
+                          <i />
+                          <i className="is-short" />
+                        </span>
+                        <span className="di-cosmos-sheet__prose di-cosmos-sheet__prose--ar">
+                          <span className="di-cosmos-muted">{activeScript.arBefore}</span>
+                          <mark className={`di-cosmos-mark${arLit ? ' is-on' : ''}`}>{activeScript.ar}</mark>
+                          <span className="di-cosmos-muted">{activeScript.arAfter}</span>
+                        </span>
+                        <span className="di-cosmos-sheet__lines" aria-hidden="true">
+                          <i className="is-mid" />
+                        </span>
+                      </span>
                     </span>
-                    <span key={`${activeScript.id}-ar`} className="di-script-print__echo" lang="ar" dir="rtl">
-                      {activeScript.ar}
-                    </span>
-                    <span className="di-script-card__foot">
-                      <span className="di-script-print__lang">Arabic</span>
-                      <span className="di-script-card__rule" aria-hidden="true" />
+                    <span className="di-cosmos-caption">
+                      <strong>Arabic</strong>
+                      <small>Right-to-left script matched in place</small>
                     </span>
                   </button>
 
-                  <article
-                    className={`di-script-print di-script-print--hero${enLit ? ' is-lit' : ''}`}
+                  <button
+                    type="button"
+                    className={`di-cosmos-card di-cosmos-card--mid${enLit ? ' is-lit' : ''}`}
+                    onClick={() => setScriptScanIdx(1)}
                   >
-                    <span className="di-script-print__scanline" aria-hidden="true" />
-                    <span className="di-script-card__top di-script-card__top--light">
-                      <span className="di-script-card__code">EN · SOURCE</span>
-                      <span className="di-script-card__badge">Local</span>
+                    <span className="di-cosmos-frame">
+                      <span key={`${activeScript.id}-en`} className="di-cosmos-sheet" lang="en">
+                        <span className="di-cosmos-sheet__lines" aria-hidden="true">
+                          <i />
+                          <i className="is-short" />
+                        </span>
+                        <span className="di-cosmos-sheet__prose">
+                          <span className="di-cosmos-muted">{activeScript.enBefore}</span>
+                          <mark className={`di-cosmos-mark${enLit ? ' is-on' : ''}`}>{activeScript.term}</mark>
+                          <span className="di-cosmos-muted">{activeScript.enAfter}</span>
+                        </span>
+                        <span className="di-cosmos-sheet__lines" aria-hidden="true">
+                          <i className="is-mid" />
+                        </span>
+                      </span>
                     </span>
-                    <button
-                      type="button"
-                      className="di-script-hero-btn"
-                      onClick={() => setScriptFocus(scriptFocus === 'en' ? 'trio' : 'en')}
-                      aria-label={`Focus English anchor: ${activeScript.term}`}
-                    >
-                      <span key={activeScript.id} className="di-script-print__hero-phrase">
-                        <mark>{activeScript.term}</mark>
-                      </span>
-                    </button>
-                    <p className="di-script-print__fade" aria-hidden="true">
-                      <span
-                        lang="fr"
-                        className={`di-script-token${frLit ? ' is-matched' : ''}`}
-                      >
-                        {activeScript.fr}
-                      </span>
-                      {' · '}
-                      <span
-                        lang="ar"
-                        dir="rtl"
-                        className={`di-script-token${arLit ? ' is-matched' : ''}`}
-                      >
-                        {activeScript.ar}
-                      </span>
-                      <br />
-                      <span
-                        lang="de"
-                        className={`di-script-token${!reduced && scriptScanIdx === 2 ? ' is-matched' : ''}`}
-                      >
-                        {activeScript.de}
-                      </span>
-                      {' · '}
-                      <span
-                        lang="es"
-                        className={`di-script-token${scriptScanIdx === 3 ? ' is-matched' : ''}`}
-                      >
-                        {activeScript.es}
-                      </span>
-                    </p>
-                    <div className="di-script-status">
-                      <span className="di-script-status__dot" aria-hidden="true" />
-                      <span className="di-script-print__caption">Matched locally · 3 scripts</span>
-                    </div>
-                    <div
-                      className="di-script-dots"
-                      role="group"
-                      aria-label="Switch matched phrase"
-                    >
-                      {SCRIPT_SETS.map((item, idx) => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          className={`di-script-dot${idx === scriptSetIdx ? ' is-active' : ''}`}
-                          aria-label={`Inspect ${item.term}`}
-                          aria-pressed={idx === scriptSetIdx}
-                          onClick={() => {
-                            setScriptSetIdx(idx);
-                            setScriptScanIdx(0);
-                          }}
-                        />
-                      ))}
-                    </div>
-                  </article>
+                    <span className="di-cosmos-caption">
+                      <strong>English</strong>
+                      <small>Source phrase held strictly on device</small>
+                    </span>
+                  </button>
 
                   <button
                     type="button"
-                    className={`di-script-print di-script-print--right${frLit ? ' is-lit' : ''}`}
-                    onClick={() => {
-                      setScriptFocus(scriptFocus === 'fr' ? 'trio' : 'fr');
-                      setScriptScanIdx(0);
-                    }}
-                    aria-label={`Highlight French match: ${activeScript.fr}`}
+                    className={`di-cosmos-card di-cosmos-card--last${frLit ? ' is-lit' : ''}`}
+                    onClick={() => setScriptScanIdx(2)}
                   >
-                    <span className="di-script-card__top di-script-card__top--light">
-                      <span className="di-script-card__code">FR · 03</span>
-                      <span className="di-script-card__dir">LTR</span>
+                    <span className="di-cosmos-frame">
+                      <span key={`${activeScript.id}-fr`} className="di-cosmos-sheet" lang="fr">
+                        <span className="di-cosmos-sheet__lines" aria-hidden="true">
+                          <i />
+                          <i className="is-short" />
+                        </span>
+                        <span className="di-cosmos-sheet__prose di-cosmos-sheet__prose--fr">
+                          <span className="di-cosmos-muted">{activeScript.frBefore}</span>
+                          <mark className={`di-cosmos-mark${frLit ? ' is-on' : ''}`}>{activeScript.fr}</mark>
+                          <span className="di-cosmos-muted">{activeScript.frAfter}</span>
+                        </span>
+                        <span className="di-cosmos-sheet__lines" aria-hidden="true">
+                          <i className="is-mid" />
+                        </span>
+                      </span>
                     </span>
-                    <span key={`${activeScript.id}-fr`} className="di-script-print__echo" lang="fr">
-                      {activeScript.fr}
-                    </span>
-                    <span className="di-script-card__foot">
-                      <span className="di-script-print__lang">French</span>
-                      <span className="di-script-card__rule" aria-hidden="true" />
+                    <span className="di-cosmos-caption">
+                      <strong>French</strong>
+                      <small>Accents and register preserved verbatim</small>
                     </span>
                   </button>
                 </div>
