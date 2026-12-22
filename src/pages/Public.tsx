@@ -505,8 +505,91 @@ function LandingRedesign() {
       });
     }
 
-    // Harmonize .final horizon mark symmetry & axis alignment without mutating raw HTML.
+    // Harmonize .final horizon mark symmetry, add celestial depth layer & pointer atmosphere (zero raw HTML edits).
+    const finalEl = root.querySelector<HTMLElement>('.final');
     const endSvg = root.querySelector<SVGSVGElement>('.final .vr-end-mark__svg');
+    if (finalEl && !finalEl.querySelector('.vr-final-atmo')) {
+      const atmo = document.createElement('div');
+      atmo.className = 'vr-final-atmo';
+      atmo.setAttribute('aria-hidden', 'true');
+      const starCoords: ReadonlyArray<readonly [number, number, number, string]> = [
+        [7, 12, 1.3, '0s'], [14, 24, 0.9, '1.4s'], [21, 9, 1.1, '2.6s'],
+        [27, 34, 0.8, '0.8s'], [33, 18, 1.0, '3.1s'], [41, 7, 1.2, '1.9s'],
+        [48, 22, 0.8, '4.0s'], [55, 11, 1.1, '0.4s'], [62, 26, 0.9, '2.2s'],
+        [69, 14, 1.3, '3.5s'], [76, 8, 0.9, '1.1s'], [82, 28, 1.0, '2.9s'],
+        [89, 15, 1.2, '0.6s'], [94, 22, 0.8, '3.8s'], [11, 44, 0.9, '1.7s'],
+        [86, 42, 0.9, '2.4s'], [19, 39, 0.7, '3.2s'], [79, 36, 0.7, '0.9s'],
+      ];
+      const starsHtml = starCoords
+        .map(
+          ([x, y, s, d]) =>
+            `<i style="left:${x}%;top:${y}%;width:${s * 2}px;height:${s * 2}px;animation-delay:${d}"></i>`,
+        )
+        .join('');
+      atmo.innerHTML = [
+        `<div class="vr-final-stars">${starsHtml}</div>`,
+        '<div class="vr-final-beam"></div>',
+        '<div class="vr-final-mist"></div>',
+        '<div class="vr-final-cursor"></div>',
+      ].join('');
+      finalEl.prepend(atmo);
+
+      const finalIn = finalEl.querySelector<HTMLElement>('.in');
+      const finalH2 = finalIn?.querySelector<HTMLElement>('h2');
+      const finalBtn = finalIn?.querySelector<HTMLElement>('a.btn');
+      let kickerEl: HTMLElement | null = null;
+      let metaEl: HTMLElement | null = null;
+
+      if (finalIn && finalH2 && !finalIn.querySelector('.vr-final-kicker')) {
+        kickerEl = document.createElement('p');
+        kickerEl.className = 'vr-final-kicker';
+        kickerEl.setAttribute('aria-hidden', 'true');
+        kickerEl.innerHTML = '<span></span>06 / BEGIN<span></span>';
+        finalIn.insertBefore(kickerEl, finalH2);
+      }
+      if (finalIn && finalBtn && !finalIn.querySelector('.vr-final-meta')) {
+        metaEl = document.createElement('p');
+        metaEl.className = 'vr-final-meta';
+        metaEl.textContent = 'Free for interpreters · No recordings · Local desk';
+        finalBtn.insertAdjacentElement('afterend', metaEl);
+      }
+
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      let fRaf = 0;
+      const onFinalMove = (e: PointerEvent) => {
+        if (reduced || e.pointerType !== 'mouse' || fRaf) return;
+        const { clientX, clientY } = e;
+        fRaf = window.requestAnimationFrame(() => {
+          fRaf = 0;
+          const r = finalEl.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          const rx = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+          const ry = Math.max(0, Math.min(1, (clientY - r.top) / r.height));
+          finalEl.style.setProperty('--fx', `${(rx * 100).toFixed(1)}%`);
+          finalEl.style.setProperty('--fy', `${(ry * 100).toFixed(1)}%`);
+          finalEl.style.setProperty('--fnx', ((rx - 0.5) * 2).toFixed(3));
+          finalEl.style.setProperty('--fny', ((ry - 0.5) * 2).toFixed(3));
+        });
+      };
+      const onFinalLeave = () => {
+        finalEl.style.setProperty('--fx', '50%');
+        finalEl.style.setProperty('--fy', '68%');
+        finalEl.style.setProperty('--fnx', '0');
+        finalEl.style.setProperty('--fny', '0');
+      };
+      finalEl.addEventListener('pointermove', onFinalMove, { passive: true });
+      finalEl.addEventListener('pointerleave', onFinalLeave);
+
+      cleanups.push(() => {
+        if (fRaf) window.cancelAnimationFrame(fRaf);
+        finalEl.removeEventListener('pointermove', onFinalMove);
+        finalEl.removeEventListener('pointerleave', onFinalLeave);
+        atmo.remove();
+        kickerEl?.remove();
+        metaEl?.remove();
+      });
+    }
+
     if (endSvg) {
       const saved: Array<{ el: Element; attr: string; prev: string | null }> = [];
       const setAttr = (el: Element | null, attr: string, value: string) => {
@@ -516,13 +599,13 @@ function LandingRedesign() {
       };
 
       const glyphLayout: Record<string, { x: string; y: string; size: string; op: string }> = {
-        A: { x: '390', y: '198', size: '25', op: '0.44' },
-        'あ': { x: '466', y: '238', size: '27', op: '0.36' },
-        'अ': { x: '524', y: '184', size: '30', op: '0.42' },
-        'ع': { x: '600', y: '232', size: '40', op: '0.88' },
-        '文': { x: '676', y: '184', size: '28', op: '0.42' },
-        'ñ': { x: '734', y: '238', size: '27', op: '0.36' },
-        'א': { x: '810', y: '198', size: '25', op: '0.44' },
+        A: { x: '358', y: '186', size: '24', op: '0.46' },
+        'अ': { x: '462', y: '148', size: '26', op: '0.40' },
+        'あ': { x: '522', y: '236', size: '24', op: '0.42' },
+        'ع': { x: '600', y: '230', size: '46', op: '0.96' },
+        'ñ': { x: '678', y: '236', size: '24', op: '0.42' },
+        '文': { x: '738', y: '148', size: '26', op: '0.40' },
+        'א': { x: '842', y: '186', size: '24', op: '0.46' },
       };
 
       endSvg.querySelectorAll<SVGTextElement>('.vr-glyph').forEach((node) => {
@@ -540,33 +623,115 @@ function LandingRedesign() {
       setAttr(axisLine, 'y1', '128');
       setAttr(axisLine, 'y2', '292');
       setAttr(axisLine, 'stroke', '#f3e6c8');
-      setAttr(axisLine, 'stroke-opacity', '0.34');
+      setAttr(axisLine, 'stroke-opacity', '0.32');
       setAttr(axisLine, 'stroke-dasharray', '2 8');
 
       const centerDot = endSvg.querySelector<SVGCircleElement>('.vr-center-dot');
-      setAttr(centerDot, 'r', '3.2');
-
-      const glowStops = endSvg.querySelectorAll('#vrGlow stop');
-      if (glowStops.length >= 3) {
-        setAttr(glowStops[0], 'stop-color', '#f0d8a2');
-        setAttr(glowStops[0], 'stop-opacity', '0.46');
-        setAttr(glowStops[1], 'stop-color', '#cf7456');
-        setAttr(glowStops[1], 'stop-opacity', '0.20');
-      }
+      setAttr(centerDot, 'r', '3.1');
 
       const arcStops = endSvg.querySelectorAll('#vrArc stop');
       if (arcStops.length >= 2) {
         setAttr(arcStops[0], 'stop-color', '#f8fafc');
-        setAttr(arcStops[0], 'stop-opacity', '0.04');
+        setAttr(arcStops[0], 'stop-opacity', '0.02');
         setAttr(arcStops[1], 'stop-color', '#f8fafc');
-        setAttr(arcStops[1], 'stop-opacity', '0.58');
+        setAttr(arcStops[1], 'stop-opacity', '0.62');
       }
 
       const caption = endSvg.querySelector<SVGTextElement>('.vr-caption');
       setAttr(caption, 'y', '324');
       setAttr(caption, 'letter-spacing', '6');
 
+      const svgNS = 'http://www.w3.org/2000/svg';
+      let extraGroup: SVGGElement | null = null;
+      if (!endSvg.querySelector('.vr-astrolabe-extra')) {
+        extraGroup = document.createElementNS(svgNS, 'g');
+        extraGroup.setAttribute('class', 'vr-astrolabe-extra');
+        extraGroup.setAttribute('fill', 'none');
+
+        const addEl = (tag: string, attrs: Record<string, string>) => {
+          const el = document.createElementNS(svgNS, tag);
+          Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+          extraGroup!.appendChild(el);
+        };
+
+        // Grand celestial meridian frame spanning the ridge valley
+        addEl('path', {
+          d: 'M224 292 A376 376 0 0 1 976 292',
+          stroke: '#f8fafc',
+          'stroke-opacity': '0.08',
+          'stroke-width': '0.75',
+        });
+        // Fine precision degree-tick compass echoing the inner sanctuary dome
+        addEl('path', {
+          d: 'M430 292 A170 170 0 0 1 770 292',
+          stroke: '#f8fafc',
+          'stroke-opacity': '0.26',
+          'stroke-width': '1.2',
+          'stroke-dasharray': '1 11',
+          'stroke-linecap': 'round',
+        });
+        // Quiet sanctuary halo ring around central Arabic glyph
+        addEl('circle', {
+          class: 'vr-astro-halo',
+          cx: '600',
+          cy: '218',
+          r: '46',
+          stroke: '#f3e6c8',
+          'stroke-opacity': '0.22',
+          'stroke-width': '0.8',
+        });
+        // Acoustic ripple rings pulsing delicately outward from the apex beacon
+        addEl('circle', {
+          class: 'vr-astro-pulse',
+          cx: '600',
+          cy: '124',
+          r: '9',
+          stroke: '#f7ebd0',
+          'stroke-width': '0.85',
+        });
+        addEl('circle', {
+          class: 'vr-astro-pulse vr-astro-pulse--delayed',
+          cx: '600',
+          cy: '124',
+          r: '9',
+          stroke: '#f7ebd0',
+          'stroke-width': '0.85',
+        });
+        // Subtle terracotta node rings
+        addEl('circle', {
+          cx: '472',
+          cy: '72',
+          r: '7.5',
+          stroke: '#df7b5b',
+          'stroke-opacity': '0.32',
+          'stroke-width': '0.8',
+        });
+        addEl('circle', {
+          cx: '728',
+          cy: '72',
+          r: '7.5',
+          stroke: '#df7b5b',
+          'stroke-opacity': '0.32',
+          'stroke-width': '0.8',
+        });
+        // Crisp luminous horizon reflection streak beneath center axis
+        addEl('line', {
+          class: 'vr-astro-horizon-beam',
+          x1: '430',
+          y1: '292',
+          x2: '770',
+          y2: '292',
+          stroke: '#f7ebd0',
+          'stroke-width': '1.6',
+          'stroke-linecap': 'round',
+        });
+
+        const anchorRef = endSvg.querySelector('.vr-arcs');
+        endSvg.insertBefore(extraGroup, anchorRef ?? endSvg.firstChild);
+      }
+
       cleanups.push(() => {
+        extraGroup?.remove();
         for (let i = saved.length - 1; i >= 0; i -= 1) {
           const { el, attr, prev } = saved[i];
           if (prev === null) el.removeAttribute(attr);
