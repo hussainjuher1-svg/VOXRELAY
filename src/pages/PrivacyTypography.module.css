@@ -36,11 +36,11 @@
   font-weight: 400;
   line-height: 1.6;
   letter-spacing: 0;
-  border-inline-start: 2px solid #A8371F;
+  border-inline-start: 2.5px solid #c44d2d;
   background: transparent;
   padding: 4px 0 4px 20px;
   margin: 24px 0 0;
-  color: #191A16;
+  color: #16181d;
 }
 
 .page :global(.eyebrow),
@@ -60,7 +60,7 @@
   gap: 14px;
   min-height: 44px;
   padding-block: 9px;
-  color: #1b3c31;
+  color: #16181d;
   font-size: 16px;
   font-weight: 600;
   line-height: 1.4;
@@ -69,14 +69,14 @@
 }
 
 .page :global(.essay-toc .privacy-toc-number) {
-  color: #a54530;
+  color: #c44d2d;
   font: 500 12px/1.4 var(--vr-font-mono);
   letter-spacing: 0;
   direction: ltr;
 }
 
 .page :global(.essay-toc a:hover) {
-  color: #A8371F;
+  color: #c44d2d;
 }
 
 :global([dir='rtl']) .page {
