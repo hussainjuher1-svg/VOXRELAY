@@ -98,7 +98,6 @@ export function DeskShowcaseTabs() {
   const [dimmedFocus, setDimmedFocus] = useState(false);
   const [activeLink, setActiveLink] = useState<LinkedTermKey>('consent');
   const [highlightSaved, setHighlightSaved] = useState(false);
-  const [activeScript, setActiveScript] = useState<'all' | 'EN' | 'FR' | 'AR'>('all');
   const [receiptChecks, setReceiptChecks] = useState<Record<string, boolean>>({
     mic: true,
     terms: false,
@@ -515,60 +514,28 @@ export function DeskShowcaseTabs() {
               <div className="di-demo__copy">
                 <h3>Find text across scripts</h3>
                 <p>
-                  Search English, French, Spanish, and Arabic terms side by side — highlighted softly with zero cloud upload.
+                  One quiet phrase held side by side across English, French, and Arabic — matched privately with zero cloud upload.
                 </p>
-                <div className="di-script-pills" role="group" aria-label="Spotlight a script">
-                  {(['all', 'EN', 'FR', 'AR'] as const).map((code) => (
-                    <button
-                      key={code}
-                      type="button"
-                      className={`di-script-pill${activeScript === code ? ' is-active' : ''}`}
-                      aria-pressed={activeScript === code}
-                      onClick={() => setActiveScript(code)}
-                    >
-                      {code === 'all' ? 'All scripts' : code}
-                    </button>
-                  ))}
-                </div>
               </div>
-              <div className="di-optic-deck">
-                <div className="di-optic-peek di-optic-peek--left" aria-hidden="true">
-                  <span className="di-optic-peek__k">EN ↔ ES</span>
-                  <b>sin perjuicio</b>
-                  <small>Settlement brief</small>
-                </div>
-                <div className="di-optic-peek di-optic-peek--right" aria-hidden="true">
-                  <span className="di-optic-peek__k">EN ↔ DE</span>
-                  <b>Einwilligung</b>
-                  <small>Outpatient sheet</small>
-                </div>
-                <article className="di-optic-card">
-                  <div className="di-optic-scan" aria-hidden="true" />
-                  <div className="di-optic-content">
-                    <div className="di-optic-head">
-                      <span>Outpatient Brief</span>
-                      <span>3 scripts · local</span>
-                    </div>
-                    <div className={`di-optic-row${activeScript === 'EN' ? ' is-spot' : activeScript !== 'all' ? ' is-muted' : ''}`}>
-                      <span className="di-optic-iso">EN</span>
-                      <p className="di-optic-prose">
-                        Confirm <mark>informed consent</mark> calmly before beginning the procedure.
-                      </p>
-                    </div>
-                    <div className={`di-optic-row${activeScript === 'FR' ? ' is-spot' : activeScript !== 'all' ? ' is-muted' : ''}`}>
-                      <span className="di-optic-iso">FR</span>
-                      <p className="di-optic-prose">
-                        Confirmez le <mark>consentement éclairé</mark> calmement avant l’intervention.
-                      </p>
-                    </div>
-                    <div className={`di-optic-row${activeScript === 'AR' ? ' is-spot' : activeScript !== 'all' ? ' is-muted' : ''}`}>
-                      <span className="di-optic-iso">AR</span>
-                      <p className="di-optic-prose di-optic-prose--rtl">
-                        تحقق من <mark>الموافقة المستنيرة</mark> قبل الإجراء.
-                      </p>
-                    </div>
-                    <span className="di-optic-tag">Matched locally · 3 scripts</span>
-                  </div>
+              <div className="di-scripts-gallery" aria-label="Multilingual script specimen prints">
+                <article className="di-script-print di-script-print--left">
+                  <span className="di-script-print__echo">الموافقة المستنيرة</span>
+                  <span className="di-script-print__lang">Arabic</span>
+                </article>
+                <article className="di-script-print di-script-print--right">
+                  <span className="di-script-print__echo">consentement éclairé</span>
+                  <span className="di-script-print__lang">French</span>
+                </article>
+                <article className="di-script-print di-script-print--hero">
+                  <p className="di-script-print__hero-phrase">
+                    <mark>informed consent</mark>
+                  </p>
+                  <p className="di-script-print__fade" aria-hidden="true">
+                    consentement éclairé · الموافقة المستنيرة
+                    <br />
+                    einwilligung · sin perjuicio
+                  </p>
+                  <span className="di-script-print__caption">Matched locally · 3 scripts</span>
                 </article>
               </div>
             </div>
