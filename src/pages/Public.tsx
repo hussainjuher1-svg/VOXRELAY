@@ -505,6 +505,76 @@ function LandingRedesign() {
       });
     }
 
+    // Harmonize .final horizon mark symmetry & axis alignment without mutating raw HTML.
+    const endSvg = root.querySelector<SVGSVGElement>('.final .vr-end-mark__svg');
+    if (endSvg) {
+      const saved: Array<{ el: Element; attr: string; prev: string | null }> = [];
+      const setAttr = (el: Element | null, attr: string, value: string) => {
+        if (!el) return;
+        saved.push({ el, attr, prev: el.getAttribute(attr) });
+        el.setAttribute(attr, value);
+      };
+
+      const glyphLayout: Record<string, { x: string; y: string; size: string; op: string }> = {
+        A: { x: '390', y: '198', size: '25', op: '0.44' },
+        'あ': { x: '466', y: '238', size: '27', op: '0.36' },
+        'अ': { x: '524', y: '184', size: '30', op: '0.42' },
+        'ع': { x: '600', y: '232', size: '40', op: '0.88' },
+        '文': { x: '676', y: '184', size: '28', op: '0.42' },
+        'ñ': { x: '734', y: '238', size: '27', op: '0.36' },
+        'א': { x: '810', y: '198', size: '25', op: '0.44' },
+      };
+
+      endSvg.querySelectorAll<SVGTextElement>('.vr-glyph').forEach((node) => {
+        const ch = node.textContent?.trim() ?? '';
+        const spec = glyphLayout[ch];
+        if (!spec) return;
+        setAttr(node, 'x', spec.x);
+        setAttr(node, 'y', spec.y);
+        setAttr(node, 'font-size', spec.size);
+        setAttr(node, 'text-anchor', 'middle');
+        setAttr(node, 'fill-opacity', spec.op);
+      });
+
+      const axisLine = endSvg.querySelector<SVGLineElement>('.vr-light');
+      setAttr(axisLine, 'y1', '128');
+      setAttr(axisLine, 'y2', '292');
+      setAttr(axisLine, 'stroke', '#f3e6c8');
+      setAttr(axisLine, 'stroke-opacity', '0.34');
+      setAttr(axisLine, 'stroke-dasharray', '2 8');
+
+      const centerDot = endSvg.querySelector<SVGCircleElement>('.vr-center-dot');
+      setAttr(centerDot, 'r', '3.2');
+
+      const glowStops = endSvg.querySelectorAll('#vrGlow stop');
+      if (glowStops.length >= 3) {
+        setAttr(glowStops[0], 'stop-color', '#f0d8a2');
+        setAttr(glowStops[0], 'stop-opacity', '0.46');
+        setAttr(glowStops[1], 'stop-color', '#cf7456');
+        setAttr(glowStops[1], 'stop-opacity', '0.20');
+      }
+
+      const arcStops = endSvg.querySelectorAll('#vrArc stop');
+      if (arcStops.length >= 2) {
+        setAttr(arcStops[0], 'stop-color', '#f8fafc');
+        setAttr(arcStops[0], 'stop-opacity', '0.04');
+        setAttr(arcStops[1], 'stop-color', '#f8fafc');
+        setAttr(arcStops[1], 'stop-opacity', '0.58');
+      }
+
+      const caption = endSvg.querySelector<SVGTextElement>('.vr-caption');
+      setAttr(caption, 'y', '324');
+      setAttr(caption, 'letter-spacing', '6');
+
+      cleanups.push(() => {
+        for (let i = saved.length - 1; i >= 0; i -= 1) {
+          const { el, attr, prev } = saved[i];
+          if (prev === null) el.removeAttribute(attr);
+          else el.setAttribute(attr, prev);
+        }
+      });
+    }
+
     const clearSection = root.querySelector<HTMLElement>('#clear');
     if (clearSection) {
       const existingPledge = root.querySelector<HTMLElement>('[data-vr-pledge-slot="true"]');
@@ -707,9 +777,9 @@ function LandingRedesign() {
         ? createPortal(
             <>
               <svg className="vr-horizon-mark__emblem" viewBox="0 0 80 80" fill="none">
-                <circle cx="40" cy="40" r="34" stroke="#f2dfa9" strokeWidth="4.2" />
-                <path d="M22 40c5-12 11-12 18 0s13 12 18 0" stroke="#f2dfa9" strokeWidth="4.5" strokeLinecap="round" />
-                <circle cx="57" cy="23" r="4.8" fill="#f2dfa9" />
+                <circle cx="40" cy="40" r="34" stroke="#f3e6c8" strokeWidth="4.2" />
+                <path d="M22 40c5-12 11-12 18 0s13 12 18 0" stroke="#f3e6c8" strokeWidth="4.5" strokeLinecap="round" />
+                <circle cx="57" cy="23" r="4.8" fill="#f3e6c8" />
               </svg>
               <span className="vr-horizon-mark__word">VoxRelay</span>
             </>,

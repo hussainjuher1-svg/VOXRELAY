@@ -178,4 +178,42 @@ describe('Interactive landing storytelling stages', () => {
     expect(within(showcase).getByRole('heading', { level: 2, name: /everything before the call,\s*in one calm place\./i })).toBeInTheDocument();
     expect(showcase.querySelectorAll('.vr-ws-slot__word')).toHaveLength(4);
   });
+
+  it('centers the closing .final horizon glyphs symmetrically and switches navbar tone over dark bands', () => {
+    renderHome();
+    const endSvg = document.querySelector('.final .vr-end-mark__svg') as SVGSVGElement;
+    expect(endSvg).not.toBeNull();
+    const goldGlyph = endSvg.querySelector('.vr-glyph--gold');
+    expect(goldGlyph?.getAttribute('x')).toBe('600');
+    expect(goldGlyph?.getAttribute('text-anchor')).toBe('middle');
+    const axis = endSvg.querySelector('.vr-light');
+    expect(axis?.getAttribute('y1')).toBe('128');
+    expect(axis?.getAttribute('y2')).toBe('292');
+    endSvg.querySelectorAll('.vr-glyph').forEach((g) => {
+      expect(g.getAttribute('text-anchor')).toBe('middle');
+    });
+
+    // Simulate scrolling so .final sits behind the floating glass navbar at y=48
+    const finalBand = document.querySelector('.final') as HTMLElement;
+    const origRect = finalBand.getBoundingClientRect;
+    vi.spyOn(finalBand, 'getBoundingClientRect').mockReturnValue({
+      top: 0,
+      bottom: 640,
+      left: 0,
+      right: 1200,
+      width: 1200,
+      height: 640,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+    const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      cb(0);
+      return 1;
+    });
+    fireEvent.scroll(window);
+    expect(document.documentElement.getAttribute('data-vr-nav-tone')).toBe('dark');
+    rafSpy.mockRestore();
+    finalBand.getBoundingClientRect = origRect;
+  });
 });

@@ -1,16 +1,21 @@
 import { useEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 
 /**
  * Lightweight, GPU-composited scroll chrome shared by `/` and every inner
  * public route:
  *  - Hairline 2px top progress beam driven via `scaleX(...)` transform
  *  - `data-vr-scrolled="true"` attribute on <html> for glass navbar elevation
+ *  - `data-vr-nav-tone="dark"` when the floating navbar sits above a dark
+ *    horizon section (`.final`, `footer`, `.editorial-footer`) so the pill
+ *    shifts cleanly to smoked glass with high-contrast ivory links.
  *
  * Strictly presentational (`aria-hidden`), zero layout reads inside writes,
  * and disabled gracefully when the user prefers reduced motion.
  */
 export function PublicScrollChrome() {
   const barRef = useRef<HTMLDivElement>(null);
+  const { pathname } = useLocation();
 
   useEffect(() => {
     const bar = barRef.current;
@@ -29,6 +34,25 @@ export function PublicScrollChrome() {
       } else {
         root.removeAttribute('data-vr-scrolled');
       }
+
+      const darkBands = document.querySelectorAll<HTMLElement>(
+        '.vox-landing-redesign .final, .vox-landing-redesign footer, .public-shell .editorial-footer',
+      );
+      const navMidY = 48;
+      let overDark = false;
+      for (const band of darkBands) {
+        const rect = band.getBoundingClientRect();
+        if (rect.top <= navMidY && rect.bottom >= navMidY) {
+          overDark = true;
+          break;
+        }
+      }
+      if (overDark) {
+        root.setAttribute('data-vr-nav-tone', 'dark');
+      } else {
+        root.removeAttribute('data-vr-nav-tone');
+      }
+
       if (bar && !reduce) {
         const doc = document.documentElement;
         const max = Math.max(1, doc.scrollHeight - window.innerHeight);
@@ -50,8 +74,9 @@ export function PublicScrollChrome() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
       root.removeAttribute('data-vr-scrolled');
+      root.removeAttribute('data-vr-nav-tone');
     };
-  }, []);
+  }, [pathname]);
 
   return <div ref={barRef} className="vr-scroll-progress" aria-hidden="true" />;
 }
