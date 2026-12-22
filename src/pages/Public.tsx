@@ -313,6 +313,63 @@ function LandingRedesign() {
       });
     }
 
+    // Append additional landing FAQ items (05–07) without editing raw landing HTML.
+    const faqList = root.querySelector<HTMLElement>('#faq .qs');
+    if (faqList && !faqList.querySelector('[data-vr-extra-faq]')) {
+      const extraFaqs = [
+        {
+          num: '05',
+          q: 'Is VoxRelay free for interpreters, and how do organizations get access?',
+          a: 'Personal workspaces are free for independent interpreters. Clinics and language teams request organization access through the contact form so access and confidentiality rules can be configured around their workflow.',
+        },
+        {
+          num: '06',
+          q: 'Where are my glossaries and notes stored, and can I export them?',
+          a: 'Microphone and device checks run strictly in your browser with no audio uploaded. You can export your glossaries and assignment records, inspect active device sessions, sign out everywhere, or remove records cleanly from workspace settings.',
+        },
+        {
+          num: '07',
+          q: 'Does VoxRelay support right-to-left and non-Latin scripts?',
+          a: 'Yes. VoxRelay supports side-by-side Latin and non-Latin typography — including English, French, Spanish, German, Arabic (RTL), and Bengali — with English and Arabic interface switching built into the workspace.',
+        },
+      ];
+      const appended: HTMLElement[] = [];
+      extraFaqs.forEach(({ num, q, a }) => {
+        const row = document.createElement('div');
+        row.className = 'q';
+        row.dataset.vrExtraFaq = num;
+
+        const btn = document.createElement('button');
+        btn.setAttribute('aria-expanded', 'false');
+
+        const n = document.createElement('span');
+        n.className = 'mono';
+        n.textContent = num;
+
+        const qt = document.createElement('span');
+        qt.className = 'qt';
+        qt.textContent = q;
+
+        const icon = document.createElement('i');
+        btn.append(n, qt, icon);
+
+        const ans = document.createElement('div');
+        ans.className = 'a';
+        const inner = document.createElement('div');
+        const p = document.createElement('p');
+        p.textContent = a;
+        inner.append(p);
+        ans.append(inner);
+
+        row.append(btn, ans);
+        faqList.append(row);
+        appended.push(row);
+      });
+      cleanups.push(() => {
+        appended.forEach((node) => node.remove());
+      });
+    }
+
     // FAQ accordion
     root.querySelectorAll<HTMLButtonElement>('.q button').forEach((b) => {
       const onClick = () => {
@@ -1197,6 +1254,18 @@ export function FaqPage({ onOpenAssistant }: { onOpenAssistant?: (q?: string) =>
           q: 'هل يسجل VoxRelay محادثاتي؟',
           a: 'لا. VoxRelay لا يسجل محادثات الترجمة. فحص الميكروفون يعمل محليًا على جهازك للتحقق من الإشارة فقط، ولا يرفع صوت الجلسة.',
         },
+        {
+          q: 'هل VoxRelay مجاني للمترجمين، وكيف تنضم المؤسسات؟',
+          a: 'مساحة العمل الشخصية مجانية للمترجمين المستقلين. أما العيادات وفرق اللغة فتطلب الوصول المؤسسي عبر صفحة التواصل لضبط الصلاحيات وقواعد السرية بما يناسب عملها.',
+        },
+        {
+          q: 'أين تُخزَّن مساردي وملاحظاتي، وهل يمكنني تصديرها؟',
+          a: 'يعمل فحص الميكروفون والجهاز محليًا داخل المتصفح دون رفع أي صوت. ويمكنك تصدير مساردك وسجلات مهامك ومراجعة الجلسات النشطة أو تسجيل الخروج من كل الأجهزة أو حذف السجلات من إعدادات مساحة العمل.',
+        },
+        {
+          q: 'هل يدعم VoxRelay اللغات التي تُكتب من اليمين إلى اليسار والخطوط غير اللاتينية؟',
+          a: 'نعم. يدعم VoxRelay العرض جنبًا إلى جنب للخطوط اللاتينية وغير اللاتينية — بما يشمل الإنجليزية والفرنسية والإسبانية والألمانية والعربية (RTL) والبنغالية — مع تبديل واجهة الاستخدام بين الإنجليزية والعربية.',
+        },
       ]
     : [
         {
@@ -1219,6 +1288,18 @@ export function FaqPage({ onOpenAssistant }: { onOpenAssistant?: (q?: string) =>
           q: 'Does VoxRelay record my conversations?',
           a: 'No. VoxRelay does not record interpreting conversations. The microphone check runs locally on your device to confirm signal only, and it does not upload session audio.',
         },
+        {
+          q: 'Is VoxRelay free for interpreters, and how do organizations get access?',
+          a: 'Personal workspaces are free for independent interpreters. Clinics and language teams request organization access through the contact form so access and confidentiality rules can be configured around their workflow.',
+        },
+        {
+          q: 'Where are my glossaries and notes stored, and can I export them?',
+          a: 'Microphone and device checks run strictly in your browser with no audio uploaded. You can export your glossaries and assignment records, inspect active device sessions, sign out everywhere, or remove records cleanly from workspace settings.',
+        },
+        {
+          q: 'Does VoxRelay support right-to-left and non-Latin scripts?',
+          a: 'Yes. VoxRelay supports side-by-side Latin and non-Latin typography — including English, French, Spanish, German, Arabic (RTL), and Bengali — with English and Arabic interface switching built into the workspace.',
+        },
       ];
 
   return (
@@ -1231,10 +1312,10 @@ export function FaqPage({ onOpenAssistant }: { onOpenAssistant?: (q?: string) =>
             <h1 className="page-display">{isAr ? <>قليل من <em>الوضوح</em>.</> : <>A little <em>clarity</em>.</>}</h1>
             <p className="editorial-prose">{isAr ? 'الأساسيات، قبل أن تبدأ.' : 'The essentials, before you get started.'}</p>
             <TrustIllustration variant="faq" src="/images/faq-art.webp" label={isAr ? 'الأسئلة الشائعة' : 'FREQUENTLY ASKED'} title={isAr ? 'إجابات واضحة.' : 'Questions, answered.'} />
-            <div className="faq-index__note" aria-hidden="true"><span>✳</span><small>VOXRELAY<br />FIELD NOTES / 05</small></div>
+            <div className="faq-index__note" aria-hidden="true"><span>✳</span><small>VOXRELAY<br />FIELD NOTES / 08</small></div>
           </div>
           <div className="faq-index__content">
-            <div className="faq-index__label"><span>{isAr ? 'الأسئلة' : 'THE QUESTIONS'}</span><span>01 — 05</span></div>
+            <div className="faq-index__label"><span>{isAr ? 'الأسئلة' : 'THE QUESTIONS'}</span><span>01 — 08</span></div>
             <div className="faq-editorial">
               {items.map((item, index) => (
                 <details key={item.q} className="faq-editorial-row">
