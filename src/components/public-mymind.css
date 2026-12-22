@@ -217,7 +217,9 @@ html[dir='rtl'] .vr-scroll-progress {
   -webkit-backdrop-filter: blur(24px) saturate(190%);
   border: 1px solid rgba(255, 255, 255, 0.86);
   border-radius: 999px;
-  box-shadow: var(--vx-shadow-pill);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    var(--vx-shadow-pill);
   transition:
     background-color 0.35s var(--vx-ease),
     box-shadow 0.35s var(--vx-ease),

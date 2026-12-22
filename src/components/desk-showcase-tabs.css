@@ -1,0 +1,580 @@
+/* ============================================================================
+   DESK SHOWCASE TABS — 5-Pillar Synthesis (mymind × Dia × Claude × Craft)
+   1. Bold Alpine Spruce (#0f4c45) personal desk index with live Dia-style search
+      & crisp tall white quote cards (Ref mymind 071705/071710)
+   2. 4-Tab hairline progress showcase: Focus Mode, Bidirectional Glossary Links,
+      Perforated Receipt Checklist, Multi-Script Optic Scan (Refs 071722–071757)
+   ============================================================================ */
+
+@keyframes di-progress-sweep {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+@keyframes di-optic-pulse {
+  0%, 100% { opacity: 0.45; transform: translateY(0); }
+  50%      { opacity: 0.92; transform: translateY(6px); }
+}
+@keyframes di-card-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.di-wrap {
+  width: 100%;
+  background: #faf9f5;
+  scroll-margin-top: 96px;
+}
+
+/* ---- Part A: Bold Alpine Spruce Statement Band (ZERO orange clone!) ---- */
+.di-band {
+  width: 100%;
+  background:
+    radial-gradient(64% 64% at 50% 0%, rgba(28, 114, 102, 0.55) 0%, rgba(15, 76, 69, 0) 70%),
+    #0f4c45;
+  color: #faf9f5;
+  padding: clamp(88px, 9vw, 128px) clamp(20px, 4vw, 48px) clamp(76px, 8vw, 112px);
+}
+.di-band__inner {
+  width: min(1160px, 100%);
+  margin: 0 auto;
+  text-align: center;
+}
+.di-eyebrow {
+  margin: 0 0 16px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #ecd089;
+}
+.di-heading {
+  margin: 0 auto 16px;
+  font-family: 'Newsreader', 'Instrument Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2.35rem, 5vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.036em;
+  color: #ffffff;
+}
+.di-sub {
+  max-width: 52ch;
+  margin: 0 auto clamp(28px, 3.2vw, 38px);
+  font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
+  font-size: 15.5px;
+  line-height: 1.58;
+  color: rgba(246, 248, 247, 0.82);
+}
+
+/* Dia-inspired rounded floating search pill */
+.di-search-row {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+.di-search {
+  width: min(500px, 100%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px 10px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 16px 38px -20px rgba(0, 0, 0, 0.45);
+  transition: background-color 0.22s ease, border-color 0.22s ease;
+}
+.di-search:focus-within {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(236, 208, 137, 0.65);
+}
+.di-search__icon {
+  font-size: 18px;
+  color: #ecd089;
+  line-height: 1;
+}
+.di-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #ffffff;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-size: 14.5px;
+}
+.di-search input::placeholder {
+  color: rgba(240, 245, 244, 0.65);
+}
+.di-search__kbd {
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.di-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: clamp(32px, 3.8vw, 44px);
+}
+.di-tag {
+  appearance: none;
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(250, 249, 245, 0.9);
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.di-tag:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+.di-tag.is-active {
+  background: #faf9f5;
+  border-color: #faf9f5;
+  color: #0d2b27;
+  font-weight: 600;
+}
+
+/* Crisp tall white typographic quote cards (mymind 071710) */
+.di-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(196px, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+.di-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 256px;
+  padding: 24px 20px 18px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #141413;
+  text-align: center;
+  box-shadow: 0 22px 44px -26px rgba(5, 16, 14, 0.55);
+  animation: di-card-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.28s cubic-bezier(0.34, 1.45, 0.64, 1), box-shadow 0.28s ease;
+}
+.di-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 30px 54px -24px rgba(5, 16, 14, 0.65);
+}
+.di-card__marks {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 28px;
+  line-height: 0.7;
+  color: #b8892a;
+}
+.di-card__marks--end {
+  margin-top: 6px;
+}
+.di-card__quote {
+  margin: 10px 0 6px;
+  font-family: 'Newsreader', 'Noto Serif Bengali', Georgia, serif;
+  font-size: 16.5px;
+  line-height: 1.42;
+  color: #141413;
+}
+.di-card__foot {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(20, 20, 19, 0.08);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10px;
+  color: #647379;
+}
+.di-card__foot em {
+  font-style: normal;
+  color: #0f4c45;
+}
+.di-empty {
+  grid-column: 1 / -1;
+  padding: 40px 20px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.85);
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-size: 14.5px;
+}
+
+/* ---- Part B: 4-Tab Hairline Progress Showcase (mymind 071745) ---- */
+.di-tabs-shell {
+  width: min(1100px, calc(100% - 40px));
+  margin: clamp(44px, 5.5vw, 72px) auto clamp(24px, 3vw, 44px);
+  border-radius: 26px;
+  background: #ffffff;
+  border: 1px solid rgba(20, 20, 19, 0.075);
+  box-shadow: 0 24px 58px -36px rgba(13, 24, 28, 0.16);
+  padding: clamp(24px, 3.2vw, 38px) clamp(20px, 3.6vw, 46px) clamp(30px, 3.8vw, 46px);
+}
+.di-tablist {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: clamp(28px, 3.6vw, 42px);
+}
+.di-tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.di-tab__track {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(20, 20, 19, 0.1);
+  overflow: hidden;
+}
+.di-tab__fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #0f4c45;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.di-tab.is-active .di-tab__fill {
+  animation: di-progress-sweep 5.8s linear forwards;
+}
+.di-tab.is-active.is-paused .di-tab__fill {
+  animation: none;
+  transform: scaleX(1);
+}
+.di-tab__label {
+  font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #8b9599;
+  transition: color 0.2s ease;
+}
+.di-tab:hover .di-tab__label {
+  color: #3d4b50;
+}
+.di-tab.is-active .di-tab__label {
+  color: #141413;
+  font-weight: 600;
+}
+
+.di-panel {
+  min-height: 250px;
+  animation: di-card-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.di-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(24px, 4vw, 52px);
+  align-items: center;
+}
+.di-demo__copy h3 {
+  margin: 0 0 12px;
+  font-family: 'Newsreader', 'Instrument Serif', Georgia, serif;
+  font-size: clamp(1.85rem, 3vw, 2.4rem);
+  font-weight: 400;
+  letter-spacing: -0.028em;
+  color: #141413;
+}
+.di-demo__copy p {
+  margin: 0 0 20px;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #516066;
+  max-width: 40ch;
+}
+.di-action-pill {
+  appearance: none;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 76, 69, 0.24);
+  background: #f0f6f4;
+  color: #0f4c45;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.di-action-pill:hover,
+.di-action-pill[aria-pressed='true'] {
+  background: #0f4c45;
+  border-color: #0f4c45;
+  color: #ffffff;
+}
+
+/* Tab 1: Focus Mode */
+.di-focus-card {
+  padding: 34px 30px;
+  border-radius: 20px;
+  background: #faf9f5;
+  border: 1px solid rgba(20, 20, 19, 0.08);
+  text-align: center;
+  transition: background-color 0.45s ease, box-shadow 0.45s ease, transform 0.45s ease;
+}
+.di-focus-card__k {
+  display: inline-block;
+  margin-bottom: 10px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: #0f4c45;
+}
+.di-focus-card strong {
+  display: block;
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: clamp(1.7rem, 2.8vw, 2.3rem);
+  font-weight: 400;
+  color: #141413;
+}
+.di-focus-card p {
+  margin: 6px 0 18px;
+  font-size: 14.5px;
+  color: #546369;
+}
+.di-focus-card__chrome {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #eae7df;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  color: #526166;
+  transition: opacity 0.4s ease;
+}
+.di-demo--focus.is-dimmed .di-focus-card {
+  background: #ffffff;
+  box-shadow: 0 32px 68px -28px rgba(15, 76, 69, 0.34);
+  transform: scale(1.025);
+}
+.di-demo--focus.is-dimmed .di-focus-card__chrome {
+  opacity: 0.14;
+}
+
+/* Tab 2: Bidirectional Glossary Links (mymind 071740) */
+.di-links-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border-radius: 20px;
+  background: #faf9f5;
+  border: 1px solid rgba(20, 20, 19, 0.065);
+}
+.di-links-prose {
+  margin: 0;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: #36454b;
+}
+.di-link-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 10px;
+  margin: 0 2px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 76, 69, 0.28);
+  background: linear-gradient(120deg, rgba(230, 242, 239, 0.9), rgba(245, 230, 186, 0.65));
+  color: #0f4c45;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.di-link-chip:hover,
+.di-link-chip.is-active {
+  border-color: #0f4c45;
+  box-shadow: 0 6px 16px -10px rgba(15, 76, 69, 0.55);
+  transform: translateY(-1px);
+}
+.di-link-preview {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 76, 69, 0.14);
+  animation: di-card-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.di-link-preview__pair {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  color: #b8892a;
+}
+.di-link-preview strong {
+  display: block;
+  margin: 3px 0 4px;
+  font-family: 'Newsreader', 'Noto Serif Bengali', Georgia, serif;
+  font-size: 21px;
+  font-weight: 400;
+  color: #0d181c;
+}
+.di-link-preview p {
+  margin: 0;
+  font-size: 13px;
+  color: #546369;
+}
+
+/* Tab 3: Perforated paper checklist slip (mymind 071722) */
+.di-receipt {
+  padding: 24px 24px 30px;
+  background: #faf9f5;
+  border-radius: 14px 14px 0 0;
+  border: 1px solid rgba(20, 20, 19, 0.08);
+  border-bottom: 0;
+  box-shadow: 0 18px 34px -26px rgba(13, 24, 28, 0.25);
+  background-image:
+    radial-gradient(circle at 10px 100%, transparent 6px, #faf9f5 6.5px);
+  background-size: 20px 100%;
+  background-repeat: repeat-x;
+}
+.di-receipt__head {
+  margin: 0 0 14px;
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 19px;
+  color: #141413;
+}
+.di-receipt ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.di-receipt__btn {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-size: 14.5px;
+  color: #1d2a2f;
+  text-align: left;
+  transition: background-color 0.16s ease;
+}
+.di-receipt__btn:hover {
+  background: rgba(15, 76, 69, 0.05);
+}
+.di-receipt__dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid #96a4aa;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+.di-receipt__btn.is-done .di-receipt__dot {
+  background: #0f4c45;
+  border-color: #0f4c45;
+}
+.di-receipt__btn.is-done span:last-child {
+  text-decoration: line-through;
+  color: #8b9599;
+}
+
+/* Tab 4: Script Recognition optic dot matrix (mymind 071757) */
+.di-optic-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 36px 28px;
+  background: linear-gradient(145deg, #102422 0%, #0d1a24 100%);
+  color: #faf9f5;
+  text-align: center;
+}
+.di-optic-dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(236, 208, 137, 0.55) 1.4px, transparent 1.6px);
+  background-size: 20px 20px;
+  pointer-events: none;
+  animation: di-optic-pulse 3.6s ease-in-out infinite;
+}
+.di-optic-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.di-optic-line {
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+  font-family: 'Newsreader', 'Noto Serif Bengali', 'Amiri', Georgia, serif;
+  font-size: 21px;
+}
+.di-optic-line--rtl {
+  direction: rtl;
+}
+.di-optic-tag {
+  margin-top: 8px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  color: #ecd089;
+  letter-spacing: 0.06em;
+}
+
+@media (max-width: 820px) {
+  .di-demo {
+    grid-template-columns: 1fr;
+  }
+  .di-tablist {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .di-tab.is-active .di-tab__fill,
+  .di-optic-dots,
+  .di-card,
+  .di-panel,
+  .di-link-preview {
+    animation: none !important;
+    transition: none !important;
+  }
+  .di-tab.is-active .di-tab__fill {
+    transform: scaleX(1) !important;
+  }
+}

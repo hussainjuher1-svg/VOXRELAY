@@ -108,4 +108,32 @@ describe('Interactive landing storytelling stages', () => {
     expect(within(shelf).getByRole('button', { name: 'Scroll right' })).toBeEnabled();
     expect(within(shelf).getByRole('button', { name: 'Scroll left' })).toBeDisabled();
   });
+
+  it('mounts DeskShowcaseTabs with live search filter, tag pills, and 4 interactive tabs', () => {
+    renderHome();
+    const desk = document.getElementById('desk-index')!;
+    expect(desk).not.toBeNull();
+
+    const cards = within(desk).getByRole('list', { name: /filtered desk note cards/i });
+    expect(within(cards).getAllByRole('listitem')).toHaveLength(5);
+
+    fireEvent.click(within(desk).getByRole('button', { name: 'Legal' }));
+    expect(within(cards).getAllByRole('listitem')).toHaveLength(1);
+    expect(within(cards).getByText(/without prejudice/i)).toBeInTheDocument();
+
+    fireEvent.click(within(desk).getByRole('button', { name: 'All' }));
+    fireEvent.change(within(desk).getByRole('searchbox'), { target: { value: 'blood pressure' } });
+    expect(within(cards).getAllByRole('listitem')).toHaveLength(1);
+
+    fireEvent.click(within(desk).getByRole('tab', { name: 'Glossary Links' }));
+    expect(within(desk).getByRole('tab', { name: 'Glossary Links' })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(within(desk).getByRole('button', { name: 'without prejudice' }));
+    expect(within(desk).getByText('sin perjuicio')).toBeInTheDocument();
+
+    fireEvent.click(within(desk).getByRole('tab', { name: 'Saving Highlights' }));
+    expect(within(desk).getByText('Before you unmute:')).toBeInTheDocument();
+
+    fireEvent.click(within(desk).getByRole('tab', { name: 'Script Recognition' }));
+    expect(within(desk).getByText(/matched locally · 3 scripts/i)).toBeInTheDocument();
+  });
 });

@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CraftFolioChapters } from '../components/CraftFolioChapters';
 import { HeidiCapabilityDrum } from '../components/HeidiCapabilityDrum';
+import { DeskShowcaseTabs } from '../components/DeskShowcaseTabs';
 import { GlossaryCaptureStage } from '../components/GlossaryCaptureStage';
 import { PromisePledgeStage } from '../components/PromisePledgeStage';
 import { EditorialStoriesShelf } from '../components/EditorialStoriesShelf';
@@ -336,6 +337,7 @@ function LandingRedesign() {
   const [heroChipsSlot, setHeroChipsSlot] = useState<HTMLElement | null>(null);
   const [craftSlot, setCraftSlot] = useState<HTMLElement | null>(null);
   const [drumSlot, setDrumSlot] = useState<HTMLElement | null>(null);
+  const [deskSlot, setDeskSlot] = useState<HTMLElement | null>(null);
   const [captureSlot, setCaptureSlot] = useState<HTMLElement | null>(null);
   const [pledgeSlot, setPledgeSlot] = useState<HTMLElement | null>(null);
   const [storiesSlot, setStoriesSlot] = useState<HTMLElement | null>(null);
@@ -394,11 +396,23 @@ function LandingRedesign() {
         setDrumSlot(null);
       });
 
+      const existingDesk = root.querySelector<HTMLElement>('[data-vr-desk-slot="true"]');
+      const dkSlot = existingDesk ?? document.createElement('div');
+      dkSlot.dataset.vrDeskSlot = 'true';
+      if (!existingDesk) {
+        dSlot.insertAdjacentElement('afterend', dkSlot);
+      }
+      setDeskSlot(dkSlot);
+      cleanups.push(() => {
+        dkSlot.remove();
+        setDeskSlot(null);
+      });
+
       const existingCapture = root.querySelector<HTMLElement>('[data-vr-capture-slot="true"]');
       const cSlot = existingCapture ?? document.createElement('div');
       cSlot.dataset.vrCaptureSlot = 'true';
       if (!existingCapture) {
-        dSlot.insertAdjacentElement('afterend', cSlot);
+        dkSlot.insertAdjacentElement('afterend', cSlot);
       }
       setCaptureSlot(cSlot);
       cleanups.push(() => {
@@ -515,6 +529,7 @@ function LandingRedesign() {
           )
         : null}
       {drumSlot ? createPortal(<HeidiCapabilityDrum />, drumSlot) : null}
+      {deskSlot ? createPortal(<DeskShowcaseTabs />, deskSlot) : null}
       {captureSlot ? createPortal(<GlossaryCaptureStage />, captureSlot) : null}
       {pledgeSlot ? createPortal(<PromisePledgeStage />, pledgeSlot) : null}
       {storiesSlot ? createPortal(<EditorialStoriesShelf />, storiesSlot) : null}
