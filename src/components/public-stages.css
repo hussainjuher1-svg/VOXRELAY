@@ -45,9 +45,8 @@
   isolation: isolate;
   scroll-margin-top: 96px;
   background:
-    radial-gradient(56% 46% at 50% 14%, rgba(247, 224, 218, 0.42) 0%, transparent 66%),
-    radial-gradient(48% 48% at 14% 72%, rgba(215, 224, 248, 0.42) 0%, transparent 68%),
-    radial-gradient(46% 44% at 88% 66%, rgba(216, 232, 228, 0.38) 0%, transparent 68%),
+    radial-gradient(56% 42% at 50% 10%, rgba(226, 231, 240, 0.36) 0%, transparent 68%),
+    radial-gradient(48% 44% at 50% 78%, rgba(232, 236, 242, 0.28) 0%, transparent 70%),
     #fcfcfd;
   color: #16181d;
   padding: clamp(92px, 9vw, 132px) 24px clamp(88px, 9vw, 128px);
