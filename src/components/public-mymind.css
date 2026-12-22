@@ -1384,25 +1384,31 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
 #landing-redesign-root.vox-landing-redesign #faq .q button:hover .qt { color: var(--vx-spruce); }
 #landing-redesign-root.vox-landing-redesign #faq .q.open .mono { color: var(--vx-spruce); }
 
-/* ---- 11. Seamless Midnight Fjord Horizon Panorama (.final + Footer) ---- */
+/* ---- 11. Seamless Edge-to-Edge Midnight Fjord Horizon Panorama (.final + Footer) ---- */
 #landing-redesign-root.vox-landing-redesign .final {
   position: relative;
   margin-top: 0;
-  border-radius: 40px 40px 0 0;
-  padding: clamp(114px, 11.5vw, 164px) 0 clamp(74px, 7.5vw, 106px);
+  border-radius: 0;
+  padding: clamp(124px, 12.5vw, 178px) 0 clamp(86px, 8.5vw, 122px);
   color: #ffffff;
   background-color: var(--vx-midnight);
   background-image:
+    repeating-radial-gradient(
+      circle at 50% 92%,
+      transparent 0 156px,
+      rgba(255, 255, 255, 0.04) 156px 157px
+    ),
+    radial-gradient(72% 70% at 50% 24%, rgba(43, 105, 140, 0.42) 0%, rgba(15, 24, 32, 0.14) 54%, rgba(9, 15, 21, 0.85) 100%),
     linear-gradient(
       180deg,
-      rgba(15, 24, 32, 0.34) 0%,
-      rgba(15, 24, 32, 0.16) 44%,
-      rgba(15, 24, 32, 0.78) 84%,
+      rgba(12, 22, 32, 0.56) 0%,
+      rgba(12, 22, 32, 0.28) 42%,
+      rgba(10, 17, 25, 0.82) 86%,
       var(--vx-midnight) 100%
     ),
     url('/images/horizon-hills.jpg');
   background-size: cover;
-  background-position: center 42%;
+  background-position: center 44%;
   background-repeat: no-repeat;
   overflow: hidden;
 }
@@ -1410,25 +1416,38 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
   font-family: var(--vx-serif);
   font-weight: 400;
   color: #ffffff;
-  font-size: clamp(2.6rem, 5.2vw, 4.4rem);
-  text-shadow: 0 2px 26px rgba(9, 15, 21, 0.3);
+  font-size: clamp(2.7rem, 5.5vw, 4.65rem);
+  letter-spacing: -0.036em;
+  line-height: 1.04;
+  text-shadow: 0 2px 32px rgba(9, 15, 21, 0.36);
 }
-#landing-redesign-root.vox-landing-redesign .final h2 em { color: var(--vx-brass-light); }
-#landing-redesign-root.vox-landing-redesign .final .sub { color: rgba(240, 245, 247, 0.9); }
+#landing-redesign-root.vox-landing-redesign .final h2 em { color: #f0dba6; font-weight: 400; }
+#landing-redesign-root.vox-landing-redesign .final .sub {
+  color: rgba(238, 244, 247, 0.84);
+  font-size: clamp(1rem, 1.35vw, 1.12rem);
+  margin: 18px auto 34px;
+}
 #landing-redesign-root.vox-landing-redesign .final .btn.lt {
-  background: var(--vx-brass-light);
+  background: #f2dfa9;
   color: var(--vx-ink);
   border: 0;
   border-radius: 999px;
   font-weight: 600;
-  padding: 15px 32px;
-  box-shadow: 0 16px 36px -12px rgba(9, 15, 21, 0.52);
-  transition: background-color 0.2s ease, transform 0.25s var(--vx-spring);
+  font-size: 14.5px;
+  letter-spacing: -0.01em;
+  padding: 15px 34px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 20px 44px -16px rgba(5, 10, 16, 0.64);
+  transition: background-color 0.22s ease, color 0.22s ease, transform 0.26s var(--vx-spring), box-shadow 0.26s ease;
 }
 #landing-redesign-root.vox-landing-redesign .final .btn.lt:hover {
   background: #ffffff;
   color: var(--vx-spruce);
   transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 26px 52px -16px rgba(5, 10, 16, 0.72);
 }
 #landing-redesign-root.vox-landing-redesign .vr-end-mark [stroke='#F1EFE8'] { stroke: #faf9f5; stroke-opacity: 0.48; }
 #landing-redesign-root.vox-landing-redesign .vr-end-mark [stroke='#E3AC2F'] { stroke: var(--vx-brass-light); stroke-opacity: 0.72; }

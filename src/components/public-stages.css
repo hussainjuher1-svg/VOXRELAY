@@ -1,87 +1,93 @@
 /* ============================================================================
    VOXRELAY — Signature Interactive Storytelling Stages
-   1. GlossaryCaptureStage ("Catch a word. Keep it.")
-   2. PromisePledgeStage   ("Our promise to the room.")
-
-   Strictly bound to the VoxRelay palette:
-   Museum Ivory #faf9f5 · Sheet White #ffffff · Obsidian Spruce #0d181c
-   Alpine Spruce #0f4c45 · Fjord Sapphire #2b698c · Burnished Brass #b8892a
-   Champagne Gold #ecd089 / #f5e6ba · Warm Clay #a6512c (pledge mood option)
+   Crafted in the serene editorial spirit of mymind.com × Anthropic:
+   - Generous calm negative space & razor-sharp hierarchy
+   - Zero boxy corporate borders, zero slicing wireframe arcs
+   - Strictly bound to VoxRelay's palette:
+     Museum Ivory #faf9f5 · Sheet White #ffffff · Obsidian Spruce #0d181c
+     Alpine Spruce #0f4c45 · Fjord Sapphire #2b698c · Champagne Gold #ecd089
    ============================================================================ */
 
 /* ---- Shared Keyframes ---- */
-@keyframes vr-cap-bead-drop {
-  0%   { opacity: 0; transform: translate(-50%, 0) scale(0.6); }
-  18%  { opacity: 1; transform: translate(-50%, 8px) scale(1.1); }
-  82%  { opacity: 1; transform: translate(-50%, 58px) scale(0.85); }
-  100% { opacity: 0; transform: translate(-50%, 68px) scale(0.3); }
+@keyframes vr-cap-bead-travel {
+  0%   { opacity: 0; transform: translate(0, -50%) scale(0.5); }
+  20%  { opacity: 1; transform: translate(10px, -50%) scale(1.1); }
+  80%  { opacity: 1; transform: translate(42px, -50%) scale(0.85); }
+  100% { opacity: 0; transform: translate(56px, -50%) scale(0.3); }
 }
 @keyframes vr-cap-bump {
-  0%   { transform: scale(1); box-shadow: 0 18px 42px -20px rgba(13, 24, 28, 0.16), 0 0 0 0 rgba(15, 76, 69, 0.25); }
-  38%  { transform: scale(1.045); box-shadow: 0 22px 48px -18px rgba(15, 76, 69, 0.26), 0 0 0 10px rgba(15, 76, 69, 0); }
-  100% { transform: scale(1); box-shadow: 0 18px 42px -20px rgba(13, 24, 28, 0.16), 0 0 0 0 rgba(15, 76, 69, 0); }
+  0%   { transform: scale(1); box-shadow: inset 0 1px 0 #fff, 0 8px 24px -14px rgba(13, 24, 28, 0.14), 0 0 0 0 rgba(15, 76, 69, 0.24); }
+  38%  { transform: scale(1.04); box-shadow: inset 0 1px 0 #fff, 0 12px 30px -14px rgba(15, 76, 69, 0.26), 0 0 0 9px rgba(15, 76, 69, 0); }
+  100% { transform: scale(1); box-shadow: inset 0 1px 0 #fff, 0 8px 24px -14px rgba(13, 24, 28, 0.14), 0 0 0 0 rgba(15, 76, 69, 0); }
 }
 @keyframes vr-cap-num-flip {
-  0%   { opacity: 0; transform: translateY(110%); filter: blur(3px); }
+  0%   { opacity: 0; transform: translateY(105%); filter: blur(3px); }
   100% { opacity: 1; transform: translateY(0); filter: blur(0); }
 }
 @keyframes vr-cap-sentence-in {
-  0%   { opacity: 0; transform: translateY(10px); filter: blur(4px); }
+  0%   { opacity: 0; transform: translateY(8px); filter: blur(4px); }
   100% { opacity: 1; transform: translateY(0); filter: blur(0); }
 }
+@keyframes vr-cap-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.52; transform: scale(1.28); }
+}
 @keyframes vr-pledge-breathe {
-  0%   { opacity: 0.84; transform: translateX(-50%) scale(1); }
-  100% { opacity: 1; transform: translateX(-50%) scale(1.06); }
+  0%   { opacity: 0.86; transform: translateX(-50%) scale(1); }
+  100% { opacity: 1; transform: translateX(-50%) scale(1.07); }
 }
 
 /* ============================================================================
-   STAGE 1: "Catch a word. Keep it." (Light Gallery Theater)
+   STAGE 1: "Catch a word. Keep it." (Luminous Reading Sheet Artifact)
    ============================================================================ */
 .vr-capture {
   position: relative;
   background:
-    radial-gradient(56% 52% at 50% 48%, rgba(245, 230, 186, 0.22) 0%, rgba(255, 255, 255, 0) 70%),
-    #ffffff;
+    radial-gradient(54% 58% at 50% 44%, rgba(232, 240, 244, 0.56) 0%, rgba(250, 249, 245, 0) 70%),
+    #faf9f5;
   color: #0d181c;
-  padding: clamp(104px, 11vw, 158px) 24px clamp(98px, 10.5vw, 148px);
+  padding: clamp(92px, 10vw, 140px) 24px clamp(92px, 9.5vw, 136px);
   overflow: hidden;
 }
 .vr-capture__inner {
-  width: min(820px, 100%);
+  width: min(760px, 100%);
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
 }
 .vr-capture__eyebrow {
-  margin: 0 0 16px;
+  margin: 0 0 14px;
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
   font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: #0f4c45;
   opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(10px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .vr-capture.is-inview .vr-capture__eyebrow {
-  opacity: 1;
+  opacity: 0.9;
   transform: translateY(0);
 }
 .vr-capture__title {
-  margin: 0 0 clamp(34px, 4.2vw, 52px);
+  margin: 0 0 14px;
   font-family: 'Newsreader', 'Instrument Serif', Georgia, serif;
   font-weight: 400;
-  font-size: clamp(2.85rem, 6vw, 4.75rem);
-  line-height: 1.02;
+  font-size: clamp(2.35rem, 4.6vw, 3.65rem);
+  line-height: 1.06;
   letter-spacing: -0.036em;
   color: #0d181c;
   opacity: 0;
-  transform: translateY(18px);
-  filter: blur(5px);
+  transform: translateY(16px);
+  filter: blur(4px);
   transition:
-    opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
-    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
-    filter 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.06s,
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.06s,
+    filter 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.06s;
 }
 .vr-capture.is-inview .vr-capture__title {
   opacity: 1;
@@ -92,89 +98,175 @@
   font-style: italic;
   color: #0f4c45;
 }
+.vr-capture__lead {
+  max-width: 48ch;
+  margin: 0 0 clamp(38px, 4.5vw, 52px);
+  font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
+  font-size: clamp(0.96rem, 1.25vw, 1.05rem);
+  line-height: 1.6;
+  color: #4f6066;
+}
 
-.vr-capture__stage {
+/* Elevated gallery reading sheet — completely distinct visual layer from heading */
+.vr-capture__sheet {
+  width: 100%;
+  max-width: 680px;
+  border-radius: 26px;
+  background: #ffffff;
+  border: 1px solid rgba(13, 24, 28, 0.065);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 2px 6px rgba(13, 24, 28, 0.02),
+    0 34px 72px -38px rgba(13, 24, 28, 0.14);
+  overflow: hidden;
+  text-align: left;
+}
+.vr-capture__chrome {
   display: flex;
-  flex-direction: column;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 24px;
+  border-bottom: 1px solid rgba(13, 24, 28, 0.055);
+  background: rgba(250, 249, 245, 0.65);
+  font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
+  font-size: 12.5px;
+  color: #4f6066;
+}
+.vr-capture__chrome-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.vr-capture__chrome-left strong {
+  color: #0d181c;
+  font-weight: 600;
+}
+.vr-capture__pair-pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #f0eee7;
+  color: #0f4c45;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.vr-capture__chrome-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  color: #617177;
+}
+.vr-capture__live-dot {
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 50%;
+  background: #b8892a;
+  animation: vr-cap-pulse 2.2s ease-in-out infinite;
+}
+.vr-capture__live-dot.is-saved {
+  background: #1e7a54;
+  animation: none;
+}
+
+.vr-capture__sheet-body {
+  padding: clamp(34px, 4.5vw, 52px) clamp(24px, 4vw, 44px) clamp(28px, 3.6vw, 40px);
+  text-align: center;
 }
 .vr-capture__sentence {
-  max-width: 19ch;
+  max-width: 32ch;
   margin: 0 auto;
   font-family: 'Newsreader', 'Instrument Serif', Georgia, serif;
   font-weight: 400;
-  font-size: clamp(1.75rem, 3.6vw, 2.75rem);
-  line-height: 1.32;
-  letter-spacing: -0.02em;
-  color: #0d181c;
+  font-size: clamp(1.42rem, 2.5vw, 1.98rem);
+  line-height: 1.56;
+  letter-spacing: -0.014em;
+  color: #162429;
   animation: vr-cap-sentence-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Signature animated highlighter sweep in Champagne Gold (NOT garish yellow!) */
+/* Luminous soft-wash ink sweep (NOT a chunky neon yellow block!) */
 .vr-capture__term {
   position: relative;
   display: inline;
-  padding: 0.04em 0.14em;
+  padding: 0.06em 0.14em;
   white-space: nowrap;
 }
 .vr-capture__highlight {
   position: absolute;
-  inset: 0.08em 0 0.04em;
-  border-radius: 6px;
-  background: linear-gradient(100deg, #f5e6ba 0%, #ecd089 100%);
+  inset: 0.06em 0 0;
+  border-radius: 5px;
+  background: linear-gradient(104deg, rgba(240, 218, 158, 0.44) 0%, rgba(226, 194, 114, 0.34) 100%);
+  border-bottom: 1.5px solid rgba(184, 137, 42, 0.65);
   transform-origin: left center;
   transform: scaleX(0);
-  opacity: 0.92;
   z-index: 0;
   transition:
     transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
-    background 0.45s ease;
+    background 0.45s ease,
+    border-color 0.45s ease;
 }
 .vr-capture__term.is-swept .vr-capture__highlight {
   transform: scaleX(1);
 }
 .vr-capture__term.is-saved .vr-capture__highlight {
-  background: linear-gradient(100deg, #d7eee6 0%, #c8e6dc 100%);
+  background: linear-gradient(104deg, rgba(210, 236, 226, 0.62) 0%, rgba(190, 226, 214, 0.48) 100%);
+  border-bottom-color: rgba(30, 122, 84, 0.55);
 }
 .vr-capture__word {
   position: relative;
   z-index: 1;
 }
 
-.vr-capture__meta {
+.vr-capture__whisper {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  margin: 18px 0 0;
-  font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
-  font-size: 13.5px;
-  color: #55666c;
+  gap: 10px;
+  margin-top: 22px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #faf9f5;
+  border: 1px solid rgba(13, 24, 28, 0.065);
   opacity: 0;
   transform: translateY(6px);
   transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.vr-capture__meta.is-visible {
+.vr-capture__whisper.is-visible {
   opacity: 1;
   transform: translateY(0);
 }
-.vr-capture__meta i {
-  font-style: normal;
-  color: #b8892a;
+.vr-capture__whisper-k {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #6b7a80;
 }
 .vr-capture__translation {
   font-family: 'Newsreader', 'Noto Serif Bengali', Georgia, serif;
   font-style: italic;
-  font-size: 15px;
+  font-size: 15.5px;
   color: #0f4c45;
 }
 
+/* Integrated horizontal bottom action dock inside sheet */
+.vr-capture__dock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 24px;
+  border-top: 1px solid rgba(13, 24, 28, 0.055);
+  background: linear-gradient(180deg, rgba(250, 249, 245, 0.45) 0%, #faf9f5 100%);
+}
 .vr-capture__action-wrap {
   position: relative;
-  margin-top: 34px;
-  padding-bottom: 54px;
+  display: inline-flex;
+  align-items: center;
 }
-
-/* Tactile Obsidian → Alpine Spruce Save button with glass sheen (ZERO purple!) */
 .vr-capture__btn {
   appearance: none;
   position: relative;
@@ -183,89 +275,87 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-width: 174px;
-  padding: 14px 30px;
+  min-width: 170px;
+  padding: 11px 22px;
   border: 0;
   border-radius: 999px;
-  background: #0f4c45;
-  color: #ffffff;
+  background: #0d2b27;
+  color: #faf9f5;
   font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-weight: 550;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.008em;
   cursor: pointer;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 18px 34px -16px rgba(15, 76, 69, 0.56);
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 12px 26px -14px rgba(13, 43, 39, 0.56);
   transition:
-    transform 0.26s cubic-bezier(0.34, 1.45, 0.64, 1),
-    background-color 0.26s ease,
-    box-shadow 0.26s ease;
+    transform 0.25s cubic-bezier(0.34, 1.45, 0.64, 1),
+    background-color 0.24s ease,
+    box-shadow 0.24s ease;
 }
 .vr-capture__btn::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, 0.28) 50%, transparent 78%);
+  background: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, 0.22) 50%, transparent 78%);
   transform: translateX(-125%);
   transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 .vr-capture__btn:hover:not(:disabled) {
-  background: #0b3a34;
-  transform: translateY(-2px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.26),
-    0 22px 40px -16px rgba(15, 76, 69, 0.62);
+  background: #0f4c45;
+  transform: translateY(-1.5px);
 }
 .vr-capture__btn:hover:not(:disabled)::after {
   transform: translateX(125%);
 }
 .vr-capture__btn.is-saving {
-  transform: scale(0.95);
+  transform: scale(0.96);
   background: #0d181c;
 }
 .vr-capture__btn.is-saved {
   background: #1e7a54;
 }
-.vr-capture__check {
+.vr-capture__plus {
   font-size: 15px;
+  font-weight: 400;
+  opacity: 0.85;
+  line-height: 1;
+}
+.vr-capture__check {
+  font-size: 14px;
   line-height: 1;
 }
 
-/* Traveling gold spark bead dropping from Save button into counter pill */
 .vr-capture__bead {
   position: absolute;
-  left: 50%;
-  top: 32px;
-  width: 10px;
-  height: 10px;
+  right: -4px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: radial-gradient(circle, #ecd089 0%, #b8892a 100%);
-  box-shadow: 0 0 14px rgba(184, 137, 42, 0.65);
+  box-shadow: 0 0 12px rgba(184, 137, 42, 0.65);
   opacity: 0;
   pointer-events: none;
-  transform: translate(-50%, 0);
 }
 .vr-capture__bead.is-flying {
-  animation: vr-cap-bead-drop 0.56s cubic-bezier(0.32, 0.08, 0.25, 1) forwards;
+  animation: vr-cap-bead-travel 0.56s cubic-bezier(0.32, 0.08, 0.25, 1) forwards;
 }
 
-/* Floating glass counter pill with vertical odometer bump */
 .vr-capture__counter {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 16px 32px;
-  border-radius: 22px;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(13, 24, 28, 0.065);
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid rgba(13, 24, 28, 0.07);
   font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
-  font-size: 16px;
-  color: #2b3a40;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.98),
-    0 22px 48px -22px rgba(13, 24, 28, 0.16);
+  font-size: 13.5px;
+  color: #3a4a50;
+  box-shadow: inset 0 1px 0 #ffffff, 0 8px 24px -14px rgba(13, 24, 28, 0.14);
 }
 .vr-capture__counter.is-bumped {
   animation: vr-cap-bump 0.68s cubic-bezier(0.22, 1, 0.36, 1);
@@ -273,7 +363,7 @@
 .vr-capture__count-window {
   display: inline-flex;
   overflow: hidden;
-  min-width: 1.5ch;
+  min-width: 1.6ch;
   justify-content: center;
 }
 .vr-capture__count-num {
@@ -286,22 +376,21 @@
   animation: vr-cap-num-flip 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .vr-capture__counter-unit {
-  color: #55666c;
+  color: #617177;
 }
 
-/* Subtle selector & loop toggle below */
 .vr-capture__controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 10px 22px;
-  margin-top: 34px;
+  margin-top: 26px;
 }
 .vr-capture__pills {
   display: inline-flex;
   align-items: center;
-  gap: 18px;
+  gap: 20px;
 }
 .vr-capture__dot {
   appearance: none;
@@ -321,8 +410,8 @@
   position: absolute;
   left: 50%;
   bottom: 0;
-  width: 5px;
-  height: 5px;
+  width: 4.5px;
+  height: 4.5px;
   border-radius: 50%;
   background: #b8892a;
   transform: translateX(-50%) scale(0);
@@ -342,7 +431,7 @@
   padding: 5px 12px;
   border-radius: 999px;
   border: 1px solid rgba(13, 24, 28, 0.1);
-  background: #faf9f5;
+  background: #ffffff;
   color: #445359;
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
   font-size: 11px;
@@ -355,86 +444,73 @@
 }
 
 /* ============================================================================
-   STAGE 2: "Our promise to the room." (Anthropic-Grade Editorial Pledge Ledger)
+   STAGE 2: "Our promise to the room." (Pure mymind.com × Anthropic Sky)
+   Zero boxes, zero table rules, zero slicing curves — pure poetry over light.
    Default mood: Fjord (deep midnight ocean + luminous ascending sapphire glow)
    ============================================================================ */
 .vr-pledge {
-  --pl-bg: #050c14;
-  --pl-glow: rgba(31, 92, 134, 0.72);
-  --pl-glow-2: rgba(96, 170, 210, 0.26);
-  --pl-no: #e8cfa0;
-  --pl-ink: #f7f6f2;
+  --pl-bg: #050b13;
+  --pl-glow: rgba(29, 92, 134, 0.78);
+  --pl-glow-2: rgba(98, 174, 214, 0.3);
+  --pl-no: #ebd3a2;
+  --pl-ink: #faf9f5;
   --pl-muted: rgba(232, 238, 244, 0.56);
-  --pl-rule: rgba(255, 255, 255, 0.1);
 
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  width: 100%;
   padding: clamp(118px, 12vw, 172px) 24px clamp(68px, 7vw, 96px);
   background-color: var(--pl-bg);
   color: var(--pl-ink);
   transition: background-color 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .vr-pledge[data-mood='graphite'] {
-  --pl-bg: #0b0d10;
-  --pl-glow: rgba(78, 84, 92, 0.52);
+  --pl-bg: #0a0c0f;
+  --pl-glow: rgba(78, 84, 94, 0.56);
   --pl-glow-2: rgba(206, 172, 108, 0.16);
-  --pl-no: #e8cfa0;
+  --pl-no: #ebd3a2;
 }
 .vr-pledge[data-mood='clay'] {
-  --pl-bg: #110b09;
-  --pl-glow: rgba(132, 60, 34, 0.68);
-  --pl-glow-2: rgba(202, 124, 72, 0.26);
-  --pl-no: #efc89c;
+  --pl-bg: #110a08;
+  --pl-glow: rgba(138, 62, 34, 0.72);
+  --pl-glow-2: rgba(206, 128, 76, 0.28);
+  --pl-no: #f1cba0;
 }
 .vr-pledge[data-mood='ocean'] {
-  --pl-bg: #050c14;
-  --pl-glow: rgba(31, 92, 134, 0.74);
-  --pl-glow-2: rgba(96, 170, 210, 0.26);
-  --pl-no: #e8cfa0;
+  --pl-bg: #050b13;
+  --pl-glow: rgba(29, 92, 134, 0.78);
+  --pl-glow-2: rgba(98, 174, 214, 0.3);
+  --pl-no: #ebd3a2;
 }
 .vr-pledge[data-mood='forest'] {
   --pl-bg: #061110;
-  --pl-glow: rgba(15, 86, 78, 0.74);
-  --pl-glow-2: rgba(72, 152, 134, 0.26);
-  --pl-no: #e8cfa0;
+  --pl-glow: rgba(15, 86, 78, 0.78);
+  --pl-glow-2: rgba(72, 152, 134, 0.28);
+  --pl-no: #ebd3a2;
 }
 
-/* Multi-layered horizon lighting: ambient aurora + fine architectural zenith ring */
 .vr-pledge__aurora {
   position: absolute;
   bottom: -26%;
   left: 50%;
-  width: min(1440px, 150vw);
+  width: min(1480px, 155vw);
   height: 78%;
   border-radius: 50%;
-  background: radial-gradient(52% 62% at 50% 72%, var(--pl-glow) 0%, var(--pl-glow-2) 42%, transparent 74%);
+  background: radial-gradient(52% 64% at 50% 74%, var(--pl-glow) 0%, var(--pl-glow-2) 42%, transparent 74%);
   transform: translateX(-50%);
-  filter: blur(34px);
+  filter: blur(38px);
   z-index: 0;
   pointer-events: none;
-  animation: vr-pledge-breathe 8.5s ease-in-out infinite alternate;
+  animation: vr-pledge-breathe 9s ease-in-out infinite alternate;
   transition: background 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.vr-pledge__halo {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: min(1080px, 118vw);
-  height: 360px;
-  border-radius: 0 0 50% 50% / 0 0 100% 100%;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
-  background: radial-gradient(60% 100% at 50% 0%, rgba(255, 255, 255, 0.04) 0%, transparent 75%);
-  transform: translateX(-50%);
-  z-index: 0;
-  pointer-events: none;
-}
 
-/* STRICT single-axis vertical stack so heading, ledger, and dock ALWAYS sit dead-center */
+/* Strictly centered vertical single-spine stack */
 .vr-pledge__inner {
   position: relative;
   z-index: 1;
-  width: min(680px, 100%);
+  width: min(760px, 100%);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -442,11 +518,11 @@
   text-align: center;
 }
 .vr-pledge__eyebrow {
-  margin: 0 0 20px;
+  margin: 0 0 18px;
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
   font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--pl-no);
   opacity: 0;
@@ -454,15 +530,15 @@
   transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .vr-pledge.is-inview .vr-pledge__eyebrow {
-  opacity: 0.88;
+  opacity: 0.85;
   transform: translateY(0);
 }
 .vr-pledge__title {
-  margin: 0 0 16px;
+  margin: 0 0 14px;
   font-family: 'Newsreader', 'Instrument Serif', Georgia, serif;
   font-weight: 400;
-  font-size: clamp(2.65rem, 5.8vw, 4.4rem);
-  line-height: 1.03;
+  font-size: clamp(2.55rem, 5.4vw, 4.35rem);
+  line-height: 1.04;
   letter-spacing: -0.036em;
   color: var(--pl-ink);
   opacity: 0;
@@ -484,11 +560,11 @@
   filter: blur(0);
 }
 .vr-pledge__lead {
-  max-width: 46ch;
-  margin: 0 0 clamp(44px, 5vw, 64px);
+  max-width: 44ch;
+  margin: 0 0 clamp(44px, 5.2vw, 66px);
   font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
-  font-size: clamp(0.98rem, 1.25vw, 1.08rem);
-  line-height: 1.62;
+  font-size: clamp(0.96rem, 1.2vw, 1.06rem);
+  line-height: 1.58;
   color: var(--pl-muted);
   opacity: 0;
   transform: translateY(12px);
@@ -501,89 +577,93 @@
   transform: translateY(0);
 }
 
-/* Precision editorial ledger: aligned NO track, serif vow + quiet caption, mono index */
+/* Pure borderless poetry list — zero boxes, zero dividers, sibling focus-dimming on hover */
 .vr-pledge__list {
   list-style: none;
-  width: 100%;
-  max-width: 560px;
+  width: fit-content;
+  max-width: 100%;
   margin: 0 auto;
   padding: 0;
+  border: 0;
+  background: none;
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--pl-rule);
+  gap: clamp(16px, 2.2vw, 24px);
   text-align: left;
+}
+.vr-pledge__list:hover .vr-pledge__item {
+  opacity: 0.42;
 }
 .vr-pledge__item {
   position: relative;
   display: grid;
-  grid-template-columns: 60px minmax(0, 1fr) auto;
+  grid-template-columns: 44px auto;
   align-items: baseline;
-  gap: 0 18px;
-  padding: clamp(18px, 2.2vw, 24px) 6px;
-  border-bottom: 1px solid var(--pl-rule);
+  column-gap: 16px;
+  row-gap: 2px;
+  padding: 2px 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
   opacity: 0;
   transform: translateY(18px);
   filter: blur(4px);
   transition:
-    opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.78s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.78s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.25s ease,
-    padding-inline 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: calc(0.18s + (var(--pi, 0) * 85ms));
+    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(0.18s + (var(--pi, 0) * 80ms));
 }
 .vr-pledge.is-inview .vr-pledge__item {
   opacity: 1;
   transform: translateY(0);
   filter: blur(0);
 }
-.vr-pledge__item:hover {
-  background-color: rgba(255, 255, 255, 0.032);
-  padding-inline: 12px;
+.vr-pledge__list .vr-pledge__item:hover {
+  opacity: 1;
+  transform: translateX(6px);
   transition-delay: 0s;
 }
 .vr-pledge__no {
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.22em;
   color: var(--pl-no);
   transition: color 0.6s ease;
 }
-.vr-pledge__body {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
 .vr-pledge__text {
   font-family: 'Newsreader', 'Instrument Serif', Georgia, serif;
-  font-size: clamp(1.7rem, 3.2vw, 2.35rem);
+  font-size: clamp(1.95rem, 3.8vw, 3.05rem);
   font-weight: 400;
   line-height: 1.1;
-  letter-spacing: -0.024em;
+  letter-spacing: -0.028em;
   color: #ffffff;
 }
 .vr-pledge__note {
+  grid-column: 2;
   font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
-  font-size: 13px;
+  font-size: 12.5px;
+  line-height: 1.4;
   color: var(--pl-muted);
-  letter-spacing: 0.005em;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateY(-3px);
+  transition: max-height 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
 }
-.vr-pledge__num {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.34);
-  font-variant-numeric: tabular-nums;
+.vr-pledge__item:hover .vr-pledge__note {
+  max-height: 28px;
+  opacity: 1;
+  transform: translateY(0);
 }
 
-/* Strictly centered bottom dock wrapper — NEVER sits next to the list! */
+/* Strictly centered frosted alabaster mood pill below the vows */
 .vr-pledge__dock-wrap {
   width: 100%;
   display: flex;
   justify-content: center;
-  margin-top: clamp(48px, 5.5vw, 68px);
+  margin-top: clamp(54px, 6vw, 76px);
 }
 .vr-pledge__dock {
   display: inline-flex;
@@ -634,22 +714,23 @@
 }
 
 @media (max-width: 560px) {
-  .vr-pledge__item {
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: 0 12px;
+  .vr-capture__dock {
+    justify-content: center;
   }
-  .vr-pledge__num {
-    display: none;
+  .vr-pledge__item {
+    grid-template-columns: 36px auto;
+    column-gap: 12px;
   }
 }
 
-/* Reduced motion: show crisp settled final state immediately */
+/* Reduced motion: crisp settled final state immediately */
 @media (prefers-reduced-motion: reduce) {
   .vr-capture__eyebrow,
   .vr-capture__title,
   .vr-capture__sentence,
-  .vr-capture__meta,
+  .vr-capture__whisper,
   .vr-capture__highlight,
+  .vr-capture__live-dot,
   .vr-capture__btn,
   .vr-capture__btn::after,
   .vr-capture__bead,

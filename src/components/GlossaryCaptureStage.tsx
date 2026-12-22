@@ -150,62 +150,80 @@ export function GlossaryCaptureStage() {
       <div className="vr-capture__inner">
         <p className="vr-capture__eyebrow">Private terminology</p>
         <h2 id="vr-capture-heading" className="vr-capture__title">
-          Catch a word.
-          <br />
-          <em>Keep it.</em>
+          Catch a word. <em>Keep it.</em>
         </h2>
+        <p className="vr-capture__lead">
+          One click pulls an unfamiliar phrase straight from your brief into your private desk glossary.
+        </p>
 
-        <div className="vr-capture__stage">
-          <p className="vr-capture__sentence" key={sample.id}>
-            {sample.before}
-            <span className={`vr-capture__term${isHighlighted ? ' is-swept' : ''}${isSaved ? ' is-saved' : ''}`}>
-              <span className="vr-capture__highlight" aria-hidden="true" />
-              <span className="vr-capture__word">{sample.term}</span>
+        <div className="vr-capture__sheet">
+          <div className="vr-capture__chrome" aria-hidden="true">
+            <span className="vr-capture__chrome-left">
+              <strong>{sample.id === 'cardiology' ? 'Cardiology' : sample.id === 'legal' ? 'Legal' : 'Intake'}</strong>
+              <span className="vr-capture__pair-pill">{sample.pair}</span>
             </span>
-            {sample.after}
-          </p>
-
-          <p className={`vr-capture__meta${isHighlighted ? ' is-visible' : ''}`}>
-            <span>{sample.pair}</span>
-            <i aria-hidden="true">·</i>
-            <span className="vr-capture__translation">{sample.translation}</span>
-          </p>
-
-          <div className="vr-capture__action-wrap">
-            <button
-              type="button"
-              className={`vr-capture__btn${phase === 'saving' ? ' is-saving' : ''}${isSaved ? ' is-saved' : ''}`}
-              onClick={triggerSave}
-              disabled={phase === 'saving'}
-            >
-              {isSaved ? (
-                <>
-                  <span className="vr-capture__check" aria-hidden="true">✓</span>
-                  Saved to glossary
-                </>
-              ) : phase === 'saving' ? (
-                'Saving…'
-              ) : (
-                'Save to glossary'
-              )}
-            </button>
-
-            <span
-              className={`vr-capture__bead${phase === 'saving' ? ' is-flying' : ''}`}
-              aria-hidden="true"
-            />
+            <span className="vr-capture__chrome-right">
+              <i className={`vr-capture__live-dot${isSaved ? ' is-saved' : ''}`} />
+              {isSaved ? 'Filed locally' : 'Live cue'}
+            </span>
           </div>
 
-          <div
-            key={pulseKey}
-            className={`vr-capture__counter${pulseKey > 0 ? ' is-bumped' : ''}`}
-            aria-live="polite"
-          >
-            <span className="vr-capture__counter-label">{sample.glossary}</span>
-            <span className="vr-capture__count-window">
-              <strong className="vr-capture__count-num">{currentCount}</strong>
-            </span>
-            <span className="vr-capture__counter-unit">terms</span>
+          <div className="vr-capture__sheet-body">
+            <p className="vr-capture__sentence" key={sample.id}>
+              {sample.before}
+              <span className={`vr-capture__term${isHighlighted ? ' is-swept' : ''}${isSaved ? ' is-saved' : ''}`}>
+                <span className="vr-capture__highlight" aria-hidden="true" />
+                <span className="vr-capture__word">{sample.term}</span>
+              </span>
+              {sample.after}
+            </p>
+
+            <div className={`vr-capture__whisper${isHighlighted ? ' is-visible' : ''}`}>
+              <span className="vr-capture__whisper-k">{sample.pair}</span>
+              <span className="vr-capture__translation">{sample.translation}</span>
+            </div>
+          </div>
+
+          <div className="vr-capture__dock">
+            <div className="vr-capture__action-wrap">
+              <button
+                type="button"
+                className={`vr-capture__btn${phase === 'saving' ? ' is-saving' : ''}${isSaved ? ' is-saved' : ''}`}
+                onClick={triggerSave}
+                disabled={phase === 'saving'}
+              >
+                {isSaved ? (
+                  <>
+                    <span className="vr-capture__check" aria-hidden="true">✓</span>
+                    Saved to glossary
+                  </>
+                ) : phase === 'saving' ? (
+                  'Saving…'
+                ) : (
+                  <>
+                    <span className="vr-capture__plus" aria-hidden="true">+</span>
+                    Save to glossary
+                  </>
+                )}
+              </button>
+
+              <span
+                className={`vr-capture__bead${phase === 'saving' ? ' is-flying' : ''}`}
+                aria-hidden="true"
+              />
+            </div>
+
+            <div
+              key={pulseKey}
+              className={`vr-capture__counter${pulseKey > 0 ? ' is-bumped' : ''}`}
+              aria-live="polite"
+            >
+              <span className="vr-capture__counter-label">{sample.glossary}</span>
+              <span className="vr-capture__count-window">
+                <strong className="vr-capture__count-num">{currentCount}</strong>
+              </span>
+              <span className="vr-capture__counter-unit">terms</span>
+            </div>
           </div>
         </div>
 

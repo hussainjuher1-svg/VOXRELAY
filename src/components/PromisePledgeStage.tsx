@@ -15,17 +15,16 @@ const MOODS: readonly PledgeMood[] = [
 ];
 
 interface PledgeItem {
-  num: string;
   label: string;
   note: string;
 }
 
 const PLEDGES: readonly PledgeItem[] = [
-  { num: '01', label: 'recordings', note: 'Live audio stays strictly local' },
-  { num: '02', label: 'transcripts', note: 'Never captured or stored' },
-  { num: '03', label: 'call hosting', note: 'Your platforms stay yours' },
-  { num: '04', label: 'job handouts', note: 'Preparation, not a marketplace' },
-  { num: '05', label: 'AI replacing you', note: 'Judgment remains human' },
+  { label: 'recordings', note: 'Live audio stays strictly local' },
+  { label: 'transcripts', note: 'Never captured or stored' },
+  { label: 'call hosting', note: 'Your platforms stay yours' },
+  { label: 'job handouts', note: 'Preparation, not a marketplace' },
+  { label: 'AI replacing you', note: 'Judgment remains human' },
 ];
 
 export function PromisePledgeStage() {
@@ -43,7 +42,7 @@ export function PromisePledgeStage() {
       ([entry]) => {
         if (entry.isIntersecting) setInView(true);
       },
-      { threshold: 0.16 },
+      { threshold: 0.14 },
     );
     io.observe(node);
     return () => io.disconnect();
@@ -58,14 +57,13 @@ export function PromisePledgeStage() {
       aria-labelledby="vr-pledge-heading"
     >
       <div className="vr-pledge__aurora" aria-hidden="true" />
-      <div className="vr-pledge__halo" aria-hidden="true" />
       <div className="vr-pledge__inner">
-        <p className="vr-pledge__eyebrow">Commitments · Built to last</p>
+        <p className="vr-pledge__eyebrow">Our commitment</p>
         <h2 id="vr-pledge-heading" className="vr-pledge__title">
           Our promise <em>to the room.</em>
         </h2>
         <p className="vr-pledge__lead">
-          Quiet boundaries, engineered into the architecture rather than written into fine print.
+          Built without the parts interpreters never asked for.
         </p>
 
         <ul className="vr-pledge__list" aria-label="What VoxRelay promises not to do">
@@ -76,11 +74,8 @@ export function PromisePledgeStage() {
               style={{ '--pi': idx } as CSSProperties}
             >
               <strong className="vr-pledge__no">NO</strong>
-              <span className="vr-pledge__body">
-                <span className="vr-pledge__text">{item.label}</span>
-                <span className="vr-pledge__note">{item.note}</span>
-              </span>
-              <span className="vr-pledge__num" aria-hidden="true">{item.num}</span>
+              <span className="vr-pledge__text">{item.label}</span>
+              <span className="vr-pledge__note" aria-hidden="true">{item.note}</span>
             </li>
           ))}
         </ul>
