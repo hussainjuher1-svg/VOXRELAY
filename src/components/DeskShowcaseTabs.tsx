@@ -215,7 +215,7 @@ export function DeskShowcaseTabs() {
   const [prevStatementIdx, setPrevStatementIdx] = useState<number | null>(null);
   const [pillPulse, setPillPulse] = useState(0);
   const [scriptSetIdx, setScriptSetIdx] = useState(0);
-  const [scriptScanIdx, setScriptScanIdx] = useState(0);
+  const [scriptScanIdx, setScriptScanIdx] = useState(1);
   const [scriptsPaused, setScriptsPaused] = useState(false);
   const [receiptChecks, setReceiptChecks] = useState<Record<string, boolean>>({
     mic: true,
@@ -291,7 +291,7 @@ export function DeskShowcaseTabs() {
     const id = window.setInterval(() => {
       if (document.hidden) return;
       setScriptScanIdx((curr) => {
-        const next = (curr + 1) % 4;
+        const next = (curr + 1) % 3;
         if (next === 0) {
           setScriptSetIdx((s) => (s + 1) % SCRIPT_SETS.length);
         }
@@ -739,9 +739,9 @@ export function DeskShowcaseTabs() {
 
           {activeTab === 'scripts' && (() => {
             const activeScript = SCRIPT_SETS[scriptSetIdx];
-            const arLit = reduced || scriptScanIdx === 0 || scriptScanIdx === 3;
-            const enLit = reduced || scriptScanIdx === 1 || scriptScanIdx === 3;
-            const frLit = reduced || scriptScanIdx === 2 || scriptScanIdx === 3;
+            const arLit = !reduced && scriptScanIdx === 0;
+            const enLit = reduced || scriptScanIdx === 1;
+            const frLit = !reduced && scriptScanIdx === 2;
             return (
               <div
                 className="di-feat-card di-feat-card--scripts"
@@ -762,7 +762,7 @@ export function DeskShowcaseTabs() {
                         aria-pressed={idx === scriptSetIdx}
                         onClick={() => {
                           setScriptSetIdx(idx);
-                          setScriptScanIdx(3);
+                          setScriptScanIdx(1);
                         }}
                       >
                         {item.label}

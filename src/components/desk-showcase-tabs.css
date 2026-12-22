@@ -882,24 +882,25 @@
   animation: di-card-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* ---- Unified VoxRelay Architectural Feature Card (neutral gallery edition) ---- */
+/* ---- Unified VoxRelay Feature Card (soft porcelain clay on tabs 1–3; flat architectural paper on Scripts) ---- */
 .di-feat-card {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   display: grid;
   grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
-  gap: clamp(28px, 4vw, 56px);
+  gap: clamp(24px, 3.6vw, 52px);
   align-items: center;
   min-height: 348px;
-  padding: clamp(32px, 4vw, 48px) clamp(28px, 3.8vw, 48px);
-  border-radius: 26px;
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.068);
+  padding: clamp(30px, 3.8vw, 46px) clamp(24px, 3.5vw, 46px);
+  border-radius: 30px;
+  background: linear-gradient(155deg, #ffffff 0%, #f5f7fa 100%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 24px 56px -34px rgba(15, 23, 42, 0.14),
-    0 2px 6px rgba(15, 23, 42, 0.03);
+    inset 0 2px 3px rgba(255, 255, 255, 0.98),
+    inset 0 -5px 12px rgba(15, 23, 42, 0.055),
+    0 26px 52px -26px rgba(15, 23, 42, 0.16),
+    0 6px 14px -4px rgba(15, 23, 42, 0.05);
 }
 /* Whisper-soft architectural cool-slate curve tucked behind the right-side miniature */
 .di-feat-card::after {
@@ -920,10 +921,18 @@
   bottom: auto;
   right: -110px;
 }
+/* Script Recognition (image-266): intentionally flat, crisp architectural paper — NOT clay */
+.di-feat-card--scripts {
+  border-radius: 24px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 12px 30px -24px rgba(15, 23, 42, 0.1);
+}
 .di-feat-card--scripts::after {
   right: -90px;
   bottom: -140px;
-  background: radial-gradient(circle at 42% 38%, #f0f2f6 0%, #e5eaf1 68%, #dde3ec 100%);
+  background: #f3f5f8;
+  border-color: rgba(15, 23, 42, 0.04);
 }
 .di-feat-card > * {
   position: relative;
@@ -931,7 +940,7 @@
   min-width: 0;
 }
 
-/* Left Column: Minimal Icon Tile + Newsreader Title + Crisp Copy + Control */
+/* Left Column: Soft Clay Icon Tile (flat on Scripts) + Newsreader Title + Crisp Copy + Control */
 .di-feat-copy {
   display: flex;
   flex-direction: column;
@@ -942,14 +951,24 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 46px;
-  height: 46px;
+  width: 48px;
+  height: 48px;
   margin-bottom: 22px;
-  border-radius: 14px;
-  background: #f2f4f7;
-  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: 15px;
+  background: linear-gradient(145deg, #fafbfd 0%, #eaedf3 100%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
   color: #16181d;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.96),
+    inset 0 -3px 6px rgba(15, 23, 42, 0.075),
+    0 10px 20px -10px rgba(15, 23, 42, 0.18),
+    0 2px 4px rgba(15, 23, 42, 0.05);
+}
+.di-feat-card--scripts .di-feat-icon {
+  border-radius: 12px;
+  background: #f4f5f7;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  box-shadow: none;
 }
 .di-feat-icon svg {
   width: 22px;
@@ -1046,12 +1065,14 @@
   text-align: center;
   min-height: 236px;
   padding: 36px 28px 30px;
-  border-radius: 22px;
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.07);
+  border-radius: 24px;
+  background: linear-gradient(155deg, #ffffff 0%, #f5f7fb 100%);
+  border: 1px solid rgba(255, 255, 255, 0.94);
   box-shadow:
-    0 24px 52px -28px rgba(15, 23, 42, 0.18),
-    0 3px 10px rgba(15, 23, 42, 0.04);
+    inset 0 2px 3px rgba(255, 255, 255, 0.98),
+    inset 0 -5px 10px rgba(15, 23, 42, 0.055),
+    0 24px 48px -22px rgba(15, 23, 42, 0.2),
+    0 6px 12px -4px rgba(15, 23, 42, 0.05);
   transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.48s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .di-focus-corner {
@@ -1062,14 +1083,18 @@
   width: 32px;
   height: 32px;
   border-radius: 999px;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  background: #f6f7f9;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: linear-gradient(145deg, #ffffff 0%, #eff2f7 100%);
   color: #4f5765;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.22s ease, background-color 0.2s ease, color 0.2s ease;
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.96),
+    inset 0 -2px 4px rgba(15, 23, 42, 0.06),
+    0 6px 14px -6px rgba(15, 23, 42, 0.22);
+  transition: transform 0.22s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.22s ease;
 }
 .di-focus-corner svg {
   width: 14px;
@@ -1123,8 +1148,10 @@
 .di-feat-card--focus.is-dimmed .di-feat-focus-card {
   transform: scale(1.04) translateX(-8px);
   box-shadow:
-    0 34px 70px -28px rgba(15, 23, 42, 0.24),
-    0 4px 12px rgba(15, 23, 42, 0.05);
+    inset 0 2px 3px rgba(255, 255, 255, 0.98),
+    inset 0 -5px 10px rgba(15, 23, 42, 0.055),
+    0 34px 70px -24px rgba(15, 23, 42, 0.26),
+    0 8px 16px -4px rgba(15, 23, 42, 0.06);
 }
 .di-feat-card--focus.is-dimmed .di-feat-focus-note {
   opacity: 0.45;
@@ -1139,10 +1166,13 @@
 .di-links-mini__back {
   position: relative;
   padding: 22px 24px 26px;
-  border-radius: 20px;
-  background: #f8f9fb;
-  border: 1px solid rgba(15, 23, 42, 0.065);
-  box-shadow: 0 14px 30px -22px rgba(15, 23, 42, 0.14);
+  border-radius: 22px;
+  background: linear-gradient(155deg, #f8f9fc 0%, #eef1f6 100%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.92),
+    inset 0 -4px 9px rgba(15, 23, 42, 0.045),
+    0 16px 32px -20px rgba(15, 23, 42, 0.16);
 }
 .di-links-mini__prose {
   margin: 0;
@@ -1191,12 +1221,14 @@
   bottom: 0;
   width: min(296px, 86%);
   padding: 18px 20px;
-  border-radius: 18px;
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 22px;
+  background: linear-gradient(155deg, #ffffff 0%, #f5f7fb 100%);
+  border: 1px solid rgba(255, 255, 255, 0.94);
   box-shadow:
-    0 24px 48px -20px rgba(15, 23, 42, 0.22),
-    0 4px 10px rgba(15, 23, 42, 0.05);
+    inset 0 2px 3px rgba(255, 255, 255, 0.98),
+    inset 0 -4px 9px rgba(15, 23, 42, 0.055),
+    0 24px 46px -18px rgba(15, 23, 42, 0.22),
+    0 6px 12px -4px rgba(15, 23, 42, 0.06);
   animation: di-card-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .di-links-mini__pop-head {
@@ -1236,17 +1268,19 @@
   color: #555c69;
 }
 
-/* Tab 3: Saving Highlights miniature (language pill bar + smooth butter-yellow marker sweep) */
+/* Tab 3: Saving Highlights miniature — sculpted matte porcelain clay + smooth non-chopping highlight */
 .di-hl-card {
   position: relative;
   z-index: 1;
   padding: 22px 24px 26px;
-  border-radius: 22px;
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.07);
+  border-radius: 26px;
+  background: linear-gradient(155deg, #ffffff 0%, #f5f7fb 100%);
+  border: 1px solid rgba(255, 255, 255, 0.94);
   box-shadow:
-    0 24px 52px -28px rgba(15, 23, 42, 0.18),
-    0 3px 10px rgba(15, 23, 42, 0.04);
+    inset 0 2px 3px rgba(255, 255, 255, 0.98),
+    inset 0 -5px 12px rgba(15, 23, 42, 0.055),
+    0 26px 50px -22px rgba(15, 23, 42, 0.2),
+    0 6px 14px -4px rgba(15, 23, 42, 0.05);
 }
 .di-hl-langs {
   display: flex;
@@ -1254,9 +1288,12 @@
   justify-content: center;
   gap: 4px;
   margin-bottom: 22px;
-  padding: 4px;
+  padding: 5px;
   border-radius: 999px;
-  background: #f2f4f7;
+  background: #edf0f5;
+  box-shadow:
+    inset 0 2px 5px rgba(15, 23, 42, 0.075),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.9);
   width: fit-content;
   margin-inline: auto;
 }
@@ -1277,9 +1314,12 @@
   color: #14161a;
 }
 .di-hl-lang.is-active {
-  background: #14161a;
+  background: linear-gradient(180deg, #272b34 0%, #14161a 100%);
   color: #ffffff;
-  box-shadow: 0 6px 14px -8px rgba(15, 23, 42, 0.42);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.22),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.45),
+    0 8px 16px -8px rgba(15, 23, 42, 0.5);
 }
 .di-hl-lines {
   display: flex;
@@ -1310,77 +1350,72 @@
 .di-hl-line--quiet {
   color: #9aa1ad;
 }
+/* Full-line smooth dissolve — never clips mid-word across wrapped line breaks */
 .di-hl-mark {
-  background-color: transparent;
-  background-image: linear-gradient(
-    transparent 8%,
-    rgba(255, 238, 138, 0.62) 8% 92%,
-    transparent 92%
-  );
-  background-repeat: no-repeat;
-  background-position: left center;
-  background-size: 0% 100%;
+  background-color: rgba(255, 236, 130, 0.56);
   color: #14161a;
-  padding: 0.06em 0.16em;
-  border-radius: 5px;
+  padding: 0.08em 0.2em;
+  border-radius: 6px;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
   box-shadow: none;
-  transition: background-image 0.35s ease;
-}
-.di-hl-lines[dir='rtl'] .di-hl-mark {
-  background-position: right center;
+  transition: background-color 0.35s ease;
 }
 .di-wrap.is-inview:not(.is-reduced) .di-hl-mark:not(.is-saved) {
-  animation: di-hl-marker-cycle 5.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: di-hl-marker-cycle 5.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 .di-hl-mark.is-saved {
   animation: none;
-  background-image: linear-gradient(
-    transparent 8%,
-    rgba(196, 77, 45, 0.16) 8% 92%,
-    transparent 92%
-  );
-  background-size: 100% 100%;
+  background-color: rgba(196, 77, 45, 0.16);
 }
 @keyframes di-hl-marker-cycle {
-  0%, 8%   { background-size: 0% 100%; background-position: left center; }
-  26%, 56% { background-size: 100% 100%; background-position: left center; }
-  74%, 100%{ background-size: 0% 100%; background-position: right center; }
+  0%, 10%  { background-color: rgba(255, 236, 130, 0); }
+  28%, 60% { background-color: rgba(255, 236, 130, 0.58); }
+  82%, 100%{ background-color: rgba(255, 236, 130, 0); }
 }
 .di-hl-btn {
   appearance: none;
-  padding: 10px 22px;
+  padding: 11px 24px;
   border-radius: 999px;
-  border: 1px solid rgba(15, 23, 42, 0.12);
-  background: #14161a;
+  border: 0;
+  background: linear-gradient(180deg, #272b34 0%, #14161a 100%);
   color: #ffffff;
   font-family: 'IBM Plex Sans', system-ui, sans-serif;
   font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
-  box-shadow: 0 12px 24px -14px rgba(15, 23, 42, 0.42);
-  transition: transform 0.22s ease, background-color 0.2s ease, border-color 0.2s ease;
+  box-shadow:
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.24),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.48),
+    0 12px 24px -10px rgba(15, 23, 42, 0.48);
+  transition: transform 0.22s ease, background 0.2s ease, box-shadow 0.22s ease;
 }
 .di-hl-btn:hover {
   transform: translateY(-1px);
-  background: #272b33;
+  box-shadow:
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.28),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.48),
+    0 16px 28px -10px rgba(15, 23, 42, 0.54);
 }
 .di-hl-btn.is-saved {
-  background: #c44d2d;
-  border-color: #c44d2d;
+  background: linear-gradient(180deg, #d86443 0%, #b94425 100%);
+  box-shadow:
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.28),
+    inset 0 -3px 6px rgba(102, 26, 10, 0.35),
+    0 12px 24px -10px rgba(196, 77, 45, 0.48);
   color: #ffffff;
 }
 
-/* Tab 4: Script Recognition — 3 equal-width stacked tactile specimen strips */
+/* Tab 4: Script Recognition (image-266) — crisp flat architectural paper sheets (NOT clay) */
 .di-cosmos-seg {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 4px;
+  padding: 3px;
   border-radius: 999px;
-  background: #f0f2f6;
-  border: 1px solid rgba(15, 23, 42, 0.06);
+  background: #f3f4f6;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  box-shadow: none;
 }
 .di-cosmos-seg__btn {
   appearance: none;
@@ -1395,7 +1430,7 @@
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 .di-cosmos-seg__btn:hover {
   color: #14161a;
@@ -1403,7 +1438,7 @@
 .di-cosmos-seg__btn.is-active {
   background: #14161a;
   color: #ffffff;
-  box-shadow: 0 6px 14px -6px rgba(15, 23, 42, 0.36);
+  box-shadow: none;
 }
 
 .di-script-stack {
@@ -1411,8 +1446,8 @@
   flex-direction: column;
   gap: 10px;
   width: min(444px, 100%);
-  transform: rotate(-1.2deg);
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: rotate(-1deg);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .di-script-stack:hover,
 .di-script-stack:focus-within {
@@ -1425,36 +1460,28 @@
   justify-content: space-between;
   gap: 16px;
   width: 100%;
-  min-height: 76px;
-  padding: 16px 20px;
-  border-radius: 16px;
+  min-height: 74px;
+  padding: 15px 18px;
+  border-radius: 12px;
   background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(15, 23, 42, 0.09);
   text-align: left;
   cursor: pointer;
   font: inherit;
-  box-shadow:
-    0 12px 28px -20px rgba(15, 23, 42, 0.16),
-    0 2px 5px rgba(15, 23, 42, 0.03);
-  transition:
-    background-color 0.28s ease,
-    border-color 0.28s ease,
-    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.28s ease;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  transition: background-color 0.24s ease, border-color 0.24s ease, transform 0.24s ease;
 }
 .di-script-row[dir='rtl'] {
   text-align: right;
 }
 .di-script-row:hover {
-  transform: translateY(-2px);
-  border-color: rgba(15, 23, 42, 0.14);
+  transform: translateY(-1px);
+  border-color: rgba(15, 23, 42, 0.16);
 }
 .di-script-row.is-lit {
-  background: #fdf6dc;
-  border-color: #e6d7a0;
-  box-shadow:
-    0 16px 32px -20px rgba(15, 23, 42, 0.18),
-    0 2px 6px rgba(15, 23, 42, 0.04);
+  background: #fdf7df;
+  border-color: #e4d59d;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
 }
 .di-script-row__body {
   font-family: 'Newsreader', Georgia, serif;
@@ -1502,10 +1529,10 @@
   font-style: normal;
   font-size: 11px;
   font-weight: 700;
-  background: #f0f2f6;
+  background: #f3f4f6;
   color: transparent;
   border: 1px solid rgba(15, 23, 42, 0.08);
-  transition: background-color 0.24s ease, color 0.24s ease, border-color 0.24s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 .di-script-row.is-lit .di-script-row__check {
   background: #14161a;
@@ -1513,11 +1540,11 @@
   color: #faf9f5;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 720px) {
   .di-feat-card {
     grid-template-columns: 1fr;
     gap: 28px;
-    padding: 28px 24px 32px;
+    padding: 28px 22px 30px;
   }
   .di-feat-stage {
     min-height: 0;
@@ -1560,7 +1587,7 @@
     transition: none !important;
   }
   .di-hl-mark {
-    background-size: 100% 100% !important;
+    background-color: rgba(255, 236, 130, 0.56) !important;
   }
   .di-tab.is-active .di-tab__fill {
     transform: scaleX(1) !important;
