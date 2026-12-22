@@ -51,15 +51,15 @@ describe('Interactive landing storytelling stages', () => {
   it('mounts PromisePledgeStage with five NO lines and live mood switcher', () => {
     renderHome();
     const pledgeSection = document.getElementById('promise')!;
-    expect(pledgeSection).toHaveAttribute('data-mood', 'forest');
+    expect(pledgeSection).toHaveAttribute('data-mood', 'ocean');
     expect(within(pledgeSection).getByRole('heading', { level: 2, name: /our promise to the room\./i })).toBeInTheDocument();
 
     const list = within(pledgeSection).getByRole('list', { name: /what voxrelay promises not to do/i });
     expect(within(list).getAllByRole('listitem')).toHaveLength(5);
     expect(within(list).getByText('AI replacing you')).toBeInTheDocument();
 
-    fireEvent.click(within(pledgeSection).getByRole('button', { name: 'Fjord' }));
-    expect(pledgeSection).toHaveAttribute('data-mood', 'ocean');
+    fireEvent.click(within(pledgeSection).getByRole('button', { name: 'Spruce' }));
+    expect(pledgeSection).toHaveAttribute('data-mood', 'forest');
 
     fireEvent.click(within(pledgeSection).getByRole('button', { name: 'Clay' }));
     expect(pledgeSection).toHaveAttribute('data-mood', 'clay');
