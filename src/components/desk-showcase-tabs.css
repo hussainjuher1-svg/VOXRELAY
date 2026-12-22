@@ -170,11 +170,12 @@
   position: relative;
   overflow: hidden;
   width: 100%;
+  margin-top: -1px;
   background:
     radial-gradient(62% 58% at 50% 0%, rgba(255, 168, 126, 0.11) 0%, transparent 66%),
     linear-gradient(180deg, #bc3c18 0%, #a83312 100%);
   color: #ffffff;
-  padding: clamp(68px, 7.5vw, 108px) clamp(20px, 4vw, 52px) clamp(76px, 8vw, 114px);
+  padding: clamp(50px, 5.4vw, 76px) clamp(20px, 4vw, 52px) clamp(62px, 6.4vw, 88px);
 }
 .di-band__inner {
   width: min(1220px, 100%);
@@ -1025,27 +1026,27 @@
 /* Tab 4: Script Recognition — Visible 3-Card Fanned Deck + Editorial Specimen (image-129) */
 .di-optic-deck {
   position: relative;
-  width: min(560px, 100%);
+  width: min(588px, 100%);
   margin-inline: auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 356px;
-  padding: 20px 0;
+  min-height: 324px;
+  padding: 14px 28px;
 }
 .di-optic-peek {
   position: absolute;
   top: 50%;
   width: 204px;
-  height: 278px;
+  height: 256px;
   border-radius: 22px;
-  padding: 22px 18px;
+  padding: 20px 18px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   gap: 3px;
   filter: blur(2.2px);
-  opacity: 0.62;
+  opacity: 0.66;
   border: 1px solid rgba(20, 20, 19, 0.06);
   box-shadow: 0 22px 44px -26px rgba(20, 20, 19, 0.2);
   pointer-events: none;
@@ -1091,11 +1092,11 @@
 .di-optic-card {
   position: relative;
   z-index: 2;
-  width: min(304px, 72%);
-  min-height: 320px;
+  width: min(306px, 72%);
+  min-height: 288px;
   overflow: hidden;
   border-radius: 24px;
-  padding: 28px 24px 24px;
+  padding: 22px 22px 18px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;

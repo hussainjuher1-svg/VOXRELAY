@@ -267,15 +267,15 @@ html[dir='rtl'] .vr-scroll-progress {
 }
 html[data-vr-scrolled='true'] #landing-redesign-root.vox-landing-redesign .pill,
 html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.74) 0%, rgba(250, 247, 243, 0.62) 100%);
-  backdrop-filter: blur(24px) saturate(220%);
-  -webkit-backdrop-filter: blur(24px) saturate(220%);
-  border-color: rgba(255, 255, 255, 0.84);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(252, 249, 245, 0.84) 100%);
+  backdrop-filter: blur(20px) saturate(185%);
+  -webkit-backdrop-filter: blur(20px) saturate(185%);
+  border-color: rgba(255, 255, 255, 0.94);
   box-shadow:
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.94),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.98),
     inset 0 -1px 0 rgba(20, 20, 19, 0.05),
-    0 18px 44px -14px rgba(20, 20, 19, 0.16),
-    0 2px 8px rgba(20, 20, 19, 0.05);
+    0 16px 40px -14px rgba(20, 20, 19, 0.14),
+    0 2px 8px rgba(20, 20, 19, 0.04);
 }
 
 #landing-redesign-root.vox-landing-redesign .pill .logo,
@@ -1080,10 +1080,16 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
 #landing-redesign-root.vox-landing-redesign .pn.pb {
   position: relative;
   overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) auto;
+  align-items: center;
+  gap: clamp(28px, 4vw, 56px);
+  padding: clamp(36px, 4.4vw, 56px) clamp(32px, 4.6vw, 60px);
   background:
-    radial-gradient(68% 82% at 90% 8%, rgba(255, 255, 255, 0.92) 0%, transparent 62%),
-    linear-gradient(148deg, #f2f7f8 0%, #e1eeea 100%);
-  border: 1px solid rgba(168, 74, 42, 0.08);
+    radial-gradient(64% 80% at 92% 10%, rgba(255, 255, 255, 0.92) 0%, transparent 62%),
+    radial-gradient(56% 70% at 12% 94%, rgba(242, 214, 196, 0.34) 0%, transparent 64%),
+    linear-gradient(148deg, #fdfaf6 0%, #f4ebe0 100%);
+  border: 1px solid rgba(168, 74, 42, 0.12);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.96),
     var(--vx-shadow);
@@ -1093,36 +1099,42 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
 #landing-redesign-root.vox-landing-redesign .pn.pb h3 {
   font-family: var(--vx-serif);
   font-weight: 400;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.026em;
   color: var(--vx-ink);
 }
 #landing-redesign-root.vox-landing-redesign .pn.pb p,
 #landing-redesign-root.vox-landing-redesign .pn.pb .sp {
   color: var(--vx-ink-2);
+  max-width: 48ch;
 }
 #landing-redesign-root.vox-landing-redesign .pn.pb .mono {
-  color: var(--vx-spruce);
-  font-size: 11px;
+  color: #a83615;
+  font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 0.14em;
 }
 #landing-redesign-root.vox-landing-redesign .pn.pb .dd2 {
+  width: 196px;
+  max-width: 196px;
+  height: 158px;
+  justify-self: center;
+  align-self: center;
   background: #ffffff;
-  border: 1px solid rgba(168, 74, 42, 0.08);
-  border-radius: 26px;
-  padding: 32px;
-  stroke: var(--vx-spruce);
-  stroke-width: 3.4;
+  border: 1px solid rgba(168, 74, 42, 0.1);
+  border-radius: 22px;
+  padding: 24px;
+  stroke: #2b2623;
+  stroke-width: 4;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.98),
-    0 24px 48px -26px rgba(20, 20, 19, 0.18);
+    0 20px 42px -24px rgba(20, 20, 19, 0.18);
   transition: transform 0.4s var(--vx-ease);
 }
 #landing-redesign-root.vox-landing-redesign .pn.pb:hover .dd2 {
   transform: translateY(-4px);
 }
-#landing-redesign-root.vox-landing-redesign .pn.pb .dd2-ink { filter: none; stroke: var(--vx-ink); }
-#landing-redesign-root.vox-landing-redesign .pn.pb .dd2-dot { fill: #d97757; }
+#landing-redesign-root.vox-landing-redesign .pn.pb .dd2-ink { filter: none; stroke: #2b2623; }
+#landing-redesign-root.vox-landing-redesign .pn.pb .dd2-dot { fill: #c94e26; }
 #landing-redesign-root.vox-landing-redesign .pn.pb .ob {
   display: inline-flex;
   align-items: center;
@@ -1137,15 +1149,24 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
   transition: background-color 0.25s ease, transform 0.25s var(--vx-spring), box-shadow 0.25s ease;
 }
 #landing-redesign-root.vox-landing-redesign .pn.pb .ob:hover {
-  background: var(--vx-spruce);
+  background: #a83615;
   color: #ffffff;
   transform: translateY(-2px);
-  box-shadow: 0 18px 34px -14px rgba(168, 74, 42, 0.46);
+  box-shadow: 0 18px 34px -14px rgba(168, 54, 21, 0.44);
+}
+@media (max-width: 820px) {
+  #landing-redesign-root.vox-landing-redesign .pn.pb {
+    grid-template-columns: 1fr;
+    text-align: left;
+  }
+  #landing-redesign-root.vox-landing-redesign .pn.pb .dd2 {
+    justify-self: start;
+  }
 }
 
-/* ---- 08. Glacial Pearl Showcase (Honors `image-31.png` icon+dot tab grammar!) ---- */
+/* ---- 08. Warm Ivory-Linen Showcase with Tactile Segmented Pill Buttons ---- */
 #landing-redesign-root.vox-landing-redesign .strip {
-  background: var(--vx-pearl);
+  background: #faf7f2;
   color: var(--vx-ink);
   padding-top: 44px;
   padding-bottom: 52px;
@@ -1156,7 +1177,7 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
   font-weight: 400;
   color: var(--vx-ink);
 }
-#landing-redesign-root.vox-landing-redesign .strip .tr span::after { color: var(--vx-brass); }
+#landing-redesign-root.vox-landing-redesign .strip .tr span::after { color: #b83d19; }
 #landing-redesign-root.vox-landing-redesign .strip p {
   color: var(--vx-ink-2);
   border-top-color: var(--vx-line);
@@ -1167,13 +1188,13 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
   border-radius: 0;
   border-top: 0;
   background:
-    radial-gradient(64% 48% at 50% 0%, rgba(255, 255, 255, 0.65) 0%, rgba(232, 240, 244, 0) 72%),
-    var(--vx-pearl);
+    radial-gradient(64% 48% at 50% 0%, rgba(255, 255, 255, 0.72) 0%, rgba(244, 236, 224, 0) 72%),
+    #faf7f2;
   color: var(--vx-ink);
   padding: clamp(72px, 8vw, 112px) 0 clamp(92px, 9.5vw, 130px);
 }
 #landing-redesign-root.vox-landing-redesign #showcase .mono.c {
-  color: var(--vx-spruce);
+  color: #a83615;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -1186,90 +1207,112 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
   letter-spacing: -0.026em;
 }
 #landing-redesign-root.vox-landing-redesign #showcase h2 em {
-  color: var(--vx-spruce);
+  color: #a83615;
   font-style: normal;
 }
 
-/* Bare icon + word tabs with single centered brass dot (zero pink, matches image-31!) */
+/* Unmistakably clickable segmented pill-button bar (replacing bare text + lonely dot) */
 #landing-redesign-root.vox-landing-redesign #tabs2 {
   display: flex;
   width: fit-content;
-  max-width: 100%;
+  max-width: calc(100% - 24px);
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px 34px;
-  padding: 0;
+  gap: 6px;
+  padding: 6px;
   margin: 34px auto 34px;
-  border-radius: 0;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
+  border-radius: 999px;
+  background: rgba(232, 224, 212, 0.78);
+  border: 1px solid rgba(20, 20, 19, 0.08);
+  box-shadow:
+    inset 0 1px 2px rgba(20, 20, 19, 0.05),
+    0 1px 0 rgba(255, 255, 255, 0.8);
 }
 #landing-redesign-root.vox-landing-redesign #tabs2 label {
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 2px 15px;
-  border-radius: 0;
-  border: 0;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid transparent;
   background: transparent;
-  font-size: 16.5px;
+  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-size: 15px;
   font-weight: 500;
-  color: #57554e;
+  letter-spacing: -0.01em;
+  color: #524b44;
   cursor: pointer;
   white-space: nowrap;
-  transition: color 0.22s ease, transform 0.22s var(--vx-ease);
+  user-select: none;
+  transition:
+    color 0.22s ease,
+    background-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s ease,
+    box-shadow 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.22s var(--vx-ease);
 }
 #landing-redesign-root.vox-landing-redesign #tabs2 label::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 2px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--vx-brass);
-  transform: translateX(-50%) scale(0);
-  transition: transform 0.25s var(--vx-spring);
+  display: none;
 }
 #landing-redesign-root.vox-landing-redesign #tabs2 label:hover {
-  color: var(--vx-ink);
+  color: #141413;
+  background: rgba(255, 255, 255, 0.56);
   transform: translateY(-1px);
-  background: transparent;
+}
+#landing-redesign-root.vox-landing-redesign #tabs2 label:active {
+  transform: translateY(0) scale(0.98);
 }
 #landing-redesign-root.vox-landing-redesign #workspace-terms:checked ~ #tabs2 label[for='workspace-terms'],
 #landing-redesign-root.vox-landing-redesign #workspace-device:checked ~ #tabs2 label[for='workspace-device'],
 #landing-redesign-root.vox-landing-redesign #workspace-assignments:checked ~ #tabs2 label[for='workspace-assignments'],
 #landing-redesign-root.vox-landing-redesign #workspace-availability:checked ~ #tabs2 label[for='workspace-availability'] {
-  background: transparent;
-  color: var(--vx-spruce);
-  border: 0;
-  box-shadow: none;
+  background: #ffffff;
+  color: #a83615;
+  font-weight: 600;
+  border-color: rgba(168, 54, 21, 0.16);
+  box-shadow:
+    0 6px 18px -6px rgba(20, 20, 19, 0.16),
+    0 1px 2px rgba(20, 20, 19, 0.06);
+  transform: translateY(0);
 }
 #landing-redesign-root.vox-landing-redesign #workspace-terms:checked ~ #tabs2 label[for='workspace-terms']::after,
 #landing-redesign-root.vox-landing-redesign #workspace-device:checked ~ #tabs2 label[for='workspace-device']::after,
 #landing-redesign-root.vox-landing-redesign #workspace-assignments:checked ~ #tabs2 label[for='workspace-assignments']::after,
 #landing-redesign-root.vox-landing-redesign #workspace-availability:checked ~ #tabs2 label[for='workspace-availability']::after {
-  animation: vr-dot-pop 0.42s var(--vx-spring) both;
+  display: none;
+}
+#landing-redesign-root.vox-landing-redesign #tabs2 label:focus-visible {
+  outline: 2px solid #a83615;
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  #landing-redesign-root.vox-landing-redesign #tabs2 {
+    border-radius: 22px;
+    padding: 6px;
+  }
+  #landing-redesign-root.vox-landing-redesign #tabs2 label {
+    padding: 9px 15px;
+    font-size: 14px;
+  }
 }
 
-/* Luminous frosted white-pearl showcase sheet (harmonizes seamlessly with image-38 tabs — NO dark black box!) */
+/* Luminous warm ivory-blush-sand showcase sheet */
 #landing-redesign-root.vox-landing-redesign #showcase .tile {
-  --vr-tile-accent: rgba(168, 74, 42, 0.08);
+  --vr-tile-accent: rgba(184, 61, 25, 0.08);
   background:
     radial-gradient(62% 60% at 86% 12%, var(--vr-tile-accent) 0%, transparent 72%),
     radial-gradient(50% 60% at 10% 90%, rgba(255, 255, 255, 0.92) 0%, transparent 74%),
-    linear-gradient(160deg, rgba(255, 255, 255, 0.98) 0%, #f5f9fa 56%, #f5f1e9 100%);
+    linear-gradient(160deg, rgba(255, 255, 255, 0.98) 0%, #fcf8f3 56%, #f4ebe0 100%);
   background-size: 130% 130%, 100% 100%, 100% 100%;
   animation: vr-glow-drift 16s ease-in-out infinite;
   color: var(--vx-ink);
-  border: 1px solid rgba(168, 74, 42, 0.09);
+  border: 1px solid rgba(168, 74, 42, 0.1);
   border-radius: 32px;
   padding: clamp(38px, 4.8vw, 62px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.98),
-    0 34px 72px -34px rgba(20, 20, 19, 0.16);
+    0 34px 72px -34px rgba(20, 20, 19, 0.15);
   transition: background 0.55s ease;
 }
 #landing-redesign-root.vox-landing-redesign #workspace-terms:checked ~ .tile { --vr-tile-accent: rgba(168, 74, 42, 0.11); }

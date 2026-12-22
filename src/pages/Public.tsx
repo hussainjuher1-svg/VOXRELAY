@@ -240,6 +240,13 @@ function LandingRedesign() {
       tr.dataset.ready = 'true';
     }
 
+    // Keep landing showcase language pairs international
+    root.querySelectorAll<HTMLElement>('.chip2').forEach((chip) => {
+      if (chip.textContent?.includes('Bengali')) {
+        chip.textContent = chip.textContent.replace('Bengali', 'German');
+      }
+    });
+
     // Rotating word in hero headline (spec: #w, .o class)
     const w = root.querySelector<HTMLElement>('#w');
     const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
