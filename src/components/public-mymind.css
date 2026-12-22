@@ -41,8 +41,8 @@
   --vx-pearl-deep: #d9e5ec;
   --vx-euca: #e2eee8;
   --vx-ink: #0d181c;
-  --vx-ink-2: #445359;
-  --vx-muted: #647379;
+  --vx-ink-2: #3d4d53;
+  --vx-muted: #516066;
   --vx-spruce: #0f4c45;
   --vx-spruce-deep: #0b3a34;
   --vx-spruce-soft: #e6f2ef;
@@ -51,13 +51,29 @@
   --vx-brass-light: #ecd089;
   --vx-champagne: #f5e6ba;
   --vx-rust: #9e3522;
-  --vx-sage: #1e7a54;
+  --vx-sage: #16653e;
+  --vx-success: #16653e;
+  --vx-warning: #8f5c00;
+  --vx-warning-soft: #fdf2d6;
+  --vx-error: #a62b1c;
+  --vx-error-soft: #fdf0ee;
+  --vx-info: #1f5575;
+  --vx-info-soft: #e8f1f6;
   --vx-slate: #111c22;
   --vx-slate-card: #182730;
   --vx-midnight: #0f1820;
   --vx-midnight-deep: #090f15;
   --vx-line: rgba(13, 24, 28, 0.09);
   --vx-line-soft: rgba(13, 24, 28, 0.055);
+  /* Unified Type Scale */
+  --vx-text-xs: 0.75rem;    /* 12px minimum */
+  --vx-text-sm: 0.875rem;   /* 14px */
+  --vx-text-base: 1rem;     /* 16px body */
+  --vx-text-lg: 1.125rem;   /* 18px */
+  --vx-text-xl: 1.25rem;    /* 20px */
+  --vx-text-2xl: clamp(1.75rem, 2.8vw, 2.25rem);
+  --vx-text-3xl: clamp(2.35rem, 4.4vw, 3.65rem);
+  --vx-text-display: clamp(2.75rem, 5.2vw, 4.35rem);
   --vx-serif: 'Newsreader', 'Instrument Serif', 'Amiri', 'Noto Serif Bengali', Georgia, serif;
   --vx-sans: 'Instrument Sans', 'Inter Tight', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --vx-mono: 'IBM Plex Mono', ui-monospace, monospace;
@@ -724,14 +740,19 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
   color: var(--vx-spruce);
 }
 #landing-redesign-root.vox-landing-redesign .hero .ws > span:last-child {
-  font-size: 11px;
-  color: var(--vx-muted);
-  border: 1px dashed rgba(13, 24, 28, 0.18);
-  background: rgba(255, 255, 255, 0.45);
+  font-size: 12px;
+  color: #4a5a61;
+  border: 1px dashed rgba(13, 24, 28, 0.24);
+  background: rgba(255, 255, 255, 0.72);
   border-radius: 999px;
-  padding: 3px 10px;
+  padding: 4px 10px;
   margin-top: 8px;
   align-self: flex-start;
+}
+#landing-redesign-root.vox-landing-redesign .hero .ws em {
+  font-size: 12px;
+  color: #4a5a61;
+  opacity: 1;
 }
 
 #landing-redesign-root.vox-landing-redesign .hero .wc {
@@ -806,7 +827,8 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
   padding-top: 10px;
   border-bottom: 0;
   color: var(--vx-sage);
-  font-size: 11.5px;
+  font-size: 12px;
+  font-weight: 500;
   font-weight: 600;
 }
 
@@ -824,7 +846,7 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
 #landing-redesign-root.vox-landing-redesign #purpose .lab {
   color: var(--vx-spruce);
   font-family: var(--vx-sans);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -853,16 +875,16 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
   background: linear-gradient(transparent 91%, rgba(184, 137, 42, 0.32) 91% 95%, transparent 95%);
   padding: 0 0.03em;
 }
-/* Quiet reading spotlight in pale champagne — calm, authoritative, zero neon */
+/* Consistent body font & AAA contrast for manifesto prose */
 #landing-redesign-root.vox-landing-redesign .vr-spotlight-prose {
-  font-family: var(--vx-serif);
-  font-size: clamp(1.18rem, 1.5vw, 1.38rem);
-  line-height: 1.52;
-  color: rgba(13, 24, 28, 0.56);
+  font-family: var(--vx-sans);
+  font-size: clamp(1rem, 1.15vw, 1.0625rem);
+  line-height: 1.58;
+  color: var(--vx-ink-2);
   transition: color 0.35s ease;
 }
 #landing-redesign-root.vox-landing-redesign .vr-spotlight-prose:hover {
-  color: var(--vx-ink-2);
+  color: var(--vx-ink);
 }
 #landing-redesign-root.vox-landing-redesign .vr-spotlight {
   color: var(--vx-ink);
@@ -1123,7 +1145,7 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
 }
 #landing-redesign-root.vox-landing-redesign #showcase .mono.c {
   color: var(--vx-spruce);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.14em;
 }
@@ -1164,8 +1186,8 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
   border: 0;
   background: transparent;
   font-size: 16.5px;
-  font-weight: 450;
-  color: #6f7f86;
+  font-weight: 500;
+  color: #4a5a61;
   cursor: pointer;
   white-space: nowrap;
   transition: color 0.22s ease, transform 0.22s var(--vx-ease);
@@ -1241,8 +1263,8 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
 }
 #landing-redesign-root.vox-landing-redesign #showcase .tt p {
   color: var(--vx-ink-2);
-  font-size: 16.5px;
-  line-height: 1.62;
+  font-size: 16px;
+  line-height: 1.56;
 }
 #landing-redesign-root.vox-landing-redesign #showcase .mc {
   background: #ffffff;
@@ -1261,7 +1283,14 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
     0 32px 62px -26px rgba(13, 24, 28, 0.2);
 }
 #landing-redesign-root.vox-landing-redesign #showcase .mh b { color: var(--vx-ink); }
-#landing-redesign-root.vox-landing-redesign #showcase .mh .mono { color: var(--vx-spruce); font-weight: 500; }
+#landing-redesign-root.vox-landing-redesign #showcase .mh .mono {
+  color: var(--vx-spruce);
+  font-size: 12px;
+  font-weight: 500;
+}
+#landing-redesign-root.vox-landing-redesign #showcase .mf {
+  color: #4f5a57;
+}
 #landing-redesign-root.vox-landing-redesign #showcase .chip2 {
   background: var(--vx-spruce-soft);
   color: var(--vx-spruce);
@@ -1606,10 +1635,21 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
 .public-shell .public-page--contact .contact-masthead .eyebrow,
 .public-shell .public-page--contact .contact-form-intro__index {
   color: var(--vx-spruce);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+}
+/* Accessible focus & disabled states across public links, buttons, and inputs */
+#landing-redesign-root.vox-landing-redesign :is(a, button, input, select, textarea):focus-visible,
+.public-shell :is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--vx-spruce);
+  outline-offset: 2px;
+}
+#landing-redesign-root.vox-landing-redesign :is(button, input, select, textarea):disabled,
+.public-shell :is(button, input, select, textarea):disabled {
+  cursor: not-allowed;
+  opacity: 0.56;
 }
 .public-shell .page-header-band .eyebrow::before { background: var(--vx-spruce); }
 

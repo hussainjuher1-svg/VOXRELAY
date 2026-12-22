@@ -28,9 +28,9 @@
 .es-eyebrow {
   margin: 0 0 10px;
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
   color: #0f4c45;
 }
@@ -40,7 +40,7 @@
   font-weight: 400;
   font-size: clamp(2.15rem, 3.8vw, 3.1rem);
   line-height: 1.06;
-  letter-spacing: -0.032em;
+  letter-spacing: -0.03em;
   color: #141413;
 }
 .es-title em {
@@ -48,12 +48,12 @@
   color: #0f4c45;
 }
 .es-sub {
-  max-width: 52ch;
+  max-width: 54ch;
   margin: 10px 0 0;
   font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.56;
-  color: #546369;
+  color: #3d4d53;
 }
 
 .es-nav {
@@ -143,12 +143,12 @@
   position: absolute;
   right: 9px;
   bottom: 9px;
-  padding: 3px 7px;
+  padding: 3px 8px;
   border-radius: 6px;
-  background: rgba(20, 20, 19, 0.8);
+  background: rgba(20, 20, 19, 0.84);
   color: #faf9f5;
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.02em;
   backdrop-filter: blur(6px);
@@ -378,18 +378,18 @@
 .es-card-title {
   margin: 0;
   font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
-  font-size: 15px;
+  font-size: 15.5px;
   font-weight: 600;
-  line-height: 1.32;
-  letter-spacing: -0.014em;
+  line-height: 1.35;
+  letter-spacing: -0.012em;
   color: #141413;
 }
 .es-card-sub {
   margin: 0;
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 11px;
-  letter-spacing: 0.03em;
-  color: #657379;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: #4d5d63;
 }
 
 @media (prefers-reduced-motion: reduce) {

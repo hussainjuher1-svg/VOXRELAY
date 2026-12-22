@@ -93,7 +93,7 @@ export function HeidiCapabilityDrum() {
                 className={`hd-item${isActive ? ' is-active' : ''}`}
                 style={{
                   transform: `translate3d(0, calc(${off} * 66px), 0)`,
-                  opacity: abs === 0 ? 1 : abs === 1 ? 0.34 : abs === 2 ? 0.16 : 0,
+                  opacity: abs === 0 ? 1 : abs === 1 ? 0.64 : abs === 2 ? 0.4 : 0,
                   pointerEvents: abs <= 2 ? 'auto' : 'none',
                 }}
                 onClick={() => setActive(idx)}

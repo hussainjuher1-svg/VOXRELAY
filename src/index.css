@@ -30,22 +30,22 @@
   --vr-sage: #96b5aa;
 
   --vr-ink: #162e2a;
-  --vr-ink-2: #435652;
-  --vr-muted: #60726e;
+  --vr-ink-2: #3d504c;
+  --vr-muted: #4b5d59;
   --vr-ink-inverse: #f8f4ec;
 
   --vr-hairline: #dfd8ca;
   --vr-hairline-strong: #162e2a;
 
-  --vr-accent-brand: #de4e26;
-  --vr-accent-brand-hover: #c5401c;
+  --vr-accent-brand: #c5401c;
+  --vr-accent-brand-hover: #a83415;
   --vr-gold: #f2b632;
   --vr-gold-soft: #fdf2d6;
   --vr-secondary: #184d42;
   --vr-secondary-hover: #112a24;
   --vr-secondary-soft: #e6f0ed;
 
-  --vr-accent: #de4e26;
+  --vr-accent: #c5401c;
   --vr-accent-soft: #fdf2d6;
 
   --vr-ill-teal: #184d42;
@@ -54,13 +54,27 @@
   --vr-ill-slate: #162e2a;
   --vr-ill-sand: #dfd8ca;
 
+  /* Semantic Status Colors (WCAG AA on soft backgrounds) */
   --vr-ok: #184d42;
   --vr-ok-soft: #e6f0ed;
-  --vr-danger: #b91c1c;
+  --vr-warning: #8f5c00;
+  --vr-warning-soft: #fdf2d6;
+  --vr-danger: #a62b1c;
   --vr-danger-soft: #fef2f2;
+  --vr-info: #1f5575;
+  --vr-info-soft: #e8f1f6;
 
-  /* Instrument Serif + Instrument Sans / Amiri + Noto Serif Bengali + IBM Plex Sans Arabic */
-  --vr-font-serif: 'Instrument Serif', 'Amiri', 'Noto Serif Bengali', Georgia, serif;
+  /* Type Scale (Consistent across public & app surfaces) */
+  --vr-text-xs: 0.75rem;    /* 12px floor */
+  --vr-text-sm: 0.875rem;   /* 14px */
+  --vr-text-base: 1rem;     /* 16px body */
+  --vr-text-lg: 1.125rem;   /* 18px */
+  --vr-text-xl: 1.25rem;    /* 20px */
+  --vr-text-2xl: clamp(1.75rem, 2.8vw, 2.25rem);
+  --vr-text-3xl: clamp(2.35rem, 4.4vw, 3.65rem);
+
+  /* Consistent Font Pairing: Newsreader/Instrument Serif (headings) + Instrument Sans (body) */
+  --vr-font-serif: 'Newsreader', 'Instrument Serif', 'Amiri', 'Noto Serif Bengali', Georgia, serif;
   --vr-font-sans: 'Instrument Sans', 'IBM Plex Sans Arabic', 'Noto Sans Hebrew', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
   --vr-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
@@ -93,8 +107,8 @@
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 
   font-family: var(--vr-font-sans);
-  font-size: 15px;
-  line-height: 1.58;
+  font-size: 16px;
+  line-height: 1.55;
   color: var(--vr-ink);
   background: var(--vr-paper);
   font-synthesis: none;
