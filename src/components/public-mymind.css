@@ -578,25 +578,73 @@ html[data-vr-scrolled='true'] .public-shell .hdr-signin-link:hover {
   padding: clamp(98px, 8vw, 120px) 0 clamp(36px, 4vw, 56px);
   overflow: hidden;
 }
-/* Layer A: Subtle airy architectural hairline ring */
+/* Layer A: Precision architectural acoustic studio atmosphere (dot matrix · concentric arcs · orbital relay · dual waveform) */
 #landing-redesign-root.vox-landing-redesign .hero::before {
-  content: '';
-  display: block;
+  content: none;
+  display: none;
+}
+#landing-redesign-root.vox-landing-redesign .vr-hero-studio {
   position: absolute;
-  top: 40%;
-  left: 50%;
-  width: min(920px, 114vw);
-  height: min(920px, 114vw);
-  border-radius: 50%;
-  border: 1px solid rgba(15, 23, 42, 0.045);
-  box-shadow:
-    inset 0 0 0 110px rgba(241, 244, 248, 0.32),
-    0 0 0 110px rgba(241, 244, 248, 0.22);
-  transform: translate(-50%, -50%);
+  inset: 0;
   z-index: 0;
   pointer-events: none;
-  animation: vr-ring-drift 14s ease-in-out infinite alternate;
-  will-change: transform, opacity;
+  overflow: hidden;
+  --hx: 50%;
+  --hy: 36%;
+}
+#landing-redesign-root.vox-landing-redesign .vr-hero-studio__dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.14) 0.85px, transparent 0.85px);
+  background-size: 26px 26px;
+  opacity: 0.42;
+  mask-image: radial-gradient(ellipse 68% 62% at 50% 34%, transparent 24%, #000 66%, transparent 98%);
+  -webkit-mask-image: radial-gradient(ellipse 68% 62% at 50% 34%, transparent 24%, #000 66%, transparent 98%);
+}
+#landing-redesign-root.vox-landing-redesign .vr-hero-studio__spot {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    560px circle at var(--hx) var(--hy),
+    rgba(226, 232, 240, 0.42) 0%,
+    rgba(196, 77, 45, 0.032) 34%,
+    transparent 68%
+  );
+  transition: background 0.25s ease-out;
+}
+#landing-redesign-root.vox-landing-redesign .vr-hero-studio__geo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mask-image: radial-gradient(ellipse 76% 78% at 50% 42%, #000 42%, transparent 96%);
+  -webkit-mask-image: radial-gradient(ellipse 76% 78% at 50% 42%, #000 42%, transparent 96%);
+}
+#landing-redesign-root.vox-landing-redesign .vr-hero-studio__orbit {
+  transform-origin: 720px 300px;
+  animation: vr-hero-orbit 44s linear infinite;
+}
+#landing-redesign-root.vox-landing-redesign .vr-hero-wave {
+  transform-origin: 720px 542px;
+}
+#landing-redesign-root.vox-landing-redesign .vr-hero-wave--a {
+  animation: vr-hero-wave-breathe 9.2s ease-in-out infinite alternate;
+}
+#landing-redesign-root.vox-landing-redesign .vr-hero-wave--b {
+  animation: vr-hero-wave-breathe 7.6s ease-in-out -3.4s infinite alternate-reverse;
+}
+@keyframes vr-hero-orbit {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes vr-hero-wave-breathe {
+  0%   { transform: scaleY(0.62) translateY(3px); opacity: 0.55; }
+  100% { transform: scaleY(1.28) translateY(-3px); opacity: 1; }
+}
+@keyframes vr-cta-sheen {
+  0%, 72% { transform: translateX(-140%) skewX(-18deg); opacity: 0; }
+  80%     { opacity: 0.55; }
+  100%    { transform: translateX(260%) skewX(-18deg); opacity: 0; }
 }
 /* Layer B: Whisper-soft central daylight fade */
 #landing-redesign-root.vox-landing-redesign .hero::after {
@@ -607,7 +655,7 @@ html[data-vr-scrolled='true'] .public-shell .hdr-signin-link:hover {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(48% 38% at 50% 34%, rgba(255, 255, 255, 0.46) 0%, rgba(252, 252, 253, 0.1) 64%, rgba(252, 252, 253, 0) 100%),
+    radial-gradient(46% 36% at 50% 34%, rgba(255, 255, 255, 0.72) 0%, rgba(252, 252, 253, 0.14) 64%, rgba(252, 252, 253, 0) 100%),
     linear-gradient(180deg, transparent 78%, #fcfcfd 100%);
 }
 #landing-redesign-root.vox-landing-redesign .hero > .in {
@@ -615,27 +663,30 @@ html[data-vr-scrolled='true'] .public-shell .hdr-signin-link:hover {
   z-index: 1;
 }
 
-/* Minimal inline editorial eyebrow with living sonar dot */
+/* Optical frosted micro-capsule eyebrow with live sonar dot */
 #landing-redesign-root.vox-landing-redesign .hero .eyebrow {
   position: relative;
   animation: vr-rise-blur 0.8s var(--vx-ease) 0.04s both;
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 2px 0;
-  margin-bottom: 14px;
-  border-radius: 0;
-  background: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border: 0;
+  padding: 6px 15px 6px 12px;
+  margin-bottom: 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(14px) saturate(170%);
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
+  border: 1px solid rgba(15, 23, 42, 0.085);
   color: #b53f20;
   font-family: var(--vx-mono);
-  font-size: 11px;
+  font-size: 10.75px;
   font-weight: 500;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
-  box-shadow: none;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 10px 26px -14px rgba(15, 23, 42, 0.18),
+    0 1px 2px rgba(15, 23, 42, 0.04);
 }
 #landing-redesign-root.vox-landing-redesign .hero .eyebrow::before {
   content: '';
@@ -651,7 +702,7 @@ html[data-vr-scrolled='true'] .public-shell .hdr-signin-link:hover {
   content: '';
   position: absolute;
   top: 50%;
-  inset-inline-start: 0;
+  inset-inline-start: 12px;
   width: 6px;
   height: 6px;
   margin-top: -3px;
@@ -841,46 +892,95 @@ html[data-vr-scrolled='true'] .public-shell .hdr-signin-link:hover {
   margin-bottom: 0;
 }
 #landing-redesign-root.vox-landing-redesign .hero .cta .btn:not(.alt) {
+  position: relative;
+  overflow: hidden;
   border-radius: 999px;
-  padding: 12px 26px;
+  padding: 13px 28px;
   font-size: 14px;
   font-weight: 500;
-  background: var(--vx-ink);
-  border: 0;
+  letter-spacing: -0.01em;
+  background: linear-gradient(180deg, #242830 0%, #121418 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   color: #ffffff;
-  box-shadow: 0 14px 30px -12px rgba(20, 20, 19, 0.45);
-  transition: background-color 0.25s ease, transform 0.25s var(--vx-spring), box-shadow 0.25s ease;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 18px 36px -14px rgba(15, 23, 42, 0.44),
+    0 2px 6px rgba(15, 23, 42, 0.14);
+  transition: background 0.25s ease, transform 0.28s var(--vx-spring), box-shadow 0.28s ease;
+}
+#landing-redesign-root.vox-landing-redesign .hero .cta .btn:not(.alt)::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 44%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.24) 50%, transparent 100%);
+  transform: translateX(-140%) skewX(-18deg);
+  pointer-events: none;
+  animation: vr-cta-sheen 6.5s cubic-bezier(0.22, 1, 0.36, 1) 1.6s infinite;
 }
 #landing-redesign-root.vox-landing-redesign .hero .cta .btn:not(.alt):hover {
-  background: var(--vx-spruce);
+  background: linear-gradient(180deg, #cf5838 0%, #ad3f22 100%);
   filter: none;
   transform: translateY(-2px);
-  box-shadow: 0 18px 36px -12px rgba(168, 74, 42, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 22px 42px -14px rgba(196, 77, 45, 0.5);
 }
 #landing-redesign-root.vox-landing-redesign .hero .cta .btn.alt {
   border-radius: 999px;
-  padding: 12px 24px;
+  padding: 13px 26px;
   font-size: 14px;
-  font-weight: 450;
-  background: rgba(255, 255, 255, 0.88);
-  color: var(--vx-ink);
-  border: 1px solid rgba(32, 42, 68, 0.12);
-  box-shadow: 0 6px 18px -12px rgba(32, 42, 68, 0.16);
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.22s var(--vx-spring);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  color: #16181d;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 10px 26px -14px rgba(15, 23, 42, 0.18);
+  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.28s var(--vx-spring), box-shadow 0.28s ease;
 }
 #landing-redesign-root.vox-landing-redesign .hero .cta .btn.alt:hover {
   background: #ffffff;
-  border-color: var(--vx-spruce);
-  color: var(--vx-spruce);
+  border-color: rgba(15, 23, 42, 0.34);
+  color: #16181d;
   transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 16px 32px -14px rgba(15, 23, 42, 0.22);
 }
 #landing-redesign-root.vox-landing-redesign .hero .tl {
   animation: vr-rise-blur 0.9s var(--vx-ease) 0.48s both;
-  margin-top: 14px;
-  color: #6b7280;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  gap: 14px;
+  margin: 22px auto 0;
+  color: #5d6574;
   font-size: 10.5px;
   font-weight: 500;
-  letter-spacing: 0.13em;
+  letter-spacing: 0.14em;
+}
+#landing-redesign-root.vox-landing-redesign .hero .tl::before,
+#landing-redesign-root.vox-landing-redesign .hero .tl::after {
+  content: '';
+  display: inline-block;
+  width: clamp(24px, 4vw, 56px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(15, 23, 42, 0.18));
+}
+#landing-redesign-root.vox-landing-redesign .hero .tl::after {
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.18), transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  #landing-redesign-root.vox-landing-redesign .vr-hero-studio__orbit,
+  #landing-redesign-root.vox-landing-redesign .vr-hero-wave,
+  #landing-redesign-root.vox-landing-redesign .hero .cta .btn:not(.alt)::after {
+    animation: none !important;
+  }
 }
 
 /* Floating Studio Glass Workspace Stage with breathing cards */
