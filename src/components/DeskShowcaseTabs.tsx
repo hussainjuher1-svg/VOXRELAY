@@ -98,6 +98,7 @@ export function DeskShowcaseTabs() {
   const [dimmedFocus, setDimmedFocus] = useState(false);
   const [activeLink, setActiveLink] = useState<LinkedTermKey>('consent');
   const [highlightSaved, setHighlightSaved] = useState(false);
+  const [activeScript, setActiveScript] = useState<'all' | 'EN' | 'FR' | 'AR'>('all');
   const [receiptChecks, setReceiptChecks] = useState<Record<string, boolean>>({
     mic: true,
     terms: false,
@@ -516,6 +517,19 @@ export function DeskShowcaseTabs() {
                 <p>
                   Search English, French, Spanish, and Arabic terms side by side — highlighted softly with zero cloud upload.
                 </p>
+                <div className="di-script-pills" role="group" aria-label="Spotlight a script">
+                  {(['all', 'EN', 'FR', 'AR'] as const).map((code) => (
+                    <button
+                      key={code}
+                      type="button"
+                      className={`di-script-pill${activeScript === code ? ' is-active' : ''}`}
+                      aria-pressed={activeScript === code}
+                      onClick={() => setActiveScript(code)}
+                    >
+                      {code === 'all' ? 'All scripts' : code}
+                    </button>
+                  ))}
+                </div>
               </div>
               <div className="di-optic-deck">
                 <div className="di-optic-peek di-optic-peek--left" aria-hidden="true">
@@ -529,24 +543,25 @@ export function DeskShowcaseTabs() {
                   <small>Outpatient sheet</small>
                 </div>
                 <article className="di-optic-card">
+                  <div className="di-optic-scan" aria-hidden="true" />
                   <div className="di-optic-content">
                     <div className="di-optic-head">
                       <span>Outpatient Brief</span>
                       <span>3 scripts · local</span>
                     </div>
-                    <div className="di-optic-row">
+                    <div className={`di-optic-row${activeScript === 'EN' ? ' is-spot' : activeScript !== 'all' ? ' is-muted' : ''}`}>
                       <span className="di-optic-iso">EN</span>
                       <p className="di-optic-prose">
                         Confirm <mark>informed consent</mark> calmly before beginning the procedure.
                       </p>
                     </div>
-                    <div className="di-optic-row">
+                    <div className={`di-optic-row${activeScript === 'FR' ? ' is-spot' : activeScript !== 'all' ? ' is-muted' : ''}`}>
                       <span className="di-optic-iso">FR</span>
                       <p className="di-optic-prose">
                         Confirmez le <mark>consentement éclairé</mark> calmement avant l’intervention.
                       </p>
                     </div>
-                    <div className="di-optic-row">
+                    <div className={`di-optic-row${activeScript === 'AR' ? ' is-spot' : activeScript !== 'all' ? ' is-muted' : ''}`}>
                       <span className="di-optic-iso">AR</span>
                       <p className="di-optic-prose di-optic-prose--rtl">
                         تحقق من <mark>الموافقة المستنيرة</mark> قبل الإجراء.

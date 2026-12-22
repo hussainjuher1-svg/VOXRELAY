@@ -800,7 +800,8 @@
 }
 
 .di-panel {
-  min-height: 310px;
+  min-height: 344px;
+  padding: 22px 0 20px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -943,8 +944,8 @@
 .di-focus-sheet {
   position: relative;
   width: 100%;
-  min-height: 298px;
-  padding: clamp(30px, 3.8vw, 44px) clamp(26px, 3.8vw, 44px) 22px;
+  min-height: 248px;
+  padding: clamp(26px, 3.2vw, 34px) clamp(26px, 3.6vw, 40px) 22px;
   border-radius: 26px;
   overflow: hidden;
   text-align: left;
@@ -956,7 +957,7 @@
   border: 1px solid rgba(255, 255, 255, 0.92);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    0 28px 60px -30px rgba(48, 36, 28, 0.22);
+    0 24px 52px -28px rgba(48, 36, 28, 0.2);
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
 }
 .di-focus-sheet::before {
@@ -1006,7 +1007,7 @@
 }
 .di-focus-sheet__k {
   display: block;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
   font-size: 11px;
   font-weight: 500;
@@ -1016,19 +1017,19 @@
 }
 .di-focus-sheet__title {
   display: block;
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   font-family: 'Newsreader', Georgia, serif;
   font-optical-sizing: auto;
-  font-size: clamp(2rem, 3.25vw, 2.75rem);
+  font-size: clamp(1.7rem, 2.55vw, 2.24rem);
   font-weight: 400;
-  line-height: 1.08;
-  letter-spacing: -0.028em;
+  line-height: 1.1;
+  letter-spacing: -0.026em;
   color: #16181c;
 }
 .di-focus-sheet__sub {
-  margin: 0 0 22px;
+  margin: 0 0 18px;
   font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.5;
   color: #57524c;
   letter-spacing: -0.008em;
@@ -1036,31 +1037,34 @@
 .di-focus-sheet__fade {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
-  font-size: 14.5px;
-  line-height: 1.62;
+  font-size: 14px;
+  line-height: 1.56;
   color: #52515a;
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.88) 28%, transparent 100%);
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.88) 28%, transparent 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.88) 32%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.88) 32%, transparent 100%);
   transition: opacity 0.48s ease;
 }
 .di-focus-sheet__fade p {
   margin: 0;
-  max-width: 48ch;
+  max-width: 50ch;
+}
+.di-demo--focus .di-demo__copy {
+  transition: opacity 0.45s ease, filter 0.45s ease;
 }
 .di-demo--focus.is-dimmed .di-demo__copy {
-  opacity: 0.56;
-  transition: opacity 0.45s ease;
+  opacity: 0.28;
+  filter: blur(1px);
 }
 .di-demo--focus.is-dimmed .di-focus-sheet {
-  transform: scale(1.03);
+  transform: scale(1.035) translateX(-8px);
   box-shadow:
     inset 0 1px 0 #ffffff,
-    0 42px 84px -26px rgba(68, 44, 34, 0.28);
+    0 38px 78px -24px rgba(68, 44, 34, 0.28);
 }
 .di-demo--focus.is-dimmed .di-focus-sheet__fade {
-  opacity: 0.26;
+  opacity: 0.22;
 }
 
 /* Tab 2: Bidirectional Glossary Links */
@@ -1132,31 +1136,68 @@
 }
 
 /* Tab 4: Script Recognition — Expansive 3-Card Fanned Specimen (image-163 layout, zero dots) */
+@keyframes di-scan-sweep {
+  0%, 100% { transform: translateY(-20px); opacity: 0; }
+  12%, 82% { opacity: 0.72; }
+  50% { transform: translateY(255px); opacity: 0.55; }
+}
+.di-script-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 2px;
+}
+.di-script-pill {
+  appearance: none;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(120, 92, 68, 0.16);
+  background: rgba(255, 253, 249, 0.85);
+  color: #544d46;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 #ffffff, 0 4px 10px -8px rgba(20, 20, 19, 0.22);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.di-script-pill:hover {
+  transform: translateY(-1px);
+  border-color: rgba(168, 74, 42, 0.34);
+  color: #141413;
+}
+.di-script-pill.is-active {
+  background: #141413;
+  border-color: #141413;
+  color: #faf9f5;
+}
+
 .di-optic-deck {
   position: relative;
-  width: min(700px, 100%);
+  width: min(680px, 100%);
   margin-inline: auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 344px;
-  padding: 12px 24px;
+  min-height: 288px;
+  padding: 16px 24px;
 }
 .di-optic-peek {
   position: absolute;
   top: 50%;
-  width: 230px;
-  height: 288px;
-  border-radius: 24px;
-  padding: 22px 20px;
+  width: 212px;
+  height: 236px;
+  border-radius: 22px;
+  padding: 20px 18px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   gap: 3px;
   filter: blur(1.4px);
-  opacity: 0.76;
+  opacity: 0.78;
   border: 1px solid rgba(255, 255, 255, 0.72);
-  box-shadow: 0 24px 48px -26px rgba(20, 20, 19, 0.22);
+  box-shadow: 0 20px 40px -24px rgba(20, 20, 19, 0.2);
   pointer-events: none;
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
 }
@@ -1200,11 +1241,11 @@
 .di-optic-card {
   position: relative;
   z-index: 2;
-  width: min(404px, 84%);
-  min-height: 318px;
+  width: min(408px, 84%);
+  min-height: 248px;
   overflow: hidden;
-  border-radius: 26px;
-  padding: 26px 28px 22px;
+  border-radius: 24px;
+  padding: 20px 24px 16px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1217,8 +1258,25 @@
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.96),
     inset 0 -1px 0 rgba(120, 92, 68, 0.08),
-    0 32px 66px -26px rgba(28, 22, 16, 0.28);
+    0 26px 56px -24px rgba(28, 22, 16, 0.26);
   transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.di-optic-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 22px;
+  background: linear-gradient(
+    180deg,
+    rgba(217, 121, 90, 0) 0%,
+    rgba(217, 121, 90, 0.09) 55%,
+    rgba(168, 54, 21, 0.38) 98%,
+    rgba(217, 121, 90, 0) 100%
+  );
+  animation: di-scan-sweep 5.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  pointer-events: none;
+  z-index: 2;
 }
 .di-optic-card::before {
   content: '';
@@ -1233,10 +1291,10 @@
   z-index: 0;
 }
 .di-optic-deck:hover .di-optic-card {
-  transform: translateY(-5px) scale(1.02);
+  transform: translateY(-4px) scale(1.018);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    0 40px 76px -26px rgba(20, 20, 19, 0.34);
+    0 34px 68px -24px rgba(20, 20, 19, 0.32);
 }
 .di-optic-content {
   position: relative;
@@ -1249,21 +1307,31 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  padding-bottom: 10px;
+  padding-bottom: 8px;
   border-bottom: 1px solid rgba(20, 20, 19, 0.1);
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 11px;
+  font-size: 10.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #5a534c;
 }
 .di-optic-row {
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr);
+  grid-template-columns: 28px minmax(0, 1fr);
   gap: 10px;
   align-items: baseline;
-  padding: 12px 0;
+  padding: 9px 6px;
+  margin: 0 -6px;
+  border-radius: 10px;
   border-bottom: 1px solid rgba(20, 20, 19, 0.07);
+  transition: opacity 0.28s ease, background-color 0.28s ease, transform 0.28s ease;
+}
+.di-optic-row.is-spot {
+  background: rgba(255, 248, 224, 0.72);
+  transform: translateX(3px);
+}
+.di-optic-row.is-muted {
+  opacity: 0.28;
 }
 .di-optic-iso {
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
@@ -1276,14 +1344,14 @@
   margin: 0;
   font-family: 'Newsreader', 'Amiri', Georgia, serif;
   font-optical-sizing: auto;
-  font-size: 16.5px;
-  line-height: 1.48;
+  font-size: 15.5px;
+  line-height: 1.42;
   color: #1c1916;
 }
 .di-optic-prose--rtl {
   direction: rtl;
   text-align: right;
-  font-size: 18px;
+  font-size: 17px;
 }
 .di-optic-prose mark {
   background: linear-gradient(104deg, rgba(255, 244, 152, 0.94) 0%, rgba(255, 232, 118, 0.88) 100%);
@@ -1294,9 +1362,9 @@
   -webkit-box-decoration-break: clone;
 }
 .di-optic-tag {
-  margin-top: 12px;
+  margin-top: 10px;
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 11px;
+  font-size: 10.5px;
   color: #5a534c;
   letter-spacing: 0.04em;
 }
@@ -1320,7 +1388,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .di-tab.is-active .di-tab__fill,
-  .di-optic-dots,
+  .di-optic-scan,
   .di-card,
   .di-panel,
   .di-link-preview,
