@@ -18,14 +18,14 @@ const PILLARS: readonly Pillar[] = [
 ];
 
 const SCRIPT_BADGES = [
-  { glyph: 'Ñ', code: 'ES', bg: '#141413', fg: '#faf9f5', label: 'Spanish' },
-  { glyph: 'Ä', code: 'DE', bg: '#1f2832', fg: '#ecd089', label: 'German' },
-  { glyph: 'ع', code: 'AR', bg: '#9e472d', fg: '#fffaf4', label: 'Arabic' },
-  { glyph: 'あ', code: 'JA', bg: '#2b698c', fg: '#ffffff', label: 'Japanese' },
-  { glyph: 'É', code: 'FR', bg: '#302c28', fg: '#f6f4ef', label: 'French' },
-  { glyph: '字', code: 'ZH', bg: '#7c4c34', fg: '#faf6f2', label: 'Mandarin' },
-  { glyph: 'Ã', code: 'PT', bg: '#6c5a44', fg: '#faf7f0', label: 'Portuguese' },
-  { glyph: 'À', code: 'IT', bg: '#2e3a4b', fg: '#f2e4bd', label: 'Italian' },
+  { glyph: 'Ñ', code: 'ES', bg: 'rgba(255, 255, 255, 0.88)', fg: '#1b1f27', label: 'Spanish' },
+  { glyph: 'Ä', code: 'DE', bg: 'rgba(235, 240, 250, 0.88)', fg: '#23304a', label: 'German' },
+  { glyph: 'ع', code: 'AR', bg: 'rgba(252, 232, 224, 0.88)', fg: '#8f341b', label: 'Arabic' },
+  { glyph: 'あ', code: 'JA', bg: 'rgba(225, 239, 246, 0.88)', fg: '#1e4f6b', label: 'Japanese' },
+  { glyph: 'É', code: 'FR', bg: 'rgba(241, 237, 248, 0.88)', fg: '#3b2d54', label: 'French' },
+  { glyph: '字', code: 'ZH', bg: 'rgba(248, 237, 224, 0.88)', fg: '#6b3e1f', label: 'Mandarin' },
+  { glyph: 'Ã', code: 'PT', bg: 'rgba(228, 243, 236, 0.88)', fg: '#1f4f3c', label: 'Portuguese' },
+  { glyph: 'À', code: 'IT', bg: 'rgba(246, 234, 239, 0.88)', fg: '#622e42', label: 'Italian' },
 ];
 
 const QUICK_DECKS = [
