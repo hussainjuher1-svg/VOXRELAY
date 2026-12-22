@@ -138,12 +138,14 @@
   color: #a84a2a;
 }
 .vr-capture__lead {
-  max-width: 48ch;
+  max-width: 44ch;
   margin: 0 0 clamp(38px, 4.5vw, 52px);
-  font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
   font-size: 16px;
-  line-height: 1.56;
-  color: #45433e;
+  font-weight: 400;
+  line-height: 1.62;
+  letter-spacing: -0.011em;
+  color: #544d46;
 }
 
 /* Elevated gallery reading sheet — completely distinct visual layer from heading */
@@ -222,42 +224,43 @@
 
 .vr-capture__reel {
   position: relative;
-  height: 86px;
-  max-width: 48ch;
+  height: 98px;
+  max-width: 52ch;
   margin: 0 auto;
   overflow: hidden;
   user-select: none;
   pointer-events: none;
 }
 .vr-capture__reel--top {
-  margin-bottom: 18px;
-  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.25) 28%, rgba(0, 0, 0, 0.92) 100%);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.25) 28%, rgba(0, 0, 0, 0.92) 100%);
+  margin-bottom: 20px;
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.14) 24%, rgba(0, 0, 0, 0.56) 62%, rgba(0, 0, 0, 0.96) 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.14) 24%, rgba(0, 0, 0, 0.56) 62%, rgba(0, 0, 0, 0.96) 100%);
 }
 .vr-capture__reel--bottom {
-  margin-top: 18px;
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.25) 72%, transparent 100%);
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.25) 72%, transparent 100%);
+  margin-top: 20px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.56) 38%, rgba(0, 0, 0, 0.14) 76%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.56) 38%, rgba(0, 0, 0, 0.14) 76%, transparent 100%);
 }
 .vr-capture__reel-track {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  animation: vr-credit-roll 16s linear infinite;
+  gap: 11px;
+  animation: vr-credit-roll 15s linear infinite;
   will-change: transform;
 }
 .vr-capture__reel-track--slow {
-  animation-duration: 19s;
-  animation-delay: -6s;
+  animation-duration: 18.5s;
+  animation-delay: -5.5s;
 }
 .vr-capture__reel-line {
   margin: 0;
   font-family: 'Newsreader', 'Amiri', Georgia, serif;
-  font-size: clamp(0.98rem, 1.28vw, 1.12rem);
-  line-height: 1.42;
-  letter-spacing: -0.01em;
-  color: rgba(20, 20, 19, 0.44);
-  filter: blur(0.45px);
+  font-optical-sizing: auto;
+  font-size: clamp(1.02rem, 1.32vw, 1.16rem);
+  line-height: 1.4;
+  letter-spacing: -0.012em;
+  color: rgba(24, 21, 18, 0.5);
+  filter: blur(0.32px);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

@@ -1434,23 +1434,34 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
 
 #landing-redesign-root.vox-landing-redesign #showcase .tt h3 {
   font-family: var(--vx-serif);
+  font-optical-sizing: auto;
   font-weight: 400;
+  font-size: clamp(2.1rem, 3.2vw, 2.75rem);
+  line-height: 1.08;
   color: var(--vx-ink);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.028em;
 }
 #landing-redesign-root.vox-landing-redesign #showcase .tt p {
-  color: var(--vx-ink-2);
+  margin-top: 14px;
+  max-width: 34ch;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
+  color: #575049;
   font-size: 16px;
-  line-height: 1.56;
+  font-weight: 400;
+  line-height: 1.62;
+  letter-spacing: -0.011em;
 }
 #landing-redesign-root.vox-landing-redesign #showcase .mc {
-  background: #ffffff;
+  background:
+    radial-gradient(90% 66% at 18% 0%, #ffffff 0%, transparent 65%),
+    linear-gradient(170deg, #fffdfa 0%, #f8f2e8 100%);
   color: var(--vx-ink);
-  border: 1px solid rgba(20, 20, 19, 0.065);
-  border-radius: 24px;
+  border: 1px solid rgba(120, 92, 68, 0.12);
+  border-radius: 26px;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.98),
-    0 24px 52px -26px rgba(20, 20, 19, 0.16);
+    inset 0 -1px 0 rgba(120, 92, 68, 0.05),
+    0 28px 56px -26px rgba(34, 24, 16, 0.2);
   transition: transform 0.35s var(--vx-ease), box-shadow 0.35s var(--vx-ease);
 }
 #landing-redesign-root.vox-landing-redesign #showcase .mc:hover {
@@ -1666,8 +1677,24 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
   background-repeat: no-repeat;
   overflow: hidden;
 }
+#landing-redesign-root.vox-landing-redesign .final::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.5'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+  mix-blend-mode: soft-light;
+  opacity: 0.14;
+  pointer-events: none;
+  z-index: 0;
+}
+#landing-redesign-root.vox-landing-redesign .final > * {
+  position: relative;
+  z-index: 1;
+}
 #landing-redesign-root.vox-landing-redesign .final h2 {
   font-family: var(--vx-serif);
+  font-optical-sizing: auto;
   font-weight: 400;
   color: #ffffff;
   font-size: clamp(2.7rem, 5.5vw, 4.65rem);
@@ -1677,9 +1704,14 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
 }
 #landing-redesign-root.vox-landing-redesign .final h2 em { color: #f0dba6; font-weight: 400; }
 #landing-redesign-root.vox-landing-redesign .final .sub {
-  color: rgba(238, 244, 247, 0.84);
-  font-size: clamp(1rem, 1.35vw, 1.12rem);
-  margin: 18px auto 34px;
+  max-width: 46ch;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
+  color: rgba(238, 244, 247, 0.86);
+  font-size: clamp(1rem, 1.25vw, 1.1rem);
+  font-weight: 400;
+  line-height: 1.62;
+  letter-spacing: -0.01em;
+  margin: 20px auto 34px;
 }
 #landing-redesign-root.vox-landing-redesign .final .btn.lt {
   background: #f2dfa9;

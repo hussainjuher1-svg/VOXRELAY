@@ -244,6 +244,7 @@ export function CraftFolioChapters() {
                   {SCRIPT_BADGES.map((b) => (
                     <span
                       key={b.code}
+                      data-code={b.code}
                       className="cf-script-badge"
                       style={{ backgroundColor: b.bg, color: b.fg }}
                       title={b.label}
@@ -253,6 +254,7 @@ export function CraftFolioChapters() {
                     </span>
                   ))}
                 </div>
+                <p className="cf-badge-note">8 scripts ready locally · zero cloud lookup</p>
               </div>
 
               <div className="cf-tile">
@@ -261,10 +263,22 @@ export function CraftFolioChapters() {
                   <strong>Desk tools</strong>
                 </div>
                 <div className="cf-tool-grid">
-                  <span>Mic check</span>
-                  <span>.ics timing</span>
-                  <span>Glossary</span>
-                  <span>Notes</span>
+                  <span className="cf-tool-key">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+                    Mic check
+                  </span>
+                  <span className="cf-tool-key">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 8v4l2.8 1.8" /></svg>
+                    .ics timing
+                  </span>
+                  <span className="cf-tool-key">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
+                    Glossary
+                  </span>
+                  <span className="cf-tool-key">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6M8 14h8" /></svg>
+                    Notes
+                  </span>
                 </div>
               </div>
             </div>

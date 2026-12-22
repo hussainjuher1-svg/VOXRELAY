@@ -394,7 +394,7 @@ export function DeskShowcaseTabs() {
               <div className="di-demo__copy">
                 <h3>Focus Mode</h3>
                 <p>
-                  Quiet every panel except the phrase in front of you. Toggle room dimming for high-stakes clinics or depositions.
+                  Quiet every panel except the phrase in front of you. Enter reading focus for high-stakes clinics or depositions.
                 </p>
                 <button
                   type="button"
@@ -402,32 +402,34 @@ export function DeskShowcaseTabs() {
                   aria-pressed={dimmedFocus}
                   onClick={() => setDimmedFocus((d) => !d)}
                 >
-                  {dimmedFocus ? 'Restore desk chrome' : 'Dim surrounding'}
+                  {dimmedFocus ? 'Restore desk chrome' : 'Enter calm focus'}
                 </button>
               </div>
               <div className="di-focus-stage">
-                <div className="di-focus-ambient" aria-hidden="true">
-                  <span>Intake note · systolic 128/82</span>
-                  <span>Legal · sin perjuicio</span>
-                  <span>Medication · anticoagulante oral</span>
-                  <span>FR · consentement éclairé</span>
-                  <span>Clinic room 4 · audio ready</span>
-                </div>
-                <div className="di-focus-card">
-                  <div className="di-focus-card__top">
-                    <span className="di-focus-card__k">Cardiology · EN ↔ ES</span>
-                    <span className="di-focus-card__chrome">Local only · Mic ready</span>
+                <article className="di-focus-sheet">
+                  <button
+                    type="button"
+                    className="di-focus-corner"
+                    aria-label={dimmedFocus ? 'Restore desk chrome' : 'Expand calm focus'}
+                    aria-pressed={dimmedFocus}
+                    onClick={() => setDimmedFocus((d) => !d)}
+                  >
+                    <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d={dimmedFocus ? 'M6 12 12 6M8 6h4v4' : 'M12 6 6 12M10 12H6V8'} />
+                    </svg>
+                  </button>
+                  <span className="di-focus-sheet__k">Cardiology · EN ↔ ES · Local only</span>
+                  <strong className="di-focus-sheet__title">consentimiento informado</strong>
+                  <p className="di-focus-sheet__sub">informed consent — confirm calmly before beginning</p>
+                  <div className="di-focus-sheet__fade" aria-hidden="true">
+                    <p>
+                      Hold a steady cadence through intake notes and consent clauses. Every paired term stays quietly on paper right beside you, with no alerts, sidebars, or outside audio entering the room.
+                    </p>
+                    <p>
+                      Related phrasing: sin perjuicio · tension artérielle · Einwilligung
+                    </p>
                   </div>
-                  <div className="di-focus-card__main">
-                    <span className="di-focus-card__bracket" aria-hidden="true" />
-                    <strong>consentimiento informado</strong>
-                    <p>informed consent</p>
-                  </div>
-                  <div className="di-focus-card__siblings" aria-hidden="true">
-                    <span><em>Legal</em> sin perjuicio</span>
-                    <span><em>Intake</em> tension artérielle</span>
-                  </div>
-                </div>
+                </article>
               </div>
             </div>
           )}
