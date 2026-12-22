@@ -48,24 +48,18 @@ describe('Interactive landing storytelling stages', () => {
     expect(within(captureSection).getByText('18')).toBeInTheDocument();
   });
 
-  it('mounts PromisePledgeStage with five NO lines and live mood switcher', () => {
+  it('mounts PromisePledgeStage locked to clay-amber mood with five NO lines and no bottom dock', () => {
     renderHome();
     const pledgeSection = document.getElementById('promise')!;
-    expect(pledgeSection).toHaveAttribute('data-mood', 'ocean');
+    expect(pledgeSection).toHaveAttribute('data-mood', 'clay');
     expect(within(pledgeSection).getByRole('heading', { level: 2, name: /our promise to the room\./i })).toBeInTheDocument();
 
     const list = within(pledgeSection).getByRole('list', { name: /what voxrelay promises not to do/i });
     expect(within(list).getAllByRole('listitem')).toHaveLength(5);
     expect(within(list).getByText('AI replacing you')).toBeInTheDocument();
 
-    fireEvent.click(within(pledgeSection).getByRole('button', { name: 'Umber' }));
-    expect(pledgeSection).toHaveAttribute('data-mood', 'forest');
-
-    fireEvent.click(within(pledgeSection).getByRole('button', { name: 'Clay' }));
-    expect(pledgeSection).toHaveAttribute('data-mood', 'clay');
-
-    fireEvent.click(within(pledgeSection).getByRole('button', { name: 'Graphite' }));
-    expect(pledgeSection).toHaveAttribute('data-mood', 'graphite');
+    expect(within(pledgeSection).queryByRole('button', { name: 'Daylight' })).toBeNull();
+    expect(within(pledgeSection).queryByRole('button', { name: 'Fjord' })).toBeNull();
   });
 
   it('mounts CraftFolioChapters with 5 pillars, 3 paper folios, interactive checklist, and deck switcher', () => {
@@ -98,15 +92,14 @@ describe('Interactive landing storytelling stages', () => {
     expect(document.querySelector('[data-vr-footer-mark="true"] .vr-horizon-mark__word')?.textContent).toBe('VoxRelay');
   });
 
-  it('mounts EditorialStoriesShelf with 6 art-directed cards and horizontal nav buttons', () => {
+  it('mounts EditorialStoriesShelf as a 6-item typographic practice index', () => {
     renderHome();
     const shelf = document.getElementById('field-notes')!;
     expect(shelf).not.toBeNull();
-    expect(within(shelf).getByRole('heading', { level: 2, name: /inside the practice\./i })).toBeInTheDocument();
-    const list = within(shelf).getByRole('list', { name: /illustrated voxrelay field notes/i });
+    expect(within(shelf).getByRole('heading', { level: 2, name: /notes from the practice/i })).toBeInTheDocument();
+    const list = within(shelf).getByRole('list', { name: /voxrelay practice essays/i });
     expect(within(list).getAllByRole('listitem')).toHaveLength(6);
-    expect(within(shelf).getByRole('button', { name: 'Scroll right' })).toBeEnabled();
-    expect(within(shelf).getByRole('button', { name: 'Scroll left' })).toBeDisabled();
+    expect(within(shelf).queryByRole('button', { name: 'Scroll right' })).toBeNull();
   });
 
   it('mounts DeskShowcaseTabs with live search filter, tag pills, and 4 interactive tabs', () => {

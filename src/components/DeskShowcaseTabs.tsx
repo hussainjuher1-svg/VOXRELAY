@@ -409,20 +409,18 @@ export function DeskShowcaseTabs() {
                   {dimmedFocus ? 'Restore desk chrome' : 'Dim surrounding'}
                 </button>
               </div>
-              <div className="di-focus-stage">
-                <div className="di-focus-ghost di-focus-ghost--top" aria-hidden="true">
-                  <span>Legal · EN ↔ ES</span>
-                  <b>sin perjuicio</b>
-                </div>
-                <div className="di-focus-card">
+              <div className="di-focus-card">
+                <div className="di-focus-card__top">
                   <span className="di-focus-card__k">Cardiology · EN ↔ ES</span>
+                  <span className="di-focus-card__chrome">09:30 clinic · Mic ready · Local only</span>
+                </div>
+                <div className="di-focus-card__main">
                   <strong>consentimiento informado</strong>
                   <p>informed consent</p>
-                  <small className="di-focus-card__chrome">09:30 clinic · Mic ready · Local only</small>
                 </div>
-                <div className="di-focus-ghost di-focus-ghost--bottom" aria-hidden="true">
-                  <span>Intake · EN ↔ BN</span>
-                  <b>রক্তচাপ</b>
+                <div className="di-focus-card__siblings" aria-hidden="true">
+                  <span><em>Legal</em> sin perjuicio</span>
+                  <span><em>Intake</em> রক্তচাপ</span>
                 </div>
               </div>
             </div>
@@ -513,25 +511,35 @@ export function DeskShowcaseTabs() {
               </div>
               <div className="di-optic-deck">
                 <div className="di-optic-peek di-optic-peek--left" aria-hidden="true">
-                  <span>EN ↔ ES</span>
+                  <span className="di-optic-peek__k">EN ↔ ES</span>
                   <b>sin perjuicio</b>
+                  <small>Settlement brief</small>
                 </div>
                 <div className="di-optic-peek di-optic-peek--right" aria-hidden="true">
-                  <span>HI · DEV</span>
+                  <span className="di-optic-peek__k">HI · DEV</span>
                   <b>सूचित सहमति</b>
+                  <small>Outpatient sheet</small>
                 </div>
-                <div className="di-optic-card">
+                <article className="di-optic-card">
                   <div className="di-optic-dots" aria-hidden="true" />
+                  <div className="di-optic-dots di-optic-dots--alt" aria-hidden="true" />
                   <div className="di-optic-content">
-                    <span className="di-optic-eyebrow">Clinic Brief · Specimen</span>
-                    <span className="di-optic-line">
-                      <mark>informed consent</mark>
-                    </span>
-                    <span className="di-optic-line di-optic-line--serif">অবহিত সম্মতি</span>
-                    <span className="di-optic-line di-optic-line--rtl">الموافقة المستنيرة</span>
+                    <div className="di-optic-head">
+                      <span>Outpatient Brief</span>
+                      <span>Multilingual</span>
+                    </div>
+                    <p className="di-optic-prose">
+                      Confirm <mark>informed consent</mark> calmly before beginning the procedure.
+                    </p>
+                    <p className="di-optic-prose di-optic-prose--bn">
+                      প্রক্রিয়ার আগে <mark>অবহিত সম্মতি</mark> নিশ্চিত করুন।
+                    </p>
+                    <p className="di-optic-prose di-optic-prose--rtl">
+                      تحقق من <mark>الموافقة المستنيرة</mark> قبل الإجراء.
+                    </p>
                     <span className="di-optic-tag">Matched locally · 3 scripts</span>
                   </div>
-                </div>
+                </article>
               </div>
             </div>
           )}

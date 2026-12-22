@@ -69,7 +69,7 @@
   color: #141413;
 }
 .di-statement__lead {
-  font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
+  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
   font-weight: 600;
   font-size: 0.96em;
   letter-spacing: -0.032em;
@@ -133,7 +133,7 @@
   border: 0;
   background: transparent;
   color: #635d56;
-  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
   font-size: 16.5px;
   font-weight: 500;
   letter-spacing: -0.015em;
@@ -198,7 +198,7 @@
 .di-sub {
   max-width: 52ch;
   margin: 0 auto clamp(24px, 2.8vw, 32px);
-  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.56;
   color: #45413b;
@@ -246,7 +246,7 @@
   outline: none;
   background: transparent;
   color: #141413;
-  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
   font-size: 15.5px;
 }
 .di-search input::placeholder {
@@ -348,7 +348,7 @@
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.72);
   color: #141413;
-  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
   font-size: 16px;
 }
 
@@ -409,7 +409,7 @@
 .di-tile__title,
 #landing-redesign-root.vox-landing-redesign .di-wrap h3.di-tile__title {
   margin: 0;
-  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
   font-size: clamp(1.5rem, 2.25vw, 2rem);
   font-weight: 500;
   letter-spacing: -0.03em;
@@ -419,7 +419,7 @@
 .di-tile__desc {
   margin: 0;
   max-width: 38ch;
-  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
   font-size: 15px;
   line-height: 1.5;
   color: #4f4a43;
@@ -446,7 +446,7 @@
 }
 .di-receipt__head {
   margin: 0 0 14px;
-  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
   font-size: 14.5px;
   font-weight: 600;
   line-height: 1.38;
@@ -470,7 +470,7 @@
   border: 0;
   background: transparent;
   cursor: pointer;
-  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
   font-size: 14.5px;
   line-height: 1.4;
   color: #1f1d1b;
@@ -515,7 +515,7 @@
 }
 .di-fade-prose {
   margin: 0 0 14px;
-  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
   font-size: 15px;
   line-height: 1.8;
   color: #24211e;
@@ -666,16 +666,17 @@
 .di-tabs-shell {
   width: min(1160px, calc(100% - 40px));
   margin: 0 auto;
+  scroll-margin-top: 112px;
   border-radius: 32px;
   background:
-    radial-gradient(64% 72% at 78% 36%, rgba(250, 232, 220, 0.62) 0%, transparent 64%),
-    radial-gradient(58% 66% at 18% 78%, rgba(232, 237, 246, 0.56) 0%, transparent 62%),
-    #fcfbfa;
+    radial-gradient(64% 72% at 78% 36%, rgba(250, 232, 220, 0.54) 0%, transparent 64%),
+    radial-gradient(58% 66% at 18% 78%, rgba(232, 237, 246, 0.48) 0%, transparent 62%),
+    #fdfcfa;
   border: 1px solid rgba(20, 20, 19, 0.06);
   box-shadow:
     inset 0 1px 0 #ffffff,
     0 24px 56px -38px rgba(20, 20, 19, 0.14);
-  padding: clamp(30px, 3.6vw, 44px) clamp(24px, 4vw, 52px) clamp(38px, 4.4vw, 58px);
+  padding: clamp(36px, 4.2vw, 52px) clamp(24px, 4vw, 52px) clamp(42px, 4.8vw, 64px);
 }
 .di-tablist {
   display: grid;
@@ -728,7 +729,7 @@
   transform: scaleX(1);
 }
 .di-tab__label {
-  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
   font-size: 15.5px;
   font-weight: 500;
   color: #635d56;
@@ -801,7 +802,7 @@
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   color: #141413;
-  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
@@ -820,41 +821,46 @@
 
 .di-demo {
   display: grid;
-  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
   gap: clamp(28px, 4.5vw, 56px);
   align-items: center;
+}
+.di-demo--scripts {
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
 }
 .di-demo__copy h3,
 #landing-redesign-root.vox-landing-redesign .di-wrap .di-demo__copy h3 {
   margin: 0 0 14px;
-  font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
-  font-size: clamp(2rem, 3.15vw, 2.65rem);
+  font-family: 'Inter Tight', 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-size: clamp(2.1rem, 3.25vw, 2.75rem);
   font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.032em;
+  line-height: 1.08;
+  letter-spacing: -0.036em;
   color: #141413;
 }
 .di-demo__copy p {
-  margin: 0 0 22px;
-  font-family: 'Instrument Sans', system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 1.58;
-  color: #45413b;
-  max-width: 40ch;
+  margin: 0 0 24px;
+  font-family: 'Inter Tight', 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-size: 16.5px;
+  font-weight: 400;
+  line-height: 1.56;
+  color: #4f4a43;
+  max-width: 38ch;
 }
 .di-action-pill {
   appearance: none;
-  padding: 11px 22px;
+  padding: 10px 20px;
   border-radius: 999px;
-  border: 1px solid rgba(168, 74, 42, 0.26);
-  background: #f6ebe4;
-  color: #8f3c20;
-  font-family: 'Instrument Sans', system-ui, sans-serif;
+  border: 1px solid rgba(20, 20, 19, 0.16);
+  background: #ffffff;
+  color: #141413;
+  font-family: 'Inter Tight', 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
   font-size: 14.5px;
-  font-weight: 600;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   cursor: pointer;
-  box-shadow: 0 10px 24px -18px rgba(168, 74, 42, 0.36);
-  transition: background-color 0.22s ease, color 0.22s ease, transform 0.22s ease;
+  box-shadow: 0 8px 20px -16px rgba(20, 20, 19, 0.25);
+  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.22s ease;
 }
 .di-action-pill:hover,
 .di-action-pill[aria-pressed='true'] {
@@ -864,107 +870,93 @@
   transform: translateY(-1px);
 }
 
-/* Tab 1: Layered Focus Mode with Real Depth Blur-Dimming */
-.di-focus-stage {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 290px;
-  padding: 28px 0;
-}
-.di-focus-ghost {
-  position: absolute;
+/* Tab 1: Clean Zero-Overlap Focus Mode Sheet */
+.di-focus-card {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 14px 20px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(20, 20, 19, 0.05);
-  box-shadow: 0 14px 32px -22px rgba(20, 20, 19, 0.14);
-  font-family: 'Instrument Sans', system-ui, sans-serif;
-  transition: opacity 0.45s ease, filter 0.45s ease, transform 0.45s ease;
-  pointer-events: none;
-}
-.di-focus-ghost span {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 11px;
-  color: #6c665f;
-}
-.di-focus-ghost b {
-  font-family: 'Newsreader', 'Noto Serif Bengali', Georgia, serif;
-  font-weight: 400;
-  font-size: 17px;
-  color: #36322e;
-}
-.di-focus-ghost--top {
-  top: 0;
-  left: 6%;
-  transform: rotate(-3deg);
-}
-.di-focus-ghost--bottom {
-  bottom: 0;
-  right: 6%;
-  transform: rotate(2.5deg);
-}
-.di-focus-card {
-  position: relative;
-  z-index: 2;
-  width: min(440px, 100%);
-  padding: 40px 32px;
+  justify-content: space-between;
+  min-height: 280px;
+  padding: 24px 30px;
   border-radius: 26px;
   background: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.96);
-  text-align: center;
+  border: 1px solid rgba(20, 20, 19, 0.06);
   box-shadow:
     inset 0 1px 0 #ffffff,
-    0 28px 60px -30px rgba(20, 20, 19, 0.2);
-  transition: box-shadow 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    0 24px 52px -30px rgba(20, 20, 19, 0.16);
+  transition: box-shadow 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.45s ease;
+}
+.di-focus-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(20, 20, 19, 0.06);
+  transition: opacity 0.4s ease, filter 0.4s ease;
 }
 .di-focus-card__k {
-  display: inline-block;
-  margin-bottom: 10px;
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
   font-size: 12px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.05em;
   color: #a84a2a;
 }
-.di-focus-card strong {
-  display: block;
-  font-family: 'Newsreader', Georgia, serif;
-  font-size: clamp(1.8rem, 2.8vw, 2.35rem);
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  color: #141413;
-}
-.di-focus-card p {
-  margin: 6px 0 20px;
-  font-size: 15.5px;
-  color: #57524b;
-}
 .di-focus-card__chrome {
-  display: inline-block;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: #f3efe8;
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
   font-size: 12px;
-  color: #57524b;
-  transition: opacity 0.4s ease;
+  color: #5d5b54;
 }
-.di-demo--focus.is-dimmed .di-focus-ghost {
-  opacity: 0.16;
-  filter: blur(3.5px);
+.di-focus-card__main {
+  text-align: center;
+  padding: 36px 8px;
+}
+.di-focus-card__main strong {
+  display: block;
+  font-family: 'Newsreader', Georgia, serif;
+  font-optical-sizing: auto;
+  font-size: clamp(1.9rem, 3vw, 2.55rem);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: #141413;
+}
+.di-focus-card__main p {
+  margin: 8px 0 0;
+  font-family: 'Inter Tight', 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-size: 16px;
+  color: #57524b;
+}
+.di-focus-card__siblings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 26px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(20, 20, 19, 0.06);
+  font-family: 'Newsreader', 'Noto Serif Bengali', Georgia, serif;
+  font-size: 15.5px;
+  color: #4f4a43;
+  transition: opacity 0.4s ease, filter 0.4s ease;
+}
+.di-focus-card__siblings em {
+  margin-right: 6px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-style: normal;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #6c665f;
 }
 .di-demo--focus.is-dimmed .di-focus-card {
-  box-shadow:
-    0 0 0 1px rgba(217, 119, 87, 0.18),
-    0 36px 76px -26px rgba(168, 74, 42, 0.32);
-  transform: scale(1.035);
+  border-color: rgba(168, 74, 42, 0.16);
+  box-shadow: 0 36px 76px -28px rgba(168, 74, 42, 0.24);
+  transform: scale(1.02);
 }
-.di-demo--focus.is-dimmed .di-focus-card__chrome {
-  opacity: 0.18;
+.di-demo--focus.is-dimmed .di-focus-card__top,
+.di-demo--focus.is-dimmed .di-focus-card__siblings {
+  opacity: 0.14;
+  filter: blur(1.6px);
 }
 
 /* Tab 2: Bidirectional Glossary Links */
@@ -980,7 +972,7 @@
 }
 .di-links-prose {
   margin: 0;
-  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
   font-size: 15.5px;
   line-height: 1.88;
   color: #262320;
@@ -997,7 +989,7 @@
     linear-gradient(#ffffff, #ffffff) padding-box,
     linear-gradient(110deg, #3b7ea3, #d97757, #ecd089) border-box;
   border: 1.5px solid transparent;
-  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
@@ -1035,128 +1027,152 @@
   color: #45413b;
 }
 
-/* Tab 4: Script Recognition — mymind 3-Card Fanned Deck + White Optic Dot Matrix (image-105!) */
+/* Tab 4: Script Recognition — Visible 3-Card Fanned Deck + Editorial Specimen (image-105) */
 .di-optic-deck {
   position: relative;
+  width: min(560px, 100%);
+  margin-inline: auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 296px;
-  padding: 18px 24px;
+  min-height: 312px;
+  padding: 16px 0;
 }
 .di-optic-peek {
   position: absolute;
-  width: 210px;
-  height: 228px;
+  top: 50%;
+  width: 200px;
+  height: 242px;
   border-radius: 20px;
-  padding: 24px 18px;
+  padding: 20px 18px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 4px;
+  gap: 3px;
   filter: blur(2.2px);
-  opacity: 0.56;
+  opacity: 0.62;
   border: 1px solid rgba(20, 20, 19, 0.06);
   box-shadow: 0 22px 44px -26px rgba(20, 20, 19, 0.2);
   pointer-events: none;
 }
-.di-optic-peek span {
+.di-optic-peek__k {
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
   font-size: 11px;
+  letter-spacing: 0.06em;
   color: #5d564f;
 }
 .di-optic-peek b {
   font-family: 'Newsreader', 'Noto Sans Devanagari', Georgia, serif;
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 400;
   color: #24211e;
 }
+.di-optic-peek small {
+  font-family: 'Inter Tight', system-ui, sans-serif;
+  font-size: 12px;
+  color: #6a635b;
+}
 .di-optic-peek--left {
-  left: 2%;
-  transform: rotate(-5deg) scale(0.92);
-  background: linear-gradient(160deg, #ede5da 0%, #e1d7c8 100%);
+  left: 0;
+  text-align: left;
+  transform: translateY(-50%) rotate(-5deg) scale(0.9);
+  background: linear-gradient(160deg, #ede4d8 0%, #e1d6c6 100%);
 }
 .di-optic-peek--right {
-  right: 2%;
-  transform: rotate(5deg) scale(0.92);
-  background: linear-gradient(160deg, #e7ebf2 0%, #d8e0eb 100%);
+  right: 0;
+  text-align: right;
+  transform: translateY(-50%) rotate(5deg) scale(0.9);
+  background: linear-gradient(160deg, #e7ebf2 0%, #d8dfea 100%);
 }
 .di-optic-card {
   position: relative;
   z-index: 2;
-  width: min(350px, 100%);
+  width: min(312px, 74%);
   overflow: hidden;
-  border-radius: 24px;
-  padding: 36px 28px 30px;
+  border-radius: 22px;
+  padding: 26px 24px 22px;
   background:
-    radial-gradient(80% 70% at 50% 10%, rgba(255, 255, 255, 0.72) 0%, transparent 70%),
-    linear-gradient(165deg, #efeae2 0%, #e2dbd0 100%);
-  border: 1px solid rgba(255, 255, 255, 0.88);
+    radial-gradient(88% 68% at 50% 0%, rgba(255, 255, 255, 0.78) 0%, transparent 66%),
+    linear-gradient(170deg, #f3efe8 0%, #e8e2d8 100%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
   color: #141413;
-  text-align: center;
+  text-align: left;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    0 30px 62px -28px rgba(20, 20, 19, 0.28);
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 30px 64px -26px rgba(20, 20, 19, 0.28);
 }
+/* Organic multi-scale shimmering optical scan dots fading gracefully toward edges */
 .di-optic-dots {
   position: absolute;
-  inset: -8px 0;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.92) 1.75px, transparent 1.95px);
-  background-size: 20px 20px;
-  mask-image: radial-gradient(88% 72% at 50% 62%, #000 32%, transparent 96%);
-  -webkit-mask-image: radial-gradient(88% 72% at 50% 62%, #000 32%, transparent 96%);
+  inset: -6px 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.88) 1.4px, transparent 1.65px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(82% 68% at 50% 56%, #000 18%, transparent 94%);
+  -webkit-mask-image: radial-gradient(82% 68% at 50% 56%, #000 18%, transparent 94%);
   pointer-events: none;
-  animation: di-optic-pulse 3.8s ease-in-out infinite;
+  animation: di-optic-pulse 4.2s ease-in-out infinite;
+}
+.di-optic-dots--alt {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.65) 2.2px, transparent 2.5px);
+  background-size: 38px 38px;
+  background-position: 11px 9px;
+  animation-delay: -1.8s;
+  opacity: 0.55;
 }
 .di-optic-content {
   position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 11px;
+  gap: 13px;
 }
-.di-optic-eyebrow {
-  margin-bottom: 4px;
+.di-optic-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(20, 20, 19, 0.08);
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 11.5px;
-  letter-spacing: 0.1em;
+  font-size: 11px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #5a534c;
 }
-.di-optic-line {
-  padding: 5px 16px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 6px 16px -12px rgba(20, 20, 19, 0.24);
+.di-optic-prose {
+  margin: 0;
   font-family: 'Newsreader', 'Noto Serif Bengali', 'Amiri', Georgia, serif;
-  font-size: 22px;
-  color: #141413;
+  font-optical-sizing: auto;
+  font-size: 16.5px;
+  line-height: 1.54;
+  color: #1c1916;
 }
-.di-optic-line mark {
-  background: linear-gradient(104deg, #fff6a8 0%, #ffef85 100%);
-  color: #141413;
-  padding: 0 4px;
-  border-radius: 4px;
-}
-.di-optic-line--rtl {
+.di-optic-prose--rtl {
   direction: rtl;
+  text-align: right;
+  font-size: 18px;
+}
+.di-optic-prose mark {
+  background: linear-gradient(104deg, rgba(255, 245, 162, 0.96) 0%, rgba(255, 237, 128, 0.92) 100%);
+  color: #141413;
+  padding: 0.04em 0.18em;
+  border-radius: 4px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 .di-optic-tag {
-  margin-top: 8px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: rgba(20, 20, 19, 0.88);
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(20, 20, 19, 0.08);
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 12px;
-  color: #faf9f5;
-  letter-spacing: 0.04em;
+  font-size: 11.5px;
+  color: #5a534c;
+  letter-spacing: 0.03em;
 }
 
 @media (max-width: 860px) {
   .di-mosaic,
-  .di-demo {
+  .di-demo,
+  .di-demo--scripts {
     grid-template-columns: 1fr;
   }
   .di-tablist {
@@ -1164,6 +1180,9 @@
   }
   .di-optic-peek {
     display: none;
+  }
+  .di-optic-card {
+    width: min(340px, 100%);
   }
 }
 

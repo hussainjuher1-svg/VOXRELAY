@@ -47,7 +47,7 @@ export function HeidiCapabilityDrum() {
     if (!inView || paused || reduced) return;
     const id = window.setInterval(() => {
       setActive((prev) => (prev + 1) % CAPABILITIES.length);
-    }, 2600);
+    }, 2800);
     return () => window.clearInterval(id);
   }, [inView, paused, reduced]);
 
@@ -69,20 +69,20 @@ export function HeidiCapabilityDrum() {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="hd-glow" aria-hidden="true" />
-      <div className="hd-mesh" aria-hidden="true" />
+      <div className="hd-paper" aria-hidden="true" />
+      <div className="hd-horizon" aria-hidden="true" />
       <div className="hd-inner">
         <div className="hd-left">
-          <p className="hd-kicker" aria-hidden="true">
-            {String(active + 1).padStart(2, '0')} / {String(CAPABILITIES.length).padStart(2, '0')} · Prep wheel
-          </p>
           <h2>
             Handles every prep detail.
             <br />
             Tailored to your desk.
           </h2>
+          <p className="hd-desc">
+            Quiet, local-first workflows designed around how interpreters prepare before entering the room.
+          </p>
           <a className="hd-cta" href="/login?mode=signup&returnTo=/app">
-            Explore workspace
+            Explore workspace <span aria-hidden="true">→</span>
           </a>
         </div>
 
@@ -99,14 +99,13 @@ export function HeidiCapabilityDrum() {
                 aria-selected={isActive}
                 className={`hd-item${isActive ? ' is-active' : ''}`}
                 style={{
-                  transform: `translate3d(0, calc(${off} * 62px), 0) scale(${isActive ? 1.02 : abs === 1 ? 0.96 : 0.92})`,
-                  opacity: abs === 0 ? 1 : abs === 1 ? 0.54 : abs === 2 ? 0.28 : 0,
-                  filter: abs === 0 ? 'blur(0px)' : abs === 1 ? 'blur(0.4px)' : 'blur(1px)',
+                  transform: `translate3d(0, calc(${off} * 60px), 0) scale(${isActive ? 1 : abs === 1 ? 0.96 : 0.92})`,
+                  opacity: abs === 0 ? 1 : abs === 1 ? 0.46 : abs === 2 ? 0.22 : 0,
                   pointerEvents: abs <= 2 ? 'auto' : 'none',
                 }}
                 onClick={() => setActive(idx)}
               >
-                <span className="hd-dot" aria-hidden="true" />
+                <span className="hd-rule" aria-hidden="true" />
                 <span>{label}</span>
               </button>
             );

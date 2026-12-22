@@ -509,76 +509,42 @@
    Default mood: Fjord (deep midnight ocean + luminous ascending sapphire glow)
    ============================================================================ */
 .vr-pledge {
-  --pl-bg: #11161d;
-  --pl-glow: rgba(58, 114, 148, 0.72);
-  --pl-glow-2: rgba(232, 194, 138, 0.28);
-  --pl-no: #f0d7a8;
-  --pl-ink: #faf9f5;
-  --pl-muted: rgba(232, 236, 240, 0.86);
+  --pl-bg: #1c130f;
+  --pl-glow: rgba(178, 92, 48, 0.54);
+  --pl-glow-2: rgba(224, 152, 94, 0.22);
+  --pl-no: #efd1a3;
+  --pl-ink: #faf6f0;
+  --pl-muted: rgba(238, 228, 216, 0.84);
 
   position: relative;
   isolation: isolate;
   overflow: hidden;
   scroll-margin-top: 96px;
   width: 100%;
-  padding: clamp(124px, 12.5vw, 176px) 24px clamp(84px, 8.5vw, 118px);
+  padding: clamp(128px, 13vw, 184px) 24px clamp(122px, 12vw, 168px);
   background-color: var(--pl-bg);
   color: var(--pl-ink);
-  transition: background-color 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.vr-pledge[data-mood='daylight'] {
-  --pl-bg: #fbf6f2;
-  --pl-glow: rgba(244, 210, 190, 0.78);
-  --pl-glow-2: rgba(204, 222, 236, 0.64);
-  --pl-no: #a84a2a;
-  --pl-ink: #1a1917;
-  --pl-muted: #544e47;
-}
-.vr-pledge[data-mood='daylight'] .vr-pledge__text {
-  color: #161514;
-}
-.vr-pledge[data-mood='graphite'] {
-  --pl-bg: #16171a;
-  --pl-glow: rgba(96, 102, 116, 0.56);
-  --pl-glow-2: rgba(214, 182, 124, 0.22);
-  --pl-no: #f0d7a8;
 }
 .vr-pledge[data-mood='clay'] {
-  --pl-bg: #201411;
-  --pl-glow: rgba(182, 88, 52, 0.68);
-  --pl-glow-2: rgba(232, 162, 114, 0.3);
-  --pl-no: #f3cea4;
-}
-.vr-pledge[data-mood='ocean'] {
-  --pl-bg: #11161d;
-  --pl-glow: rgba(58, 114, 148, 0.72);
-  --pl-glow-2: rgba(232, 194, 138, 0.28);
-  --pl-no: #f0d7a8;
-}
-.vr-pledge[data-mood='forest'] {
-  --pl-bg: #1b1512;
-  --pl-glow: rgba(186, 92, 54, 0.74);
-  --pl-glow-2: rgba(232, 146, 104, 0.28);
-  --pl-no: #f0d7a8;
+  --pl-bg: #1c130f;
+  --pl-glow: rgba(178, 92, 48, 0.54);
+  --pl-glow-2: rgba(224, 152, 94, 0.22);
+  --pl-no: #efd1a3;
 }
 
 .vr-pledge__aurora {
   position: absolute;
   bottom: -24%;
   left: 50%;
-  width: min(1540px, 160vw);
-  height: 88%;
+  width: min(1560px, 162vw);
+  height: 92%;
   border-radius: 50%;
-  background:
-    radial-gradient(50% 60% at 50% 68%, var(--pl-glow) 0%, var(--pl-glow-2) 44%, transparent 74%),
-    radial-gradient(42% 48% at 22% 28%, var(--pl-glow-2) 0%, transparent 70%),
-    radial-gradient(42% 48% at 78% 24%, var(--pl-glow-2) 0%, transparent 70%);
+  background: radial-gradient(62% 62% at 50% 72%, var(--pl-glow) 0%, var(--pl-glow-2) 44%, transparent 74%);
   transform: translateX(-50%);
-  filter: blur(42px);
+  filter: blur(46px);
   z-index: 0;
   pointer-events: none;
-  animation: vr-pledge-breathe 9s ease-in-out infinite alternate;
-  transition: background 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: vr-pledge-breathe 10s ease-in-out infinite alternate;
 }
 
 /* Strictly centered vertical single-spine stack */
@@ -703,13 +669,12 @@
 .vr-pledge__no {
   justify-self: end;
   text-align: right;
-  font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
+  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
   font-size: clamp(1.85rem, 3.6vw, 2.9rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.028em;
   color: var(--pl-no);
-  transition: color 0.6s ease;
 }
 .vr-pledge__text {
   font-family: 'Newsreader', 'Instrument Serif', Georgia, serif;
@@ -718,12 +683,12 @@
   font-weight: 400;
   line-height: 1.08;
   letter-spacing: -0.026em;
-  color: #ffffff;
+  color: #fffbf6;
 }
 .vr-pledge__note {
   grid-column: 2;
-  font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
-  font-size: 12.5px;
+  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-size: 13px;
   line-height: 1.4;
   color: var(--pl-muted);
   max-height: 0;
@@ -736,61 +701,6 @@
   max-height: 28px;
   opacity: 1;
   transform: translateY(0);
-}
-
-/* Strictly centered frosted alabaster mood pill below the vows */
-.vr-pledge__dock-wrap {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  margin-top: clamp(54px, 6vw, 76px);
-}
-.vr-pledge__dock {
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 3px;
-  padding: 5px;
-  border-radius: 999px;
-  background: rgba(250, 249, 245, 0.94);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.98);
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 24px 48px -20px rgba(0, 0, 0, 0.62);
-}
-.vr-pledge__mood {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 16px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: #36454b;
-  font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.22s ease, color 0.22s ease, transform 0.2s cubic-bezier(0.34, 1.45, 0.64, 1);
-}
-.vr-pledge__mood:hover {
-  color: #141413;
-  transform: translateY(-1px);
-}
-.vr-pledge__mood.is-active {
-  background: #eae7df;
-  color: #141413;
-  font-weight: 600;
-}
-.vr-pledge__swatch {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
 }
 
 @media (max-width: 560px) {

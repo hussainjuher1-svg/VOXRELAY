@@ -1,20 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import './public-stages.css';
 
-interface PledgeMood {
-  id: 'daylight' | 'graphite' | 'clay' | 'ocean' | 'forest';
-  label: string;
-  swatch: string;
-}
-
-const MOODS: readonly PledgeMood[] = [
-  { id: 'daylight', label: 'Daylight', swatch: '#f0dfd2' },
-  { id: 'graphite', label: 'Graphite', swatch: '#14171a' },
-  { id: 'clay', label: 'Clay', swatch: '#9c4e2e' },
-  { id: 'ocean', label: 'Fjord', swatch: '#2b698c' },
-  { id: 'forest', label: 'Umber', swatch: '#8f3d21' },
-];
-
 interface PledgeItem {
   label: string;
   note: string;
@@ -30,7 +16,6 @@ const PLEDGES: readonly PledgeItem[] = [
 
 export function PromisePledgeStage() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [mood, setMood] = useState<PledgeMood['id']>('ocean');
   const [inView, setInView] = useState(false);
 
   useEffect(() => {
@@ -54,7 +39,7 @@ export function PromisePledgeStage() {
       ref={sectionRef}
       id="promise"
       className={`vr-pledge${inView ? ' is-inview' : ''}`}
-      data-mood={mood}
+      data-mood="clay"
       aria-labelledby="vr-pledge-heading"
     >
       <div className="vr-pledge__aurora" aria-hidden="true" />
@@ -80,27 +65,6 @@ export function PromisePledgeStage() {
             </li>
           ))}
         </ul>
-
-        <div className="vr-pledge__dock-wrap">
-          <div className="vr-pledge__dock" role="group" aria-label="Adjust atmosphere">
-            {MOODS.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                className={`vr-pledge__mood${mood === m.id ? ' is-active' : ''}`}
-                aria-pressed={mood === m.id}
-                onClick={() => setMood(m.id)}
-              >
-                <span
-                  className="vr-pledge__swatch"
-                  style={{ backgroundColor: m.swatch }}
-                  aria-hidden="true"
-                />
-                <span>{m.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
     </section>
   );

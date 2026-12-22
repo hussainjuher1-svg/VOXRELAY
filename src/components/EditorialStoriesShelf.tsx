@@ -1,271 +1,171 @@
-import { useRef, useState } from 'react';
 import './editorial-stories.css';
 
-type StoryArt = 'steps' | 'triad' | 'matrix' | 'horizon' | 'sky' | 'compass';
+type MarkId = 'cadence' | 'desk' | 'bounds' | 'local' | 'scripts' | 'judgment';
 
-interface EditorialStory {
+interface PracticeNote {
   id: string;
-  art: StoryArt;
+  mark: MarkId;
   title: string;
   meta: string;
+  summary: string;
   href: string;
-  badge: string;
-  halo: string;
 }
 
-const STORIES: readonly EditorialStory[] = [
+const NOTES: readonly PracticeNote[] = [
   {
     id: 'unmute',
-    art: 'steps',
+    mark: 'cadence',
     title: 'Five minutes before you unmute',
-    meta: 'Guide · Preparation',
+    meta: 'Guide · 4 min read',
+    summary: 'A quiet sequence for audio levels, key names, and register checks before opening a live line.',
     href: '/how-it-works',
-    badge: '4 min',
-    halo: 'rgba(199, 109, 75, 0.14)',
   },
   {
     id: 'desk',
-    art: 'triad',
+    mark: 'desk',
     title: 'Glossaries, briefings, and local checks',
-    meta: 'Interpreters · Desk view',
+    meta: 'Interpreters · 3 min read',
+    summary: 'Keeping session sheets beside you in one calm desk view without switching tabs under pressure.',
     href: '/interpreters',
-    badge: '3 min',
-    halo: 'rgba(168, 74, 42, 0.11)',
   },
   {
     id: 'boundaries',
-    art: 'matrix',
+    mark: 'bounds',
     title: 'Built for prep, never call hosting',
-    meta: 'Privacy · Boundaries',
+    meta: 'Charter · Privacy',
+    summary: 'Where VoxRelay stops by design — clear boundaries separating preparation from the live call itself.',
     href: '/privacy',
-    badge: 'Charter',
-    halo: 'rgba(120, 108, 88, 0.13)',
   },
   {
     id: 'unrecorded',
-    art: 'horizon',
+    mark: 'local',
     title: 'Why nothing is ever recorded',
-    meta: 'Architecture · Local-first',
+    meta: 'Architecture · 2 min read',
+    summary: 'Local-first storage keeps terminology and notes strictly inside your browser with zero cloud listeners.',
     href: '/privacy',
-    badge: '2 min',
-    halo: 'rgba(184, 137, 42, 0.16)',
   },
   {
     id: 'scripts',
-    art: 'sky',
+    mark: 'scripts',
     title: 'Working across scripts & time zones',
-    meta: 'Organizations · Multi-script',
+    meta: 'Organizations · 5 min read',
+    summary: 'Typography and scheduling details that respect Latin, Bengali, Arabic, and Devanagari side by side.',
     href: '/organizations',
-    badge: '5 min',
-    halo: 'rgba(43, 105, 140, 0.14)',
   },
   {
     id: 'human',
-    art: 'compass',
+    mark: 'judgment',
     title: 'Human judgment, quiet assistance',
     meta: 'FAQ · Philosophy',
+    summary: 'Technology should support recall and readiness while leaving nuance, tone, and ethics firmly human.',
     href: '/faq',
-    badge: 'Notes',
-    halo: 'rgba(130, 96, 68, 0.14)',
   },
 ];
 
-function StoryArtwork({ art }: { art: StoryArt }) {
-  if (art === 'steps') {
+/* Minimalist monochrome stippled/ink spot marks inspired by editorial research indexes */
+function PracticeMark({ id }: { id: MarkId }) {
+  const common = {
+    viewBox: '0 0 36 36',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    'aria-hidden': true as const,
+  };
+
+  if (id === 'cadence') {
     return (
-      <div className="es-art es-art--clay" aria-hidden="true">
-        <span className="es-art__title es-art__title--ink">
-          Calm prep
-          <br />
-          in steps
-        </span>
-        <svg className="es-svg es-svg--steps" viewBox="0 0 180 120" fill="none">
-          <path
-            d="M36 122V92H72V66H108V42H144V22H184V122Z"
-            fill="#faf8f3"
-          />
-          <path
-            d="M22 106C28 84 44 74 58 76C68 58 84 52 96 54C106 36 124 28 136 30C146 14 162 10 176 12"
-            stroke="#141413"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-          />
-          <path
-            d="M36 122V92H72V66H108V42H144V22H184"
-            stroke="#141413"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </div>
+      <svg {...common}>
+        <circle cx="8" cy="18" r="1.6" fill="currentColor" stroke="none" />
+        <circle cx="14" cy="12" r="1.6" fill="currentColor" stroke="none" />
+        <circle cx="14" cy="24" r="1.6" fill="currentColor" stroke="none" />
+        <circle cx="21" cy="9" r="1.6" fill="currentColor" stroke="none" />
+        <circle cx="21" cy="18" r="2.1" fill="currentColor" stroke="none" />
+        <circle cx="21" cy="27" r="1.6" fill="currentColor" stroke="none" />
+        <circle cx="28" cy="14" r="1.6" fill="currentColor" stroke="none" />
+        <circle cx="28" cy="22" r="1.6" fill="currentColor" stroke="none" />
+      </svg>
     );
   }
-  if (art === 'triad') {
+  if (id === 'desk') {
     return (
-      <div className="es-art es-art--celadon" aria-hidden="true">
-        <div className="es-triad">
-          <span className="es-mini-card">
-            <i className="es-mini-dot es-mini-dot--brass" />
-            <b>Terms</b>
-          </span>
-          <span className="es-mini-card es-mini-card--mid">
-            <i className="es-mini-dot es-mini-dot--spruce" />
-            <b>Briefs</b>
-          </span>
-          <span className="es-mini-card">
-            <i className="es-mini-dot es-mini-dot--fjord" />
-            <b>Audio</b>
-          </span>
-        </div>
-      </div>
+      <svg {...common}>
+        <rect x="6" y="7" width="10" height="10" rx="2" strokeWidth="1.5" strokeDasharray="2 2.4" />
+        <rect x="20" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none" />
+        <rect x="6" y="21" width="24" height="8" rx="2" strokeWidth="1.5" />
+      </svg>
     );
   }
-  if (art === 'matrix') {
+  if (id === 'bounds') {
     return (
-      <div className="es-art es-art--linen" aria-hidden="true">
-        <span className="es-art__kicker">Architecture &amp; Boundaries</span>
-        <div className="es-matrix">
-          <span style={{ background: '#141413', color: '#faf9f5' }}>ES</span>
-          <span style={{ background: '#1b262e', color: '#ecd089' }}>BN</span>
-          <span style={{ background: '#9e472d', color: '#fff9f2' }}>AR</span>
-          <span style={{ background: '#2b698c', color: '#ffffff' }}>HI</span>
-          <span style={{ background: '#e3dfd5', color: '#141413' }}>✓</span>
-          <span style={{ background: '#e3dfd5', color: '#141413' }}>.ics</span>
-          <span style={{ background: '#e3dfd5', color: '#141413' }}>Mic</span>
-          <span style={{ background: '#e3dfd5', color: '#141413' }}>∅</span>
-        </div>
-      </div>
+      <svg {...common}>
+        <path d="M18 5v26" strokeWidth="1.5" strokeDasharray="2.2 2.8" />
+        <circle cx="11" cy="14" r="2.2" fill="currentColor" stroke="none" />
+        <circle cx="11" cy="22" r="2.2" strokeWidth="1.5" />
+        <circle cx="25" cy="14" r="2.2" strokeWidth="1.5" />
+        <circle cx="25" cy="22" r="2.2" fill="currentColor" stroke="none" />
+      </svg>
     );
   }
-  if (art === 'horizon') {
+  if (id === 'local') {
     return (
-      <div className="es-art es-art--horizon" aria-hidden="true">
-        <span className="es-horizon-glow" />
-        <span className="es-art__center-serif">Local only</span>
-      </div>
+      <svg {...common}>
+        <circle cx="18" cy="18" r="11" strokeWidth="1.4" strokeDasharray="1.5 3" />
+        <circle cx="18" cy="18" r="6" strokeWidth="1.5" />
+        <circle cx="18" cy="18" r="2.2" fill="currentColor" stroke="none" />
+      </svg>
     );
   }
-  if (art === 'sky') {
+  if (id === 'scripts') {
     return (
-      <div className="es-art es-art--sky" aria-hidden="true">
-        <span className="es-cloud es-cloud--a" />
-        <span className="es-cloud es-cloud--b" />
-        <span className="es-art__center-serif es-art__center-serif--sky">All scripts</span>
-      </div>
+      <svg {...common}>
+        <path d="M7 11h10M7 18h22M19 25h10" strokeWidth="1.6" />
+        <circle cx="23" cy="11" r="2.1" fill="currentColor" stroke="none" />
+        <circle cx="29" cy="11" r="1.4" fill="currentColor" stroke="none" />
+        <circle cx="9" cy="25" r="2.1" fill="currentColor" stroke="none" />
+        <circle cx="14" cy="25" r="1.4" fill="currentColor" stroke="none" />
+      </svg>
     );
   }
   return (
-    <div className="es-art es-art--sand" aria-hidden="true">
-      <svg className="es-svg es-svg--compass" viewBox="0 0 180 120" fill="none">
-        <path
-          d="M66 106C64 90 50 76 54 52C58 28 76 16 96 18C118 20 126 36 124 48L134 62L122 68C121 82 114 90 104 92V106"
-          stroke="#141413"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <g stroke="#faf8f3" strokeWidth="1.7" strokeOpacity="0.9">
-          <line x1="88" y1="54" x2="72" y2="34" />
-          <line x1="88" y1="54" x2="104" y2="32" />
-          <line x1="88" y1="54" x2="112" y2="54" />
-          <line x1="88" y1="54" x2="102" y2="76" />
-          <line x1="88" y1="54" x2="72" y2="72" />
-          <line x1="88" y1="54" x2="66" y2="52" />
-        </g>
-        <g fill="#faf8f3">
-          <circle cx="88" cy="54" r="4.5" fill="#a84a2a" />
-          <circle cx="72" cy="34" r="3" />
-          <circle cx="104" cy="32" r="3" />
-          <circle cx="112" cy="54" r="3" />
-          <circle cx="102" cy="76" r="3" />
-          <circle cx="72" cy="72" r="3" />
-          <circle cx="66" cy="52" r="3" />
-        </g>
-      </svg>
-    </div>
+    <svg {...common}>
+      <circle cx="18" cy="8" r="1.7" fill="currentColor" stroke="none" />
+      <circle cx="11" cy="13" r="1.7" fill="currentColor" stroke="none" />
+      <circle cx="25" cy="13" r="1.7" fill="currentColor" stroke="none" />
+      <path d="M11 19c2.5 5 11.5 5 14 0" strokeWidth="1.6" />
+      <circle cx="18" cy="28" r="1.9" fill="currentColor" stroke="none" />
+    </svg>
   );
 }
 
 export function EditorialStoriesShelf() {
-  const trackRef = useRef<HTMLUListElement>(null);
-  const [canPrev, setCanPrev] = useState(false);
-  const [canNext, setCanNext] = useState(true);
-
-  const updateButtons = () => {
-    const el = trackRef.current;
-    if (!el) return;
-    setCanPrev(el.scrollLeft > 8);
-    setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 8);
-  };
-
-  const scrollByCards = (dir: -1 | 1) => {
-    const el = trackRef.current;
-    if (!el) return;
-    const step = Math.max(300, Math.round(el.clientWidth * 0.72));
-    el.scrollBy({ left: dir * step, behavior: 'smooth' });
-  };
-
   return (
     <section id="field-notes" className="es-section" aria-labelledby="es-heading">
-      <div className="es-head">
-        <div>
-          <p className="es-eyebrow">Field notes · Guides</p>
+      <div className="es-inner">
+        <div className="es-head">
           <h2 id="es-heading" className="es-title">
-            Inside the <em>practice.</em>
+            Notes from the practice — how we think about calm preparation, local privacy, and working across languages.
           </h2>
-          <p className="es-sub">
-            Short illustrated essays on preparation, boundaries, and working across languages with calm focus.
-          </p>
         </div>
 
-        <div className="es-nav" role="group" aria-label="Scroll field notes">
-          <button
-            type="button"
-            className="es-arrow"
-            aria-label="Scroll left"
-            disabled={!canPrev}
-            onClick={() => scrollByCards(-1)}
-          >
-            ←
-          </button>
-          <button
-            type="button"
-            className="es-arrow"
-            aria-label="Scroll right"
-            disabled={!canNext}
-            onClick={() => scrollByCards(1)}
-          >
-            →
-          </button>
-        </div>
+        <ul className="es-grid" aria-label="VoxRelay practice essays">
+          {NOTES.map((note) => (
+            <li key={note.id} className="es-cell">
+              <a className="es-entry" href={note.href}>
+                <span className="es-mark">
+                  <PracticeMark id={note.mark} />
+                </span>
+                <div className="es-entry__head">
+                  <h3 className="es-entry__title">{note.title}</h3>
+                  <span className="es-entry__arrow" aria-hidden="true">→</span>
+                </div>
+                <p className="es-entry__meta">{note.meta}</p>
+                <p className="es-entry__summary">{note.summary}</p>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
-
-      <ul
-        ref={trackRef}
-        className="es-track"
-        onScroll={updateButtons}
-        aria-label="Illustrated VoxRelay field notes"
-      >
-        {STORIES.map((story) => (
-          <li
-            key={story.id}
-            className="es-item"
-            style={{ '--es-halo': story.halo } as React.CSSProperties}
-          >
-            <a className="es-card" href={story.href}>
-              <div className="es-frame">
-                <StoryArtwork art={story.art} />
-                <span className="es-badge">{story.badge}</span>
-              </div>
-              <div className="es-meta">
-                <h3 className="es-card-title">{story.title}</h3>
-                <p className="es-card-sub">{story.meta}</p>
-              </div>
-            </a>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
