@@ -6,6 +6,7 @@ import { CraftFolioChapters } from '../components/CraftFolioChapters';
 import { HeidiCapabilityDrum } from '../components/HeidiCapabilityDrum';
 import { GlossaryCaptureStage } from '../components/GlossaryCaptureStage';
 import { PromisePledgeStage } from '../components/PromisePledgeStage';
+import { EditorialStoriesShelf } from '../components/EditorialStoriesShelf';
 import privacyTypography from './PrivacyTypography.module.css';
 import { StatusSnapshotIllustration, StatusWritingIllustration } from '../components/StatusWritingIllustration';
 import { useLocale } from '../context/hooks';
@@ -337,6 +338,7 @@ function LandingRedesign() {
   const [drumSlot, setDrumSlot] = useState<HTMLElement | null>(null);
   const [captureSlot, setCaptureSlot] = useState<HTMLElement | null>(null);
   const [pledgeSlot, setPledgeSlot] = useState<HTMLElement | null>(null);
+  const [storiesSlot, setStoriesSlot] = useState<HTMLElement | null>(null);
   const [footerMarkSlot, setFooterMarkSlot] = useState<HTMLElement | null>(null);
 
   // Mount progressive, non-breaking editorial enhancements (CraftFolioChapters,
@@ -437,6 +439,18 @@ function LandingRedesign() {
         pSlot.remove();
         setPledgeSlot(null);
       });
+
+      const existingStories = root.querySelector<HTMLElement>('[data-vr-stories-slot="true"]');
+      const stSlot = existingStories ?? document.createElement('div');
+      stSlot.dataset.vrStoriesSlot = 'true';
+      if (!existingStories) {
+        pSlot.insertAdjacentElement('afterend', stSlot);
+      }
+      setStoriesSlot(stSlot);
+      cleanups.push(() => {
+        stSlot.remove();
+        setStoriesSlot(null);
+      });
     }
 
     // Wrap the core human-led promise in #purpose with a soft canary reading spotlight.
@@ -503,6 +517,7 @@ function LandingRedesign() {
       {drumSlot ? createPortal(<HeidiCapabilityDrum />, drumSlot) : null}
       {captureSlot ? createPortal(<GlossaryCaptureStage />, captureSlot) : null}
       {pledgeSlot ? createPortal(<PromisePledgeStage />, pledgeSlot) : null}
+      {storiesSlot ? createPortal(<EditorialStoriesShelf />, storiesSlot) : null}
       {footerMarkSlot
         ? createPortal(
             <>

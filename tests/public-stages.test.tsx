@@ -97,4 +97,15 @@ describe('Interactive landing storytelling stages', () => {
 
     expect(document.querySelector('[data-vr-footer-mark="true"] .vr-horizon-mark__word')?.textContent).toBe('VoxRelay');
   });
+
+  it('mounts EditorialStoriesShelf with 6 art-directed cards and horizontal nav buttons', () => {
+    renderHome();
+    const shelf = document.getElementById('field-notes')!;
+    expect(shelf).not.toBeNull();
+    expect(within(shelf).getByRole('heading', { level: 2, name: /inside the practice\./i })).toBeInTheDocument();
+    const list = within(shelf).getByRole('list', { name: /illustrated voxrelay field notes/i });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(6);
+    expect(within(shelf).getByRole('button', { name: 'Scroll right' })).toBeEnabled();
+    expect(within(shelf).getByRole('button', { name: 'Scroll left' })).toBeDisabled();
+  });
 });
