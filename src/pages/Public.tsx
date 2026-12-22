@@ -565,6 +565,18 @@ function LandingRedesign() {
         '    <path class="vr-hero-wave vr-hero-wave--b" d="M-40 546 C220 582, 460 510, 720 546 C980 582, 1220 512, 1480 546" stroke="rgba(196,77,45,0.18)" stroke-width="1.1" />',
         '  </g>',
         '</svg>',
+        '<div class="vr-cosmos-orbit">',
+        '  <span class="vr-orb vr-orb--fg vr-orb--1"><span class="vr-orb__float"><img src="/images/opening-prep-room.jpg" alt="" decoding="async" /></span></span>',
+        '  <span class="vr-orb vr-orb--fg vr-orb--2"><span class="vr-orb__float"><img src="/images/editorial-ink/listen.webp" alt="" decoding="async" /></span></span>',
+        '  <span class="vr-orb vr-orb--fg vr-orb--3"><span class="vr-orb__float"><img src="/images/horizon-hills.jpg" alt="" decoding="async" /></span></span>',
+        '  <span class="vr-orb vr-orb--fg vr-orb--4"><span class="vr-orb__float"><img src="/images/editorial-pages/interpreter-desk.webp" alt="" decoding="async" /></span></span>',
+        '  <span class="vr-orb vr-orb--fg vr-orb--5"><span class="vr-orb__float"><img src="/images/editorial-ink/prepare.webp" alt="" decoding="async" /></span></span>',
+        '  <span class="vr-orb vr-orb--fg vr-orb--6"><span class="vr-orb__float"><img src="/images/editorial-pages/chapter-prepare.webp" alt="" decoding="async" /></span></span>',
+        '  <span class="vr-orb vr-orb--bg vr-orb--7"><span class="vr-orb__float"><img src="/images/session-preparation/legal-editorial.webp" alt="" decoding="async" /></span></span>',
+        '  <span class="vr-orb vr-orb--bg vr-orb--8"><span class="vr-orb__float"><img src="/images/session-preparation/medical-editorial.webp" alt="" decoding="async" /></span></span>',
+        '  <span class="vr-orb vr-orb--bg vr-orb--9"><span class="vr-orb__float"><img src="/images/editorial-ink/two-perspectives.webp" alt="" decoding="async" /></span></span>',
+        '  <span class="vr-orb vr-orb--bg vr-orb--10"><span class="vr-orb__float"><img src="/images/editorial-ink/working-together.webp" alt="" decoding="async" /></span></span>',
+        '</div>',
       ].join('');
       heroEl.prepend(studio);
 
@@ -577,15 +589,19 @@ function LandingRedesign() {
           raf = 0;
           const r = heroEl.getBoundingClientRect();
           if (!r.width || !r.height) return;
-          const px = Math.max(0, Math.min(100, ((clientX - r.left) / r.width) * 100));
-          const py = Math.max(0, Math.min(100, ((clientY - r.top) / r.height) * 100));
-          studio.style.setProperty('--hx', `${px.toFixed(1)}%`);
-          studio.style.setProperty('--hy', `${py.toFixed(1)}%`);
+          const rx = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+          const ry = Math.max(0, Math.min(1, (clientY - r.top) / r.height));
+          studio.style.setProperty('--hx', `${(rx * 100).toFixed(1)}%`);
+          studio.style.setProperty('--hy', `${(ry * 100).toFixed(1)}%`);
+          studio.style.setProperty('--nx', ((rx - 0.5) * 2).toFixed(3));
+          studio.style.setProperty('--ny', ((ry - 0.5) * 2).toFixed(3));
         });
       };
       const onLeave = () => {
         studio.style.setProperty('--hx', '50%');
         studio.style.setProperty('--hy', '36%');
+        studio.style.setProperty('--nx', '0');
+        studio.style.setProperty('--ny', '0');
       };
       heroEl.addEventListener('pointermove', onMove, { passive: true });
       heroEl.addEventListener('pointerleave', onLeave);
