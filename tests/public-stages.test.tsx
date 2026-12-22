@@ -134,4 +134,28 @@ describe('Interactive landing storytelling stages', () => {
     fireEvent.click(within(desk).getByRole('tab', { name: 'Script Recognition' }));
     expect(within(desk).getByText(/matched locally · 3 scripts/i)).toBeInTheDocument();
   });
+
+  it('enhances #organizations and #showcase with synchronized beats, accessible titles, and SVG motion layer', () => {
+    renderHome();
+    const org = document.getElementById('organizations')!;
+    expect(within(org).getByRole('heading', { level: 2, name: /for teams that coordinate interpreters\./i })).toBeInTheDocument();
+    expect(org).toHaveAttribute('data-org-beat', '0');
+
+    const group = within(org).getByRole('group', { name: /organization highlights/i });
+    const ticks = within(group).getAllByRole('button');
+    expect(ticks).toHaveLength(4);
+    fireEvent.click(ticks[2]);
+    expect(org).toHaveAttribute('data-org-beat', '2');
+    expect(ticks[2]).toHaveAttribute('aria-pressed', 'true');
+    expect(org.querySelector('[data-org-phrase="2"]')).toHaveClass('is-active');
+
+    const dot = org.querySelector('.dd2-dot')!;
+    const motion = org.querySelector('.dd2-ink .vr-org-motion')!;
+    expect(motion).not.toBeNull();
+    expect(Boolean(motion.compareDocumentPosition(dot) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+
+    const showcase = document.getElementById('showcase')!;
+    expect(within(showcase).getByRole('heading', { level: 2, name: /everything before the call,\s*in one calm place\./i })).toBeInTheDocument();
+    expect(showcase.querySelectorAll('.vr-ws-slot__word')).toHaveLength(4);
+  });
 });

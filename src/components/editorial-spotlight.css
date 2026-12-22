@@ -1,0 +1,534 @@
+/* ============================================================================
+   EDITORIAL SPOTLIGHT MOTION — #organizations (02) & #showcase (03)
+   Architectural, neutral-gallery kinetic typography + living vector relay.
+   Palette strictly locked to existing system: #16181d obsidian, #555c68 slate,
+   #c44d2d terracotta accent. Respects prefers-reduced-motion & opacity: 1 rest.
+   ============================================================================ */
+
+.vr-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ----------------------------------------------------------------------------
+   02 / FOR ORGANIZATIONS (#organizations) — Unified Multi-Beat Storytelling
+   Headline verb + prose underline highlight + eyebrow tick + interlocking arches
+   ---------------------------------------------------------------------------- */
+
+@keyframes vr-org-line-settle {
+  from { transform: translate3d(0, 12px, 0); }
+  to   { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes vr-org-slot-in {
+  0%   { opacity: 0; transform: translate3d(0, 70%, 0); filter: blur(2.5px); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+}
+
+@keyframes vr-org-slot-out {
+  0%   { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+  100% { opacity: 0; transform: translate3d(0, -68%, 0); filter: blur(2.5px); }
+}
+
+@keyframes vr-org-rule-draw {
+  from { transform: scaleX(0); opacity: 0.4; }
+  to   { transform: scaleX(1); opacity: 0.92; }
+}
+
+@keyframes vr-org-eyebrow-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(196, 77, 45, 0.36); }
+  55%      { transform: scale(1.08); opacity: 0.9; box-shadow: 0 0 0 5px rgba(196, 77, 45, 0); }
+}
+
+@keyframes vr-org-ripple {
+  0%   { transform: scale(1); opacity: 0.42; stroke-width: 2.2px; }
+  100% { transform: scale(2.85); opacity: 0; stroke-width: 0.7px; }
+}
+
+@keyframes vr-org-ripple-outer {
+  0%   { transform: scale(1); opacity: 0.24; stroke-width: 1.6px; }
+  100% { transform: scale(3.55); opacity: 0; stroke-width: 0.5px; }
+}
+
+@keyframes vr-org-trace-sweep {
+  0%   { stroke-dashoffset: 0.34; opacity: 0; }
+  12%  { opacity: 0.95; }
+  82%  { opacity: 0.9; }
+  100% { stroke-dashoffset: -1.04; opacity: 0; }
+}
+
+@keyframes vr-org-trace-meet-left {
+  0%   { stroke-dashoffset: 0.34; opacity: 0; }
+  14%  { opacity: 0.95; }
+  62%  { stroke-dashoffset: -0.28; opacity: 0.95; }
+  100% { stroke-dashoffset: -0.34; opacity: 0; }
+}
+
+@keyframes vr-org-trace-meet-right {
+  0%   { stroke-dashoffset: -1.02; opacity: 0; }
+  14%  { opacity: 0.95; }
+  62%  { stroke-dashoffset: -0.36; opacity: 0.95; }
+  100% { stroke-dashoffset: -0.30; opacity: 0; }
+}
+
+@keyframes vr-org-relay-left {
+  0%   { stroke-dashoffset: 0.26; opacity: 0; }
+  15%  { opacity: 0.98; }
+  52%  { stroke-dashoffset: -0.34; opacity: 0.95; }
+  66%  { stroke-dashoffset: -0.40; opacity: 0; }
+  100% { stroke-dashoffset: -0.40; opacity: 0; }
+}
+
+@keyframes vr-org-relay-right {
+  0%, 40% { stroke-dashoffset: -0.14; opacity: 0; }
+  48%     { opacity: 0.98; }
+  90%     { stroke-dashoffset: -0.98; opacity: 0.92; }
+  100%    { stroke-dashoffset: -1.06; opacity: 0; }
+}
+
+@keyframes vr-org-dot-beat {
+  0%   { scale: 1; }
+  24%  { scale: 1.18; }
+  56%  { scale: 0.97; }
+  100% { scale: 1; }
+}
+
+@keyframes vr-org-arch-breathe-left {
+  0%, 100% { stroke: #1f242d; }
+  35%      { stroke: #111318; }
+}
+
+/* Eyebrow row with live terracotta dot + subtle 4-beat selector ticks */
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-eyebrow .mono {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-eyebrow__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #c44d2d;
+  flex: 0 0 auto;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations.is-inview:not(.is-reduced) .vr-org-eyebrow__dot {
+  animation: vr-org-eyebrow-pulse 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-ticks {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 0;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-tick {
+  position: relative;
+  appearance: none;
+  border: 0;
+  padding: 6px 0;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  width: 22px;
+  transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-tick::before {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(22, 24, 29, 0.16);
+  transition: background-color 0.32s ease, transform 0.32s ease;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-tick:hover::before {
+  background: rgba(22, 24, 29, 0.38);
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-tick.is-active {
+  width: 34px;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-tick.is-active::before {
+  background: #c44d2d;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-tick:focus-visible {
+  outline: 2px solid #c44d2d;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Headline vertical verb switcher + exact-width terracotta ink underline */
+#landing-redesign-root.vox-landing-redesign #organizations h2 .vr-org-title-visual {
+  display: inline-block;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations h2 .vr-org-title-line {
+  display: block;
+  animation: vr-org-line-settle 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations h2 .vr-org-title-line--sub {
+  animation-delay: 0.08s;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-slot {
+  display: inline-block;
+  vertical-align: baseline;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-slot__track {
+  display: inline-grid;
+  align-items: baseline;
+  justify-items: start;
+  overflow: hidden;
+  padding-block: 0.14em 0.28em;
+  margin-block: -0.14em -0.28em;
+  vertical-align: baseline;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-slot__word {
+  position: relative;
+  grid-area: 1 / 1;
+  justify-self: start;
+  width: fit-content;
+  white-space: nowrap;
+  color: #c44d2d;
+  opacity: 0;
+  transform: translate3d(0, 70%, 0);
+  pointer-events: none;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-slot__word::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.02em;
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #c44d2d 0%, rgba(196, 77, 45, 0.35) 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-slot__word.is-current {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  animation: vr-org-slot-in 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-slot__word.is-current::after {
+  transform: scaleX(1);
+  opacity: 0.85;
+  animation: vr-org-rule-draw 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-slot__word.is-exit {
+  opacity: 0;
+  animation: vr-org-slot-out 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Synchronized prose phrases — calm ink darken + razor-thin terracotta underline */
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-phrase {
+  position: relative;
+  display: inline;
+  cursor: pointer;
+  background-image: linear-gradient(transparent calc(100% - 1.5px), #c44d2d calc(100% - 1.5px));
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: 0% 100%;
+  padding-bottom: 1px;
+  transition:
+    color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background-size 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-phrase:hover {
+  color: #16181d;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-phrase.is-active {
+  color: #16181d;
+  background-size: 100% 100%;
+}
+
+/* Choreographed interlocking arches SVG (keeps original obsidian arches 100% solid) */
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-motion {
+  pointer-events: none;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-ripple {
+  fill: none;
+  stroke: #c44d2d;
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-trace {
+  fill: none;
+  stroke: #c44d2d;
+  stroke-width: 4.4;
+  stroke-linecap: round;
+  opacity: 0;
+  stroke-dasharray: 0.28 1;
+  stroke-dashoffset: 0.34;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations.is-inview:not(.is-reduced) .vr-org-ripple--inner {
+  animation: vr-org-ripple 1.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations.is-inview:not(.is-reduced) .vr-org-ripple--outer {
+  animation: vr-org-ripple-outer 2.05s cubic-bezier(0.22, 1, 0.36, 1) 0.14s forwards;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations.is-inview:not(.is-reduced) .dd2-dot.is-pulsing {
+  animation: vr-ink-float 4.8s ease-in-out infinite, vr-org-dot-beat 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations.is-inview:not(.is-reduced)[data-org-beat='1'] .vr-org-trace--left {
+  stroke-dasharray: 0.32 1;
+  animation: vr-org-trace-sweep 1.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations.is-inview:not(.is-reduced)[data-org-beat='1'] .dd2-stroke:not(.dd2-stroke--second) {
+  animation: vr-org-arch-breathe-left 1.6s ease;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations.is-inview:not(.is-reduced)[data-org-beat='2'] .vr-org-trace--left {
+  stroke-dasharray: 0.24 1;
+  animation: vr-org-relay-left 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations.is-inview:not(.is-reduced)[data-org-beat='2'] .vr-org-trace--right {
+  stroke-dasharray: 0.24 1;
+  animation: vr-org-relay-right 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations.is-inview:not(.is-reduced)[data-org-beat='3'] .vr-org-trace--left {
+  stroke-dasharray: 0.32 1;
+  animation: vr-org-trace-meet-left 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations.is-inview:not(.is-reduced)[data-org-beat='3'] .vr-org-trace--right {
+  stroke-dasharray: 0.32 1;
+  animation: vr-org-trace-meet-right 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Tactile connection when hovering "Request organization access" CTA */
+#landing-redesign-root.vox-landing-redesign #organizations.is-cta-hover .dd2 {
+  transform: scale(1.045) translateY(-4px);
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations.is-cta-hover .dd2-dot {
+  scale: 1.12;
+  transition: scale 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ----------------------------------------------------------------------------
+   03 / INSIDE THE WORKSPACE (#showcase) — Calm Soft-Blur Word Drift + Sheen
+   ---------------------------------------------------------------------------- */
+
+@keyframes vr-ws-line-settle {
+  from { transform: translate3d(0, 12px, 0); }
+  to   { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes vr-ws-slot-in {
+  0%   { opacity: 0; transform: translate3d(0, 44%, 0) scale(0.97); filter: blur(3.5px); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+}
+
+@keyframes vr-ws-slot-out {
+  0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+  100% { opacity: 0; transform: translate3d(0, -40%, 0) scale(0.97); filter: blur(3.5px); }
+}
+
+@keyframes vr-ws-sheen {
+  0%, 66% { background-position: 170% 0; }
+  100%    { background-position: -70% 0; }
+}
+
+@keyframes vr-ws-rule-expand {
+  from { transform: scaleX(0); opacity: 0; }
+  to   { transform: scaleX(1); opacity: 0.65; }
+}
+
+#landing-redesign-root.vox-landing-redesign #showcase .mono.c.vr-ws-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+}
+
+#landing-redesign-root.vox-landing-redesign #showcase .vr-ws-eyebrow__rule {
+  display: inline-block;
+  width: 24px;
+  height: 1px;
+  border-radius: 999px;
+  background: rgba(196, 77, 45, 0.55);
+  transform-origin: right center;
+  transform: scaleX(0.45);
+  opacity: 0.35;
+}
+
+#landing-redesign-root.vox-landing-redesign #showcase .vr-ws-eyebrow__rule--right {
+  transform-origin: left center;
+}
+
+#landing-redesign-root.vox-landing-redesign #showcase.is-inview:not(.is-reduced) .vr-ws-eyebrow__rule {
+  animation: vr-ws-rule-expand 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+#landing-redesign-root.vox-landing-redesign #showcase h2.c .vr-ws-title-visual {
+  display: inline-block;
+}
+
+#landing-redesign-root.vox-landing-redesign #showcase h2.c .vr-ws-line {
+  display: block;
+  animation: vr-ws-line-settle 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#landing-redesign-root.vox-landing-redesign #showcase h2.c .vr-ws-line--accent {
+  color: #c44d2d;
+  animation-delay: 0.08s;
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  #landing-redesign-root.vox-landing-redesign #showcase.is-inview:not(.is-reduced) .vr-ws-sheen {
+    background-image: linear-gradient(108deg, #c44d2d 36%, #e58868 50%, #c44d2d 64%);
+    background-size: 240% 100%;
+    background-position: 170% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: vr-ws-sheen 6.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+}
+
+#landing-redesign-root.vox-landing-redesign #showcase .vr-ws-slot {
+  display: inline-block;
+  vertical-align: baseline;
+}
+
+#landing-redesign-root.vox-landing-redesign #showcase .vr-ws-slot__track {
+  display: inline-grid;
+  align-items: baseline;
+  justify-items: center;
+  overflow: hidden;
+  padding-block: 0.14em 0.14em;
+  margin-block: -0.14em -0.14em;
+  vertical-align: baseline;
+}
+
+#landing-redesign-root.vox-landing-redesign #showcase .vr-ws-slot__word {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  color: #c44d2d;
+  -webkit-text-fill-color: #c44d2d;
+  opacity: 0;
+  transform: translate3d(0, 44%, 0);
+  pointer-events: none;
+}
+
+#landing-redesign-root.vox-landing-redesign #showcase .vr-ws-slot__word.is-current {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  animation: vr-ws-slot-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#landing-redesign-root.vox-landing-redesign #showcase .vr-ws-slot__word.is-exit {
+  opacity: 0;
+  animation: vr-ws-slot-out 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Reduced motion overrides */
+#landing-redesign-root.vox-landing-redesign #organizations.is-reduced .vr-org-title-line,
+#landing-redesign-root.vox-landing-redesign #organizations.is-reduced .vr-org-slot__word.is-current,
+#landing-redesign-root.vox-landing-redesign #organizations.is-reduced .vr-org-slot__word.is-current::after,
+#landing-redesign-root.vox-landing-redesign #organizations.is-reduced .vr-org-eyebrow__dot,
+#landing-redesign-root.vox-landing-redesign #organizations.is-reduced .vr-org-ripple,
+#landing-redesign-root.vox-landing-redesign #organizations.is-reduced .vr-org-trace,
+#landing-redesign-root.vox-landing-redesign #organizations.is-reduced .dd2-dot,
+#landing-redesign-root.vox-landing-redesign #showcase.is-reduced .vr-ws-line,
+#landing-redesign-root.vox-landing-redesign #showcase.is-reduced .vr-ws-slot__word.is-current,
+#landing-redesign-root.vox-landing-redesign #showcase.is-reduced .vr-ws-eyebrow__rule,
+#landing-redesign-root.vox-landing-redesign #showcase.is-reduced .vr-ws-sheen {
+  animation: none !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations.is-reduced .vr-org-slot__word.is-current,
+#landing-redesign-root.vox-landing-redesign #showcase.is-reduced .vr-ws-slot__word.is-current {
+  opacity: 1 !important;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations.is-reduced .vr-org-phrase {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #landing-redesign-root.vox-landing-redesign #organizations .vr-org-title-line,
+  #landing-redesign-root.vox-landing-redesign #organizations .vr-org-slot__word.is-current,
+  #landing-redesign-root.vox-landing-redesign #organizations .vr-org-slot__word.is-current::after,
+  #landing-redesign-root.vox-landing-redesign #organizations .vr-org-eyebrow__dot,
+  #landing-redesign-root.vox-landing-redesign #organizations .vr-org-ripple,
+  #landing-redesign-root.vox-landing-redesign #organizations .vr-org-trace,
+  #landing-redesign-root.vox-landing-redesign #organizations .dd2-dot,
+  #landing-redesign-root.vox-landing-redesign #showcase .vr-ws-line,
+  #landing-redesign-root.vox-landing-redesign #showcase .vr-ws-slot__word.is-current,
+  #landing-redesign-root.vox-landing-redesign #showcase .vr-ws-eyebrow__rule,
+  #landing-redesign-root.vox-landing-redesign #showcase .vr-ws-sheen {
+    animation: none !important;
+    filter: none !important;
+    transform: none !important;
+  }
+  #landing-redesign-root.vox-landing-redesign #organizations .vr-org-slot__word.is-current,
+  #landing-redesign-root.vox-landing-redesign #showcase .vr-ws-slot__word.is-current {
+    opacity: 1 !important;
+  }
+  #landing-redesign-root.vox-landing-redesign #organizations .vr-org-phrase {
+    transition: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  #landing-redesign-root.vox-landing-redesign #organizations .vr-org-eyebrow {
+    gap: 10px;
+  }
+  #landing-redesign-root.vox-landing-redesign #organizations .vr-org-tick {
+    width: 18px;
+  }
+  #landing-redesign-root.vox-landing-redesign #organizations .vr-org-tick.is-active {
+    width: 28px;
+  }
+}

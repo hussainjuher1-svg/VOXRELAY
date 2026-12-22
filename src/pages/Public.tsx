@@ -8,6 +8,7 @@ import { DeskShowcaseTabs } from '../components/DeskShowcaseTabs';
 import { GlossaryCaptureStage } from '../components/GlossaryCaptureStage';
 import { PromisePledgeStage } from '../components/PromisePledgeStage';
 import { EditorialStoriesShelf } from '../components/EditorialStoriesShelf';
+import { LandingEditorialMotion } from '../components/LandingEditorialMotion';
 import privacyTypography from './PrivacyTypography.module.css';
 import { StatusSnapshotIllustration, StatusWritingIllustration } from '../components/StatusWritingIllustration';
 import { useLocale } from '../context/hooks';
@@ -515,6 +516,7 @@ function LandingRedesign() {
         className="vox-landing-redesign"
         dangerouslySetInnerHTML={{ __html: landingRedesignHtml }}
       />
+      <LandingEditorialMotion rootRef={rootRef} />
       {craftSlot ? createPortal(<CraftFolioChapters />, craftSlot) : null}
       {heroChipsSlot
         ? createPortal(
