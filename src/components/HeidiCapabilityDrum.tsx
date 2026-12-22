@@ -47,7 +47,7 @@ export function HeidiCapabilityDrum() {
     if (!inView || paused || reduced) return;
     const id = window.setInterval(() => {
       setActive((prev) => (prev + 1) % CAPABILITIES.length);
-    }, 2200);
+    }, 1550);
     return () => window.clearInterval(id);
   }, [inView, paused, reduced]);
 
@@ -80,7 +80,7 @@ export function HeidiCapabilityDrum() {
             Quiet, local-first workflows designed around how interpreters prepare before entering the room.
           </p>
           <a className="hd-cta" href="/login?mode=signup&returnTo=/app">
-            Explore workspace <span aria-hidden="true">→</span>
+            Explore workspace
           </a>
         </div>
 

@@ -706,19 +706,11 @@
   content: '';
   position: absolute;
   inset: 0;
-  background-image:
-    url('/images/paper-texture.png'),
-    repeating-linear-gradient(
-      -34deg,
-      rgba(120, 92, 68, 0.015) 0px,
-      rgba(120, 92, 68, 0.015) 1px,
-      transparent 1px,
-      transparent 7px
-    );
-  background-size: 360px 360px, auto;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.62'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
   background-repeat: repeat;
   mix-blend-mode: multiply;
-  opacity: 0.085;
+  opacity: 0.13;
   pointer-events: none;
   z-index: 0;
 }
@@ -919,20 +911,56 @@
   transform: translateY(-1px);
 }
 
-/* Tab 1: Clean Zero-Overlap Focus Mode Sheet */
-.di-focus-card {
+/* Tab 1: Layered Ambient Focus Mode Sheet */
+.di-focus-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 20px 14px;
+  border-radius: 26px;
+  background:
+    radial-gradient(70% 80% at 50% 48%, rgba(255, 255, 255, 0.92) 0%, rgba(244, 236, 224, 0.62) 100%);
+  border: 1px solid rgba(20, 20, 19, 0.05);
+  overflow: hidden;
+  transition: background 0.52s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.45s ease;
+}
+.di-focus-ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 280px;
-  padding: 24px 30px;
-  border-radius: 26px;
-  background: #ffffff;
-  border: 1px solid rgba(20, 20, 19, 0.06);
+  padding: 14px 20px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: rgba(84, 74, 65, 0.36);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.55s ease;
+}
+.di-focus-ambient span:nth-child(even) {
+  align-self: flex-end;
+}
+.di-focus-ambient span:nth-child(3) {
+  align-self: center;
+  opacity: 0.45;
+}
+.di-focus-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 256px;
+  padding: 22px 28px;
+  border-radius: 22px;
+  background: linear-gradient(175deg, #ffffff 0%, #fbf7f1 100%);
+  border: 1px solid rgba(168, 74, 42, 0.12);
   box-shadow:
     inset 0 1px 0 #ffffff,
-    0 24px 52px -30px rgba(20, 20, 19, 0.16);
-  transition: box-shadow 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.45s ease;
+    0 24px 52px -30px rgba(20, 20, 19, 0.18);
+  transition: box-shadow 0.52s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.45s ease;
 }
 .di-focus-card__top {
   display: flex;
@@ -940,26 +968,37 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid rgba(20, 20, 19, 0.06);
-  transition: opacity 0.4s ease, filter 0.4s ease;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(20, 20, 19, 0.07);
+  transition: opacity 0.45s ease, filter 0.45s ease;
 }
 .di-focus-card__k {
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 12px;
+  font-size: 11.5px;
   letter-spacing: 0.05em;
-  color: #a84a2a;
+  color: #a83615;
 }
 .di-focus-card__chrome {
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 12px;
+  font-size: 11.5px;
   color: #5d5b54;
 }
 .di-focus-card__main {
+  position: relative;
   text-align: center;
-  padding: 36px 8px;
+  padding: 32px 16px;
+}
+.di-focus-card__bracket {
+  position: absolute;
+  inset: 14px 12%;
+  border-top: 1px solid rgba(168, 74, 42, 0.18);
+  border-bottom: 1px solid rgba(168, 74, 42, 0.18);
+  pointer-events: none;
+  opacity: 0.55;
+  transition: opacity 0.45s ease, inset 0.52s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .di-focus-card__main strong {
+  position: relative;
   display: block;
   font-family: 'Newsreader', Georgia, serif;
   font-optical-sizing: auto;
@@ -970,6 +1009,7 @@
   color: #141413;
 }
 .di-focus-card__main p {
+  position: relative;
   margin: 8px 0 0;
   font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
   font-size: 16px;
@@ -981,8 +1021,8 @@
   align-items: center;
   justify-content: center;
   gap: 10px 26px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(20, 20, 19, 0.06);
+  padding-top: 14px;
+  border-top: 1px solid rgba(20, 20, 19, 0.07);
   font-family: 'Newsreader', Georgia, serif;
   font-size: 15.5px;
   color: #4f4a43;
@@ -997,10 +1037,23 @@
   letter-spacing: 0.06em;
   color: #6c665f;
 }
+.di-demo--focus.is-dimmed .di-focus-stage {
+  background: radial-gradient(62% 72% at 50% 50%, #3a3029 0%, #1c1815 100%);
+  border-color: rgba(20, 20, 19, 0.4);
+}
+.di-demo--focus.is-dimmed .di-focus-ambient {
+  opacity: 0.06;
+  filter: blur(2.2px);
+}
 .di-demo--focus.is-dimmed .di-focus-card {
-  border-color: rgba(168, 74, 42, 0.16);
-  box-shadow: 0 36px 76px -28px rgba(168, 74, 42, 0.24);
-  transform: scale(1.02);
+  border-color: rgba(217, 121, 90, 0.42);
+  box-shadow: 0 38px 80px -24px rgba(0, 0, 0, 0.56);
+  transform: scale(1.028);
+}
+.di-demo--focus.is-dimmed .di-focus-card__bracket {
+  opacity: 1;
+  inset: 10px 8%;
+  border-color: rgba(168, 74, 42, 0.4);
 }
 .di-demo--focus.is-dimmed .di-focus-card__top,
 .di-demo--focus.is-dimmed .di-focus-card__siblings {
@@ -1169,10 +1222,11 @@
   content: '';
   position: absolute;
   inset: 0;
-  background-image: url('/images/paper-texture.png');
-  background-size: 360px 360px;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.64'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+  background-repeat: repeat;
   mix-blend-mode: multiply;
-  opacity: 0.09;
+  opacity: 0.14;
   pointer-events: none;
   z-index: 0;
 }
@@ -1187,26 +1241,41 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 0;
 }
 .di-optic-head {
   display: flex;
   justify-content: space-between;
   gap: 8px;
   padding-bottom: 10px;
-  border-bottom: 1px solid rgba(20, 20, 19, 0.08);
+  border-bottom: 1px solid rgba(20, 20, 19, 0.1);
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
   font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #5a534c;
 }
+.di-optic-row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(20, 20, 19, 0.07);
+}
+.di-optic-iso {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #a83615;
+}
 .di-optic-prose {
   margin: 0;
   font-family: 'Newsreader', 'Amiri', Georgia, serif;
   font-optical-sizing: auto;
   font-size: 16.5px;
-  line-height: 1.52;
+  line-height: 1.48;
   color: #1c1916;
 }
 .di-optic-prose--rtl {
@@ -1215,21 +1284,19 @@
   font-size: 18px;
 }
 .di-optic-prose mark {
-  background: linear-gradient(104deg, rgba(255, 245, 162, 0.96) 0%, rgba(255, 237, 128, 0.92) 100%);
+  background: linear-gradient(104deg, rgba(255, 244, 152, 0.94) 0%, rgba(255, 232, 118, 0.88) 100%);
   color: #141413;
-  padding: 0.04em 0.18em;
+  padding: 0.03em 0.18em;
   border-radius: 4px;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
 .di-optic-tag {
-  margin-top: 6px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(20, 20, 19, 0.08);
+  margin-top: 12px;
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 11.5px;
+  font-size: 11px;
   color: #5a534c;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
 }
 
 @media (max-width: 860px) {

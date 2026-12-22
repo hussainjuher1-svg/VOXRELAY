@@ -222,41 +222,42 @@
 
 .vr-capture__reel {
   position: relative;
-  height: 66px;
-  max-width: 44ch;
+  height: 86px;
+  max-width: 48ch;
   margin: 0 auto;
   overflow: hidden;
   user-select: none;
   pointer-events: none;
 }
 .vr-capture__reel--top {
-  margin-bottom: 14px;
-  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.35) 38%, rgba(0, 0, 0, 0.85) 100%);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.35) 38%, rgba(0, 0, 0, 0.85) 100%);
+  margin-bottom: 18px;
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.25) 28%, rgba(0, 0, 0, 0.92) 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.25) 28%, rgba(0, 0, 0, 0.92) 100%);
 }
 .vr-capture__reel--bottom {
-  margin-top: 14px;
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 62%, transparent 100%);
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 62%, transparent 100%);
+  margin-top: 18px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.25) 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.25) 72%, transparent 100%);
 }
 .vr-capture__reel-track {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  animation: vr-credit-roll 24s linear infinite;
+  gap: 10px;
+  animation: vr-credit-roll 16s linear infinite;
   will-change: transform;
 }
 .vr-capture__reel-track--slow {
-  animation-duration: 28s;
-  animation-delay: -9s;
+  animation-duration: 19s;
+  animation-delay: -6s;
 }
 .vr-capture__reel-line {
   margin: 0;
   font-family: 'Newsreader', 'Amiri', Georgia, serif;
-  font-size: clamp(0.95rem, 1.25vw, 1.08rem);
-  line-height: 1.45;
-  color: rgba(20, 20, 19, 0.34);
-  filter: blur(1.2px);
+  font-size: clamp(0.98rem, 1.28vw, 1.12rem);
+  line-height: 1.42;
+  letter-spacing: -0.01em;
+  color: rgba(20, 20, 19, 0.44);
+  filter: blur(0.45px);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

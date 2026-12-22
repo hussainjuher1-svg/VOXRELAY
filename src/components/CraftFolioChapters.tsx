@@ -90,7 +90,7 @@ function PillarIcon({ id }: { id: PillarId }) {
 
 export function CraftFolioChapters() {
   const [activePillar, setActivePillar] = useState<PillarId>('briefings');
-  const [activeDeck, setActiveDeck] = useState<string>(QUICK_DECKS[0]);
+  const [activeDeck, setActiveDeck] = useState<string | null>(null);
   const [checked, setChecked] = useState<Record<string, boolean>>({
     mic: true,
     terms: false,
@@ -281,7 +281,7 @@ export function CraftFolioChapters() {
                     type="button"
                     className={`cf-deck-btn${activeDeck === deck ? ' is-active' : ''}`}
                     aria-pressed={activeDeck === deck}
-                    onClick={() => setActiveDeck(deck)}
+                    onClick={() => setActiveDeck((prev) => (prev === deck ? null : deck))}
                   >
                     {deck}
                   </button>

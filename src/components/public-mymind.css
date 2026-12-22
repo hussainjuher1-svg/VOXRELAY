@@ -1125,21 +1125,26 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
   font-family: var(--vx-serif);
   font-weight: 400;
 }
+@keyframes vr-ink-float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%      { transform: translateY(-6px) scale(1.04); }
+}
+
 #landing-redesign-root.vox-landing-redesign .pn.pb {
   position: relative;
   overflow: hidden;
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) auto;
+  grid-template-columns: minmax(0, 1.32fr) auto;
   align-items: center;
-  gap: clamp(28px, 4vw, 56px);
-  padding: clamp(36px, 4.4vw, 56px) clamp(32px, 4.6vw, 60px);
+  gap: clamp(28px, 4.5vw, 64px);
+  padding: clamp(40px, 4.8vw, 62px) clamp(32px, 4.8vw, 64px);
   background:
-    radial-gradient(64% 80% at 92% 10%, rgba(255, 255, 255, 0.92) 0%, transparent 62%),
-    radial-gradient(56% 70% at 12% 94%, rgba(242, 214, 196, 0.34) 0%, transparent 64%),
-    linear-gradient(148deg, #fdfaf6 0%, #f4ebe0 100%);
-  border: 1px solid rgba(168, 74, 42, 0.12);
+    radial-gradient(64% 80% at 92% 10%, rgba(255, 252, 246, 0.86) 0%, transparent 62%),
+    radial-gradient(56% 70% at 10% 94%, rgba(235, 206, 182, 0.28) 0%, transparent 64%),
+    linear-gradient(148deg, #f8f2e6 0%, #efe4d2 100%);
+  border: 1px solid rgba(154, 108, 72, 0.16);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
     var(--vx-shadow);
   color: var(--vx-ink);
 }
@@ -1147,19 +1152,11 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
   content: '';
   position: absolute;
   inset: 0;
-  background-image:
-    url('/images/paper-texture.png'),
-    repeating-linear-gradient(
-      -34deg,
-      rgba(120, 92, 68, 0.022) 0px,
-      rgba(120, 92, 68, 0.022) 1px,
-      transparent 1px,
-      transparent 7px
-    );
-  background-size: 360px 360px, auto;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.64'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
   background-repeat: repeat;
   mix-blend-mode: multiply;
-  opacity: 0.115;
+  opacity: 0.16;
   pointer-events: none;
   z-index: 0;
 }
@@ -1185,35 +1182,46 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
   font-weight: 600;
   letter-spacing: 0.14em;
 }
+/* Borderless freehand Claude-style animated ink drawing floating directly on parchment */
 #landing-redesign-root.vox-landing-redesign .pn.pb .dd2 {
-  width: 204px;
-  max-width: 204px;
-  height: 164px;
+  width: 248px;
+  max-width: 248px;
+  height: 198px;
   justify-self: center;
   align-self: center;
-  background:
-    radial-gradient(88% 72% at 22% 14%, rgba(255, 255, 255, 0.92) 0%, transparent 66%),
-    linear-gradient(155deg, #fdfaf5 0%, #f1e8dc 100%);
-  border: 1px solid rgba(168, 74, 42, 0.14);
-  border-radius: 24px;
-  padding: 24px;
-  stroke: #26211e;
-  stroke-width: 4;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    inset 0 -1px 0 rgba(130, 96, 70, 0.08),
-    0 24px 48px -24px rgba(34, 24, 16, 0.22);
-  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 6px;
+  stroke: #141413;
+  stroke-width: 4.5;
+  box-shadow: none;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 #landing-redesign-root.vox-landing-redesign .pn.pb:hover .dd2 {
-  transform: translateY(-6px) rotate(-1deg);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    inset 0 -1px 0 rgba(130, 96, 70, 0.1),
-    0 34px 60px -24px rgba(34, 24, 16, 0.28);
+  transform: scale(1.035) translateY(-3px);
 }
-#landing-redesign-root.vox-landing-redesign .pn.pb .dd2-ink { filter: none; stroke: #2b2623; }
-#landing-redesign-root.vox-landing-redesign .pn.pb .dd2-dot { fill: #c94e26; }
+#landing-redesign-root.vox-landing-redesign .pn.pb .dd2-ink {
+  filter: none;
+  stroke: #141413;
+}
+#landing-redesign-root.vox-landing-redesign .pn.pb .dd2-stroke {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: org-ink-draw 5.2s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+#landing-redesign-root.vox-landing-redesign .pn.pb .dd2-stroke--second {
+  animation-name: org-ink-draw-second;
+  animation-duration: 5.2s;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  animation-iteration-count: infinite;
+}
+#landing-redesign-root.vox-landing-redesign .pn.pb .dd2-dot {
+  fill: #d46b47;
+  animation: vr-ink-float 4.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
 #landing-redesign-root.vox-landing-redesign .pn.pb .ob {
   display: inline-flex;
   align-items: center;
@@ -1400,19 +1408,11 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
   content: '';
   position: absolute;
   inset: 0;
-  background-image:
-    url('/images/paper-texture.png'),
-    repeating-linear-gradient(
-      -34deg,
-      rgba(120, 92, 68, 0.016) 0px,
-      rgba(120, 92, 68, 0.016) 1px,
-      transparent 1px,
-      transparent 7px
-    );
-  background-size: 360px 360px, auto;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.64'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
   background-repeat: repeat;
   mix-blend-mode: multiply;
-  opacity: 0.095;
+  opacity: 0.14;
   pointer-events: none;
   z-index: 0;
 }
@@ -1593,11 +1593,50 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
   pointer-events: none;
 }
 #landing-redesign-root.vox-landing-redesign #faq .qs,
-#landing-redesign-root.vox-landing-redesign #faq .q { border-color: var(--vx-line); }
-#landing-redesign-root.vox-landing-redesign #faq .q button:hover { padding-left: 0; }
+#landing-redesign-root.vox-landing-redesign #faq .q {
+  border-color: rgba(20, 20, 19, 0.12);
+}
+#landing-redesign-root.vox-landing-redesign #faq .q button {
+  padding: clamp(22px, 2.4vw, 30px) 0;
+  transition: padding-left 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.24s ease;
+}
+#landing-redesign-root.vox-landing-redesign #faq .q button:hover {
+  padding-left: 8px;
+}
+#landing-redesign-root.vox-landing-redesign #faq .q .mono {
+  font-family: var(--vx-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: #8f8479;
+  transition: color 0.24s ease;
+}
+#landing-redesign-root.vox-landing-redesign #faq .q .qt {
+  font-family: 'Newsreader', Georgia, serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-size: clamp(1.38rem, 2.1vw, 1.88rem);
+  line-height: 1.24;
+  letter-spacing: -0.024em;
+  color: #141413;
+  transition: color 0.24s ease;
+}
+#landing-redesign-root.vox-landing-redesign #faq .q .qa,
+#landing-redesign-root.vox-landing-redesign #faq .q p {
+  font-family: var(--vx-sans);
+  font-size: 15.5px;
+  line-height: 1.68;
+  color: #524b44;
+  max-width: 62ch;
+}
 #landing-redesign-root.vox-landing-redesign #faq .q.open .qt,
-#landing-redesign-root.vox-landing-redesign #faq .q button:hover .qt { color: var(--vx-spruce); }
-#landing-redesign-root.vox-landing-redesign #faq .q.open .mono { color: var(--vx-spruce); }
+#landing-redesign-root.vox-landing-redesign #faq .q button:hover .qt {
+  color: #a83615;
+}
+#landing-redesign-root.vox-landing-redesign #faq .q.open .mono,
+#landing-redesign-root.vox-landing-redesign #faq .q button:hover .mono {
+  color: #a83615;
+}
 
 /* ---- 11. Seamless Edge-to-Edge Midnight Fjord Horizon Panorama (.final + Footer) ---- */
 #landing-redesign-root.vox-landing-redesign .final {

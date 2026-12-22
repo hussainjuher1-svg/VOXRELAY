@@ -405,18 +405,28 @@ export function DeskShowcaseTabs() {
                   {dimmedFocus ? 'Restore desk chrome' : 'Dim surrounding'}
                 </button>
               </div>
-              <div className="di-focus-card">
-                <div className="di-focus-card__top">
-                  <span className="di-focus-card__k">Cardiology · EN ↔ ES</span>
-                  <span className="di-focus-card__chrome">09:30 clinic · Mic ready · Local only</span>
+              <div className="di-focus-stage">
+                <div className="di-focus-ambient" aria-hidden="true">
+                  <span>Intake note · systolic 128/82</span>
+                  <span>Legal · sin perjuicio</span>
+                  <span>Medication · anticoagulante oral</span>
+                  <span>FR · consentement éclairé</span>
+                  <span>Clinic room 4 · audio ready</span>
                 </div>
-                <div className="di-focus-card__main">
-                  <strong>consentimiento informado</strong>
-                  <p>informed consent</p>
-                </div>
-                <div className="di-focus-card__siblings" aria-hidden="true">
-                  <span><em>Legal</em> sin perjuicio</span>
-                  <span><em>Intake</em> tension artérielle</span>
+                <div className="di-focus-card">
+                  <div className="di-focus-card__top">
+                    <span className="di-focus-card__k">Cardiology · EN ↔ ES</span>
+                    <span className="di-focus-card__chrome">Local only · Mic ready</span>
+                  </div>
+                  <div className="di-focus-card__main">
+                    <span className="di-focus-card__bracket" aria-hidden="true" />
+                    <strong>consentimiento informado</strong>
+                    <p>informed consent</p>
+                  </div>
+                  <div className="di-focus-card__siblings" aria-hidden="true">
+                    <span><em>Legal</em> sin perjuicio</span>
+                    <span><em>Intake</em> tension artérielle</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -520,17 +530,26 @@ export function DeskShowcaseTabs() {
                   <div className="di-optic-content">
                     <div className="di-optic-head">
                       <span>Outpatient Brief</span>
-                      <span>Multilingual</span>
+                      <span>3 scripts · local</span>
                     </div>
-                    <p className="di-optic-prose">
-                      Confirm <mark>informed consent</mark> calmly before beginning the procedure.
-                    </p>
-                    <p className="di-optic-prose">
-                      Confirmez le <mark>consentement éclairé</mark> calmement avant l’intervention.
-                    </p>
-                    <p className="di-optic-prose di-optic-prose--rtl">
-                      تحقق من <mark>الموافقة المستنيرة</mark> قبل الإجراء.
-                    </p>
+                    <div className="di-optic-row">
+                      <span className="di-optic-iso">EN</span>
+                      <p className="di-optic-prose">
+                        Confirm <mark>informed consent</mark> calmly before beginning the procedure.
+                      </p>
+                    </div>
+                    <div className="di-optic-row">
+                      <span className="di-optic-iso">FR</span>
+                      <p className="di-optic-prose">
+                        Confirmez le <mark>consentement éclairé</mark> calmement avant l’intervention.
+                      </p>
+                    </div>
+                    <div className="di-optic-row">
+                      <span className="di-optic-iso">AR</span>
+                      <p className="di-optic-prose di-optic-prose--rtl">
+                        تحقق من <mark>الموافقة المستنيرة</mark> قبل الإجراء.
+                      </p>
+                    </div>
                     <span className="di-optic-tag">Matched locally · 3 scripts</span>
                   </div>
                 </article>
