@@ -32,7 +32,7 @@
   font-weight: 500;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: #0f4c45;
+  color: #a84a2a;
 }
 .es-title,
 #landing-redesign-root.vox-landing-redesign .es-section h2.es-title {
@@ -45,8 +45,8 @@
   color: #141413;
 }
 .es-title em {
-  font-style: italic;
-  color: #0f4c45;
+  font-style: normal;
+  color: #a84a2a;
 }
 .es-sub {
   max-width: 54ch;
@@ -54,7 +54,7 @@
   font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.56;
-  color: #3d4d53;
+  color: #45433e;
 }
 
 .es-nav {
@@ -201,7 +201,7 @@
 }
 
 .es-art--celadon {
-  background: linear-gradient(155deg, #c9ded6 0%, #bad3ca 100%);
+  background: linear-gradient(155deg, #e8e3da 0%, #ddd6ca 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -220,7 +220,7 @@
   border-radius: 12px;
   background: #ffffff;
   border: 1px solid rgba(20, 20, 19, 0.06);
-  box-shadow: 0 12px 24px -16px rgba(15, 76, 69, 0.34);
+  box-shadow: 0 12px 24px -16px rgba(168, 74, 42, 0.34);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -249,7 +249,7 @@
   border-radius: 7px;
 }
 .es-mini-dot--brass { background: #ebd59d; }
-.es-mini-dot--spruce { background: #c3e2d8; }
+.es-mini-dot--spruce { background: #e8c8b8; }
 .es-mini-dot--fjord { background: #c7d9ea; }
 
 .es-art--linen {
@@ -391,7 +391,7 @@
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
   font-size: 12px;
   letter-spacing: 0.02em;
-  color: #4d5d63;
+  color: #57554e;
 }
 
 @media (prefers-reduced-motion: reduce) {

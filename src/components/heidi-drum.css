@@ -8,7 +8,7 @@
   isolation: isolate;
   overflow: hidden;
   width: 100%;
-  background: #060b10;
+  background: #141413;
   color: #faf9f5;
   padding: clamp(92px, 10vw, 148px) clamp(24px, 5vw, 64px);
 }
@@ -16,7 +16,7 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(50% 62% at 50% 50%, rgba(15, 76, 69, 0.24) 0%, rgba(43, 105, 140, 0.08) 46%, transparent 74%);
+    radial-gradient(50% 62% at 50% 50%, rgba(168, 74, 42, 0.24) 0%, rgba(43, 105, 140, 0.08) 46%, transparent 74%);
   pointer-events: none;
   z-index: 0;
 }
@@ -89,7 +89,7 @@
   padding: 13px 26px;
   border-radius: 12px;
   background: #f2dfa9;
-  color: #0d181c;
+  color: #141413;
   text-decoration: none;
   font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
   font-size: 14.5px;
@@ -101,7 +101,7 @@
 .hd-cta:hover,
 #landing-redesign-root.vox-landing-redesign .hd-stage a.hd-cta:hover {
   background: #ffffff;
-  color: #0d181c;
+  color: #141413;
   transform: translateY(-2px);
 }
 .hd-cta:focus-visible,

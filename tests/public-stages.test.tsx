@@ -58,7 +58,7 @@ describe('Interactive landing storytelling stages', () => {
     expect(within(list).getAllByRole('listitem')).toHaveLength(5);
     expect(within(list).getByText('AI replacing you')).toBeInTheDocument();
 
-    fireEvent.click(within(pledgeSection).getByRole('button', { name: 'Spruce' }));
+    fireEvent.click(within(pledgeSection).getByRole('button', { name: 'Umber' }));
     expect(pledgeSection).toHaveAttribute('data-mood', 'forest');
 
     fireEvent.click(within(pledgeSection).getByRole('button', { name: 'Clay' }));

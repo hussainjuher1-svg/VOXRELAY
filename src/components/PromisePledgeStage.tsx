@@ -12,7 +12,7 @@ const MOODS: readonly PledgeMood[] = [
   { id: 'graphite', label: 'Graphite', swatch: '#14171a' },
   { id: 'clay', label: 'Clay', swatch: '#9c4e2e' },
   { id: 'ocean', label: 'Fjord', swatch: '#2b698c' },
-  { id: 'forest', label: 'Spruce', swatch: '#0f4c45' },
+  { id: 'forest', label: 'Umber', swatch: '#8f3d21' },
 ];
 
 interface PledgeItem {

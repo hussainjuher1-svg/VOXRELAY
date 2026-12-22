@@ -1,7 +1,7 @@
 /* ============================================================================
    DESK SHOWCASE TABS — Pure mymind × Heidi × Craft × Dia Visual Craft
    1. Serene editorial statement with inline monoline pill badge (image-84)
-   2. Bold Alpine Spruce (#0f4c45) personal desk index with Dia search pill
+   2. Bold Alpine Spruce (#a84a2a) personal desk index with Dia search pill
    3. 2x2 matte pastel gallery mosaic: real scalloped SVG receipt, vanishing
       reading cards with prismatic-border inline pills, eucalyptus article,
       and Top-of-Mind overlapping deck (image-85, 86, 88, 89)
@@ -42,7 +42,7 @@
   font-weight: 500;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #0f4c45;
+  color: #a84a2a;
 }
 .di-statement__title,
 #landing-redesign-root.vox-landing-redesign .di-wrap h2.di-statement__title {
@@ -63,8 +63,8 @@
   height: 0.84em;
   padding: 0 0.34em;
   border-radius: 999px;
-  border: 2.5px solid #0f4c45;
-  color: #0f4c45;
+  border: 2.5px solid #a84a2a;
+  color: #a84a2a;
   font-family: 'Instrument Sans', system-ui, sans-serif;
   font-size: 0.62em;
   font-weight: 700;
@@ -77,15 +77,15 @@
   font-family: 'Instrument Sans', system-ui, sans-serif;
   font-size: clamp(1rem, 1.2vw, 1.08rem);
   line-height: 1.56;
-  color: #445359;
+  color: #45433e;
 }
 
-/* ---- Part A: Bold Alpine Spruce Statement Band ---- */
+/* ---- Part A: Bold Claude Obsidian Statement Band with Subtle Terracotta Glow ---- */
 .di-band {
   width: 100%;
   background:
-    radial-gradient(64% 64% at 50% 0%, rgba(28, 114, 102, 0.52) 0%, rgba(15, 76, 69, 0) 72%),
-    #0f4c45;
+    radial-gradient(64% 64% at 50% 0%, rgba(193, 95, 60, 0.28) 0%, rgba(20, 20, 19, 0) 72%),
+    #141413;
   color: #faf9f5;
   padding: clamp(88px, 9vw, 128px) clamp(20px, 4vw, 48px) clamp(76px, 8vw, 112px);
 }
@@ -201,7 +201,7 @@
 .di-tag.is-active {
   background: #faf9f5;
   border-color: #faf9f5;
-  color: #0d2b27;
+  color: #141413;
   font-weight: 600;
 }
 
@@ -266,11 +266,11 @@
   gap: 8px;
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
   font-size: 12px;
-  color: #4d5d63;
+  color: #57554e;
 }
 .di-card__foot em {
   font-style: normal;
-  color: #0f4c45;
+  color: #a84a2a;
   font-weight: 500;
 }
 .di-empty {
@@ -303,7 +303,7 @@
 }
 .di-tile--linen { background: #f2eee6; }
 .di-tile--mist  { background: #eaedf2; }
-.di-tile--sage  { background: #e1ede3; }
+.di-tile--sage  { background: #efeae0; }
 .di-tile--stone { background: #ecebf0; }
 
 .di-tile__stage {
@@ -331,7 +331,7 @@
   padding: 24px 22px 18px;
   background: #ffffff;
   border-radius: 12px 12px 0 0;
-  box-shadow: 0 22px 44px -26px rgba(13, 24, 28, 0.2);
+  box-shadow: 0 22px 44px -26px rgba(20, 20, 19, 0.2);
 }
 .di-receipt__tooth {
   position: absolute;
@@ -341,7 +341,7 @@
   width: 100%;
   height: 14px;
   display: block;
-  filter: drop-shadow(0 8px 10px rgba(13, 24, 28, 0.08));
+  filter: drop-shadow(0 8px 10px rgba(20, 20, 19, 0.08));
 }
 .di-receipt__head {
   margin: 0 0 14px;
@@ -394,12 +394,12 @@
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 .di-receipt__btn.is-done .di-receipt__dot {
-  background: #0f4c45;
-  border-color: #0f4c45;
+  background: #a84a2a;
+  border-color: #a84a2a;
 }
 .di-receipt__btn.is-done span:last-child {
   text-decoration: line-through;
-  color: #59666b;
+  color: #5d5b54;
 }
 
 /* Tiles 2 & 3: Vanishing-bottom floating reading sheets (image-86, image-88!) */
@@ -408,7 +408,7 @@
   padding: 28px 26px 44px;
   border-radius: 20px;
   background: #ffffff;
-  box-shadow: 0 22px 46px -30px rgba(13, 24, 28, 0.18);
+  box-shadow: 0 22px 46px -30px rgba(20, 20, 19, 0.18);
   mask-image: linear-gradient(180deg, #000 54%, transparent 100%);
   -webkit-mask-image: linear-gradient(180deg, #000 54%, transparent 100%);
 }
@@ -432,12 +432,12 @@
   border-radius: 999px;
   font-size: 13.5px;
   font-weight: 500;
-  color: #0f4c45;
+  color: #a84a2a;
   background:
     linear-gradient(#ffffff, #ffffff) padding-box,
-    linear-gradient(110deg, #2b698c, #0f4c45, #b8892a) border-box;
+    linear-gradient(110deg, #2b698c, #a84a2a, #b8892a) border-box;
   border: 1.5px solid transparent;
-  box-shadow: 0 6px 14px -10px rgba(15, 76, 69, 0.55);
+  box-shadow: 0 6px 14px -10px rgba(168, 74, 42, 0.55);
 }
 .di-prism-pill--warm {
   color: #7a4b00;
@@ -457,7 +457,7 @@
   font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #516066;
+  color: #5d5b54;
 }
 .di-fade-sheet--article h4,
 #landing-redesign-root.vox-landing-redesign .di-wrap .di-fade-sheet--article h4 {
@@ -474,7 +474,7 @@
   font-family: 'Newsreader', Georgia, serif;
   font-size: 14.5px;
   line-height: 1.62;
-  color: #4d5d63;
+  color: #57554e;
 }
 
 /* Tile 4: Top of Mind Overlapping Cluster (image-89!) */
@@ -491,7 +491,7 @@
   background: #ffffff;
   text-align: center;
   transform: translateX(-28px) rotate(-2deg);
-  box-shadow: 0 22px 46px -28px rgba(13, 24, 28, 0.28);
+  box-shadow: 0 22px 46px -28px rgba(20, 20, 19, 0.28);
 }
 .di-mini-quote__m {
   font-family: 'Newsreader', Georgia, serif;
@@ -514,7 +514,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  box-shadow: 0 18px 34px -22px rgba(13, 24, 28, 0.35);
+  box-shadow: 0 18px 34px -22px rgba(20, 20, 19, 0.35);
 }
 .di-mini-deck span {
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
@@ -530,7 +530,7 @@
   right: 14%;
   top: 12%;
   z-index: 3;
-  background: #0f4c45;
+  background: #141413;
   color: #faf9f5;
   transform: rotate(3deg);
 }
@@ -539,7 +539,7 @@
   bottom: 8%;
   z-index: 1;
   background: #f2dfa9;
-  color: #0d181c;
+  color: #141413;
   transform: rotate(-4deg);
 }
 
@@ -575,7 +575,7 @@
 .di-link-chip:focus-visible,
 .di-receipt__btn:focus-visible,
 .di-hl-btn:focus-visible {
-  outline: 2px solid #0f4c45;
+  outline: 2px solid #a84a2a;
   outline-offset: 2px;
 }
 .di-tag:focus-visible {
@@ -594,7 +594,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  background: #0f4c45;
+  background: #a84a2a;
   transform-origin: left center;
   transform: scaleX(0);
 }
@@ -609,14 +609,14 @@
   font-family: 'Instrument Sans', system-ui, sans-serif;
   font-size: 15.5px;
   font-weight: 500;
-  color: #516066;
+  color: #5d5b54;
   transition: color 0.2s ease;
 }
 .di-tab:hover .di-tab__label {
   color: #141413;
 }
 .di-tab.is-active .di-tab__label {
-  color: #0d181c;
+  color: #141413;
   font-weight: 600;
 }
 
@@ -679,7 +679,7 @@
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  box-shadow: 0 16px 34px -18px rgba(13, 24, 28, 0.28);
+  box-shadow: 0 16px 34px -18px rgba(20, 20, 19, 0.28);
   transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 .di-hl-btn:hover {
@@ -687,8 +687,8 @@
   background: #ffffff;
 }
 .di-hl-btn.is-saved {
-  background: #0f4c45;
-  border-color: #0f4c45;
+  background: #a84a2a;
+  border-color: #a84a2a;
   color: #ffffff;
 }
 
@@ -713,16 +713,16 @@
   font-family: 'Instrument Sans', system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.56;
-  color: #3d4d53;
+  color: #45433e;
   max-width: 42ch;
 }
 .di-action-pill {
   appearance: none;
   padding: 10px 20px;
   border-radius: 999px;
-  border: 1px solid rgba(15, 76, 69, 0.24);
-  background: #e6f2ef;
-  color: #0f4c45;
+  border: 1px solid rgba(168, 74, 42, 0.24);
+  background: #f5ebe5;
+  color: #a84a2a;
   font-family: 'Instrument Sans', system-ui, sans-serif;
   font-size: 14px;
   font-weight: 600;
@@ -731,8 +731,8 @@
 }
 .di-action-pill:hover,
 .di-action-pill[aria-pressed='true'] {
-  background: #0f4c45;
-  border-color: #0f4c45;
+  background: #a84a2a;
+  border-color: #a84a2a;
   color: #ffffff;
 }
 
@@ -742,7 +742,7 @@
   background: #ffffff;
   border: 0;
   text-align: center;
-  box-shadow: 0 22px 48px -30px rgba(13, 24, 28, 0.16);
+  box-shadow: 0 22px 48px -30px rgba(20, 20, 19, 0.16);
   transition: box-shadow 0.45s ease, transform 0.45s ease;
 }
 .di-focus-card__k {
@@ -751,7 +751,7 @@
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
   font-size: 12px;
   letter-spacing: 0.06em;
-  color: #0f4c45;
+  color: #a84a2a;
 }
 .di-focus-card strong {
   display: block;
@@ -763,7 +763,7 @@
 .di-focus-card p {
   margin: 6px 0 18px;
   font-size: 15px;
-  color: #4d5d63;
+  color: #57554e;
 }
 .di-focus-card__chrome {
   display: inline-block;
@@ -772,11 +772,11 @@
   background: #eef1f3;
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
   font-size: 12px;
-  color: #4d5d63;
+  color: #57554e;
   transition: opacity 0.4s ease;
 }
 .di-demo--focus.is-dimmed .di-focus-card {
-  box-shadow: 0 36px 72px -28px rgba(15, 76, 69, 0.34);
+  box-shadow: 0 36px 72px -28px rgba(168, 74, 42, 0.34);
   transform: scale(1.03);
 }
 .di-demo--focus.is-dimmed .di-focus-card__chrome {
@@ -791,7 +791,7 @@
   padding: 26px;
   border-radius: 22px;
   background: #ffffff;
-  box-shadow: 0 22px 46px -30px rgba(13, 24, 28, 0.16);
+  box-shadow: 0 22px 46px -30px rgba(20, 20, 19, 0.16);
 }
 .di-links-prose {
   margin: 0;
@@ -807,10 +807,10 @@
   padding: 1px 11px;
   margin: 0 2px;
   border-radius: 999px;
-  color: #0f4c45;
+  color: #a84a2a;
   background:
     linear-gradient(#ffffff, #ffffff) padding-box,
-    linear-gradient(110deg, #2b698c, #0f4c45, #b8892a) border-box;
+    linear-gradient(110deg, #2b698c, #a84a2a, #b8892a) border-box;
   border: 1.5px solid transparent;
   font-family: 'Instrument Sans', system-ui, sans-serif;
   font-size: 14px;
@@ -820,7 +820,7 @@
 }
 .di-link-chip:hover,
 .di-link-chip.is-active {
-  box-shadow: 0 8px 18px -10px rgba(15, 76, 69, 0.55);
+  box-shadow: 0 8px 18px -10px rgba(168, 74, 42, 0.55);
   transform: translateY(-1px);
 }
 .di-link-preview {
@@ -841,13 +841,13 @@
   font-family: 'Newsreader', 'Noto Serif Bengali', Georgia, serif;
   font-size: 22px;
   font-weight: 400;
-  color: #0d181c;
+  color: #141413;
 }
 .di-link-preview p {
   margin: 0;
   font-size: 14px;
   line-height: 1.5;
-  color: #3d4d53;
+  color: #45433e;
 }
 
 /* Tab 4: Script Recognition optic dot matrix */
@@ -856,7 +856,7 @@
   overflow: hidden;
   border-radius: 22px;
   padding: 38px 28px;
-  background: linear-gradient(145deg, #102422 0%, #0d1a24 100%);
+  background: linear-gradient(145deg, #1c1917 0%, #0d1a24 100%);
   color: #faf9f5;
   text-align: center;
 }
