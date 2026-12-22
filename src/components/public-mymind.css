@@ -2169,8 +2169,8 @@ html[data-vr-scrolled='true'] .public-shell .hdr-signin-link:hover {
 .public-shell .public-page--workflow .band-alt,
 .public-shell .public-page--interpreters .band-alt,
 .public-shell .public-page--organizations .band-alt { background: var(--vx-linen); border: 0; }
-.public-shell .perspectives-section { background: var(--vx-pearl); border: 0; }
-.public-shell .organization-boundaries { background: var(--vx-euca); border: 0; }
+.public-shell .perspectives-section { background: #fcfcfd; border-top: 1px solid rgba(15, 23, 42, 0.06); }
+.public-shell .organization-boundaries { background: transparent; border: 0; }
 
 /* Silky elevated cards across ALL inner routes */
 .public-shell .public-page--privacy .essay-toc,
