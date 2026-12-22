@@ -429,16 +429,31 @@ export function CraftFolioChapters() {
           </div>
 
           <div className="cf-folio__copy">
-            <p className="cf-folio__kicker">Briefings</p>
-            <h3 className="cf-folio__h3">
-              From first thought to quiet close
-            </h3>
-            <p className="cf-folio__p">
-              Turn rough agenda notes into clear bilingual sheets you trust under pressure — synced to your own pace without recording a single word of the call.
-            </p>
-            <a className="cf-folio__cta" href="/organizations">
-              For organizations
-            </a>
+            <div className="cf-briefings-head">
+              <div className="cf-briefings-head__text">
+                <p className="cf-folio__kicker">Briefings</p>
+                <h3 className="cf-folio__h3">
+                  From first thought to quiet close
+                </h3>
+                <p className="cf-folio__p">
+                  Turn rough agenda notes into clear bilingual sheets you trust under pressure — synced to your own pace without recording a single word of the call.
+                </p>
+                <a className="cf-folio__cta" href="/organizations">
+                  For organizations
+                </a>
+              </div>
+
+              <figure className="cf-art-plate cf-art-plate--side" aria-hidden="true">
+                <div className="cf-art-plate__canvas">
+                  <EditorialMotionArtwork
+                    src="/images/editorial-ink/interpreter-at-work.webp"
+                    layers="study-interpreter"
+                    paths={['M202 175c26-23 55-36 87-40', 'M217 202c21-17 44-25 70-28']}
+                    lazy
+                  />
+                </div>
+              </figure>
+            </div>
 
             <div
               className="cf-micro-features"
@@ -471,40 +486,6 @@ export function CraftFolioChapters() {
               })}
             </div>
           </div>
-        </div>
-      </article>
-
-      {/* Studio folio — showcases the live multi-plane interpreter illustration in the same folio format */}
-      <article id="folio-studio" className="cf-folio cf-folio--studio">
-        <div className="cf-folio__paper" aria-hidden="true" />
-        <div className="cf-folio__grid">
-          <div className="cf-folio__copy">
-            <p className="cf-folio__kicker">The Desk</p>
-            <h3 className="cf-folio__h3">
-              Human presence, quietly prepared
-            </h3>
-            <p className="cf-folio__p">
-              When the call opens, your notes, headset check, and bilingual brief stay calm beside you — designed around close listening, never around recording or replacing your judgment.
-            </p>
-            <a className="cf-folio__cta" href="/interpreters">
-              For interpreters
-            </a>
-          </div>
-
-          <figure className="cf-art-plate" aria-hidden="true">
-            <div className="cf-art-plate__canvas">
-              <EditorialMotionArtwork
-                src="/images/editorial-ink/interpreter-at-work.webp"
-                layers="study-interpreter"
-                paths={['M202 175c26-23 55-36 87-40', 'M217 202c21-17 44-25 70-28']}
-                lazy
-              />
-            </div>
-            <figcaption className="cf-art-plate__caption">
-              <span>THE PRACTICE / 01</span>
-              <span>VOXRELAY</span>
-            </figcaption>
-          </figure>
         </div>
       </article>
     </section>

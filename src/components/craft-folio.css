@@ -244,37 +244,51 @@
     radial-gradient(60% 62% at 88% 18%, rgba(220, 226, 236, 0.56) 0%, transparent 68%),
     linear-gradient(160deg, #f3f5f8 0%, #e8ecf2 100%);
 }
-/* Quiet gallery alabaster folio for the live interpreter illustration */
-.cf-folio--studio {
-  background:
-    radial-gradient(64% 58% at 86% 18%, rgba(255, 255, 255, 0.88) 0%, transparent 68%),
-    radial-gradient(58% 64% at 10% 88%, rgba(220, 226, 236, 0.36) 0%, transparent 72%),
-    linear-gradient(155deg, #f6f7fa 0%, #eceff4 100%);
+/* Compact side companion illustration inside Briefings copy — adapts cleanly at every viewport */
+.cf-folio__copy {
+  container-type: inline-size;
+}
+.cf-briefings-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 216px;
+  gap: 24px;
+  align-items: center;
+}
+.cf-briefings-head__text {
+  min-width: 0;
+}
+.cf-briefings-head__text .cf-folio__p {
+  margin-bottom: 22px;
 }
 .cf-art-plate {
   margin: 0;
-  padding: clamp(16px, 2vw, 24px) clamp(16px, 2vw, 24px) 16px;
-  border-radius: 26px;
+  padding: 9px;
+  border-radius: 18px;
   background: #ffffff;
   border: 1px solid rgba(15, 23, 42, 0.07);
   box-shadow:
     inset 0 1px 0 #ffffff,
-    0 26px 56px -34px rgba(15, 23, 42, 0.14);
+    0 14px 30px -22px rgba(15, 23, 42, 0.16);
+}
+.cf-art-plate--side {
+  width: 100%;
+  max-width: 216px;
+  justify-self: end;
 }
 .cf-art-plate__canvas {
-  border-radius: 18px;
+  border-radius: 12px;
   overflow: hidden;
-  background: linear-gradient(180deg, #fafbfd 0%, #f4f6f9 100%);
+  background: #fafbfd;
 }
-.cf-art-plate__caption {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 14px;
-  padding-inline: 4px;
-  color: #646c7a;
-  font: 10px / 1.4 'IBM Plex Mono', ui-monospace, monospace;
-  letter-spacing: 0.08em;
+@container (max-width: 500px) {
+  .cf-briefings-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .cf-art-plate--side {
+    max-width: 220px;
+    justify-self: start;
+  }
 }
 
 /* Ultra-whisper optical silk sheen (no muddy brown noise) */
