@@ -298,14 +298,16 @@
   --scatter: calc(1 - var(--p));
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 13px 15px;
-  border-radius: 18px;
+  justify-content: space-between;
+  gap: 3px;
+  min-height: 92px;
+  padding: 11px 13px;
+  border-radius: 14px;
   background: rgba(255, 253, 251, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.94);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    0 18px 34px -20px rgba(19, 38, 31, 0.36);
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 16px 32px -18px rgba(19, 38, 31, 0.34);
   transform:
     translate3d(
       calc(var(--x) * var(--scatter) * 0.42),
@@ -321,11 +323,10 @@
 }
 
 .vro-card:hover {
-  border-color: rgba(224, 82, 43, 0.28);
+  border-color: rgba(22, 25, 28, 0.14);
   box-shadow:
     inset 0 1px 0 #ffffff,
-    0 20px 38px -18px rgba(19, 38, 31, 0.32),
-    0 0 0 1px rgba(255, 242, 154, 0.6);
+    0 20px 38px -18px rgba(19, 38, 31, 0.34);
 }
 
 .vro-card--blush {
@@ -368,24 +369,24 @@
 .vro-card__term {
   font-family: var(--vro-serif), var(--vro-bengali);
   font-weight: 400;
-  font-size: 20px;
-  line-height: 1.18;
+  font-size: clamp(15.5px, 1.8vw, 19px);
+  line-height: 1.15;
   color: #16191c;
 }
 
 .vro-card__gloss {
-  font-size: 12px;
+  font-size: 11.5px;
   color: #52595f;
 }
 
-/* Bottom controls row: equalizer + interactive scrubber */
+/* Bottom controls row: equalizer + crisp high-contrast glass scrubber pill */
 .vro-controls {
   position: relative;
   z-index: 3;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   flex-wrap: wrap;
   padding-top: 12px;
   border-top: 1px solid rgba(255, 255, 255, 0.16);
@@ -402,19 +403,21 @@
   gap: 10px;
   padding: 7px 13px;
   border-radius: 999px;
-  background: rgba(255, 253, 251, 0.14);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(255, 253, 251, 0.16);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   color: #f4f1e9;
   font-size: 12px;
   font-family: var(--vro-mono);
-  transition: background 0.55s var(--vro-ease), color 0.55s var(--vro-ease);
+  transition: background 0.55s var(--vro-ease), color 0.55s var(--vro-ease), border-color 0.55s var(--vro-ease);
 }
 
 .vro-calm .vro-eq-pill {
-  background: rgba(255, 253, 251, 0.88);
+  background: rgba(255, 253, 251, 0.92);
+  border-color: rgba(255, 255, 255, 0.95);
   color: #16191c;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 8px 20px -12px rgba(19, 38, 31, 0.28);
 }
 
 .vro-eq {
@@ -448,17 +451,27 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  flex: 1 1 240px;
-  max-width: 380px;
+  flex: 1 1 220px;
+  max-width: 340px;
   margin-left: auto;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(19, 38, 31, 0.56);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   font-family: var(--vro-mono);
   font-size: 11px;
-  color: rgba(244, 241, 233, 0.86);
-  transition: color 0.55s var(--vro-ease);
+  font-variant-numeric: tabular-nums;
+  color: #f4f1e9;
+  transition: background 0.55s var(--vro-ease), color 0.55s var(--vro-ease), border-color 0.55s var(--vro-ease);
 }
 
 .vro-calm .vro-scrubber {
-  color: #2f3834;
+  background: rgba(255, 253, 251, 0.92);
+  border-color: rgba(255, 255, 255, 0.95);
+  color: #16191c;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 8px 20px -12px rgba(19, 38, 31, 0.28);
 }
 
 .vro-scrubber input[type='range'] {
@@ -467,13 +480,25 @@
   -webkit-appearance: none;
   height: 4px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.34);
+  background: linear-gradient(
+    to right,
+    #f2d27a 0%,
+    #f2d27a var(--pct, 0%),
+    rgba(255, 255, 255, 0.34) var(--pct, 0%),
+    rgba(255, 255, 255, 0.34) 100%
+  );
   cursor: pointer;
   outline: none;
 }
 
 .vro-calm .vro-scrubber input[type='range'] {
-  background: rgba(22, 25, 28, 0.18);
+  background: linear-gradient(
+    to right,
+    #9b2d24 0%,
+    #9b2d24 var(--pct, 100%),
+    rgba(22, 25, 28, 0.18) var(--pct, 100%),
+    rgba(22, 25, 28, 0.18) 100%
+  );
 }
 
 .vro-scrubber input[type='range']::-webkit-slider-thumb {
@@ -520,27 +545,39 @@
   filter: none !important;
 }
 
-/* Responsive */
-@media (max-width: 900px) {
+/* Responsive — keep all 4 cards on one sleek bottom row down to 680px so the desk photo breathes */
+@media (max-width: 820px) {
   .vro-dock {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
   .vro-card {
+    padding: 10px 10px;
+    min-height: 82px;
     transform:
       translate3d(
         calc(var(--x) * var(--scatter) * 0.14),
         calc(var(--y) * var(--scatter) * 0.18),
         0
       )
-      rotate(calc(var(--r) * var(--scatter) * 0.6));
+      rotate(calc(var(--r) * var(--scatter) * 0.5));
+  }
+  .vro-card__term {
+    font-size: 14.5px;
+  }
+  .vro-card__tag {
+    display: none;
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .vro-stage {
-    min-height: 540px;
+    min-height: 500px;
     padding: 18px;
     border-radius: 22px;
+  }
+  .vro-dock {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
   .vro-scrubber {
     max-width: 100%;

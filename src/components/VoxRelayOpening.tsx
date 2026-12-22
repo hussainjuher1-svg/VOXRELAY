@@ -188,7 +188,7 @@ export function VoxRelayOpening() {
   const countdownText = formatCountdown(progress);
 
   const stageStyle = useMemo(
-    () => ({ '--p': progress.toFixed(4) }) as CSSProperties,
+    () => ({ '--p': progress.toFixed(4), '--pct': `${Math.round(progress * 100)}%` }) as CSSProperties,
     [progress]
   );
 
