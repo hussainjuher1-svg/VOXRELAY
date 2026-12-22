@@ -1,12 +1,12 @@
 .footer {
   position: relative;
-  background-color: #131c24;
+  background-color: #0b1218;
   background-image:
     linear-gradient(
       180deg,
-      rgba(16, 25, 32, 0.72) 0%,
-      rgba(16, 24, 30, 0.56) 54%,
-      rgba(12, 17, 22, 0.8) 100%
+      rgba(11, 18, 24, 0.72) 0%,
+      rgba(11, 18, 24, 0.54) 54%,
+      rgba(7, 12, 16, 0.86) 100%
     ),
     url('/images/horizon-hills.jpg');
   background-size: cover;

@@ -22,16 +22,16 @@
 
 /* Public "VoxRelay helper": unified calm stationery palette (zero static noise). */
 .floating-assistant-drawer.assistant-drawer {
-  --helper-bg-outer: #ece6de;
-  --helper-shell-bg: #faf7f2;
-  --helper-user-bubble: #efe9e0;
-  --helper-card-bg: #ffffff;
-  --helper-ink: #13221d;
-  --helper-muted: #3f4e48;
-  --helper-soft: #5d6a64;
-  --helper-terracotta: #c44528;
-  --helper-terracotta-soft: #fbf0eb;
-  --helper-line: rgba(19, 34, 29, 0.085);
+  --helper-bg-outer: #ebe1d1;
+  --helper-shell-bg: #ffffff;
+  --helper-user-bubble: #ebe1d1;
+  --helper-card-bg: #fcfbf7;
+  --helper-ink: #0e221b;
+  --helper-muted: #2f433b;
+  --helper-soft: #4a5952;
+  --helper-terracotta: #cf3f1c;
+  --helper-terracotta-soft: #fde6dc;
+  --helper-line: rgba(14, 34, 27, 0.13);
   --helper-serif: 'Newsreader', 'Amiri', Georgia, serif;
   --helper-sans: 'Inter Tight', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --helper-mono: 'DM Mono', ui-monospace, monospace;

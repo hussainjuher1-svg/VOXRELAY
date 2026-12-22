@@ -8,13 +8,13 @@
 
 .vro-section {
   --p: 0;
-  --vro-paper: #f3ece4;
-  --vro-forest: #173a32;
-  --vro-vermilion: #c44528;
-  --vro-ochre: #f0da8d;
-  --vro-blush: #f4e2db;
-  --vro-mist: #dce8eb;
-  --vro-card: #fffdfb;
+  --vro-paper: #ebe1d1;
+  --vro-forest: #0e221b;
+  --vro-vermilion: #cf3f1c;
+  --vro-ochre: #f2cf7e;
+  --vro-blush: #f6dcd0;
+  --vro-mist: #d3e3e9;
+  --vro-card: #ffffff;
   --vro-ease: cubic-bezier(0.2, 0.8, 0.1, 1);
   --vro-serif: 'Instrument Serif', Georgia, serif;
   --vro-sans: 'Instrument Sans', 'Inter Tight', system-ui, -apple-system, sans-serif;
@@ -22,8 +22,9 @@
   --vro-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   position: relative;
-  padding: clamp(20px, 3vw, 36px) 0 clamp(48px, 6vw, 76px);
-  background: var(--mm-canvas, #faf7f2);
+  padding: clamp(28px, 4vw, 56px) 0 clamp(56px, 7vw, 92px);
+  background: linear-gradient(180deg, #10261f 0%, #0b1915 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   font-family: var(--vro-sans);
 }
 
@@ -483,8 +484,8 @@
   border-radius: 999px;
   background: linear-gradient(
     to right,
-    #f0da8d 0%,
-    #f0da8d var(--pct, 0%),
+    #f2cf7e 0%,
+    #f2cf7e var(--pct, 0%),
     rgba(255, 255, 255, 0.34) var(--pct, 0%),
     rgba(255, 255, 255, 0.34) 100%
   );
@@ -495,10 +496,10 @@
 .vro-calm .vro-scrubber input[type='range'] {
   background: linear-gradient(
     to right,
-    #c44528 0%,
-    #c44528 var(--pct, 100%),
-    rgba(19, 34, 29, 0.18) var(--pct, 100%),
-    rgba(19, 34, 29, 0.18) 100%
+    #cf3f1c 0%,
+    #cf3f1c var(--pct, 100%),
+    rgba(14, 34, 27, 0.2) var(--pct, 100%),
+    rgba(14, 34, 27, 0.2) 100%
   );
 }
 
