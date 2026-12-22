@@ -45,23 +45,23 @@
   isolation: isolate;
   scroll-margin-top: 96px;
   background:
-    radial-gradient(58% 48% at 50% 18%, rgba(248, 224, 212, 0.56) 0%, transparent 66%),
-    radial-gradient(54% 48% at 50% 62%, rgba(255, 248, 236, 0.85) 0%, transparent 72%),
-    radial-gradient(48% 44% at 14% 72%, rgba(232, 236, 245, 0.42) 0%, transparent 68%),
-    #fbf6f2;
-  color: #141413;
-  padding: clamp(114px, 11vw, 156px) 24px clamp(98px, 10vw, 140px);
+    radial-gradient(56% 46% at 50% 14%, rgba(247, 224, 218, 0.42) 0%, transparent 66%),
+    radial-gradient(48% 48% at 14% 72%, rgba(215, 224, 248, 0.42) 0%, transparent 68%),
+    radial-gradient(46% 44% at 88% 66%, rgba(216, 232, 228, 0.38) 0%, transparent 68%),
+    #fcfcfd;
+  color: #16181d;
+  padding: clamp(92px, 9vw, 132px) 24px clamp(88px, 9vw, 128px);
   overflow: hidden;
 }
-/* mymind-inspired whisper horizon arch cradling the tiny centered emblem (image-104) */
+/* Whisper architectural horizon arch cradling the centered emblem */
 .vr-capture__arch {
   position: absolute;
-  top: clamp(86px, 8.8vw, 122px);
+  top: clamp(64px, 6.8vw, 96px);
   left: 50%;
   width: min(1080px, 118vw);
   height: 460px;
   transform: translateX(-50%);
-  border-top: 1px solid rgba(20, 20, 19, 0.16);
+  border-top: 1px solid rgba(32, 42, 68, 0.09);
   border-radius: 50% 50% 0 0 / 100% 100% 0 0;
   pointer-events: none;
   z-index: 0;
@@ -71,15 +71,11 @@
 .vr-capture__mark {
   width: 36px;
   height: 36px;
-  margin: 0 auto 24px;
-  color: #a84a2a;
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.vr-capture.is-inview .vr-capture__mark {
+  margin: 0 auto 20px;
+  color: #c44d2d;
   opacity: 1;
   transform: translateY(0);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .vr-capture__mark svg {
   width: 36px;
@@ -96,69 +92,57 @@
   text-align: center;
 }
 .vr-capture__eyebrow {
-  margin: 0 0 14px;
+  margin: 0 0 12px;
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 500;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: #a84a2a;
-  opacity: 0;
-  transform: translateY(10px);
-  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.vr-capture.is-inview .vr-capture__eyebrow {
-  opacity: 0.9;
+  color: #c44d2d;
+  opacity: 1;
   transform: translateY(0);
 }
 .vr-capture__title,
 #landing-redesign-root.vox-landing-redesign .vr-capture h2.vr-capture__title {
   margin: 0 0 14px;
-  font-family: 'Newsreader', 'Instrument Serif', Georgia, serif;
+  font-family: 'Newsreader', Georgia, serif;
+  font-optical-sizing: auto;
   font-weight: 400;
-  font-size: clamp(2.35rem, 4.6vw, 3.65rem);
+  font-size: clamp(2.45rem, 4.7vw, 3.75rem);
   line-height: 1.07;
   letter-spacing: -0.032em;
-  color: #141413;
-  opacity: 0;
-  transform: translateY(16px);
-  filter: blur(4px);
-  transition:
-    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.06s,
-    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.06s,
-    filter 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.06s;
-}
-.vr-capture.is-inview .vr-capture__title {
+  color: #16181d;
   opacity: 1;
   transform: translateY(0);
-  filter: blur(0);
+  filter: none;
 }
 .vr-capture__title em {
   font-style: normal;
-  color: #a84a2a;
+  color: #c44d2d;
 }
 .vr-capture__lead {
   max-width: 44ch;
-  margin: 0 0 clamp(38px, 4.5vw, 52px);
-  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
+  margin: 0 0 clamp(36px, 4.2vw, 48px);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
   font-size: 16px;
   font-weight: 400;
   line-height: 1.62;
-  letter-spacing: -0.011em;
-  color: #544d46;
+  letter-spacing: -0.008em;
+  color: #555c68;
 }
 
 /* Elevated gallery reading sheet — completely distinct visual layer from heading */
 .vr-capture__sheet {
   width: 100%;
   max-width: 680px;
-  border-radius: 26px;
-  background: #ffffff;
-  border: 1px solid rgba(20, 20, 19, 0.065);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.96);
   box-shadow:
     inset 0 1px 0 #ffffff,
-    0 2px 6px rgba(20, 20, 19, 0.02),
-    0 34px 72px -38px rgba(20, 20, 19, 0.14);
+    0 28px 60px -30px rgba(32, 42, 68, 0.16);
   overflow: hidden;
   text-align: left;
 }

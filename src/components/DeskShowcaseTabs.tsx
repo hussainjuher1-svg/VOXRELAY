@@ -531,9 +531,9 @@ export function DeskShowcaseTabs() {
                     <mark>informed consent</mark>
                   </p>
                   <p className="di-script-print__fade" aria-hidden="true">
-                    consentement éclairé · الموافقة المستنيرة
+                    <span lang="fr">consentement éclairé</span> · <span lang="ar" dir="rtl">الموافقة المستنيرة</span>
                     <br />
-                    einwilligung · sin perjuicio
+                    <span lang="de">Einwilligung</span> · <span lang="es">sin perjuicio</span>
                   </p>
                   <span className="di-script-print__caption">Matched locally · 3 scripts</span>
                 </article>
