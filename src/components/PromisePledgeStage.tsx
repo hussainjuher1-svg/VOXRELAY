@@ -28,7 +28,7 @@ export function PromisePledgeStage() {
       ([entry]) => {
         if (entry.isIntersecting) setInView(true);
       },
-      { threshold: 0.14 },
+      { threshold: 0.05 },
     );
     io.observe(node);
     return () => io.disconnect();

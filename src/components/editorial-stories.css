@@ -34,10 +34,10 @@
   color: #141413;
 }
 .es-title__lead {
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', 'Inter Tight', system-ui, sans-serif;
   font-weight: 600;
-  font-size: 0.96em;
-  letter-spacing: -0.032em;
+  font-size: 0.94em;
+  letter-spacing: -0.025em;
   color: #141413;
 }
 .es-title__serif {
@@ -110,7 +110,7 @@
 .es-entry__title,
 #landing-redesign-root.vox-landing-redesign .es-section h3.es-entry__title {
   margin: 0;
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
   font-size: 18.5px;
   font-weight: 600;
   line-height: 1.28;
@@ -139,7 +139,7 @@
 }
 .es-entry__summary {
   margin: 0;
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
   font-size: 15px;
   font-weight: 400;
   line-height: 1.56;

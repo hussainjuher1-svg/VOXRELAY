@@ -37,7 +37,7 @@ export function HeidiCapabilityDrum() {
     }
     const io = new IntersectionObserver(
       ([entry]) => setInView(entry.isIntersecting),
-      { threshold: 0.2 },
+      { threshold: 0.05 },
     );
     io.observe(node);
     return () => io.disconnect();
@@ -47,7 +47,7 @@ export function HeidiCapabilityDrum() {
     if (!inView || paused || reduced) return;
     const id = window.setInterval(() => {
       setActive((prev) => (prev + 1) % CAPABILITIES.length);
-    }, 2800);
+    }, 2400);
     return () => window.clearInterval(id);
   }, [inView, paused, reduced]);
 
@@ -66,8 +66,6 @@ export function HeidiCapabilityDrum() {
       id="capabilities"
       className="hd-stage"
       aria-label="Interpreter workflows tailored to your desk"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
     >
       <div className="hd-paper" aria-hidden="true" />
       <div className="hd-horizon" aria-hidden="true" />
@@ -86,7 +84,14 @@ export function HeidiCapabilityDrum() {
           </a>
         </div>
 
-        <div className="hd-drum" role="listbox" aria-label="Prep workflows">
+        <div
+          className="hd-drum"
+          role="listbox"
+          tabIndex={-1}
+          aria-label="Prep workflows"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+        >
           {CAPABILITIES.map((label, idx) => {
             const off = offsetFor(idx);
             const abs = Math.abs(off);
@@ -100,9 +105,11 @@ export function HeidiCapabilityDrum() {
                 className={`hd-item${isActive ? ' is-active' : ''}`}
                 style={{
                   transform: `translate3d(0, calc(${off} * 60px), 0) scale(${isActive ? 1 : abs === 1 ? 0.96 : 0.92})`,
-                  opacity: abs === 0 ? 1 : abs === 1 ? 0.46 : abs === 2 ? 0.22 : 0,
+                  opacity: abs === 0 ? 1 : abs === 1 ? 0.56 : abs === 2 ? 0.28 : 0,
                   pointerEvents: abs <= 2 ? 'auto' : 'none',
                 }}
+                onFocus={() => setPaused(true)}
+                onBlur={() => setPaused(false)}
                 onClick={() => setActive(idx)}
               >
                 <span className="hd-rule" aria-hidden="true" />

@@ -77,7 +77,7 @@
   border-radius: 999px;
   border: 3px solid #c9441e;
   color: #c9441e;
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
   font-size: 0.6em;
   font-weight: 600;
   letter-spacing: -0.015em;
@@ -86,7 +86,7 @@
 .di-statement__sub {
   max-width: 48ch;
   margin: 0 auto;
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
   font-size: clamp(1rem, 1.25vw, 1.125rem);
   font-weight: 400;
   line-height: 1.56;
@@ -120,49 +120,75 @@
   color: #161514;
 }
 
+/* Unmistakably clickable segmented pill-button bar (image-141 pattern!) */
 .di-tags {
   display: flex;
+  width: fit-content;
+  max-width: calc(100% - 24px);
   flex-wrap: wrap;
   justify-content: center;
-  gap: clamp(18px, 3vw, 36px);
+  gap: 5px;
+  padding: 6px;
+  margin: 0 auto;
+  border-radius: 999px;
+  background: rgba(232, 224, 212, 0.78);
+  border: 1px solid rgba(20, 20, 19, 0.08);
+  box-shadow:
+    inset 0 1px 2px rgba(20, 20, 19, 0.05),
+    0 1px 0 rgba(255, 255, 255, 0.8);
 }
 .di-tag {
   appearance: none;
   position: relative;
-  padding: 6px 2px 16px;
-  border: 0;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid transparent;
   background: transparent;
-  color: #635d56;
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
-  font-size: 16.5px;
+  color: #524b44;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
+  font-size: 14.5px;
   font-weight: 500;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.006em;
   cursor: pointer;
-  transition: color 0.22s ease;
+  white-space: nowrap;
+  user-select: none;
+  transition:
+    color 0.22s ease,
+    background-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s ease,
+    box-shadow 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .di-tag:hover {
   color: #141413;
+  background: rgba(255, 255, 255, 0.56);
+  transform: translateY(-1px);
+}
+.di-tag:active {
+  transform: translateY(0) scale(0.98);
 }
 .di-tag.is-active {
-  color: #b83d19;
+  background: #ffffff;
+  color: #a83615;
   font-weight: 600;
+  border-color: rgba(168, 54, 21, 0.16);
+  box-shadow:
+    0 6px 18px -6px rgba(20, 20, 19, 0.16),
+    0 1px 2px rgba(20, 20, 19, 0.06);
+  transform: translateY(0);
 }
-.di-tag__dot {
-  position: absolute;
-  left: 50%;
-  bottom: 2px;
-  width: 5.5px;
-  height: 5.5px;
-  border-radius: 50%;
-  background: #b83d19;
-  transform: translateX(-50%) scale(0);
-  opacity: 0;
-  transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.34, 1.45, 0.64, 1);
-}
+.di-tag__dot,
 .di-tag.is-active .di-tag__dot {
-  opacity: 1;
-  transform: translateX(-50%) scale(1);
-  animation: di-dot-pop 0.32s cubic-bezier(0.34, 1.45, 0.64, 1);
+  display: none;
+}
+@media (max-width: 600px) {
+  .di-tags {
+    border-radius: 22px;
+  }
+  .di-tag {
+    padding: 8px 14px;
+    font-size: 14px;
+  }
 }
 
 /* Iconic Full-Bleed Warm Terracotta Search Band with Cascading Card Elevation (image-127/128) */
@@ -194,7 +220,7 @@
 .di-sub {
   max-width: 52ch;
   margin: 0 auto clamp(30px, 3.4vw, 42px);
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
   font-size: 16.5px;
   font-weight: 400;
   line-height: 1.54;
@@ -234,7 +260,7 @@
   outline: none;
   background: transparent;
   color: #ffffff;
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
   font-size: 17px;
   font-weight: 400;
 }
@@ -344,7 +370,7 @@
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.16);
   color: #ffffff;
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
   font-size: 16px;
 }
 
@@ -405,7 +431,7 @@
 .di-tile__title,
 #landing-redesign-root.vox-landing-redesign .di-wrap h3.di-tile__title {
   margin: 0;
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
   font-size: clamp(1.5rem, 2.25vw, 2rem);
   font-weight: 500;
   letter-spacing: -0.03em;
@@ -415,7 +441,7 @@
 .di-tile__desc {
   margin: 0;
   max-width: 38ch;
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
   font-size: 15px;
   line-height: 1.5;
   color: #4f4a43;
@@ -442,7 +468,7 @@
 }
 .di-receipt__head {
   margin: 0 0 14px;
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
   font-size: 14.5px;
   font-weight: 600;
   line-height: 1.38;
@@ -466,7 +492,7 @@
   border: 0;
   background: transparent;
   cursor: pointer;
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
   font-size: 14.5px;
   line-height: 1.4;
   color: #1f1d1b;
@@ -511,7 +537,7 @@
 }
 .di-fade-prose {
   margin: 0 0 14px;
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
   font-size: 15px;
   line-height: 1.8;
   color: #24211e;
@@ -660,6 +686,8 @@
 
 /* ---- Part C: 4-Tab Hairline Progress Showcase ---- */
 .di-tabs-shell {
+  position: relative;
+  overflow: hidden;
   width: min(1160px, calc(100% - 40px));
   margin: clamp(32px, 4vw, 52px) auto 0;
   scroll-margin-top: 124px;
@@ -672,7 +700,23 @@
   box-shadow:
     inset 0 1px 0 #ffffff,
     0 24px 56px -38px rgba(20, 20, 19, 0.14);
-  padding: clamp(46px, 5.2vw, 66px) clamp(24px, 4vw, 52px) clamp(46px, 5vw, 68px);
+  padding: clamp(44px, 4.8vw, 62px) clamp(24px, 4vw, 52px) clamp(44px, 4.8vw, 64px);
+}
+.di-tabs-shell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url('/images/paper-texture.png');
+  background-size: 400px 400px;
+  background-repeat: repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.032;
+  pointer-events: none;
+  z-index: 0;
+}
+.di-tabs-shell > * {
+  position: relative;
+  z-index: 1;
 }
 .di-tablist {
   display: grid;
@@ -725,7 +769,7 @@
   transform: scaleX(1);
 }
 .di-tab__label {
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
   font-size: 15.5px;
   font-weight: 500;
   color: #635d56;
@@ -798,7 +842,7 @@
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   color: #141413;
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
@@ -827,21 +871,21 @@
 .di-demo__copy h3,
 #landing-redesign-root.vox-landing-redesign .di-wrap .di-demo__copy h3 {
   margin: 0 0 16px;
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
-  font-size: clamp(2.15rem, 3.45vw, 2.95rem);
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
+  font-size: clamp(2.05rem, 3.2vw, 2.75rem);
   font-weight: 400;
-  line-height: 1.07;
-  letter-spacing: -0.032em;
+  line-height: 1.1;
+  letter-spacing: -0.024em;
   color: #141413;
 }
 .di-demo__copy p {
   margin: 0 0 26px;
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
-  font-size: 16.5px;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
+  font-size: 16px;
   font-weight: 400;
-  line-height: 1.56;
+  line-height: 1.58;
   color: #4f4a43;
-  max-width: 38ch;
+  max-width: 39ch;
 }
 .di-action-pill {
   appearance: none;
@@ -850,10 +894,10 @@
   border: 1px solid rgba(20, 20, 19, 0.16);
   background: #ffffff;
   color: #141413;
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
   font-size: 14.5px;
   font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.006em;
   cursor: pointer;
   box-shadow: 0 8px 20px -16px rgba(20, 20, 19, 0.25);
   transition: background-color 0.24s ease, border-color 0.24s ease, color 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
@@ -918,7 +962,7 @@
 }
 .di-focus-card__main p {
   margin: 8px 0 0;
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
   font-size: 16px;
   color: #57524b;
 }
@@ -968,7 +1012,7 @@
 }
 .di-links-prose {
   margin: 0;
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
   font-size: 15.5px;
   line-height: 1.88;
   color: #262320;
@@ -985,7 +1029,7 @@
     linear-gradient(#ffffff, #ffffff) padding-box,
     linear-gradient(110deg, #3b7ea3, #d97757, #ecd089) border-box;
   border: 1.5px solid transparent;
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
@@ -1031,8 +1075,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 324px;
-  padding: 14px 28px;
+  min-height: 300px;
+  padding: 10px 28px;
 }
 .di-optic-peek {
   position: absolute;
@@ -1092,11 +1136,11 @@
 .di-optic-card {
   position: relative;
   z-index: 2;
-  width: min(306px, 72%);
-  min-height: 288px;
+  width: min(308px, 72%);
+  min-height: 274px;
   overflow: hidden;
   border-radius: 24px;
-  padding: 22px 22px 18px;
+  padding: 20px 22px 16px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1140,7 +1184,7 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 11px;
 }
 .di-optic-head {
   display: flex;

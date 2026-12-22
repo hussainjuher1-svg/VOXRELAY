@@ -75,7 +75,7 @@
   --vx-text-3xl: clamp(2.35rem, 4.4vw, 3.65rem);
   --vx-text-display: clamp(2.75rem, 5.2vw, 4.35rem);
   --vx-serif: 'Newsreader', 'Instrument Serif', 'Amiri', 'Noto Serif Bengali', Georgia, serif;
-  --vx-sans: 'Instrument Sans', 'Inter Tight', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --vx-sans: 'IBM Plex Sans', 'Instrument Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --vx-mono: 'IBM Plex Mono', ui-monospace, monospace;
   --vx-shadow-pill:
     0 12px 34px -10px rgba(20, 20, 19, 0.12),
@@ -1095,6 +1095,22 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
     var(--vx-shadow);
   color: var(--vx-ink);
 }
+#landing-redesign-root.vox-landing-redesign .pn.pb::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url('/images/paper-texture.png');
+  background-size: 400px 400px;
+  background-repeat: repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.036;
+  pointer-events: none;
+  z-index: 0;
+}
+#landing-redesign-root.vox-landing-redesign .pn.pb > * {
+  position: relative;
+  z-index: 1;
+}
 #landing-redesign-root.vox-landing-redesign .pn.pb h2,
 #landing-redesign-root.vox-landing-redesign .pn.pb h3 {
   font-family: var(--vx-serif);
@@ -1237,10 +1253,10 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
   border-radius: 999px;
   border: 1px solid transparent;
   background: transparent;
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
-  font-size: 15px;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
+  font-size: 14.5px;
   font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.006em;
   color: #524b44;
   cursor: pointer;
   white-space: nowrap;
@@ -1299,6 +1315,8 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
 
 /* Luminous warm ivory-blush-sand showcase sheet */
 #landing-redesign-root.vox-landing-redesign #showcase .tile {
+  position: relative;
+  overflow: hidden;
   --vr-tile-accent: rgba(184, 61, 25, 0.08);
   background:
     radial-gradient(62% 60% at 86% 12%, var(--vr-tile-accent) 0%, transparent 72%),
@@ -1314,6 +1332,22 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
     inset 0 1px 0 rgba(255, 255, 255, 0.98),
     0 34px 72px -34px rgba(20, 20, 19, 0.15);
   transition: background 0.55s ease;
+}
+#landing-redesign-root.vox-landing-redesign #showcase .tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url('/images/paper-texture.png');
+  background-size: 400px 400px;
+  background-repeat: repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.036;
+  pointer-events: none;
+  z-index: 0;
+}
+#landing-redesign-root.vox-landing-redesign #showcase .tile > * {
+  position: relative;
+  z-index: 1;
 }
 #landing-redesign-root.vox-landing-redesign #workspace-terms:checked ~ .tile { --vr-tile-accent: rgba(168, 74, 42, 0.11); }
 #landing-redesign-root.vox-landing-redesign #workspace-device:checked ~ .tile { --vr-tile-accent: rgba(168, 74, 42, 0.12); }

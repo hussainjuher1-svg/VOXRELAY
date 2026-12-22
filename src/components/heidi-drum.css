@@ -20,10 +20,10 @@
   position: absolute;
   inset: 0;
   background-image: url('/images/paper-texture.png');
-  background-size: 380px 380px;
+  background-size: 400px 400px;
   background-repeat: repeat;
   mix-blend-mode: multiply;
-  opacity: 0.032;
+  opacity: 0.048;
   pointer-events: none;
   z-index: 0;
 }
@@ -47,12 +47,12 @@
 .hd-inner {
   position: relative;
   z-index: 1;
-  width: min(1160px, 100%);
+  width: min(1180px, 100%);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(260px, 0.82fr) minmax(0, 1.28fr);
+  grid-template-columns: minmax(320px, 0.96fr) minmax(0, 1.18fr);
   align-items: center;
-  gap: clamp(36px, 5.5vw, 80px);
+  gap: clamp(36px, 5vw, 76px);
 }
 .hd-left {
   display: flex;
@@ -63,20 +63,20 @@
 .hd-left h2,
 #landing-redesign-root.vox-landing-redesign .hd-stage .hd-left h2 {
   margin: 0;
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
-  font-size: clamp(1.75rem, 2.65vw, 2.38rem);
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
+  font-size: clamp(1.75rem, 2.5vw, 2.25rem);
   font-weight: 500;
-  line-height: 1.16;
-  letter-spacing: -0.032em;
+  line-height: 1.18;
+  letter-spacing: -0.026em;
   color: #141413;
 }
 .hd-desc {
   margin: 0;
-  max-width: 34ch;
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  max-width: 36ch;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
   font-size: 16px;
   font-weight: 400;
-  line-height: 1.56;
+  line-height: 1.58;
   color: #524b44;
 }
 
@@ -104,18 +104,18 @@
   font-family: 'Newsreader', Georgia, serif;
   font-optical-sizing: auto;
   font-weight: 400;
-  font-size: clamp(1.6rem, 2.75vw, 2.48rem);
+  font-size: clamp(1.6rem, 2.65vw, 2.4rem);
   line-height: 1.14;
-  letter-spacing: -0.025em;
-  color: rgba(20, 20, 19, 0.42);
+  letter-spacing: -0.024em;
+  color: rgba(20, 20, 19, 0.44);
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   transition:
-    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.38s ease;
+    transform 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.42s ease;
 }
 .hd-rule {
   width: 26px;
@@ -152,10 +152,10 @@
   background: #141413;
   color: #faf9f5;
   text-decoration: none;
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
   font-size: 14.5px;
   font-weight: 500;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.008em;
   box-shadow: 0 14px 28px -16px rgba(20, 20, 19, 0.46);
   transition:
     background-color 0.24s ease,

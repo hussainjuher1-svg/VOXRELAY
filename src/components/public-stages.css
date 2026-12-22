@@ -599,7 +599,8 @@
   color: var(--pl-no);
   font-weight: 400;
 }
-.vr-pledge.is-inview .vr-pledge__title {
+.vr-pledge.is-inview .vr-pledge__title,
+#landing-redesign-root.vox-landing-redesign .vr-pledge.is-inview h2.vr-pledge__title {
   opacity: 1;
   transform: translateY(0);
   filter: blur(0);
@@ -607,8 +608,8 @@
 .vr-pledge__lead {
   max-width: 46ch;
   margin: 0 0 clamp(44px, 5.2vw, 66px);
-  font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
-  font-size: 16px;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
+  font-size: 16.5px;
   line-height: 1.56;
   color: var(--pl-muted);
   opacity: 0;
@@ -672,11 +673,11 @@
 .vr-pledge__no {
   justify-self: end;
   text-align: right;
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
-  font-size: clamp(2rem, 3.8vw, 3.15rem);
+  font-family: 'IBM Plex Sans', 'Inter Tight', system-ui, sans-serif;
+  font-size: clamp(1.9rem, 3.6vw, 3rem);
   font-weight: 700;
   line-height: 1;
-  letter-spacing: -0.028em;
+  letter-spacing: -0.025em;
   color: var(--pl-no);
 }
 .vr-pledge__text {
