@@ -17,3 +17,4 @@ createRoot(rootEl).render(
 );
 
 import './components/editorial-stories.css';
+import './components/public-mymind.css';

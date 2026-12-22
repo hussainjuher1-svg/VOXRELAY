@@ -8,10 +8,12 @@
 
 /* A compact interactive companion; the button remains keyboard accessible. */
 .floating-assistant-trigger {
-  position: fixed; z-index: 201; inset-inline-end: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));
-  display: grid; place-items: center; width: 84px; height: 108px; padding: 0;
-  border: 0; border-radius: 28px; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  position: fixed; z-index: 201; inset-inline-end: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom));
+  display: grid; place-items: center; width: 52px; height: 66px; padding: 0;
+  border: 0; border-radius: 18px; background: transparent; cursor: pointer; opacity: 0.92;
+  transition: opacity .2s ease; -webkit-tap-highlight-color: transparent;
 }
+.floating-assistant-trigger:hover { opacity: 1; }
 .floating-assistant-trigger:hover .vox-companion { filter: drop-shadow(0 6px 10px rgba(26, 74, 61, .2)); }
 .floating-assistant-trigger .vox-companion { transition: transform .35s cubic-bezier(.2,.7,.2,1); }
 .floating-assistant-trigger:hover .vox-companion { transform: translateY(-3px) rotate(-2deg); }

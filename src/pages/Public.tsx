@@ -1,6 +1,8 @@
 import '@fontsource/kalam/700.css';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
+import { VoxRelayOpening } from '../components/VoxRelayOpening';
 import privacyTypography from './PrivacyTypography.module.css';
 import { StatusSnapshotIllustration, StatusWritingIllustration } from '../components/StatusWritingIllustration';
 import { useLocale } from '../context/hooks';
@@ -326,12 +328,39 @@ function LandingRedesign() {
     return () => { cleanups.forEach((fn) => fn()); };
   }, []);
 
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [openingSlot, setOpeningSlot] = useState<HTMLElement | null>(null);
+
+  // Mount the interactive VoxRelayOpening stage right beneath the hero window
+  // without mutating the verbatim landing-redesign-body.html template string.
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const hero = root.querySelector<HTMLElement>('#home > header#top');
+    if (!hero) return;
+    const existing = root.querySelector<HTMLElement>('[data-vr-opening-slot="true"]');
+    const slot = existing ?? document.createElement('div');
+    slot.dataset.vrOpeningSlot = 'true';
+    if (!existing) {
+      hero.insertAdjacentElement('afterend', slot);
+    }
+    setOpeningSlot(slot);
+    return () => {
+      slot.remove();
+      setOpeningSlot(null);
+    };
+  }, []);
+
   return (
-    <div
-      id="landing-redesign-root"
-      className="vox-landing-redesign"
-      dangerouslySetInnerHTML={{ __html: landingRedesignHtml }}
-    />
+    <>
+      <div
+        ref={rootRef}
+        id="landing-redesign-root"
+        className="vox-landing-redesign"
+        dangerouslySetInnerHTML={{ __html: landingRedesignHtml }}
+      />
+      {openingSlot ? createPortal(<VoxRelayOpening />, openingSlot) : null}
+    </>
   );
 }
 
