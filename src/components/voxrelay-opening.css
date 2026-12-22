@@ -8,23 +8,23 @@
 
 .vro-section {
   --p: 0;
-  --vro-paper: #ebe1d1;
-  --vro-forest: #0e221b;
-  --vro-vermilion: #cf3f1c;
+  --vro-paper: #f5f1ea;
+  --vro-forest: #232933;
+  --vro-vermilion: #f2542d;
   --vro-ochre: #f2cf7e;
-  --vro-blush: #f6dcd0;
-  --vro-mist: #d3e3e9;
+  --vro-blush: #fff2ee;
+  --vro-mist: #eaeef6;
   --vro-card: #ffffff;
   --vro-ease: cubic-bezier(0.2, 0.8, 0.1, 1);
-  --vro-serif: 'Instrument Serif', Georgia, serif;
+  --vro-serif: 'Newsreader', 'Instrument Serif', Georgia, serif;
   --vro-sans: 'Instrument Sans', 'Inter Tight', system-ui, -apple-system, sans-serif;
   --vro-bengali: 'Noto Serif Bengali', 'Kohinoor Bangla', 'Nirmala UI', 'Vrinda', Georgia, serif;
   --vro-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   position: relative;
-  padding: clamp(28px, 4vw, 56px) 0 clamp(56px, 7vw, 92px);
-  background: linear-gradient(180deg, #10261f 0%, #0b1915 100%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: clamp(20px, 3vw, 36px) 0 clamp(52px, 6vw, 80px);
+  background: #ffffff;
+  border-bottom: 0;
   font-family: var(--vro-sans);
 }
 
@@ -75,18 +75,18 @@
   will-change: opacity, filter, transform;
 }
 
-/* Layer 2: Atmospheric forest -> sunlit pearl tint veil */
+/* Layer 2: Atmospheric slate -> sunlit pearl tint veil */
 .vro-veil {
   position: absolute;
   inset: 0;
   z-index: -2;
   background:
-    radial-gradient(75% 65% at 50% 34%, rgba(244, 241, 233, calc(var(--p) * 0.56)) 0%, rgba(244, 241, 233, calc(var(--p) * 0.22)) 60%, transparent 100%),
+    radial-gradient(75% 65% at 50% 34%, rgba(255, 245, 240, calc(var(--p) * 0.58)) 0%, rgba(255, 245, 240, calc(var(--p) * 0.22)) 60%, transparent 100%),
     linear-gradient(
       180deg,
-      rgba(19, 38, 31, calc((1 - var(--p)) * 0.86)) 0%,
-      rgba(19, 38, 31, calc((1 - var(--p)) * 0.68)) 52%,
-      rgba(19, 38, 31, calc(0.14 + (1 - var(--p)) * 0.72)) 100%
+      rgba(35, 41, 51, calc((1 - var(--p)) * 0.84)) 0%,
+      rgba(35, 41, 51, calc((1 - var(--p)) * 0.66)) 52%,
+      rgba(35, 41, 51, calc(0.14 + (1 - var(--p)) * 0.7)) 100%
     );
   pointer-events: none;
 }
@@ -496,10 +496,10 @@
 .vro-calm .vro-scrubber input[type='range'] {
   background: linear-gradient(
     to right,
-    #cf3f1c 0%,
-    #cf3f1c var(--pct, 100%),
-    rgba(14, 34, 27, 0.2) var(--pct, 100%),
-    rgba(14, 34, 27, 0.2) 100%
+    #f2542d 0%,
+    #f2542d var(--pct, 100%),
+    rgba(35, 41, 51, 0.16) var(--pct, 100%),
+    rgba(35, 41, 51, 0.16) 100%
   );
 }
 
