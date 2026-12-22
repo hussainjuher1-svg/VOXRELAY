@@ -3,6 +3,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
 import { VoxRelayOpening } from '../components/VoxRelayOpening';
+import { CraftFolioChapters } from '../components/CraftFolioChapters';
+import { HeidiCapabilityDrum } from '../components/HeidiCapabilityDrum';
 import { GlossaryCaptureStage } from '../components/GlossaryCaptureStage';
 import { PromisePledgeStage } from '../components/PromisePledgeStage';
 import privacyTypography from './PrivacyTypography.module.css';
@@ -333,12 +335,16 @@ function LandingRedesign() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [openingSlot, setOpeningSlot] = useState<HTMLElement | null>(null);
   const [heroChipsSlot, setHeroChipsSlot] = useState<HTMLElement | null>(null);
+  const [craftSlot, setCraftSlot] = useState<HTMLElement | null>(null);
+  const [drumSlot, setDrumSlot] = useState<HTMLElement | null>(null);
   const [captureSlot, setCaptureSlot] = useState<HTMLElement | null>(null);
   const [pledgeSlot, setPledgeSlot] = useState<HTMLElement | null>(null);
+  const [footerMarkSlot, setFooterMarkSlot] = useState<HTMLElement | null>(null);
 
   // Mount progressive, non-breaking editorial enhancements (VoxRelayOpening,
-  // hero inline category chips, reading spotlight highlight, GlossaryCaptureStage,
-  // and PromisePledgeStage) without mutating landing-redesign-body.html.
+  // CraftFolioChapters, HeidiCapabilityDrum, hero inline category chips,
+  // reading spotlight, GlossaryCaptureStage, PromisePledgeStage, and monumental
+  // horizon footer wordmark) without mutating landing-redesign-body.html.
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -356,6 +362,18 @@ function LandingRedesign() {
       cleanups.push(() => {
         slot.remove();
         setOpeningSlot(null);
+      });
+
+      const existingCraft = root.querySelector<HTMLElement>('[data-vr-craft-slot="true"]');
+      const crSlot = existingCraft ?? document.createElement('div');
+      crSlot.dataset.vrCraftSlot = 'true';
+      if (!existingCraft) {
+        slot.insertAdjacentElement('afterend', crSlot);
+      }
+      setCraftSlot(crSlot);
+      cleanups.push(() => {
+        crSlot.remove();
+        setCraftSlot(null);
       });
 
       const sub = hero.querySelector<HTMLElement>('.sub');
@@ -376,16 +394,47 @@ function LandingRedesign() {
 
     const showcase = root.querySelector<HTMLElement>('#showcase');
     if (showcase) {
+      const existingDrum = root.querySelector<HTMLElement>('[data-vr-drum-slot="true"]');
+      const dSlot = existingDrum ?? document.createElement('div');
+      dSlot.dataset.vrDrumSlot = 'true';
+      if (!existingDrum) {
+        showcase.insertAdjacentElement('afterend', dSlot);
+      }
+      setDrumSlot(dSlot);
+      cleanups.push(() => {
+        dSlot.remove();
+        setDrumSlot(null);
+      });
+
       const existingCapture = root.querySelector<HTMLElement>('[data-vr-capture-slot="true"]');
       const cSlot = existingCapture ?? document.createElement('div');
       cSlot.dataset.vrCaptureSlot = 'true';
       if (!existingCapture) {
-        showcase.insertAdjacentElement('afterend', cSlot);
+        dSlot.insertAdjacentElement('afterend', cSlot);
       }
       setCaptureSlot(cSlot);
       cleanups.push(() => {
         cSlot.remove();
         setCaptureSlot(null);
+      });
+    }
+
+    const footerEl = root.querySelector<HTMLElement>('footer');
+    const footerInner = footerEl?.querySelector<HTMLElement>('.in');
+    const footerLegal = footerInner?.querySelector<HTMLElement>('.legal');
+    if (footerInner && footerLegal) {
+      const existingFm = root.querySelector<HTMLElement>('[data-vr-footer-mark="true"]');
+      const fmSlot = existingFm ?? document.createElement('div');
+      fmSlot.dataset.vrFooterMark = 'true';
+      fmSlot.className = 'vr-horizon-mark';
+      fmSlot.setAttribute('aria-hidden', 'true');
+      if (!existingFm) {
+        footerInner.insertBefore(fmSlot, footerLegal);
+      }
+      setFooterMarkSlot(fmSlot);
+      cleanups.push(() => {
+        fmSlot.remove();
+        setFooterMarkSlot(null);
       });
     }
 
@@ -446,6 +495,7 @@ function LandingRedesign() {
         dangerouslySetInnerHTML={{ __html: landingRedesignHtml }}
       />
       {openingSlot ? createPortal(<VoxRelayOpening />, openingSlot) : null}
+      {craftSlot ? createPortal(<CraftFolioChapters />, craftSlot) : null}
       {heroChipsSlot
         ? createPortal(
             <div className="vr-chip-row" role="group" aria-label="Jump to workspace preview">
@@ -465,8 +515,22 @@ function LandingRedesign() {
             heroChipsSlot,
           )
         : null}
+      {drumSlot ? createPortal(<HeidiCapabilityDrum />, drumSlot) : null}
       {captureSlot ? createPortal(<GlossaryCaptureStage />, captureSlot) : null}
       {pledgeSlot ? createPortal(<PromisePledgeStage />, pledgeSlot) : null}
+      {footerMarkSlot
+        ? createPortal(
+            <>
+              <svg className="vr-horizon-mark__emblem" viewBox="0 0 80 80" fill="none">
+                <circle cx="40" cy="40" r="34" stroke="#f2dfa9" strokeWidth="4.2" />
+                <path d="M22 40c5-12 11-12 18 0s13 12 18 0" stroke="#f2dfa9" strokeWidth="4.5" strokeLinecap="round" />
+                <circle cx="57" cy="23" r="4.8" fill="#f2dfa9" />
+              </svg>
+              <span className="vr-horizon-mark__word">VoxRelay</span>
+            </>,
+            footerMarkSlot,
+          )
+        : null}
     </>
   );
 }

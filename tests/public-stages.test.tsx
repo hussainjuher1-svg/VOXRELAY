@@ -67,4 +67,34 @@ describe('Interactive landing storytelling stages', () => {
     fireEvent.click(within(pledgeSection).getByRole('button', { name: 'Graphite' }));
     expect(pledgeSection).toHaveAttribute('data-mood', 'graphite');
   });
+
+  it('mounts CraftFolioChapters with 5 pillars, 3 paper folios, interactive checklist, and deck switcher', () => {
+    renderHome();
+    const craft = document.querySelector('.cf-wrap') as HTMLElement;
+    expect(craft).not.toBeNull();
+    expect(document.getElementById('folio-linen')).not.toBeNull();
+    expect(document.getElementById('folio-sage')).not.toBeNull();
+    expect(document.getElementById('folio-fjord')).not.toBeNull();
+
+    const deckBtn = within(craft).getByRole('button', { name: 'Legal Deposition' });
+    fireEvent.click(deckBtn);
+    expect(deckBtn).toHaveAttribute('aria-pressed', 'true');
+
+    const checklistItem = within(craft).getByRole('button', { name: /load cardiology set/i });
+    fireEvent.click(checklistItem);
+    expect(checklistItem.className).toContain('is-done');
+  });
+
+  it('mounts HeidiCapabilityDrum and monumental horizon footer wordmark', () => {
+    renderHome();
+    const drum = document.getElementById('capabilities')!;
+    expect(drum).not.toBeNull();
+    expect(within(drum).getAllByRole('option')).toHaveLength(7);
+
+    const legal = within(drum).getByRole('option', { name: 'Courtroom & legal prep' });
+    fireEvent.click(legal);
+    expect(legal).toHaveAttribute('aria-selected', 'true');
+
+    expect(document.querySelector('[data-vr-footer-mark="true"] .vr-horizon-mark__word')?.textContent).toBe('VoxRelay');
+  });
 });

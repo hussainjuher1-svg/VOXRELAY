@@ -42,14 +42,49 @@
    ============================================================================ */
 .vr-capture {
   position: relative;
+  isolation: isolate;
   background:
-    radial-gradient(54% 58% at 50% 44%, rgba(232, 240, 244, 0.56) 0%, rgba(250, 249, 245, 0) 70%),
-    #faf9f5;
+    radial-gradient(60% 56% at 50% 42%, rgba(255, 252, 247, 0.92) 0%, rgba(251, 246, 240, 0) 70%),
+    #fbf6f1;
   color: #0d181c;
-  padding: clamp(92px, 10vw, 140px) 24px clamp(92px, 9.5vw, 136px);
+  padding: clamp(104px, 11vw, 152px) 24px clamp(96px, 9.5vw, 140px);
   overflow: hidden;
 }
+/* mymind-inspired razor-thin elliptical horizon arch framing the tiny centered mark */
+.vr-capture__arch {
+  position: absolute;
+  top: clamp(78px, 8.8vw, 118px);
+  left: 50%;
+  width: min(1180px, 128vw);
+  height: 520px;
+  transform: translateX(-50%);
+  border-top: 1px solid rgba(13, 24, 28, 0.1);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  pointer-events: none;
+  z-index: 0;
+  mask-image: linear-gradient(90deg, transparent 4%, #000 22%, #000 39%, transparent 45%, transparent 55%, #000 61%, #000 78%, transparent 96%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 22%, #000 39%, transparent 45%, transparent 55%, #000 61%, #000 78%, transparent 96%);
+}
+.vr-capture__mark {
+  width: 36px;
+  height: 36px;
+  margin: 0 auto 24px;
+  color: #0f4c45;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.vr-capture.is-inview .vr-capture__mark {
+  opacity: 1;
+  transform: translateY(0);
+}
+.vr-capture__mark svg {
+  width: 36px;
+  height: 36px;
+}
 .vr-capture__inner {
+  position: relative;
+  z-index: 1;
   width: min(760px, 100%);
   margin: 0 auto;
   display: flex;

@@ -1,0 +1,121 @@
+/* ============================================================================
+   HEIDI CAPABILITY DRUM — Velvet Midnight Rolling Serif Wheel (Ref 175454)
+   Obsidian spruce-fjord darkness + luminous champagne pill + smooth GPU roll
+   ============================================================================ */
+
+.hd-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  background: #060b10;
+  color: #faf9f5;
+  padding: clamp(92px, 10vw, 148px) clamp(24px, 5vw, 64px);
+}
+.hd-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(50% 62% at 50% 50%, rgba(15, 76, 69, 0.24) 0%, rgba(43, 105, 140, 0.08) 46%, transparent 74%);
+  pointer-events: none;
+  z-index: 0;
+}
+.hd-inner {
+  position: relative;
+  z-index: 1;
+  width: min(1240px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.55fr) auto;
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
+}
+.hd-left h2 {
+  margin: 0;
+  font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
+  font-size: clamp(1.22rem, 1.85vw, 1.58rem);
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: -0.025em;
+  color: #f6f5f0;
+}
+
+.hd-drum {
+  position: relative;
+  height: 332px;
+  display: flex;
+  align-items: center;
+  mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+.hd-item {
+  appearance: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  border: 0;
+  background: transparent;
+  padding: 6px 0;
+  text-align: left;
+  font-family: 'Newsreader', 'Instrument Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(1.55rem, 2.9vw, 2.55rem);
+  line-height: 1.15;
+  letter-spacing: -0.028em;
+  color: #b7c2c8;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition:
+    transform 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.42s ease;
+}
+.hd-item.is-active {
+  color: #ffffff;
+}
+.hd-item:hover:not(.is-active) {
+  opacity: 0.72 !important;
+}
+
+.hd-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  padding: 13px 26px;
+  border-radius: 12px;
+  background: #f2dfa9;
+  color: #0d181c;
+  text-decoration: none;
+  font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.6);
+  transition: background-color 0.22s ease, transform 0.24s cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+.hd-cta:hover {
+  background: #ffffff;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 960px) {
+  .hd-inner {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .hd-drum {
+    height: 260px;
+  }
+  .hd-item {
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hd-item {
+    transition: none !important;
+  }
+}

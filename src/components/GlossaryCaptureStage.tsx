@@ -147,7 +147,15 @@ export function GlossaryCaptureStage() {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
+      <div className="vr-capture__arch" aria-hidden="true" />
       <div className="vr-capture__inner">
+        <div className="vr-capture__mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <circle cx="18" cy="18" r="14.5" stroke="currentColor" strokeWidth="1.25" />
+            <path d="M12.5 18c1.7-3.4 3.4-3.4 5.1 0s3.4 3.4 5.1 0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            <circle cx="24.5" cy="13" r="1.8" fill="#b8892a" />
+          </svg>
+        </div>
         <p className="vr-capture__eyebrow">Private terminology</p>
         <h2 id="vr-capture-heading" className="vr-capture__title">
           Catch a word. <em>Keep it.</em>

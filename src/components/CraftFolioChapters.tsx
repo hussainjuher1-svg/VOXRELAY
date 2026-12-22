@@ -1,0 +1,352 @@
+import { useState } from 'react';
+import './craft-folio.css';
+
+type PillarId = 'glossaries' | 'briefings' | 'audio' | 'availability' | 'notes';
+
+interface Pillar {
+  id: PillarId;
+  label: string;
+  target: 'folio-linen' | 'folio-sage' | 'folio-fjord';
+}
+
+const PILLARS: readonly Pillar[] = [
+  { id: 'glossaries', label: 'Glossaries', target: 'folio-sage' },
+  { id: 'briefings', label: 'Briefings', target: 'folio-linen' },
+  { id: 'audio', label: 'Audio check', target: 'folio-sage' },
+  { id: 'availability', label: 'Availability', target: 'folio-linen' },
+  { id: 'notes', label: 'Daily notes', target: 'folio-fjord' },
+];
+
+const SCRIPT_BADGES = [
+  { code: 'ES', bg: '#0f4c45', fg: '#faf9f5', label: 'Spanish' },
+  { code: 'BN', bg: '#162028', fg: '#ecd089', label: 'Bengali' },
+  { code: 'AR', bg: '#b85334', fg: '#fffaf4', label: 'Arabic' },
+  { code: 'HI', bg: '#2b698c', fg: '#ffffff', label: 'Hindi' },
+  { code: 'FR', bg: '#1f2933', fg: '#f6f4ef', label: 'French' },
+  { code: 'ZH', bg: '#3e5e54', fg: '#f4f7f5', label: 'Mandarin' },
+  { code: 'HE', bg: '#6c5a44', fg: '#faf7f0', label: 'Hebrew' },
+  { code: 'RU', bg: '#2d3748', fg: '#f2e4bd', label: 'Russian' },
+];
+
+const QUICK_DECKS = [
+  'Cardiology Intake',
+  'Legal Deposition',
+  'Hospital Triage',
+  'Conference Keynote',
+];
+
+function PillarIcon({ id }: { id: PillarId }) {
+  const common = {
+    viewBox: '0 0 36 36',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.85,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    'aria-hidden': true as const,
+  };
+  if (id === 'glossaries') {
+    return (
+      <svg {...common}>
+        <path d="M9.5 6.8h12.2l4.8 4.8v17.4c0 .9-.7 1.6-1.6 1.6H9.6c-.9 0-1.6-.7-1.6-1.6V8.4c0-.9.6-1.6 1.5-1.6Z" />
+        <path d="M21 7v5.2h5.2" />
+        <path d="M12.8 18.2h10.2M12.8 22.8h7.4" />
+      </svg>
+    );
+  }
+  if (id === 'briefings') {
+    return (
+      <svg {...common}>
+        <path d="M18 6.8a11.2 11.2 0 1 0 0 22.4 11.2 11.2 0 0 0 0-22.4Z" />
+        <path d="m13.2 18.5 3.1 3.2 6.8-7" />
+      </svg>
+    );
+  }
+  if (id === 'audio') {
+    return (
+      <svg {...common}>
+        <rect x="13.2" y="6.8" width="9.6" height="14.6" rx="4.8" />
+        <path d="M9.6 18.6a8.4 8.4 0 0 0 16.8 0" />
+        <path d="M18 27v3.6M13.5 30.6h9" />
+      </svg>
+    );
+  }
+  if (id === 'availability') {
+    return (
+      <svg {...common}>
+        <rect x="7.2" y="9.2" width="21.6" height="20" rx="3.4" />
+        <path d="M12.4 6.6v5M23.6 6.6v5M7.4 15.2h21.2" />
+        <path d="M13 21.4h.01M18 21.4h.01M23 21.4h.01M13 25.4h.01M18 25.4h.01" strokeWidth="2.8" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common}>
+      <path d="m23.8 7.6 4.6 4.6L14.2 26.4l-6 1.4 1.4-6L23.8 7.6Z" />
+      <path d="m21.2 10.2 4.6 4.6" />
+    </svg>
+  );
+}
+
+export function CraftFolioChapters() {
+  const [activePillar, setActivePillar] = useState<PillarId>('briefings');
+  const [activeDeck, setActiveDeck] = useState<string>(QUICK_DECKS[0]);
+  const [checked, setChecked] = useState<Record<string, boolean>>({
+    mic: true,
+    terms: false,
+    room: false,
+  });
+
+  const handlePillarClick = (pillar: Pillar) => {
+    setActivePillar(pillar.id);
+    const el = document.getElementById(pillar.target);
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
+  const toggleCheck = (key: string) => {
+    setChecked((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  return (
+    <section className="cf-wrap" aria-label="VoxRelay preparation chapters">
+      {/* Craft 175352 — Quiet editorial statement + 5 hand-inked monoline icons */}
+      <div className="cf-intro">
+        <h2 className="cf-intro__title">
+          VoxRelay isn’t just for one moment,
+          <br />
+          it’s for <em>your</em> session.
+        </h2>
+
+        <div className="cf-pillars" role="group" aria-label="Explore VoxRelay chapters">
+          {PILLARS.map((pillar) => (
+            <button
+              key={pillar.id}
+              type="button"
+              className={`cf-pillar${activePillar === pillar.id ? ' is-active' : ''}`}
+              aria-pressed={activePillar === pillar.id}
+              onClick={() => handlePillarClick(pillar)}
+            >
+              <span className="cf-pillar__icon">
+                <PillarIcon id={pillar.id} />
+              </span>
+              <span className="cf-pillar__label">{pillar.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Craft 175412 — Warm Champagne Linen Tactile Paper Folio */}
+      <article id="folio-linen" className="cf-folio cf-folio--linen">
+        <div className="cf-folio__paper" aria-hidden="true" />
+        <div className="cf-folio__grid">
+          <div className="cf-folio__copy">
+            <p className="cf-folio__kicker">Planning</p>
+            <h3 className="cf-folio__h3">
+              Preparation that doesn’t feel like work
+            </h3>
+            <p className="cf-folio__p">
+              Keep timings, checklists, and session terms together where they belong — calm, private, and settled before anyone joins the call.
+            </p>
+            <a className="cf-folio__cta" href="/how-it-works">
+              Explore workflow
+            </a>
+          </div>
+
+          <div className="cf-bento">
+            <div className="cf-tile">
+              <div className="cf-tile__head">
+                <span className="cf-mini-icon"><PillarIcon id="availability" /></span>
+                <strong>Calendar</strong>
+              </div>
+              <div className="cf-date-card">
+                <span className="cf-date-card__num">22 Dec</span>
+                <span className="cf-date-card__today">Today</span>
+                <span className="cf-date-card__day">Tuesday</span>
+              </div>
+            </div>
+
+            <div className="cf-tile">
+              <div className="cf-tile__head">
+                <span className="cf-mini-icon"><PillarIcon id="briefings" /></span>
+                <strong>Checklist</strong>
+              </div>
+              <ul className="cf-checks">
+                {[
+                  { key: 'mic', text: 'Check headset mic', tag: 'Local' },
+                  { key: 'terms', text: 'Load Cardiology set', tag: 'ES' },
+                  { key: 'room', text: 'Silence notifications', tag: 'Today' },
+                ].map((row) => (
+                  <li key={row.key}>
+                    <button
+                      type="button"
+                      className={`cf-check-btn${checked[row.key] ? ' is-done' : ''}`}
+                      onClick={() => toggleCheck(row.key)}
+                    >
+                      <span className="cf-box" aria-hidden="true">{checked[row.key] ? '✓' : ''}</span>
+                      <span className="cf-check-text">{row.text}</span>
+                      <span className={`cf-tag${row.key === 'room' ? ' cf-tag--sky' : ''}`}>{row.tag}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="cf-tile">
+              <div className="cf-tile__head">
+                <span className="cf-mini-icon"><PillarIcon id="glossaries" /></span>
+                <strong>Glossary</strong>
+              </div>
+              <div className="cf-note-peek">
+                <span className="cf-note-peek__k">EN ↔ ES</span>
+                <strong>consentimiento informado</strong>
+              </div>
+            </div>
+
+            <div className="cf-tile">
+              <div className="cf-tile__head">
+                <span className="cf-mini-icon"><PillarIcon id="audio" /></span>
+                <strong>Reminders</strong>
+              </div>
+              <div className="cf-note-peek">
+                <span className="cf-note-peek__k">09:00 · Local only</span>
+                <strong>Outpatient clinic brief</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      {/* Craft 175404 — Botanical Sage Cotton-Rag Paper Folio */}
+      <article id="folio-sage" className="cf-folio cf-folio--sage">
+        <div className="cf-folio__paper" aria-hidden="true" />
+        <div className="cf-folio__grid">
+          <div className="cf-folio__copy">
+            <p className="cf-folio__kicker">Languages</p>
+            <h3 className="cf-folio__h3">
+              Every script, settled before you speak
+            </h3>
+            <p className="cf-folio__p">
+              Organize bilingual terminology in plain sight across Latin, Bengali, Arabic, Devanagari, and CJK — ready locally without cloud transcripts.
+            </p>
+            <a className="cf-folio__cta" href="/interpreters">
+              For interpreters
+            </a>
+          </div>
+
+          <div className="cf-sage-stack">
+            <div className="cf-sage-row">
+              <div className="cf-tile cf-tile--wide">
+                <div className="cf-tile__head">
+                  <span className="cf-mini-icon"><PillarIcon id="glossaries" /></span>
+                  <strong>Script pairs</strong>
+                </div>
+                <div className="cf-badge-grid" aria-label="Supported language scripts">
+                  {SCRIPT_BADGES.map((b) => (
+                    <span
+                      key={b.code}
+                      className="cf-script-badge"
+                      style={{ backgroundColor: b.bg, color: b.fg }}
+                      title={b.label}
+                    >
+                      {b.code}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="cf-tile">
+                <div className="cf-tile__head">
+                  <span className="cf-mini-icon"><PillarIcon id="audio" /></span>
+                  <strong>Desk tools</strong>
+                </div>
+                <div className="cf-tool-grid">
+                  <span>Mic check</span>
+                  <span>.ics timing</span>
+                  <span>Glossary</span>
+                  <span>Notes</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="cf-tile cf-tile--decks">
+              <div className="cf-tile__head">
+                <span className="cf-mini-icon"><PillarIcon id="notes" /></span>
+                <strong>Start Preparing</strong>
+              </div>
+              <div className="cf-deck-grid">
+                {QUICK_DECKS.map((deck) => (
+                  <button
+                    key={deck}
+                    type="button"
+                    className={`cf-deck-btn${activeDeck === deck ? ' is-active' : ''}`}
+                    aria-pressed={activeDeck === deck}
+                    onClick={() => setActiveDeck(deck)}
+                  >
+                    {deck}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      {/* Craft 175358 — Glacial Fjord Cotton-Rag Paper Folio + Overlapping macOS Windows */}
+      <article id="folio-fjord" className="cf-folio cf-folio--fjord">
+        <div className="cf-folio__paper" aria-hidden="true" />
+        <div className="cf-folio__grid cf-folio__grid--reverse">
+          <div className="cf-windows" aria-label="Overlapping preparation document preview">
+            <div className="cf-win cf-win--back">
+              <div className="cf-win__bar" aria-hidden="true">
+                <i /><i /><i />
+                <span className="cf-win__pill">Session</span>
+              </div>
+              <div className="cf-win__body">
+                <p className="cf-win__item"><span className="cf-win__sq" />Confirm audio channel <span className="cf-tag">Audio</span></p>
+                <p className="cf-win__item"><span className="cf-win__sq" />Review medication names <span className="cf-tag">Clinic</span></p>
+                <p className="cf-win__item"><span className="cf-win__sq" />Verify time zone offset <span className="cf-tag">UTC</span></p>
+              </div>
+            </div>
+
+            <div className="cf-win cf-win--front">
+              <div className="cf-win__bar" aria-hidden="true">
+                <i /><i /><i />
+                <span className="cf-win__pill cf-win__pill--warm">Cardiology Consent Brief</span>
+              </div>
+              <div className="cf-win__body">
+                <h4>Cardiology Intake</h4>
+                <p className="cf-win__row"><span className="cf-win__sq" />informed consent — consentimiento informado</p>
+                <p className="cf-win__row"><span className="cf-win__sq" />blood pressure — রক্তচাপ</p>
+                <p className="cf-win__row"><span className="cf-win__sq" />outpatient referral — remisión ambulatoria</p>
+                <p className="cf-win__row"><span className="cf-win__sq" />dosage schedule — جدول الجرعات</p>
+                <p className="cf-win__foot">
+                  Private local briefing. Kept strictly on your desk before you unmute.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="cf-folio__copy">
+            <p className="cf-folio__kicker">Briefings</p>
+            <h3 className="cf-folio__h3">
+              From first thought to quiet close
+            </h3>
+            <p className="cf-folio__p">
+              Turn rough agenda notes into clear bilingual sheets you trust under pressure — synced to your own pace without recording a single word of the call.
+            </p>
+            <a className="cf-folio__cta" href="/organizations">
+              For organizations
+            </a>
+
+            <div className="cf-micro-features">
+              <span><PillarIcon id="glossaries" /> Glossaries</span>
+              <span><PillarIcon id="notes" /> Quick notes</span>
+              <span><PillarIcon id="audio" /> Mic check</span>
+              <span><PillarIcon id="availability" /> Quiet schedule</span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+  );
+}

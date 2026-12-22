@@ -1,0 +1,539 @@
+/* ============================================================================
+   CRAFT FOLIO CHAPTERS — Genuine Cotton-Rag Laid Paper Materiality
+   Uses /images/paper-texture.png softly blended across Warm Champagne Linen,
+   Botanical Sage, and Glacial Fjord folios with floating porcelain Bento UI.
+   ============================================================================ */
+
+.cf-wrap {
+  width: 100%;
+  background: #faf9f5;
+  padding: clamp(56px, 6.5vw, 96px) clamp(16px, 3vw, 32px) clamp(32px, 4vw, 56px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(28px, 3.2vw, 44px);
+}
+
+/* Craft 175352 — Quiet statement + 5 hand-inked monoline icons */
+.cf-intro {
+  width: min(860px, 100%);
+  text-align: center;
+  padding: clamp(28px, 4vw, 52px) 12px clamp(20px, 3vw, 36px);
+}
+.cf-intro__title {
+  margin: 0 auto clamp(34px, 4.2vw, 52px);
+  font-family: 'Newsreader', 'Instrument Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2.15rem, 4.4vw, 3.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  color: #0d181c;
+}
+.cf-intro__title em {
+  font-style: italic;
+  color: #0f4c45;
+}
+.cf-pillars {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(22px, 4.5vw, 58px);
+}
+.cf-pillar {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  color: #162328;
+  cursor: pointer;
+  transition: transform 0.28s cubic-bezier(0.34, 1.45, 0.64, 1), color 0.22s ease;
+}
+.cf-pillar:hover {
+  transform: translateY(-3px);
+  color: #0f4c45;
+}
+.cf-pillar.is-active {
+  color: #0f4c45;
+}
+.cf-pillar__icon {
+  display: inline-flex;
+  width: 38px;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+}
+.cf-pillar__icon svg {
+  width: 36px;
+  height: 36px;
+}
+.cf-pillar__label {
+  font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Tactile Cotton-Rag Paper Folio Shell */
+.cf-folio {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: min(1140px, 100%);
+  border-radius: 36px;
+  padding: clamp(36px, 4.8vw, 66px);
+  border: 1px solid rgba(13, 24, 28, 0.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 26px 64px -38px rgba(13, 24, 28, 0.16);
+}
+.cf-folio--linen {
+  background: linear-gradient(155deg, #f8edcb 0%, #f1e0a8 56%, #f4e6ba 100%);
+}
+.cf-folio--sage {
+  background: linear-gradient(155deg, #cbe6d3 0%, #aad6bc 58%, #bde0cb 100%);
+}
+.cf-folio--fjord {
+  background: linear-gradient(155deg, #cad7f0 0%, #b7cae9 56%, #c6d6ec 100%);
+}
+
+/* Real laid cotton-paper fabric texture layered smoothly via multiply */
+.cf-folio__paper {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: url('/images/paper-texture.png');
+  background-size: 380px 380px;
+  background-repeat: repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.28;
+  pointer-events: none;
+}
+
+.cf-folio__grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: clamp(30px, 4.5vw, 62px);
+  align-items: center;
+}
+.cf-folio__grid--reverse {
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 0.86fr);
+}
+.cf-folio__kicker {
+  margin: 0 0 14px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(13, 24, 28, 0.62);
+}
+.cf-folio__h3 {
+  margin: 0 0 18px;
+  font-family: 'Newsreader', 'Instrument Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2.1rem, 3.6vw, 3.15rem);
+  line-height: 1.07;
+  letter-spacing: -0.03em;
+  color: #0d181c;
+}
+.cf-folio__p {
+  margin: 0 0 28px;
+  max-width: 38ch;
+  font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.62;
+  color: rgba(13, 24, 28, 0.78);
+}
+.cf-folio__cta {
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  color: #0d181c;
+  text-decoration: none;
+  font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 10px 24px -16px rgba(13, 24, 28, 0.28);
+  transition: background-color 0.22s ease, transform 0.24s cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+.cf-folio__cta:hover {
+  background: #ffffff;
+  transform: translateY(-2px);
+}
+
+/* Crisp porcelain Bento tiles floating on cotton paper */
+.cf-bento {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.cf-sage-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.cf-sage-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+  gap: 16px;
+}
+.cf-tile {
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 22px;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 16px 34px -24px rgba(13, 24, 28, 0.22);
+  transition: transform 0.3s cubic-bezier(0.34, 1.45, 0.64, 1), box-shadow 0.3s ease;
+}
+.cf-tile:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 22px 42px -24px rgba(13, 24, 28, 0.26);
+}
+.cf-tile__head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 14px;
+  font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
+  font-size: 14px;
+  color: #0d181c;
+}
+.cf-mini-icon {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  color: #0d181c;
+}
+.cf-mini-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.cf-date-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px;
+  border-radius: 15px;
+  background: #e4effb;
+  font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
+}
+.cf-date-card__num {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0d181c;
+}
+.cf-date-card__today {
+  font-size: 24px;
+  font-weight: 600;
+  color: #1f6bb8;
+  letter-spacing: -0.02em;
+}
+.cf-date-card__day {
+  font-size: 13px;
+  color: #5b6d80;
+}
+
+.cf-checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.cf-check-btn {
+  appearance: none;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font-family: 'Instrument Sans', 'Inter Tight', system-ui, sans-serif;
+  font-size: 12.5px;
+  color: #1b282d;
+  transition: background-color 0.16s ease;
+}
+.cf-check-btn:hover {
+  background: #f6f5f0;
+}
+.cf-box {
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  border: 1.5px solid #96a4aa;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: #ffffff;
+}
+.cf-check-btn.is-done .cf-box {
+  background: #2b698c;
+  border-color: #2b698c;
+}
+.cf-check-btn.is-done .cf-check-text {
+  text-decoration: line-through;
+  color: #849297;
+}
+.cf-tag {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #f1efe8;
+  color: #526166;
+  font-size: 10.5px;
+  font-weight: 500;
+}
+.cf-tag--sky {
+  background: #dfeeff;
+  color: #1d64aa;
+}
+
+.cf-note-peek {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #f8f6f0;
+}
+.cf-note-peek__k {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  color: #0f4c45;
+}
+.cf-note-peek strong {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 17px;
+  font-weight: 400;
+  color: #0d181c;
+}
+
+/* Sage script badges & deck buttons */
+.cf-badge-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.cf-script-badge {
+  aspect-ratio: 1;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  box-shadow: 0 8px 18px -12px rgba(13, 24, 28, 0.45);
+}
+.cf-tool-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.cf-tool-grid span {
+  padding: 10px 8px;
+  border-radius: 11px;
+  background: #f1f6f3;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #0f4c45;
+  text-align: center;
+}
+.cf-deck-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.cf-deck-btn {
+  appearance: none;
+  padding: 14px 16px;
+  border-radius: 13px;
+  border: 0;
+  background: #c5e2cd;
+  color: #0c3328;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.cf-deck-btn:hover {
+  transform: translateY(-1px);
+  background: #b1d6bc;
+}
+.cf-deck-btn.is-active {
+  background: #0f4c45;
+  color: #faf9f5;
+}
+
+/* Fjord overlapping macOS windows (Craft 175358) */
+.cf-windows {
+  position: relative;
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.cf-win {
+  border-radius: 20px;
+  border: 1px solid rgba(13, 24, 28, 0.08);
+  box-shadow: 0 26px 54px -28px rgba(13, 24, 28, 0.28);
+  overflow: hidden;
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cf-win--back {
+  width: 82%;
+  background: #ffffff;
+  margin-bottom: -56px;
+  z-index: 1;
+}
+.cf-win--front {
+  position: relative;
+  width: 86%;
+  margin-left: auto;
+  background: #fff9f2;
+  border: 5px solid #f6dcc7;
+  z-index: 2;
+}
+.cf-windows:hover .cf-win--back {
+  transform: translate3d(-6px, -6px, 0);
+}
+.cf-windows:hover .cf-win--front {
+  transform: translate3d(6px, 6px, 0);
+}
+.cf-win__bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(13, 24, 28, 0.055);
+}
+.cf-win__bar i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e1e3e6;
+}
+.cf-win__pill {
+  margin: 0 auto;
+  padding: 3px 12px;
+  border-radius: 8px;
+  background: #efefec;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: #3a4a50;
+}
+.cf-win__pill--warm {
+  background: #f0dfd0;
+  color: #4b382a;
+}
+.cf-win__body {
+  padding: 18px 22px 22px;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  color: #162328;
+}
+.cf-win__body h4 {
+  margin: 0 0 12px;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.cf-win__item,
+.cf-win__row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 9px;
+  font-size: 13px;
+  color: #2f3e44;
+}
+.cf-win__sq {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1.4px solid #b9afa5;
+  flex-shrink: 0;
+}
+.cf-win__foot {
+  margin: 14px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #6b5e54;
+}
+
+.cf-micro-features {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+  margin-top: 28px;
+}
+.cf-micro-features span {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #0d181c;
+}
+.cf-micro-features svg {
+  width: 24px;
+  height: 24px;
+}
+
+@media (max-width: 900px) {
+  .cf-folio__grid,
+  .cf-folio__grid--reverse,
+  .cf-sage-row {
+    grid-template-columns: 1fr;
+  }
+  .cf-windows {
+    min-height: 0;
+  }
+  .cf-win--back,
+  .cf-win--front {
+    width: 100%;
+    margin-bottom: 12px;
+  }
+  .cf-win--back {
+    margin-bottom: -24px;
+  }
+}
+@media (max-width: 560px) {
+  .cf-bento,
+  .cf-deck-grid {
+    grid-template-columns: 1fr;
+  }
+  .cf-folio {
+    border-radius: 26px;
+    padding: 28px 20px;
+  }
+}
