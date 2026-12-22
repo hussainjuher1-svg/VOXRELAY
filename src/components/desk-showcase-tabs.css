@@ -48,13 +48,14 @@
   text-transform: uppercase;
   color: #f2dfa9;
 }
-.di-heading {
+.di-heading,
+#landing-redesign-root.vox-landing-redesign .di-wrap h2.di-heading {
   margin: 0 auto 16px;
   font-family: 'Newsreader', 'Instrument Serif', Georgia, serif;
   font-weight: 400;
-  font-size: clamp(2.35rem, 5vw, 4rem);
-  line-height: 1.06;
-  letter-spacing: -0.032em;
+  font-size: clamp(2.35rem, 4.6vw, 3.85rem);
+  line-height: 1.07;
+  letter-spacing: -0.03em;
   color: #ffffff;
 }
 .di-sub {
@@ -158,6 +159,14 @@
   grid-template-columns: repeat(auto-fit, minmax(196px, 1fr));
   gap: 14px;
   align-items: stretch;
+}
+.di-cards:has(> .di-card:only-child) {
+  max-width: 640px;
+  margin-inline: auto;
+}
+.di-cards:has(> .di-card:only-child) .di-card__quote {
+  font-size: clamp(1.3rem, 2vw, 1.55rem);
+  line-height: 1.48;
 }
 .di-card {
   display: flex;
@@ -306,12 +315,13 @@
   gap: clamp(24px, 4vw, 52px);
   align-items: center;
 }
-.di-demo__copy h3 {
+.di-demo__copy h3,
+#landing-redesign-root.vox-landing-redesign .di-wrap .di-demo__copy h3 {
   margin: 0 0 12px;
   font-family: 'Newsreader', 'Instrument Serif', Georgia, serif;
   font-size: clamp(1.85rem, 3vw, 2.4rem);
   font-weight: 400;
-  letter-spacing: -0.028em;
+  letter-spacing: -0.026em;
   color: #141413;
 }
 .di-demo__copy p {

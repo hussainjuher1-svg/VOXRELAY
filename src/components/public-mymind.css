@@ -178,9 +178,24 @@ html[dir='rtl'] .vr-scroll-progress {
   --green: var(--vx-sage);
   --blue: var(--vx-pearl);
   --line: var(--vx-line);
+  /* Beat inline <style> font vars from landing-redesign-body.html */
+  --serif: var(--vx-serif);
+  --sans: var(--vx-sans);
+  --mono: var(--vx-mono);
+  font-family: var(--vx-sans);
+  font-size: 16px;
+  line-height: 1.55;
   background: var(--vx-ivory);
   color: var(--vx-ink);
   overflow-x: clip;
+}
+#landing-redesign-root.vox-landing-redesign :is(h1, h2, h3, h4) {
+  font-family: var(--vx-serif);
+  font-weight: 400;
+}
+#landing-redesign-root.vox-landing-redesign .hero h1 em {
+  color: var(--vx-spruce);
+  font-style: italic;
 }
 
 #landing-redesign-root.vox-landing-redesign .grain::after,

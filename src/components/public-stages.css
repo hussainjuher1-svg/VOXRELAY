@@ -109,13 +109,14 @@
   opacity: 0.9;
   transform: translateY(0);
 }
-.vr-capture__title {
+.vr-capture__title,
+#landing-redesign-root.vox-landing-redesign .vr-capture h2.vr-capture__title {
   margin: 0 0 14px;
   font-family: 'Newsreader', 'Instrument Serif', Georgia, serif;
   font-weight: 400;
   font-size: clamp(2.35rem, 4.6vw, 3.65rem);
-  line-height: 1.06;
-  letter-spacing: -0.036em;
+  line-height: 1.07;
+  letter-spacing: -0.032em;
   color: #0d181c;
   opacity: 0;
   transform: translateY(16px);
@@ -572,13 +573,14 @@
   opacity: 0.94;
   transform: translateY(0);
 }
-.vr-pledge__title {
+.vr-pledge__title,
+#landing-redesign-root.vox-landing-redesign .vr-pledge h2.vr-pledge__title {
   margin: 0 0 14px;
   font-family: 'Newsreader', 'Instrument Serif', Georgia, serif;
   font-weight: 400;
-  font-size: clamp(2.55rem, 5.4vw, 4.35rem);
-  line-height: 1.04;
-  letter-spacing: -0.036em;
+  font-size: clamp(2.55rem, 5.2vw, 4.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.032em;
   color: var(--pl-ink);
   opacity: 0;
   transform: translateY(18px);

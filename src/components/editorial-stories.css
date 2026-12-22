@@ -34,12 +34,13 @@
   text-transform: uppercase;
   color: #0f4c45;
 }
-.es-title {
+.es-title,
+#landing-redesign-root.vox-landing-redesign .es-section h2.es-title {
   margin: 0;
   font-family: 'Newsreader', 'Instrument Serif', Georgia, serif;
   font-weight: 400;
   font-size: clamp(2.15rem, 3.8vw, 3.1rem);
-  line-height: 1.06;
+  line-height: 1.07;
   letter-spacing: -0.03em;
   color: #141413;
 }
@@ -113,7 +114,8 @@
 }
 
 /* Signature Anthropic quiet focus-halo card wrapper (Ref image-69) */
-.es-card {
+.es-card,
+#landing-redesign-root.vox-landing-redesign .es-section a.es-card {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -121,7 +123,7 @@
   margin: -10px;
   border-radius: 20px;
   text-decoration: none;
-  color: inherit;
+  color: #141413;
   background: transparent;
   transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
