@@ -517,8 +517,6 @@ export function DeskShowcaseTabs() {
                   <small>Outpatient sheet</small>
                 </div>
                 <article className="di-optic-card">
-                  <div className="di-optic-dots" aria-hidden="true" />
-                  <div className="di-optic-dots di-optic-dots--alt" aria-hidden="true" />
                   <div className="di-optic-content">
                     <div className="di-optic-head">
                       <span>Outpatient Brief</span>

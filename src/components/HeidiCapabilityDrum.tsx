@@ -47,7 +47,7 @@ export function HeidiCapabilityDrum() {
     if (!inView || paused || reduced) return;
     const id = window.setInterval(() => {
       setActive((prev) => (prev + 1) % CAPABILITIES.length);
-    }, 2400);
+    }, 2200);
     return () => window.clearInterval(id);
   }, [inView, paused, reduced]);
 
@@ -104,8 +104,8 @@ export function HeidiCapabilityDrum() {
                 aria-selected={isActive}
                 className={`hd-item${isActive ? ' is-active' : ''}`}
                 style={{
-                  transform: `translate3d(0, calc(${off} * 60px), 0) scale(${isActive ? 1 : abs === 1 ? 0.96 : 0.92})`,
-                  opacity: abs === 0 ? 1 : abs === 1 ? 0.56 : abs === 2 ? 0.28 : 0,
+                  transform: `perspective(900px) translate3d(0, calc(${off} * 62px), 0) rotateX(calc(${off} * -14deg)) scale(${isActive ? 1.03 : abs === 1 ? 0.96 : 0.9})`,
+                  opacity: abs === 0 ? 1 : abs === 1 ? 0.54 : abs === 2 ? 0.26 : 0,
                   pointerEvents: abs <= 2 ? 'auto' : 'none',
                 }}
                 onFocus={() => setPaused(true)}

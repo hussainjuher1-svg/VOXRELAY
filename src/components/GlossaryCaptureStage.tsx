@@ -45,6 +45,28 @@ const SAMPLES: readonly CaptureSample[] = [
   },
 ];
 
+const CREDIT_REEL_TOP = [
+  'Consentement éclairé · FR ↔ EN',
+  'Systolic baseline confirmed before triage',
+  'Review briefing notes quietly before unmuting',
+  'Ohne Präjudiz · DE ↔ EN',
+  'Confirm preferred name and vocal register',
+  'Terminology stays strictly local to this browser',
+  'Sin perjuicio · ES ↔ EN',
+  'Check microphone gain before entering the room',
+] as const;
+
+const CREDIT_REEL_BOTTOM = [
+  'الموافقة المستنيرة · AR ↔ EN',
+  'Saved phrases stay privately in your desk glossary',
+  'Zero cloud recording · Zero third-party transcripts',
+  'Tension artérielle · FR ↔ EN',
+  'Numeric units held crisp through consecutive turns',
+  'Einwilligung · DE ↔ EN',
+  'Prepared calmly before the live session opens',
+  'Consecutive & simultaneous · Human judgment first',
+] as const;
+
 type Phase = 'idle' | 'highlight' | 'ready' | 'saving' | 'saved';
 
 export function GlossaryCaptureStage() {
@@ -177,9 +199,13 @@ export function GlossaryCaptureStage() {
           </div>
 
           <div className="vr-capture__sheet-body">
-            <p className="vr-capture__context vr-capture__context--top" aria-hidden="true">
-              Review briefing notes quietly before the session opens, keeping terminology accurate and local.
-            </p>
+            <div className="vr-capture__reel vr-capture__reel--top" aria-hidden="true">
+              <div className="vr-capture__reel-track">
+                {[...CREDIT_REEL_TOP, ...CREDIT_REEL_TOP].map((line, i) => (
+                  <p key={`t-${i}`} className="vr-capture__reel-line">{line}</p>
+                ))}
+              </div>
+            </div>
             <p className="vr-capture__sentence" key={sample.id}>
               {sample.before}
               <span className={`vr-capture__term${isHighlighted ? ' is-swept' : ''}${isSaved ? ' is-saved' : ''}`}>
@@ -188,9 +214,13 @@ export function GlossaryCaptureStage() {
               </span>
               {sample.after}
             </p>
-            <p className="vr-capture__context vr-capture__context--bottom" aria-hidden="true">
-              Saved phrases remain privately inside your own workspace glossary — never shared or recorded.
-            </p>
+            <div className="vr-capture__reel vr-capture__reel--bottom" aria-hidden="true">
+              <div className="vr-capture__reel-track vr-capture__reel-track--slow">
+                {[...CREDIT_REEL_BOTTOM, ...CREDIT_REEL_BOTTOM].map((line, i) => (
+                  <p key={`b-${i}`} className="vr-capture__reel-line">{line}</p>
+                ))}
+              </div>
+            </div>
 
             <div className={`vr-capture__whisper${isHighlighted ? ' is-visible' : ''}`}>
               <span className="vr-capture__whisper-k">{sample.pair}</span>

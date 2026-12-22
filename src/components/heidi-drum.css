@@ -19,11 +19,19 @@
 .hd-paper {
   position: absolute;
   inset: 0;
-  background-image: url('/images/paper-texture.png');
-  background-size: 400px 400px;
+  background-image:
+    url('/images/paper-texture.png'),
+    repeating-linear-gradient(
+      -32deg,
+      rgba(120, 92, 68, 0.018) 0px,
+      rgba(120, 92, 68, 0.018) 1px,
+      transparent 1px,
+      transparent 7px
+    );
+  background-size: 360px 360px, auto;
   background-repeat: repeat;
   mix-blend-mode: multiply;
-  opacity: 0.048;
+  opacity: 0.115;
   pointer-events: none;
   z-index: 0;
 }
@@ -36,12 +44,12 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(68% 60% at 86% 108%, rgba(226, 130, 86, 0.28) 0%, rgba(242, 186, 150, 0.14) 46%, transparent 74%),
+    radial-gradient(68% 60% at 86% 108%, rgba(226, 130, 86, 0.3) 0%, rgba(242, 186, 150, 0.15) 46%, transparent 74%),
     radial-gradient(56% 50% at 14% 12%, rgba(255, 255, 255, 0.72) 0%, transparent 66%);
   transform-origin: center bottom;
   pointer-events: none;
   z-index: 0;
-  animation: hd-horizon-breathe 11s ease-in-out infinite alternate;
+  animation: hd-horizon-breathe 10s ease-in-out infinite alternate;
 }
 
 .hd-inner {
@@ -50,7 +58,7 @@
   width: min(1180px, 100%);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(320px, 0.96fr) minmax(0, 1.18fr);
+  grid-template-columns: minmax(340px, 1fr) minmax(0, 1.14fr);
   align-items: center;
   gap: clamp(36px, 5vw, 76px);
 }
@@ -58,31 +66,32 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 18px;
+  gap: 20px;
 }
 .hd-left h2,
 #landing-redesign-root.vox-landing-redesign .hd-stage .hd-left h2 {
   margin: 0;
-  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
-  font-size: clamp(1.75rem, 2.5vw, 2.25rem);
-  font-weight: 500;
-  line-height: 1.18;
-  letter-spacing: -0.026em;
+  font-family: 'Newsreader', Georgia, serif;
+  font-optical-sizing: auto;
+  font-size: clamp(2.35rem, 3.65vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.07;
+  letter-spacing: -0.03em;
   color: #141413;
 }
 .hd-desc {
   margin: 0;
   max-width: 36ch;
   font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
-  font-size: 16px;
+  font-size: 16.5px;
   font-weight: 400;
-  line-height: 1.58;
-  color: #524b44;
+  line-height: 1.56;
+  color: #4f4841;
 }
 
 .hd-drum {
   position: relative;
-  height: 312px;
+  height: 320px;
   display: flex;
   align-items: center;
   mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
@@ -104,18 +113,19 @@
   font-family: 'Newsreader', Georgia, serif;
   font-optical-sizing: auto;
   font-weight: 400;
-  font-size: clamp(1.6rem, 2.65vw, 2.4rem);
+  font-size: clamp(1.65rem, 2.7vw, 2.45rem);
   line-height: 1.14;
-  letter-spacing: -0.024em;
+  letter-spacing: -0.025em;
   color: rgba(20, 20, 19, 0.44);
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  will-change: transform, opacity;
   transition:
-    transform 0.78s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.42s ease;
+    transform 0.85s cubic-bezier(0.19, 1, 0.22, 1),
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.45s ease;
 }
 .hd-rule {
   width: 26px;
