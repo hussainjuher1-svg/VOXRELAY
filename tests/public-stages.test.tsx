@@ -131,6 +131,7 @@ describe('Interactive landing storytelling stages', () => {
     expect(within(desk).getByText('sin perjuicio')).toBeInTheDocument();
 
     fireEvent.click(within(desk).getByRole('tab', { name: 'Saving Highlights' }));
+    expect(within(desk).getByRole('button', { name: 'Save Highlight' })).toBeInTheDocument();
     expect(within(desk).getByText('Before you unmute:')).toBeInTheDocument();
 
     fireEvent.click(within(desk).getByRole('tab', { name: 'Script Recognition' }));

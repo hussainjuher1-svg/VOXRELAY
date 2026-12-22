@@ -2,12 +2,13 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import './public-stages.css';
 
 interface PledgeMood {
-  id: 'graphite' | 'clay' | 'ocean' | 'forest';
+  id: 'daylight' | 'graphite' | 'clay' | 'ocean' | 'forest';
   label: string;
   swatch: string;
 }
 
 const MOODS: readonly PledgeMood[] = [
+  { id: 'daylight', label: 'Daylight', swatch: '#f0dfd2' },
   { id: 'graphite', label: 'Graphite', swatch: '#14171a' },
   { id: 'clay', label: 'Clay', swatch: '#9c4e2e' },
   { id: 'ocean', label: 'Fjord', swatch: '#2b698c' },

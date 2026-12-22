@@ -93,15 +93,17 @@ type LinkedTermKey = keyof typeof LINKED_TERMS;
 export function DeskShowcaseTabs() {
   const [selectedTag, setSelectedTag] = useState<IndexTag>('All');
   const [query, setQuery] = useState('');
-  const [activeTab, setActiveTab] = useState<TabId>('focus');
+  const [activeTab, setActiveTab] = useState<TabId>('highlights');
   const [tabPaused, setTabPaused] = useState(false);
   const [dimmedFocus, setDimmedFocus] = useState(false);
   const [activeLink, setActiveLink] = useState<LinkedTermKey>('consent');
+  const [highlightSaved, setHighlightSaved] = useState(false);
   const [receiptChecks, setReceiptChecks] = useState<Record<string, boolean>>({
     mic: true,
-    terms: true,
-    tz: false,
+    terms: false,
+    tz: true,
     quiet: false,
+    backup: true,
   });
   const [reduced, setReduced] = useState<boolean>(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return false;
@@ -126,7 +128,7 @@ export function DeskShowcaseTabs() {
     }
     const io = new IntersectionObserver(
       ([entry]) => setInView(entry.isIntersecting),
-      { threshold: 0.14 },
+      { threshold: 0.12 },
     );
     io.observe(node);
     return () => io.disconnect();
@@ -139,7 +141,7 @@ export function DeskShowcaseTabs() {
         const i = TABS.findIndex((t) => t.id === prev);
         return TABS[(i + 1) % TABS.length].id;
       });
-    }, 5800);
+    }, 6200);
     return () => window.clearInterval(id);
   }, [inView, tabPaused, reduced]);
 
@@ -158,6 +160,21 @@ export function DeskShowcaseTabs() {
 
   return (
     <section ref={sectionRef} id="desk-index" className="di-wrap" aria-label="Personal desk index and workspace modes">
+      {/* Editorial Statement Header (mymind 071651 / image-84 cadence in VoxRelay Spruce) */}
+      <div className="di-statement">
+        <p className="di-statement__kicker">Just prepare calmly</p>
+        <h2 className="di-statement__title">
+          Just read it. Local{' '}
+          <span className="di-inline-pill" aria-hidden="true">VR</span>{' '}
+          prep takes
+          <br />
+          care of the rest.
+        </h2>
+        <p className="di-statement__sub">
+          Save terms in a click and stay inside the conversation. VoxRelay keeps your glossaries, scripts, and cues quiet and close at hand.
+        </p>
+      </div>
+
       {/* Bold Alpine Spruce chapter band inspired by mymind 071705/071710 + Dia search bar */}
       <div className="di-band">
         <div className="di-band__inner">
@@ -219,7 +236,101 @@ export function DeskShowcaseTabs() {
         </div>
       </div>
 
-      {/* 4-Tab Hairline Progress Showcase (mymind 071745 + 071740 + 071722 + 071757) */}
+      {/* 2x2 Serene Matte Gallery Mosaic (matching image-85, image-86, image-88, image-89) */}
+      <div className="di-mosaic">
+        {/* Tile 1: Scalloped Perforated Receipt Slip over Warm Oat Linen */}
+        <article className="di-tile di-tile--linen">
+          <div className="di-tile__stage">
+            <div className="di-receipt">
+              <p className="di-receipt__head">Before you unmute:</p>
+              <ul>
+                {[
+                  { key: 'mic', text: 'Headset microphone level' },
+                  { key: 'terms', text: 'Cardiology glossary set' },
+                  { key: 'tz', text: 'Clinic UTC time offset' },
+                  { key: 'quiet', text: 'Local-only room confirmed' },
+                  { key: 'backup', text: 'Backup quiet line ready' },
+                ].map((item) => (
+                  <li key={item.key}>
+                    <button
+                      type="button"
+                      className={`di-receipt__btn${receiptChecks[item.key] ? ' is-done' : ''}`}
+                      onClick={() => toggleReceipt(item.key)}
+                    >
+                      <span className="di-receipt__dot" aria-hidden="true">
+                        {receiptChecks[item.key] ? '✓' : ''}
+                      </span>
+                      <span>{item.text}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <svg className="di-receipt__tooth" viewBox="0 0 240 14" preserveAspectRatio="none" aria-hidden="true">
+                <path
+                  d="M0 0 H240 V6 Q234 14 228 6 Q222 14 216 6 Q210 14 204 6 Q198 14 192 6 Q186 14 180 6 Q174 14 168 6 Q162 14 156 6 Q150 14 144 6 Q138 14 132 6 Q126 14 120 6 Q114 14 108 6 Q102 14 96 6 Q90 14 84 6 Q78 14 72 6 Q66 14 60 6 Q54 14 48 6 Q42 14 36 6 Q30 14 24 6 Q18 14 12 6 Q6 14 0 6 Z"
+                  fill="#ffffff"
+                />
+              </svg>
+            </div>
+          </div>
+          <h3 className="di-tile__title">Frictionless prep notes</h3>
+        </article>
+
+        {/* Tile 2: Bidirectional Linking Sheet with Soft Vanishing Bottom Mask */}
+        <article className="di-tile di-tile--mist">
+          <div className="di-tile__stage">
+            <div className="di-fade-sheet">
+              <p className="di-fade-prose">
+                Confirm{' '}
+                <span className="di-prism-pill">informed consent</span>{' '}
+                prior to outpatient intake, keep settlement phrasing{' '}
+                <span className="di-prism-pill di-prism-pill--warm">without prejudice</span>
+                , and verify baseline readings calmly before speaking.
+              </p>
+              <p className="di-fade-prose di-fade-prose--ghost">
+                Every paired note stays linked directly on your desk without folders, cloud uploads, or background recordings.
+              </p>
+            </div>
+          </div>
+          <h3 className="di-tile__title">Bidirectional linking</h3>
+        </article>
+
+        {/* Tile 3: Read Without Distractions (Pale Eucalyptus Sage) */}
+        <article className="di-tile di-tile--sage">
+          <div className="di-tile__stage">
+            <div className="di-fade-sheet di-fade-sheet--article">
+              <span className="di-article-mast">briefing</span>
+              <h4>Four registers: what shifts between clinic and court</h4>
+              <p>
+                We can pick out one unfamiliar term inside a crowded sentence and hold its exact tone calmly. Good preparation filters out the clutter so the conversation itself gets your full attention.
+              </p>
+            </div>
+          </div>
+          <h3 className="di-tile__title">Read without distractions</h3>
+        </article>
+
+        {/* Tile 4: Top of Mind Overlapping Cards (Soft Mist Stone) */}
+        <article className="di-tile di-tile--stone">
+          <div className="di-tile__stage di-tile__stage--cluster">
+            <div className="di-mini-quote">
+              <span className="di-mini-quote__m" aria-hidden="true">“</span>
+              <p>The interpreter who prepares calmly carries the room more gracefully.</p>
+              <span className="di-mini-quote__m" aria-hidden="true">”</span>
+            </div>
+            <div className="di-mini-deck di-mini-deck--spruce">
+              <span>EN ↔ ES</span>
+              <strong>Cardiology</strong>
+            </div>
+            <div className="di-mini-deck di-mini-deck--brass">
+              <span>EN ↔ BN</span>
+              <strong>Intake</strong>
+            </div>
+          </div>
+          <h3 className="di-tile__title">Top of mind</h3>
+        </article>
+      </div>
+
+      {/* 4-Tab Hairline Progress Showcase (mymind image-90 atmospheric reading sheet!) */}
       <div
         className="di-tabs-shell"
         onMouseEnter={() => setTabPaused(true)}
@@ -280,7 +391,7 @@ export function DeskShowcaseTabs() {
               <div className="di-demo__copy">
                 <h3>Bidirectional linking</h3>
                 <p>
-                  Connect briefings to private glossary entries automatically. Hover or click any inline term chip to inspect its paired card.
+                  Connect briefings to private glossary entries automatically. Hover or click any inline term pill to inspect its paired card.
                 </p>
               </div>
               <div className="di-links-stage">
@@ -324,36 +435,28 @@ export function DeskShowcaseTabs() {
           )}
 
           {activeTab === 'highlights' && (
-            <div className="di-demo di-demo--highlights">
-              <div className="di-demo__copy">
-                <h3>Frictionless prep notes</h3>
-                <p>
-                  A tactile torn-edge checklist slip for the five minutes before you unmute. Click any line to mark it ready.
+            <div className="di-highlight-theater">
+              <div className="di-hl-page">
+                <p className="di-hl-ghost">
+                  Outpatient briefings, clinic schedules, as well as legal notes and glossary sheets can be helpful tools when you prepare quietly before entering the room:
                 </p>
-              </div>
-              <div className="di-receipt">
-                <p className="di-receipt__head">Before you unmute:</p>
-                <ul>
-                  {[
-                    { key: 'mic', text: 'Headset microphone level' },
-                    { key: 'terms', text: 'Cardiology glossary set' },
-                    { key: 'tz', text: 'Clinic UTC time offset' },
-                    { key: 'quiet', text: 'Local-only room confirmed' },
-                  ].map((item) => (
-                    <li key={item.key}>
-                      <button
-                        type="button"
-                        className={`di-receipt__btn${receiptChecks[item.key] ? ' is-done' : ''}`}
-                        onClick={() => toggleReceipt(item.key)}
-                      >
-                        <span className="di-receipt__dot" aria-hidden="true">
-                          {receiptChecks[item.key] ? '✓' : ''}
-                        </span>
-                        <span>{item.text}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                <p className="di-hl-active">
+                  <mark className="di-hl-mark">
+                    Confirm informed consent calmly before the procedure. Preserve the speaker’s exact tone and register without paraphrasing risk.
+                  </mark>
+                </p>
+                <div className="di-hl-popover">
+                  <button
+                    type="button"
+                    className={`di-hl-btn${highlightSaved ? ' is-saved' : ''}`}
+                    onClick={() => setHighlightSaved((s) => !s)}
+                  >
+                    {highlightSaved ? '✓ Saved locally' : 'Save Highlight'}
+                  </button>
+                </div>
+                <p className="di-hl-ghost di-hl-ghost--bottom">
+                  Remember that every term saved locally stays solely inside your personal browser desk — never uploaded, never recorded.
+                </p>
               </div>
             </div>
           )}

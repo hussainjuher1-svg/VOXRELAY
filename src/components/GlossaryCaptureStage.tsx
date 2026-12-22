@@ -177,6 +177,9 @@ export function GlossaryCaptureStage() {
           </div>
 
           <div className="vr-capture__sheet-body">
+            <p className="vr-capture__context vr-capture__context--top" aria-hidden="true">
+              Review briefing notes quietly before the session opens, keeping terminology accurate and local.
+            </p>
             <p className="vr-capture__sentence" key={sample.id}>
               {sample.before}
               <span className={`vr-capture__term${isHighlighted ? ' is-swept' : ''}${isSaved ? ' is-saved' : ''}`}>
@@ -184,6 +187,9 @@ export function GlossaryCaptureStage() {
                 <span className="vr-capture__word">{sample.term}</span>
               </span>
               {sample.after}
+            </p>
+            <p className="vr-capture__context vr-capture__context--bottom" aria-hidden="true">
+              Saved phrases remain privately inside your own workspace glossary — never shared or recorded.
             </p>
 
             <div className={`vr-capture__whisper${isHighlighted ? ' is-visible' : ''}`}>
