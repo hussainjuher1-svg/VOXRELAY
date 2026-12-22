@@ -153,12 +153,102 @@ export function LandingEditorialMotion({ rootRef }: { rootRef: RefObject<HTMLDiv
         phraseEls = Array.from(prose.querySelectorAll<HTMLElement>('.vr-org-phrase'));
       }
 
-      // 4) Interlocking arches SVG choreography (ripples + terracotta relay tracers)
-      let motionGroup: SVGGElement | null = null;
-      if (inkGroup && dot && !orgCard.querySelector('.vr-org-motion')) {
-        motionGroup = document.createElementNS(SVG_NS, 'g');
-        motionGroup.setAttribute('class', 'vr-org-motion');
-        motionGroup.setAttribute('aria-hidden', 'true');
+      // 4) Interlocking arches SVG choreography:
+      //    - .vr-org-ambient: continuous orbital ring, orbiting beads, grounded baseline,
+      //      ambient terracotta currents & infinite radar halos (NEVER reset so zero stutter)
+      //    - .vr-org-burst: cloned on each beat to fire a bright high-contrast relay sweep
+      let ambientGroup: SVGGElement | null = null;
+      let burstGroup: SVGGElement | null = null;
+      const svgArt = orgCard.querySelector<SVGSVGElement>('.dd2');
+      if (inkGroup && dot && !orgCard.querySelector('.vr-org-ambient')) {
+        ambientGroup = document.createElementNS(SVG_NS, 'g');
+        ambientGroup.setAttribute('class', 'vr-org-ambient');
+        ambientGroup.setAttribute('aria-hidden', 'true');
+
+        // Architectural hairline baseline grounding the twin arches
+        const baseline = document.createElementNS(SVG_NS, 'path');
+        baseline.setAttribute('class', 'vr-org-baseline');
+        baseline.setAttribute('d', 'M10 144H190');
+        ambientGroup.appendChild(baseline);
+
+        // Moving subtle pulse across the baseline
+        const basePulse = document.createElementNS(SVG_NS, 'path');
+        basePulse.setAttribute('class', 'vr-org-basepulse');
+        basePulse.setAttribute('pathLength', '1');
+        basePulse.setAttribute('d', 'M10 144H190');
+        ambientGroup.appendChild(basePulse);
+
+        // Four delicate anchor foot nodes at the arch feet
+        for (const cx of [18, 90, 110, 182]) {
+          const foot = document.createElementNS(SVG_NS, 'circle');
+          foot.setAttribute('class', 'vr-org-foot');
+          foot.setAttribute('cx', String(cx));
+          foot.setAttribute('cy', '140');
+          foot.setAttribute('r', '2.6');
+          ambientGroup.appendChild(foot);
+        }
+
+        // Continuous phase-offset terracotta currents flowing inside both arches
+        const ambLeft = document.createElementNS(SVG_NS, 'path');
+        ambLeft.setAttribute('class', 'vr-org-ambient-trace vr-org-ambient-trace--left');
+        ambLeft.setAttribute('pathLength', '1');
+        ambLeft.setAttribute('d', LEFT_ARCH_D);
+
+        const ambRight = document.createElementNS(SVG_NS, 'path');
+        ambRight.setAttribute('class', 'vr-org-ambient-trace vr-org-ambient-trace--right');
+        ambRight.setAttribute('pathLength', '1');
+        ambRight.setAttribute('d', RIGHT_ARCH_D);
+
+        ambientGroup.appendChild(ambLeft);
+        ambientGroup.appendChild(ambRight);
+
+        // Slowly rotating hairline coordination orbit + dual orbiting beads around pivot dot
+        const orbit = document.createElementNS(SVG_NS, 'g');
+        orbit.setAttribute('class', 'vr-org-orbit');
+
+        const orbitRing = document.createElementNS(SVG_NS, 'circle');
+        orbitRing.setAttribute('class', 'vr-org-orbit-ring');
+        orbitRing.setAttribute('cx', '100');
+        orbitRing.setAttribute('cy', '54');
+        orbitRing.setAttribute('r', '26');
+        orbit.appendChild(orbitRing);
+
+        const beadPrimary = document.createElementNS(SVG_NS, 'circle');
+        beadPrimary.setAttribute('class', 'vr-org-bead vr-org-bead--accent');
+        beadPrimary.setAttribute('cx', '126');
+        beadPrimary.setAttribute('cy', '54');
+        beadPrimary.setAttribute('r', '3.1');
+        orbit.appendChild(beadPrimary);
+
+        const beadSecondary = document.createElementNS(SVG_NS, 'circle');
+        beadSecondary.setAttribute('class', 'vr-org-bead vr-org-bead--ink');
+        beadSecondary.setAttribute('cx', '74');
+        beadSecondary.setAttribute('cy', '54');
+        beadSecondary.setAttribute('r', '2.2');
+        orbit.appendChild(beadSecondary);
+
+        ambientGroup.appendChild(orbit);
+
+        // Continuous rhythmic radar halos radiating softly from pivot dot (100, 54)
+        const loopRipple1 = document.createElementNS(SVG_NS, 'circle');
+        loopRipple1.setAttribute('class', 'vr-org-halo vr-org-halo--1');
+        loopRipple1.setAttribute('cx', '100');
+        loopRipple1.setAttribute('cy', '54');
+        loopRipple1.setAttribute('r', '15');
+
+        const loopRipple2 = document.createElementNS(SVG_NS, 'circle');
+        loopRipple2.setAttribute('class', 'vr-org-halo vr-org-halo--2');
+        loopRipple2.setAttribute('cx', '100');
+        loopRipple2.setAttribute('cy', '54');
+        loopRipple2.setAttribute('r', '15');
+
+        ambientGroup.appendChild(loopRipple1);
+        ambientGroup.appendChild(loopRipple2);
+
+        // High-contrast beat-synced relay burst group (restarted cleanly per beat)
+        burstGroup = document.createElementNS(SVG_NS, 'g');
+        burstGroup.setAttribute('class', 'vr-org-motion');
+        burstGroup.setAttribute('aria-hidden', 'true');
 
         const leftTrace = document.createElementNS(SVG_NS, 'path');
         leftTrace.setAttribute('class', 'vr-org-trace vr-org-trace--left');
@@ -182,12 +272,14 @@ export function LandingEditorialMotion({ rootRef }: { rootRef: RefObject<HTMLDiv
         outerRipple.setAttribute('cy', '54');
         outerRipple.setAttribute('r', '15');
 
-        motionGroup.appendChild(leftTrace);
-        motionGroup.appendChild(rightTrace);
-        motionGroup.appendChild(innerRipple);
-        motionGroup.appendChild(outerRipple);
-        // Insert beneath the solid terracotta pivot circle so dot stays crisp on top
-        inkGroup.insertBefore(motionGroup, dot);
+        burstGroup.appendChild(leftTrace);
+        burstGroup.appendChild(rightTrace);
+        burstGroup.appendChild(innerRipple);
+        burstGroup.appendChild(outerRipple);
+
+        // Insert both layers beneath the solid terracotta pivot circle so dot stays crisp on top
+        inkGroup.insertBefore(ambientGroup, dot);
+        inkGroup.insertBefore(burstGroup, dot);
       }
 
       orgCard.dataset.vrOrgEnhanced = 'true';
@@ -295,6 +387,18 @@ export function LandingEditorialMotion({ rootRef }: { rootRef: RefObject<HTMLDiv
         heading.addEventListener('mouseleave', onCardLeave);
       }
 
+      const onSvgClick = () => {
+        applyBeat((beatIdx + 1) % ORG_BEATS.length, true);
+        startTimer();
+      };
+      const onSvgEnter = () => orgCard.classList.add('is-art-hover');
+      const onSvgLeave = () => orgCard.classList.remove('is-art-hover');
+      if (svgArt) {
+        svgArt.addEventListener('click', onSvgClick);
+        svgArt.addEventListener('mouseenter', onSvgEnter);
+        svgArt.addEventListener('mouseleave', onSvgLeave);
+      }
+
       const onCtaEnter = () => orgCard.classList.add('is-cta-hover');
       const onCtaLeave = () => orgCard.classList.remove('is-cta-hover');
       if (cta) {
@@ -346,15 +450,21 @@ export function LandingEditorialMotion({ rootRef }: { rootRef: RefObject<HTMLDiv
         tickCleanups.forEach((fn) => fn());
         heading?.removeEventListener('mouseenter', onCardEnter);
         heading?.removeEventListener('mouseleave', onCardLeave);
+        if (svgArt) {
+          svgArt.removeEventListener('click', onSvgClick);
+          svgArt.removeEventListener('mouseenter', onSvgEnter);
+          svgArt.removeEventListener('mouseleave', onSvgLeave);
+        }
         if (cta) {
           cta.removeEventListener('mouseenter', onCtaEnter);
           cta.removeEventListener('mouseleave', onCtaLeave);
           cta.removeEventListener('focus', onCtaEnter);
           cta.removeEventListener('blur', onCtaLeave);
         }
-        orgCard.classList.remove('is-inview', 'is-reduced', 'is-cta-hover');
+        orgCard.classList.remove('is-inview', 'is-reduced', 'is-cta-hover', 'is-art-hover');
         delete orgCard.dataset.orgBeat;
         delete orgCard.dataset.vrOrgEnhanced;
+        orgCard.querySelector('.vr-org-ambient')?.remove();
         orgCard.querySelector('.vr-org-motion')?.remove();
         dot?.classList.remove('is-pulsing');
         if (eyebrow && eyebrowWrap && eyebrowParent) {

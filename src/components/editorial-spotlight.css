@@ -278,8 +278,152 @@
 }
 
 /* Choreographed interlocking arches SVG (keeps original obsidian arches 100% solid) */
+@keyframes vr-org-ambient-flow {
+  from { stroke-dashoffset: 0.16; }
+  to   { stroke-dashoffset: -0.84; }
+}
+
+@keyframes vr-org-orbit-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes vr-org-halo-loop {
+  0%   { transform: scale(1); opacity: 0.4; stroke-width: 1.8px; }
+  100% { transform: scale(2.75); opacity: 0; stroke-width: 0.5px; }
+}
+
+@keyframes vr-org-basepulse {
+  0%   { stroke-dashoffset: 0.22; opacity: 0; }
+  14%  { opacity: 0.72; }
+  86%  { opacity: 0.72; }
+  100% { stroke-dashoffset: -1.04; opacity: 0; }
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .dd2 {
+  cursor: pointer;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-ambient,
 #landing-redesign-root.vox-landing-redesign #organizations .vr-org-motion {
   pointer-events: none;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-baseline {
+  fill: none;
+  stroke: rgba(31, 36, 45, 0.14);
+  stroke-width: 1.1;
+  stroke-dasharray: 3 4;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-basepulse {
+  fill: none;
+  stroke: #c44d2d;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.18 1;
+  stroke-dashoffset: 0.22;
+  opacity: 0;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-foot {
+  fill: #f3f5f8;
+  stroke: #1f242d;
+  stroke-width: 1.4;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-ambient-trace {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 0.15 0.85;
+  stroke-dashoffset: 0.16;
+  opacity: 0;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-ambient-trace--left {
+  stroke: rgba(196, 77, 45, 0.78);
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-ambient-trace--right {
+  stroke: rgba(196, 77, 45, 0.62);
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-orbit {
+  transform-box: view-box;
+  transform-origin: 100px 54px;
+  opacity: 0.92;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-orbit-ring {
+  fill: none;
+  stroke: rgba(31, 36, 45, 0.16);
+  stroke-width: 1;
+  stroke-dasharray: 2.5 5;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-bead {
+  stroke: #f3f5f8;
+  stroke-width: 1.2;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-bead--accent {
+  fill: #c44d2d;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-bead--ink {
+  fill: #1f242d;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations .vr-org-halo {
+  fill: none;
+  stroke: #c44d2d;
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 100px 54px;
+}
+
+/* Continuous ambient activity while visible (never dead between beats!) */
+#landing-redesign-root.vox-landing-redesign #organizations.is-inview:not(.is-reduced) .vr-org-ambient-trace--left {
+  opacity: 1;
+  animation: vr-org-ambient-flow 3.2s linear infinite;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations.is-inview:not(.is-reduced) .vr-org-ambient-trace--right {
+  opacity: 1;
+  animation: vr-org-ambient-flow 3.2s linear -1.6s infinite reverse;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations.is-inview:not(.is-reduced) .vr-org-orbit {
+  animation: vr-org-orbit-spin 16s linear infinite;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations.is-inview:not(.is-reduced) .vr-org-halo--1 {
+  animation: vr-org-halo-loop 3s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations.is-inview:not(.is-reduced) .vr-org-halo--2 {
+  animation: vr-org-halo-loop 3s cubic-bezier(0.22, 1, 0.36, 1) -1.5s infinite;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations.is-inview:not(.is-reduced) .vr-org-basepulse {
+  animation: vr-org-basepulse 4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Hovering the arches speeds up the signal & intensifies the focus */
+#landing-redesign-root.vox-landing-redesign #organizations.is-art-hover .vr-org-orbit {
+  animation-duration: 7.5s;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations.is-art-hover .vr-org-ambient-trace--left,
+#landing-redesign-root.vox-landing-redesign #organizations.is-art-hover .vr-org-ambient-trace--right {
+  animation-duration: 1.9s;
+  stroke: #c44d2d;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations.is-art-hover .dd2-dot {
+  scale: 1.1;
+  transition: scale 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #landing-redesign-root.vox-landing-redesign #organizations .vr-org-ripple {
@@ -294,7 +438,7 @@
 #landing-redesign-root.vox-landing-redesign #organizations .vr-org-trace {
   fill: none;
   stroke: #c44d2d;
-  stroke-width: 4.4;
+  stroke-width: 4.8;
   stroke-linecap: round;
   opacity: 0;
   stroke-dasharray: 0.28 1;
@@ -477,6 +621,10 @@
 #landing-redesign-root.vox-landing-redesign #organizations.is-reduced .vr-org-eyebrow__dot,
 #landing-redesign-root.vox-landing-redesign #organizations.is-reduced .vr-org-ripple,
 #landing-redesign-root.vox-landing-redesign #organizations.is-reduced .vr-org-trace,
+#landing-redesign-root.vox-landing-redesign #organizations.is-reduced .vr-org-ambient-trace,
+#landing-redesign-root.vox-landing-redesign #organizations.is-reduced .vr-org-orbit,
+#landing-redesign-root.vox-landing-redesign #organizations.is-reduced .vr-org-halo,
+#landing-redesign-root.vox-landing-redesign #organizations.is-reduced .vr-org-basepulse,
 #landing-redesign-root.vox-landing-redesign #organizations.is-reduced .dd2-dot,
 #landing-redesign-root.vox-landing-redesign #showcase.is-reduced .vr-ws-line,
 #landing-redesign-root.vox-landing-redesign #showcase.is-reduced .vr-ws-slot__word.is-current,
@@ -485,6 +633,12 @@
   animation: none !important;
   filter: none !important;
   transform: none !important;
+}
+
+#landing-redesign-root.vox-landing-redesign #organizations.is-reduced .vr-org-ambient-trace,
+#landing-redesign-root.vox-landing-redesign #organizations.is-reduced .vr-org-halo,
+#landing-redesign-root.vox-landing-redesign #organizations.is-reduced .vr-org-basepulse {
+  opacity: 0 !important;
 }
 
 #landing-redesign-root.vox-landing-redesign #organizations.is-reduced .vr-org-slot__word.is-current,
@@ -503,6 +657,10 @@
   #landing-redesign-root.vox-landing-redesign #organizations .vr-org-eyebrow__dot,
   #landing-redesign-root.vox-landing-redesign #organizations .vr-org-ripple,
   #landing-redesign-root.vox-landing-redesign #organizations .vr-org-trace,
+  #landing-redesign-root.vox-landing-redesign #organizations .vr-org-ambient-trace,
+  #landing-redesign-root.vox-landing-redesign #organizations .vr-org-orbit,
+  #landing-redesign-root.vox-landing-redesign #organizations .vr-org-halo,
+  #landing-redesign-root.vox-landing-redesign #organizations .vr-org-basepulse,
   #landing-redesign-root.vox-landing-redesign #organizations .dd2-dot,
   #landing-redesign-root.vox-landing-redesign #showcase .vr-ws-line,
   #landing-redesign-root.vox-landing-redesign #showcase .vr-ws-slot__word.is-current,
@@ -511,6 +669,11 @@
     animation: none !important;
     filter: none !important;
     transform: none !important;
+  }
+  #landing-redesign-root.vox-landing-redesign #organizations .vr-org-ambient-trace,
+  #landing-redesign-root.vox-landing-redesign #organizations .vr-org-halo,
+  #landing-redesign-root.vox-landing-redesign #organizations .vr-org-basepulse {
+    opacity: 0 !important;
   }
   #landing-redesign-root.vox-landing-redesign #organizations .vr-org-slot__word.is-current,
   #landing-redesign-root.vox-landing-redesign #showcase .vr-ws-slot__word.is-current {

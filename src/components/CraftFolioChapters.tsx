@@ -5,6 +5,17 @@ type PillarId = 'glossaries' | 'briefings' | 'audio' | 'availability' | 'notes';
 
 const SESSION_WORDS = ['session.', 'context.', 'meeting.', 'routine.'] as const;
 
+const MICRO_FEATURES: ReadonlyArray<{
+  id: PillarId;
+  label: string;
+  status: string;
+}> = [
+  { id: 'glossaries', label: 'Glossaries', status: '24 terms' },
+  { id: 'notes', label: 'Quick notes', status: 'Saved locally' },
+  { id: 'audio', label: 'Mic check', status: 'Signal ready' },
+  { id: 'availability', label: 'Quiet schedule', status: '2 upcoming' },
+];
+
 interface Pillar {
   id: PillarId;
   label: string;
@@ -96,6 +107,8 @@ export function CraftFolioChapters() {
   const [activeDeck, setActiveDeck] = useState<string | null>(null);
   const [wordIdx, setWordIdx] = useState(0);
   const [prevWordIdx, setPrevWordIdx] = useState<number | null>(null);
+  const [activeMicro, setActiveMicro] = useState(0);
+  const [microPaused, setMicroPaused] = useState(false);
   const [inView, setInView] = useState(false);
   const [reduced, setReduced] = useState<boolean>(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return false;
@@ -140,6 +153,16 @@ export function CraftFolioChapters() {
     }, 2800);
     return () => window.clearInterval(id);
   }, [inView, reduced]);
+
+  // Gentle sequential activity relay across the 2x2 workspace cues (image-215)
+  useEffect(() => {
+    if (!inView || reduced || microPaused) return;
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      setActiveMicro((curr) => (curr + 1) % MICRO_FEATURES.length);
+    }, 2400);
+    return () => window.clearInterval(id);
+  }, [inView, reduced, microPaused]);
 
   const handlePillarClick = (pillar: Pillar) => {
     setActivePillar(pillar.id);
@@ -416,11 +439,35 @@ export function CraftFolioChapters() {
               For organizations
             </a>
 
-            <div className="cf-micro-features">
-              <span><PillarIcon id="glossaries" /> Glossaries</span>
-              <span><PillarIcon id="notes" /> Quick notes</span>
-              <span><PillarIcon id="audio" /> Mic check</span>
-              <span><PillarIcon id="availability" /> Quiet schedule</span>
+            <div
+              className="cf-micro-features"
+              role="group"
+              aria-label="Workspace utilities"
+              onMouseEnter={() => setMicroPaused(true)}
+              onMouseLeave={() => setMicroPaused(false)}
+            >
+              {MICRO_FEATURES.map((feat, idx) => {
+                const isActive = idx === activeMicro;
+                return (
+                  <button
+                    key={feat.id}
+                    type="button"
+                    className={`cf-micro-item cf-micro-item--${feat.id}${isActive ? ' is-active' : ''}`}
+                    aria-pressed={isActive}
+                    onClick={() => setActiveMicro(idx)}
+                  >
+                    <span className="cf-micro-item__icon" aria-hidden="true">
+                      <PillarIcon id={feat.id} />
+                      {feat.id === 'audio' ? <span className="cf-micro-item__ring" /> : null}
+                      {feat.id === 'availability' ? <span className="cf-micro-item__dot" /> : null}
+                    </span>
+                    <span className="cf-micro-item__text">
+                      <span className="cf-micro-item__label">{feat.label}</span>
+                      <span className="cf-micro-item__status">{feat.status}</span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>

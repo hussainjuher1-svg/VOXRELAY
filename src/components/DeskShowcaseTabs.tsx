@@ -69,6 +69,33 @@ const TABS: readonly ShowcaseTab[] = [
 
 const STATEMENT_WORDS = ['prep', 'terms', 'cues', 'notes'] as const;
 
+const SCRIPT_SETS = [
+  {
+    id: 'consent',
+    term: 'informed consent',
+    fr: 'consentement éclairé',
+    ar: 'الموافقة المستنيرة',
+    de: 'Einwilligung',
+    es: 'sin perjuicio',
+  },
+  {
+    id: 'pressure',
+    term: 'blood pressure',
+    fr: 'tension artérielle',
+    ar: 'ضغط الدم',
+    de: 'Blutdruck',
+    es: 'presión arterial',
+  },
+  {
+    id: 'prejudice',
+    term: 'without prejudice',
+    fr: 'sous toutes réserves',
+    ar: 'دون إجحاف',
+    de: 'unbeschadet',
+    es: 'sin perjuicio',
+  },
+] as const;
+
 const LINKED_TERMS = {
   consent: {
     term: 'informed consent',
@@ -103,6 +130,9 @@ export function DeskShowcaseTabs() {
   const [statementIdx, setStatementIdx] = useState(0);
   const [prevStatementIdx, setPrevStatementIdx] = useState<number | null>(null);
   const [pillPulse, setPillPulse] = useState(0);
+  const [scriptSetIdx, setScriptSetIdx] = useState(0);
+  const [scriptScanIdx, setScriptScanIdx] = useState(0);
+  const [scriptsPaused, setScriptsPaused] = useState(false);
   const [receiptChecks, setReceiptChecks] = useState<Record<string, boolean>>({
     mic: true,
     terms: false,
@@ -162,6 +192,22 @@ export function DeskShowcaseTabs() {
     }, 6200);
     return () => window.clearInterval(id);
   }, [inView, tabPaused, reduced]);
+
+  // Live local matching activity inside the Script Recognition print stack (image-216)
+  useEffect(() => {
+    if (activeTab !== 'scripts' || !inView || reduced || scriptsPaused) return;
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      setScriptScanIdx((curr) => {
+        const next = (curr + 1) % 4;
+        if (next === 0) {
+          setScriptSetIdx((s) => (s + 1) % SCRIPT_SETS.length);
+        }
+        return next;
+      });
+    }, 1150);
+    return () => window.clearInterval(id);
+  }, [activeTab, inView, reduced, scriptsPaused]);
 
   const filteredCards = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -552,37 +598,102 @@ export function DeskShowcaseTabs() {
             </div>
           )}
 
-          {activeTab === 'scripts' && (
-            <div className="di-demo di-demo--scripts">
-              <div className="di-demo__copy">
-                <h3>Find text across scripts</h3>
-                <p>
-                  One quiet phrase held side by side across English, French, and Arabic — matched privately with zero cloud upload.
-                </p>
-              </div>
-              <div className="di-scripts-gallery" aria-label="Multilingual script specimen prints">
-                <article className="di-script-print di-script-print--left">
-                  <span className="di-script-print__echo">الموافقة المستنيرة</span>
-                  <span className="di-script-print__lang">Arabic</span>
-                </article>
-                <article className="di-script-print di-script-print--right">
-                  <span className="di-script-print__echo">consentement éclairé</span>
-                  <span className="di-script-print__lang">French</span>
-                </article>
-                <article className="di-script-print di-script-print--hero">
-                  <p className="di-script-print__hero-phrase">
-                    <mark>informed consent</mark>
+          {activeTab === 'scripts' && (() => {
+            const activeScript = SCRIPT_SETS[scriptSetIdx];
+            const arLit = !reduced && scriptScanIdx === 1;
+            const frLit = !reduced && scriptScanIdx === 0;
+            const bothLit = !reduced && scriptScanIdx === 3;
+            return (
+              <div className="di-demo di-demo--scripts">
+                <div className="di-demo__copy">
+                  <h3>Find text across scripts</h3>
+                  <p>
+                    One quiet phrase held side by side across English, French, and Arabic — matched privately with zero cloud upload.
                   </p>
-                  <p className="di-script-print__fade" aria-hidden="true">
-                    <span lang="fr">consentement éclairé</span> · <span lang="ar" dir="rtl">الموافقة المستنيرة</span>
-                    <br />
-                    <span lang="de">Einwilligung</span> · <span lang="es">sin perjuicio</span>
-                  </p>
-                  <span className="di-script-print__caption">Matched locally · 3 scripts</span>
-                </article>
+                </div>
+                <div
+                  className="di-scripts-gallery"
+                  aria-label="Multilingual script specimen prints"
+                  onMouseEnter={() => setScriptsPaused(true)}
+                  onMouseLeave={() => setScriptsPaused(false)}
+                >
+                  <button
+                    type="button"
+                    className={`di-script-print di-script-print--left${arLit || bothLit ? ' is-lit' : ''}`}
+                    onClick={() => setScriptScanIdx(1)}
+                    aria-label={`Highlight Arabic match: ${activeScript.ar}`}
+                  >
+                    <span className="di-script-print__echo" lang="ar" dir="rtl">{activeScript.ar}</span>
+                    <span className="di-script-print__lang">Arabic</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`di-script-print di-script-print--right${frLit || bothLit ? ' is-lit' : ''}`}
+                    onClick={() => setScriptScanIdx(0)}
+                    aria-label={`Highlight French match: ${activeScript.fr}`}
+                  >
+                    <span className="di-script-print__echo" lang="fr">{activeScript.fr}</span>
+                    <span className="di-script-print__lang">French</span>
+                  </button>
+                  <article className="di-script-print di-script-print--hero">
+                    <span className="di-script-print__scanline" aria-hidden="true" />
+                    <p key={activeScript.id} className="di-script-print__hero-phrase">
+                      <mark>{activeScript.term}</mark>
+                    </p>
+                    <p className="di-script-print__fade" aria-hidden="true">
+                      <span
+                        lang="fr"
+                        className={`di-script-token${frLit || bothLit ? ' is-matched' : ''}`}
+                      >
+                        {activeScript.fr}
+                      </span>
+                      {' · '}
+                      <span
+                        lang="ar"
+                        dir="rtl"
+                        className={`di-script-token${arLit || bothLit ? ' is-matched' : ''}`}
+                      >
+                        {activeScript.ar}
+                      </span>
+                      <br />
+                      <span
+                        lang="de"
+                        className={`di-script-token${!reduced && scriptScanIdx === 2 ? ' is-matched' : ''}`}
+                      >
+                        {activeScript.de}
+                      </span>
+                      {' · '}
+                      <span
+                        lang="es"
+                        className={`di-script-token${bothLit ? ' is-matched' : ''}`}
+                      >
+                        {activeScript.es}
+                      </span>
+                    </p>
+                    <div className="di-script-status">
+                      <span className="di-script-status__dot" aria-hidden="true" />
+                      <span className="di-script-print__caption">Matched locally · 3 scripts</span>
+                    </div>
+                    <div className="di-script-dots" role="group" aria-label="Switch matched phrase">
+                      {SCRIPT_SETS.map((item, idx) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          className={`di-script-dot${idx === scriptSetIdx ? ' is-active' : ''}`}
+                          aria-label={`Inspect ${item.term}`}
+                          aria-pressed={idx === scriptSetIdx}
+                          onClick={() => {
+                            setScriptSetIdx(idx);
+                            setScriptScanIdx(0);
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </article>
+                </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
         </div>
       </div>
     </section>

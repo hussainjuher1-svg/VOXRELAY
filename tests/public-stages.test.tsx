@@ -150,9 +150,29 @@ describe('Interactive landing storytelling stages', () => {
     expect(org.querySelector('[data-org-phrase="2"]')).toHaveClass('is-active');
 
     const dot = org.querySelector('.dd2-dot')!;
+    const ambient = org.querySelector('.dd2-ink .vr-org-ambient')!;
     const motion = org.querySelector('.dd2-ink .vr-org-motion')!;
+    expect(ambient).not.toBeNull();
+    expect(ambient.querySelector('.vr-org-orbit')).not.toBeNull();
+    expect(ambient.querySelectorAll('.vr-org-ambient-trace')).toHaveLength(2);
+    expect(ambient.querySelectorAll('.vr-org-halo')).toHaveLength(2);
     expect(motion).not.toBeNull();
+    expect(Boolean(ambient.compareDocumentPosition(dot) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
     expect(Boolean(motion.compareDocumentPosition(dot) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+
+    // Interactive workspace utilities (image-215)
+    const utils = within(document.querySelector('.cf-wrap') as HTMLElement).getByRole('group', { name: /workspace utilities/i });
+    const utilBtns = within(utils).getAllByRole('button');
+    expect(utilBtns).toHaveLength(4);
+    fireEvent.click(within(utils).getByRole('button', { name: /mic check/i }));
+    expect(within(utils).getByRole('button', { name: /mic check/i })).toHaveAttribute('aria-pressed', 'true');
+
+    // Interactive Script Recognition prints & phrase switcher (image-216)
+    const desk = document.getElementById('desk-index')!;
+    fireEvent.click(within(desk).getByRole('tab', { name: 'Script Recognition' }));
+    fireEvent.click(within(desk).getByRole('button', { name: /inspect blood pressure/i }));
+    expect(within(desk).getByText('blood pressure')).toBeInTheDocument();
+    expect(within(desk).getByText(/matched locally · 3 scripts/i)).toBeInTheDocument();
 
     const showcase = document.getElementById('showcase')!;
     expect(within(showcase).getByRole('heading', { level: 2, name: /everything before the call,\s*in one calm place\./i })).toBeInTheDocument();
