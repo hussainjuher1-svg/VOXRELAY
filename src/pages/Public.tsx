@@ -512,21 +512,44 @@ function LandingRedesign() {
       const atmo = document.createElement('div');
       atmo.className = 'vr-final-atmo';
       atmo.setAttribute('aria-hidden', 'true');
-      const starCoords: ReadonlyArray<readonly [number, number, number, string]> = [
-        [7, 12, 1.3, '0s'], [14, 24, 0.9, '1.4s'], [21, 9, 1.1, '2.6s'],
-        [27, 34, 0.8, '0.8s'], [33, 18, 1.0, '3.1s'], [41, 7, 1.2, '1.9s'],
-        [48, 22, 0.8, '4.0s'], [55, 11, 1.1, '0.4s'], [62, 26, 0.9, '2.2s'],
-        [69, 14, 1.3, '3.5s'], [76, 8, 0.9, '1.1s'], [82, 28, 1.0, '2.9s'],
-        [89, 15, 1.2, '0.6s'], [94, 22, 0.8, '3.8s'], [11, 44, 0.9, '1.7s'],
-        [86, 42, 0.9, '2.4s'], [19, 39, 0.7, '3.2s'], [79, 36, 0.7, '0.9s'],
+      const starCoords: ReadonlyArray<readonly [number, number, number, string, string]> = [
+        [5, 14, 0.7, '0.2s', ''], [9, 28, 1.1, '1.4s', 'warm'], [13, 8, 0.8, '2.6s', ''],
+        [17, 21, 1.5, '0.9s', 'glint'], [21, 36, 0.7, '3.1s', ''], [25, 12, 1.0, '1.9s', ''],
+        [29, 27, 0.8, '4.0s', 'warm'], [34, 9, 1.2, '0.4s', 'cool'], [38, 31, 0.65, '2.2s', ''],
+        [43, 16, 0.9, '3.5s', ''], [47, 7, 1.4, '1.1s', 'glint'], [52, 24, 0.75, '2.9s', ''],
+        [56, 11, 1.0, '0.6s', 'warm'], [61, 19, 0.8, '3.8s', ''], [65, 6, 1.25, '1.7s', 'cool'],
+        [70, 29, 0.7, '2.4s', ''], [74, 13, 1.55, '3.2s', 'glint'], [79, 24, 0.85, '0.9s', ''],
+        [83, 9, 1.1, '2.1s', 'warm'], [88, 19, 0.75, '3.6s', ''], [92, 11, 1.35, '1.3s', 'glint'],
+        [95, 29, 0.8, '2.8s', ''], [8, 46, 0.8, '1.6s', ''], [15, 52, 0.65, '3.9s', 'cool'],
+        [23, 44, 0.9, '0.5s', ''], [31, 48, 0.7, '2.5s', 'warm'], [69, 46, 0.75, '1.8s', ''],
+        [77, 50, 0.95, '3.4s', 'cool'], [85, 43, 1.35, '0.7s', 'glint'], [93, 49, 0.7, '2.9s', ''],
       ];
       const starsHtml = starCoords
-        .map(
-          ([x, y, s, d]) =>
-            `<i style="left:${x}%;top:${y}%;width:${s * 2}px;height:${s * 2}px;animation-delay:${d}"></i>`,
-        )
+        .map(([x, y, s, d, kind]) => {
+          const cls = kind ? ` class="vr-star--${kind}"` : '';
+          const size = kind === 'glint' ? 3 : Number((s * 2).toFixed(1));
+          return `<i${cls} style="left:${x}%;top:${y}%;width:${size}px;height:${size}px;animation-delay:${d}"></i>`;
+        })
         .join('');
+      const celestialSvg = [
+        '<svg class="vr-final-celestial" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMax slice" fill="none">',
+        '<g stroke="#f1ece1" stroke-linecap="round">',
+        '<circle cx="720" cy="860" r="390" stroke-opacity="0.065" stroke-width="0.9"/>',
+        '<circle cx="720" cy="860" r="540" stroke-opacity="0.055" stroke-width="0.85" stroke-dasharray="2 10"/>',
+        '<circle cx="720" cy="860" r="695" stroke-opacity="0.04" stroke-width="0.8"/>',
+        '<line x1="720" y1="74" x2="720" y2="620" stroke-opacity="0.05" stroke-dasharray="2 14"/>',
+        '<line x1="255" y1="315" x2="540" y2="640" stroke-opacity="0.032"/>',
+        '<line x1="1185" y1="315" x2="900" y2="640" stroke-opacity="0.032"/>',
+        '<line x1="420" y1="150" x2="618" y2="575" stroke-opacity="0.026"/>',
+        '<line x1="1020" y1="150" x2="822" y2="575" stroke-opacity="0.026"/>',
+        '<circle cx="720" cy="320" r="2.2" fill="#f3e3c2" fill-opacity="0.22" stroke="none"/>',
+        '<circle cx="486" cy="400" r="1.8" fill="#e2e8f0" fill-opacity="0.18" stroke="none"/>',
+        '<circle cx="954" cy="400" r="1.8" fill="#e2e8f0" fill-opacity="0.18" stroke="none"/>',
+        '</g></svg>',
+      ].join('');
       atmo.innerHTML = [
+        '<div class="vr-final-aurora"></div>',
+        celestialSvg,
         `<div class="vr-final-stars">${starsHtml}</div>`,
         '<div class="vr-final-beam"></div>',
         '<div class="vr-final-mist"></div>',
@@ -539,12 +562,13 @@ function LandingRedesign() {
       const finalBtn = finalIn?.querySelector<HTMLElement>('a.btn');
       let kickerEl: HTMLElement | null = null;
       let metaEl: HTMLElement | null = null;
+      let threadEl: HTMLElement | null = null;
 
       if (finalIn && finalH2 && !finalIn.querySelector('.vr-final-kicker')) {
         kickerEl = document.createElement('p');
         kickerEl.className = 'vr-final-kicker';
         kickerEl.setAttribute('aria-hidden', 'true');
-        kickerEl.innerHTML = '<span></span>06 / BEGIN<span></span>';
+        kickerEl.innerHTML = '<span></span><i class="vr-final-kicker-pip"></i>06 / BEGIN<i class="vr-final-kicker-pip"></i><span></span>';
         finalIn.insertBefore(kickerEl, finalH2);
       }
       if (finalIn && finalBtn && !finalIn.querySelector('.vr-final-meta')) {
@@ -552,6 +576,11 @@ function LandingRedesign() {
         metaEl.className = 'vr-final-meta';
         metaEl.textContent = 'Free for interpreters · No recordings · Local desk';
         finalBtn.insertAdjacentElement('afterend', metaEl);
+
+        threadEl = document.createElement('div');
+        threadEl.className = 'vr-final-thread';
+        threadEl.setAttribute('aria-hidden', 'true');
+        metaEl.insertAdjacentElement('afterend', threadEl);
       }
 
       const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -587,6 +616,7 @@ function LandingRedesign() {
         atmo.remove();
         kickerEl?.remove();
         metaEl?.remove();
+        threadEl?.remove();
       });
     }
 
@@ -724,6 +754,36 @@ function LandingRedesign() {
           stroke: '#f7ebd0',
           'stroke-width': '1.6',
           'stroke-linecap': 'round',
+        });
+        // Fine observatory meridian tick marks flanking the ridge silhouette
+        const tickAngles = [-68, -52, -36, -20, 20, 36, 52, 68];
+        tickAngles.forEach((deg) => {
+          const rad = (deg * Math.PI) / 180;
+          const r1 = 228;
+          const r2 = deg % 36 === 0 ? 242 : 236;
+          const x1 = (600 + Math.sin(rad) * r1).toFixed(1);
+          const y1 = (292 - Math.cos(rad) * r1).toFixed(1);
+          const x2 = (600 + Math.sin(rad) * r2).toFixed(1);
+          const y2 = (292 - Math.cos(rad) * r2).toFixed(1);
+          addEl('line', {
+            x1,
+            y1,
+            x2,
+            y2,
+            stroke: '#f3e3c2',
+            'stroke-opacity': deg % 36 === 0 ? '0.38' : '0.20',
+            'stroke-width': deg % 36 === 0 ? '1.1' : '0.8',
+            'stroke-linecap': 'round',
+          });
+        });
+        // Apex beacon collar framing the vertical thread down from the CTA
+        addEl('circle', {
+          cx: '600',
+          cy: '124',
+          r: '13',
+          stroke: '#f3e3c2',
+          'stroke-opacity': '0.18',
+          'stroke-width': '0.75',
         });
 
         const anchorRef = endSvg.querySelector('.vr-arcs');

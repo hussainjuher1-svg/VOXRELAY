@@ -38,11 +38,14 @@ export function PublicScrollChrome() {
       const darkBands = document.querySelectorAll<HTMLElement>(
         '.vox-landing-redesign .final, .vox-landing-redesign footer, .public-shell .editorial-footer',
       );
-      const navMidY = 48;
+      // Switch to smoked glass as soon as the dark horizon enters behind the floating pill
+      // (top ~14px + height ~56px + subtle cushion) so a bright white bar never cuts across dusk sky.
+      const navTriggerY = 82;
+      const navTopY = 24;
       let overDark = false;
       for (const band of darkBands) {
         const rect = band.getBoundingClientRect();
-        if (rect.top <= navMidY && rect.bottom >= navMidY) {
+        if (rect.top <= navTriggerY && rect.bottom >= navTopY) {
           overDark = true;
           break;
         }
