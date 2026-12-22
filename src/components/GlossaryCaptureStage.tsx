@@ -69,12 +69,16 @@ const CREDIT_REEL_BOTTOM = [
 
 type Phase = 'idle' | 'highlight' | 'ready' | 'saving' | 'saved';
 
+const CAPTURE_WORDS = ['word.', 'term.', 'name.', 'note.'] as const;
+
 export function GlossaryCaptureStage() {
   const sectionRef = useRef<HTMLElement>(null);
   const [sampleIndex, setSampleIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>('idle');
   const [savedCounts, setSavedCounts] = useState<number[]>(() => SAMPLES.map((s) => s.baseCount));
   const [pulseKey, setPulseKey] = useState(0);
+  const [wordIdx, setWordIdx] = useState(0);
+  const [prevWordIdx, setPrevWordIdx] = useState<number | null>(null);
   const [inView, setInView] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [autoPlay, setAutoPlay] = useState(true);
@@ -152,6 +156,18 @@ export function GlossaryCaptureStage() {
     return () => window.clearTimeout(t);
   }, [phase, inView, autoPlay, hovered, reduced, sampleIndex]);
 
+  useEffect(() => {
+    if (!inView || reduced || hovered) return;
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      setWordIdx((curr) => {
+        setPrevWordIdx(curr);
+        return (curr + 1) % CAPTURE_WORDS.length;
+      });
+    }, 3200);
+    return () => window.clearInterval(id);
+  }, [inView, reduced, hovered]);
+
   const selectSample = (idx: number) => {
     setSampleIndex(idx);
     setPhase(reduced ? 'ready' : 'highlight');
@@ -174,13 +190,43 @@ export function GlossaryCaptureStage() {
         <div className="vr-capture__mark" aria-hidden="true">
           <svg viewBox="0 0 36 36" fill="none">
             <circle cx="18" cy="18" r="14.5" stroke="currentColor" strokeWidth="1.25" />
-            <path d="M12.5 18c1.7-3.4 3.4-3.4 5.1 0s3.4 3.4 5.1 0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            <circle cx="24.5" cy="13" r="1.8" fill="#b8892a" />
+            <path
+              className="vr-capture__wave"
+              pathLength={1}
+              d="M12.5 18c1.7-3.4 3.4-3.4 5.1 0s3.4 3.4 5.1 0"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+            <circle className="vr-capture__mark-dot" cx="24.5" cy="13" r="1.8" fill="#b8892a" />
           </svg>
         </div>
         <p className="vr-capture__eyebrow">Private terminology</p>
         <h2 id="vr-capture-heading" className="vr-capture__title">
-          Catch a word. <em>Keep it.</em>
+          <span className="vr-capture__catch">
+            Catch a{' '}
+            <span className="vr-word-slot">
+              <span className="vr-sr-only">word.</span>
+              <span className="vr-word-slot__track" aria-hidden="true">
+                {CAPTURE_WORDS.map((word, idx) => (
+                  <span
+                    key={word}
+                    className={`vr-word-slot__item${idx === wordIdx ? ' is-current' : idx === prevWordIdx ? ' is-exit' : ''}`}
+                  >
+                    {word}
+                  </span>
+                ))}
+              </span>
+            </span>
+          </span>{' '}
+          <em className="vr-capture__keep">
+            Keep it.
+            <span
+              key={reduced ? 'static' : wordIdx}
+              className="vr-capture__underline"
+              aria-hidden="true"
+            />
+          </em>
         </h2>
         <p className="vr-capture__lead">
           One click pulls an unfamiliar phrase straight from your brief into your private desk glossary.

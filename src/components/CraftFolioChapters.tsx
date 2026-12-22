@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './craft-folio.css';
 
 type PillarId = 'glossaries' | 'briefings' | 'audio' | 'availability' | 'notes';
+
+const SESSION_WORDS = ['session.', 'context.', 'meeting.', 'routine.'] as const;
 
 interface Pillar {
   id: PillarId;
@@ -89,13 +91,55 @@ function PillarIcon({ id }: { id: PillarId }) {
 }
 
 export function CraftFolioChapters() {
+  const sectionRef = useRef<HTMLElement>(null);
   const [activePillar, setActivePillar] = useState<PillarId | null>(null);
   const [activeDeck, setActiveDeck] = useState<string | null>(null);
+  const [wordIdx, setWordIdx] = useState(0);
+  const [prevWordIdx, setPrevWordIdx] = useState<number | null>(null);
+  const [inView, setInView] = useState(false);
+  const [reduced, setReduced] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
   const [checked, setChecked] = useState<Record<string, boolean>>({
     mic: true,
     terms: false,
     room: false,
   });
+
+  useEffect(() => {
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (!mq) return;
+    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.08 },
+    );
+    io.observe(node);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!inView || reduced) return;
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      setWordIdx((curr) => {
+        setPrevWordIdx(curr);
+        return (curr + 1) % SESSION_WORDS.length;
+      });
+    }, 2800);
+    return () => window.clearInterval(id);
+  }, [inView, reduced]);
 
   const handlePillarClick = (pillar: Pillar) => {
     setActivePillar(pillar.id);
@@ -108,13 +152,32 @@ export function CraftFolioChapters() {
   };
 
   return (
-    <section className="cf-wrap" aria-label="VoxRelay preparation chapters">
+    <section
+      ref={sectionRef}
+      className={`cf-wrap${inView ? ' is-inview' : ''}${reduced ? ' is-reduced' : ''}`}
+      aria-label="VoxRelay preparation chapters"
+    >
       {/* Craft 175352 — Quiet editorial statement + 5 hand-inked monoline icons */}
       <div className="cf-intro">
         <h2 className="cf-intro__title">
-          VoxRelay isn’t just for one moment,
+          <span className="cf-intro__line">VoxRelay isn’t just for one moment,</span>
           <br />
-          it’s for <em>your</em> session.
+          <span className="cf-intro__line cf-intro__line--delay">
+            it’s for <em className="cf-intro__em">your</em>{' '}
+            <span className="cf-slot-word">
+              <span className="cf-sr-only">session.</span>
+              <span className="cf-slot-word__track" aria-hidden="true">
+                {SESSION_WORDS.map((word, idx) => (
+                  <span
+                    key={word}
+                    className={`cf-slot-word__item${idx === wordIdx ? ' is-current' : idx === prevWordIdx ? ' is-exit' : ''}`}
+                  >
+                    {word}
+                  </span>
+                ))}
+              </span>
+            </span>
+          </span>
         </h2>
 
         <div className="cf-pillars" role="group" aria-label="Explore VoxRelay chapters">

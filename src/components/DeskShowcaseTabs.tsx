@@ -67,6 +67,8 @@ const TABS: readonly ShowcaseTab[] = [
   { id: 'scripts', label: 'Script Recognition' },
 ];
 
+const STATEMENT_WORDS = ['prep', 'terms', 'cues', 'notes'] as const;
+
 const LINKED_TERMS = {
   consent: {
     term: 'informed consent',
@@ -98,6 +100,9 @@ export function DeskShowcaseTabs() {
   const [dimmedFocus, setDimmedFocus] = useState(false);
   const [activeLink, setActiveLink] = useState<LinkedTermKey>('consent');
   const [highlightSaved, setHighlightSaved] = useState(false);
+  const [statementIdx, setStatementIdx] = useState(0);
+  const [prevStatementIdx, setPrevStatementIdx] = useState<number | null>(null);
+  const [pillPulse, setPillPulse] = useState(0);
   const [receiptChecks, setReceiptChecks] = useState<Record<string, boolean>>({
     mic: true,
     terms: false,
@@ -135,6 +140,19 @@ export function DeskShowcaseTabs() {
   }, []);
 
   useEffect(() => {
+    if (!inView || reduced) return;
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      setStatementIdx((curr) => {
+        setPrevStatementIdx(curr);
+        return (curr + 1) % STATEMENT_WORDS.length;
+      });
+      setPillPulse((k) => k + 1);
+    }, 3100);
+    return () => window.clearInterval(id);
+  }, [inView, reduced]);
+
+  useEffect(() => {
     if (!inView || tabPaused || reduced) return;
     const id = window.setInterval(() => {
       setActiveTab((prev) => {
@@ -162,16 +180,41 @@ export function DeskShowcaseTabs() {
     selectedTag === 'All' ? 'All prepared notes' : `Made for ${selectedTag}`;
 
   return (
-    <section ref={sectionRef} id="desk-index" className="di-wrap" aria-label="Personal desk index and workspace modes">
-      {/* Monumental mymind poster statement with inline outlined terracotta VR pill (image-126) */}
+    <section
+      ref={sectionRef}
+      id="desk-index"
+      className={`di-wrap${inView ? ' is-inview' : ''}${reduced ? ' is-reduced' : ''}`}
+      aria-label="Personal desk index and workspace modes"
+    >
+      {/* Monumental mymind poster statement with kinetic inline outlined terracotta VR pill (image-211) */}
       <div className="di-statement">
         <p className="di-statement__kicker">It just works</p>
         <h2 className="di-statement__title">
-          Just read it. Local{' '}
-          <span className="di-inline-pill" aria-hidden="true">VR</span>{' '}
-          prep
+          <span className="di-statement__line">
+            Just read it. Local{' '}
+            <span
+              key={reduced ? 'static' : pillPulse}
+              className={`di-inline-pill${pillPulse > 0 && !reduced ? ' is-pulsing' : ''}`}
+              aria-hidden="true"
+            >
+              VR
+            </span>{' '}
+            <span className="di-slot-word">
+              <span className="di-sr-only">prep</span>
+              <span className="di-slot-word__track" aria-hidden="true">
+                {STATEMENT_WORDS.map((word, idx) => (
+                  <span
+                    key={word}
+                    className={`di-slot-word__item${idx === statementIdx ? ' is-current' : idx === prevStatementIdx ? ' is-exit' : ''}`}
+                  >
+                    {word}
+                  </span>
+                ))}
+              </span>
+            </span>
+          </span>
           <br />
-          takes care of the rest.
+          <span className="di-statement__line di-statement__line--delay">takes care of the rest.</span>
         </h2>
         <p className="di-statement__sub">
           Save terms in a click and stay in the flow. VoxRelay keeps your glossaries, scripts, and cues quiet and close at hand — so you never have to scramble.
