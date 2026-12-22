@@ -874,59 +874,462 @@
 }
 
 .di-panel {
-  min-height: 344px;
-  padding: 22px 0 20px;
+  min-height: 360px;
+  padding: 6px 0 4px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   animation: di-card-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Ethereal Saving Highlights Reading Theater */
-.di-highlight-theater {
-  display: flex;
-  justify-content: center;
-  padding: clamp(20px, 3vw, 38px) 0;
-}
-.di-hl-page {
+/* ---- Unified VoxRelay Architectural Feature Card (neutral gallery edition) ---- */
+.di-feat-card {
   position: relative;
-  max-width: 600px;
-  text-align: left;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+  gap: clamp(28px, 4vw, 56px);
+  align-items: center;
+  min-height: 348px;
+  padding: clamp(32px, 4vw, 48px) clamp(28px, 3.8vw, 48px);
+  border-radius: 26px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.068);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 24px 56px -34px rgba(15, 23, 42, 0.14),
+    0 2px 6px rgba(15, 23, 42, 0.03);
+}
+/* Whisper-soft architectural cool-slate curve tucked behind the right-side miniature */
+.di-feat-card::after {
+  content: '';
+  position: absolute;
+  right: -120px;
+  bottom: -170px;
+  width: min(560px, 58%);
+  height: 460px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #eef1f5 0%, #e4e9f0 64%, #dde3ec 100%);
+  border: 1px solid rgba(15, 23, 42, 0.045);
+  pointer-events: none;
+  z-index: 0;
+}
+.di-feat-card--links::after {
+  top: -150px;
+  bottom: auto;
+  right: -110px;
+}
+.di-feat-card--scripts::after {
+  right: -90px;
+  bottom: -140px;
+  background: radial-gradient(circle at 42% 38%, #f0f2f6 0%, #e5eaf1 68%, #dde3ec 100%);
+}
+.di-feat-card > * {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+/* Left Column: Minimal Icon Tile + Newsreader Title + Crisp Copy + Control */
+.di-feat-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  transition: opacity 0.42s ease, filter 0.42s ease;
+}
+.di-feat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 22px;
+  border-radius: 14px;
+  background: #f2f4f7;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  color: #16181d;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.di-feat-icon svg {
+  width: 22px;
+  height: 22px;
+}
+.di-feat-copy h3,
+#landing-redesign-root.vox-landing-redesign .di-wrap .di-feat-copy h3 {
+  margin: 0 0 12px;
   font-family: 'Newsreader', Georgia, serif;
   font-optical-sizing: auto;
-  font-size: clamp(1.26rem, 1.9vw, 1.56rem);
-  line-height: 1.56;
-  letter-spacing: -0.012em;
+  font-size: clamp(2.15rem, 3.3vw, 2.85rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.032em;
+  color: #14161a;
 }
-.di-hl-ghost {
+.di-feat-copy p {
+  margin: 0 0 24px;
+  max-width: 34ch;
+  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
+  font-size: 15.5px;
+  line-height: 1.58;
+  letter-spacing: -0.01em;
+  color: #555c69;
+}
+.di-feat-link {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 0 3px;
+  border: 0;
+  border-bottom: 1.25px solid #14161a;
+  background: transparent;
+  color: #14161a;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, gap 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.di-feat-link:hover {
+  color: #c44d2d;
+  border-color: #c44d2d;
+  gap: 12px;
+}
+.di-feat-meta {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: #6b7280;
+}
+
+.di-feat-link:focus-visible,
+.di-focus-corner:focus-visible,
+.di-link-pill:focus-visible,
+.di-hl-lang:focus-visible,
+.di-cosmos-seg__btn:focus-visible,
+.di-script-row:focus-visible {
+  outline: 2px solid #c44d2d;
+  outline-offset: 3px;
+}
+
+/* Right Stage Container */
+.di-feat-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 258px;
+}
+.di-feat-stack {
+  position: relative;
+  width: min(440px, 100%);
+  padding: 12px 10px 0 0;
+}
+.di-feat-ghost {
+  position: absolute;
+  inset: 0 0 14px 18px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(15, 23, 42, 0.065);
+  pointer-events: none;
+}
+
+/* Tab 1: Focus Mode miniature */
+.di-feat-focus-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 236px;
+  padding: 36px 28px 30px;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  box-shadow:
+    0 24px 52px -28px rgba(15, 23, 42, 0.18),
+    0 3px 10px rgba(15, 23, 42, 0.04);
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.di-focus-corner {
+  appearance: none;
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: #f6f7f9;
+  color: #4f5765;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.22s ease, background-color 0.2s ease, color 0.2s ease;
+}
+.di-focus-corner svg {
+  width: 14px;
+  height: 14px;
+}
+.di-focus-corner:hover {
+  background: #14161a;
+  color: #ffffff;
+  transform: scale(1.06);
+}
+.di-feat-focus-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 16px;
+  color: #14161a;
+}
+.di-feat-focus-mark svg {
+  width: 44px;
+  height: 44px;
+}
+.di-feat-focus-title {
+  display: block;
+  margin: 0 0 6px;
+  font-family: 'Newsreader', Georgia, serif;
+  font-optical-sizing: auto;
+  font-size: clamp(1.5rem, 2.2vw, 1.9rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: #14161a;
+}
+.di-feat-focus-sub {
   margin: 0 0 12px;
-  color: rgba(20, 20, 19, 0.3);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 14px;
+  color: #555c69;
 }
-.di-hl-ghost--bottom {
-  margin-top: 18px;
-  mask-image: linear-gradient(180deg, #000 12%, transparent 100%);
-  -webkit-mask-image: linear-gradient(180deg, #000 12%, transparent 100%);
+.di-feat-focus-note {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  color: #7a818f;
+  transition: opacity 0.35s ease;
 }
-.di-hl-active {
+.di-feat-card--focus.is-dimmed .di-feat-copy {
+  opacity: 0.32;
+  filter: blur(0.6px);
+}
+.di-feat-card--focus.is-dimmed .di-feat-focus-card {
+  transform: scale(1.04) translateX(-8px);
+  box-shadow:
+    0 34px 70px -28px rgba(15, 23, 42, 0.24),
+    0 4px 12px rgba(15, 23, 42, 0.05);
+}
+.di-feat-card--focus.is-dimmed .di-feat-focus-note {
+  opacity: 0.45;
+}
+
+/* Tab 2: Glossary Links miniature (inline yellow highlight + cursor + popover card) */
+.di-links-mini {
+  position: relative;
+  width: min(452px, 100%);
+  padding: 0 12px 104px 0;
+}
+.di-links-mini__back {
+  position: relative;
+  padding: 22px 24px 26px;
+  border-radius: 20px;
+  background: #f8f9fb;
+  border: 1px solid rgba(15, 23, 42, 0.065);
+  box-shadow: 0 14px 30px -22px rgba(15, 23, 42, 0.14);
+}
+.di-links-mini__prose {
   margin: 0;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 14.5px;
+  line-height: 1.82;
+  color: #4b5260;
+}
+.di-link-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 9px;
+  margin: 0 1px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: #f1f3f6;
+  color: #14161a;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.di-link-pill:hover {
+  background: #fdf3b8;
+  transform: translateY(-1px);
+}
+.di-link-pill.is-active {
+  background: rgba(255, 236, 130, 0.72);
+  border-color: rgba(202, 174, 72, 0.34);
+  color: #14161a;
+}
+.di-links-mini__cursor {
+  position: absolute;
+  right: 26%;
+  bottom: 10px;
+  width: 20px;
+  height: 22px;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.22));
+}
+.di-links-mini__pop {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(296px, 86%);
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow:
+    0 24px 48px -20px rgba(15, 23, 42, 0.22),
+    0 4px 10px rgba(15, 23, 42, 0.05);
+  animation: di-card-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.di-links-mini__pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  color: #6b7280;
+}
+.di-links-mini__pop-head svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+.di-links-mini__pair {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: #c44d2d;
+}
+.di-links-mini__pop strong {
+  display: block;
+  margin: 0 0 5px;
+  font-family: 'Newsreader', 'Noto Serif Bengali', Georgia, serif;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.18;
+  color: #14161a;
+}
+.di-links-mini__pop p {
+  margin: 0;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.48;
+  color: #555c69;
+}
+
+/* Tab 3: Saving Highlights miniature (language pill bar + smooth butter-yellow marker sweep) */
+.di-hl-card {
+  position: relative;
+  z-index: 1;
+  padding: 22px 24px 26px;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  box-shadow:
+    0 24px 52px -28px rgba(15, 23, 42, 0.18),
+    0 3px 10px rgba(15, 23, 42, 0.04);
+}
+.di-hl-langs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 22px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #f2f4f7;
+  width: fit-content;
+  margin-inline: auto;
+}
+.di-hl-lang {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #4f5765;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.di-hl-lang:hover {
+  color: #14161a;
+}
+.di-hl-lang.is-active {
+  background: #14161a;
+  color: #ffffff;
+  box-shadow: 0 6px 14px -8px rgba(15, 23, 42, 0.42);
+}
+.di-hl-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  animation: di-card-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.di-hl-line {
+  margin: 0;
+  font-family: 'Newsreader', Georgia, serif;
+  font-optical-sizing: auto;
+  font-size: clamp(1.06rem, 1.38vw, 1.2rem);
+  line-height: 1.44;
+  color: #4a5160;
+}
+.di-hl-lines[dir='rtl'] .di-hl-line {
+  font-family: 'Amiri', 'IBM Plex Sans Arabic', Georgia, serif;
+  font-size: clamp(1.16rem, 1.5vw, 1.32rem);
+  line-height: 1.62;
+  text-align: right;
+}
+.di-hl-lines[lang='fr'] .di-hl-line {
+  font-style: italic;
+}
+.di-hl-line--lead {
+  color: #14161a;
+}
+.di-hl-line--quiet {
+  color: #9aa1ad;
 }
 .di-hl-mark {
   background-color: transparent;
   background-image: linear-gradient(
     transparent 8%,
-    rgba(255, 238, 138, 0.58) 8% 92%,
+    rgba(255, 238, 138, 0.62) 8% 92%,
     transparent 92%
   );
   background-repeat: no-repeat;
   background-position: left center;
   background-size: 0% 100%;
-  color: #16181d;
+  color: #14161a;
   padding: 0.06em 0.16em;
   border-radius: 5px;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
   box-shadow: none;
   transition: background-image 0.35s ease;
+}
+.di-hl-lines[dir='rtl'] .di-hl-mark {
+  background-position: right center;
 }
 .di-wrap.is-inview:not(.is-reduced) .di-hl-mark:not(.is-saved) {
   animation: di-hl-marker-cycle 5.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
@@ -945,374 +1348,38 @@
   26%, 56% { background-size: 100% 100%; background-position: left center; }
   74%, 100%{ background-size: 0% 100%; background-position: right center; }
 }
-.di-wrap.is-inview:not(.is-reduced) .di-hl-btn:not(.is-saved) {
-  animation: di-hl-btn-cue 5.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-@keyframes di-hl-btn-cue {
-  0%, 22%, 72%, 100% {
-    transform: translateY(0);
-    border-color: rgba(15, 23, 42, 0.1);
-    box-shadow: 0 12px 26px -18px rgba(15, 23, 42, 0.18);
-  }
-  30%, 56% {
-    transform: translateY(-2px);
-    border-color: rgba(196, 77, 45, 0.28);
-    box-shadow: 0 16px 30px -16px rgba(196, 77, 45, 0.22);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .di-hl-mark,
-  .di-hl-btn {
-    animation: none !important;
-  }
-  .di-hl-mark {
-    background-size: 100% 100%;
-  }
-}
-.di-hl-popover {
-  display: flex;
-  justify-content: center;
-  margin: 14px 0 -4px;
-}
 .di-hl-btn {
   appearance: none;
-  padding: 9px 20px;
+  padding: 10px 22px;
   border-radius: 999px;
-  border: 1px solid rgba(20, 20, 19, 0.1);
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  color: #141413;
-  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
-  font-size: 14px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #14161a;
+  color: #ffffff;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
-  box-shadow: 0 16px 34px -18px rgba(20, 20, 19, 0.24);
-  transition: transform 0.22s ease, background-color 0.2s ease, color 0.2s ease;
+  box-shadow: 0 12px 24px -14px rgba(15, 23, 42, 0.42);
+  transition: transform 0.22s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 .di-hl-btn:hover {
   transform: translateY(-1px);
-  background: #ffffff;
+  background: #272b33;
 }
 .di-hl-btn.is-saved {
-  background: #a84a2a;
-  border-color: #a84a2a;
+  background: #c44d2d;
+  border-color: #c44d2d;
   color: #ffffff;
 }
 
-.di-demo {
-  display: grid;
-  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
-  gap: clamp(28px, 4vw, 52px);
-  align-items: center;
-}
-.di-demo > * {
-  min-width: 0;
-}
-.di-demo--scripts {
-  grid-template-columns: minmax(0, 0.68fr) minmax(0, 1.32fr);
-  gap: clamp(24px, 3.2vw, 44px);
-}
-.di-demo__copy h3,
-#landing-redesign-root.vox-landing-redesign .di-wrap .di-demo__copy h3 {
-  margin: 0 0 16px;
-  font-family: 'Newsreader', Georgia, serif;
-  font-optical-sizing: auto;
-  font-size: clamp(2.45rem, 3.85vw, 3.25rem);
-  font-weight: 400;
-  line-height: 1.06;
-  letter-spacing: -0.03em;
-  color: #141413;
-}
-.di-demo__copy p {
-  margin: 0 0 26px;
-  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 1.62;
-  letter-spacing: -0.011em;
-  color: #544d46;
-  max-width: 38ch;
-}
-.di-action-pill {
-  appearance: none;
-  padding: 10px 21px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(246, 240, 232, 0.72) 100%);
-  backdrop-filter: blur(12px) saturate(150%);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
-  color: #141413;
-  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
-  font-size: 14.5px;
-  font-weight: 500;
-  letter-spacing: -0.008em;
-  cursor: pointer;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.98),
-    0 10px 24px -14px rgba(20, 20, 19, 0.24),
-    0 1px 3px rgba(20, 20, 19, 0.06);
-  transition: background 0.24s ease, border-color 0.24s ease, color 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
-}
-.di-action-pill:hover,
-.di-action-pill[aria-pressed='true'] {
-  background: #141413;
-  border-color: #141413;
-  color: #faf9f5;
-  transform: translateY(-1px);
-}
-
-/* Tab 1: Luminous mymind-inspired Focus Mode Sheet (image-164) */
-.di-focus-stage {
-  position: relative;
-  display: grid;
-  place-items: center;
-  padding: 6px;
-}
-.di-focus-sheet {
-  position: relative;
-  width: 100%;
-  min-height: 248px;
-  padding: clamp(26px, 3.2vw, 34px) clamp(26px, 3.6vw, 40px) 22px;
-  border-radius: 26px;
-  overflow: hidden;
-  text-align: left;
-  background:
-    radial-gradient(66% 62% at 14% 8%, rgba(249, 224, 212, 0.88) 0%, transparent 66%),
-    radial-gradient(58% 58% at 86% 12%, rgba(227, 226, 246, 0.82) 0%, transparent 64%),
-    radial-gradient(70% 56% at 52% 96%, rgba(246, 236, 220, 0.65) 0%, transparent 68%),
-    linear-gradient(175deg, #fdfaf7 0%, #f5f2f7 100%);
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    0 24px 52px -28px rgba(48, 36, 28, 0.2);
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
-}
-.di-focus-sheet::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.58'/%3E%3C/svg%3E");
-  background-size: 240px 240px;
-  mix-blend-mode: multiply;
-  opacity: 0.095;
-  pointer-events: none;
-  z-index: 0;
-}
-.di-focus-sheet > * {
-  position: relative;
-  z-index: 1;
-}
-.di-focus-corner {
-  appearance: none;
-  position: absolute;
-  top: 18px;
-  right: 18px;
-  z-index: 2;
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.94);
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: #5a524a;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 6px 16px -8px rgba(20, 20, 19, 0.24);
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, color 0.2s ease;
-}
-.di-focus-corner svg {
-  width: 15px;
-  height: 15px;
-}
-.di-focus-corner:hover {
-  background: #ffffff;
-  color: #a83615;
-  transform: scale(1.06);
-}
-.di-focus-sheet__k {
-  display: block;
-  margin-bottom: 10px;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #8c6a58;
-}
-.di-focus-sheet__title {
-  display: block;
-  margin: 0 0 8px;
-  font-family: 'Newsreader', Georgia, serif;
-  font-optical-sizing: auto;
-  font-size: clamp(1.7rem, 2.55vw, 2.24rem);
-  font-weight: 400;
-  line-height: 1.1;
-  letter-spacing: -0.026em;
-  color: #16181c;
-}
-.di-focus-sheet__sub {
-  margin: 0 0 18px;
-  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
-  font-size: 15px;
-  line-height: 1.5;
-  color: #57524c;
-  letter-spacing: -0.008em;
-}
-.di-focus-sheet__fade {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
-  font-size: 14px;
-  line-height: 1.56;
-  color: #52515a;
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.88) 32%, transparent 100%);
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.88) 32%, transparent 100%);
-  transition: opacity 0.48s ease;
-}
-.di-focus-sheet__fade p {
-  margin: 0;
-  max-width: 50ch;
-}
-.di-demo--focus .di-demo__copy {
-  transition: opacity 0.45s ease, filter 0.45s ease;
-}
-.di-demo--focus.is-dimmed .di-demo__copy {
-  opacity: 0.28;
-  filter: blur(1px);
-}
-.di-demo--focus.is-dimmed .di-focus-sheet {
-  transform: scale(1.035) translateX(-8px);
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 38px 78px -24px rgba(68, 44, 34, 0.28);
-}
-.di-demo--focus.is-dimmed .di-focus-sheet__fade {
-  opacity: 0.22;
-}
-
-/* Tab 2: Bidirectional Glossary Links */
-.di-links-stage {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 28px;
-  border-radius: 24px;
-  background: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.96);
-  box-shadow: 0 24px 48px -30px rgba(20, 20, 19, 0.16);
-}
-.di-links-prose {
-  margin: 0;
-  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
-  font-size: 15.5px;
-  line-height: 1.88;
-  color: #262320;
-}
-.di-link-chip {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  padding: 1px 11px;
-  margin: 0 2px;
-  border-radius: 999px;
-  color: #a84a2a;
-  background:
-    linear-gradient(#ffffff, #ffffff) padding-box,
-    linear-gradient(110deg, #3b7ea3, #d97757, #ecd089) border-box;
-  border: 1.5px solid transparent;
-  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-.di-link-chip:hover,
-.di-link-chip.is-active {
-  box-shadow: 0 8px 18px -10px rgba(217, 119, 87, 0.58);
-  transform: translateY(-1px);
-}
-.di-link-preview {
-  padding: 16px 18px;
-  border-radius: 16px;
-  background: #f4f6f9;
-  border: 1px solid rgba(15, 23, 42, 0.06);
-  animation: di-card-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.di-link-preview__pair {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 12px;
-  color: #8f5c00;
-  font-weight: 500;
-}
-.di-link-preview strong {
-  display: block;
-  margin: 3px 0 4px;
-  font-family: 'Newsreader', 'Noto Serif Bengali', Georgia, serif;
-  font-size: 22px;
-  font-weight: 400;
-  color: #141413;
-}
-.di-link-preview p {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.5;
-  color: #45413b;
-}
-/* Tab 4: Script Recognition — Serene Cosmos x mymind x Fabric 3-Up Gallery */
-@keyframes di-cosmos-sheet-in {
-  from { opacity: 0; transform: translate3d(0, 10px, 0); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-.di-cosmos-scripts {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(24px, 3vw, 34px);
-  width: 100%;
-  min-width: 0;
-}
-
-.di-cosmos-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 18px 28px;
-}
-.di-cosmos-head__copy {
-  min-width: 0;
-}
-.di-cosmos-head__copy h3,
-#landing-redesign-root.vox-landing-redesign .di-wrap .di-cosmos-head__copy h3 {
-  margin: 0 0 8px;
-  font-family: 'Newsreader', Georgia, serif;
-  font-optical-sizing: auto;
-  font-size: clamp(2rem, 3vw, 2.65rem);
-  font-weight: 500;
-  line-height: 1.08;
-  letter-spacing: -0.028em;
-  color: #0f1115;
-}
-.di-cosmos-head__copy p {
-  margin: 0;
-  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
-  font-size: 15px;
-  line-height: 1.5;
-  color: #5b6370;
-}
-
+/* Tab 4: Script Recognition — 3 equal-width stacked tactile specimen strips */
 .di-cosmos-seg {
   display: inline-flex;
   align-items: center;
   gap: 2px;
   padding: 4px;
   border-radius: 999px;
-  background: #edeff3;
+  background: #f0f2f6;
   border: 1px solid rgba(15, 23, 42, 0.06);
 }
 .di-cosmos-seg__btn {
@@ -1324,235 +1391,158 @@
   font-size: 13px;
   font-weight: 500;
   letter-spacing: -0.01em;
-  padding: 8px 16px;
+  padding: 7px 15px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.24s ease, color 0.24s ease, box-shadow 0.24s ease;
+  transition: background-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
 }
 .di-cosmos-seg__btn:hover {
-  color: #0f1115;
+  color: #14161a;
 }
 .di-cosmos-seg__btn.is-active {
   background: #14161a;
   color: #ffffff;
-  box-shadow: 0 6px 14px -6px rgba(15, 23, 42, 0.35);
-}
-.di-cosmos-seg__btn:focus-visible,
-.di-cosmos-card:focus-visible {
-  outline: 2px solid #c44d2d;
-  outline-offset: 3px;
+  box-shadow: 0 6px 14px -6px rgba(15, 23, 42, 0.36);
 }
 
-/* Equal-height, razor-aligned 3-column Cosmos gallery */
-.di-cosmos-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(14px, 1.8vw, 22px);
-  width: 100%;
-  min-width: 0;
-}
-.di-cosmos-card {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  padding: 0;
-  margin: 0;
-  min-width: 0;
+.di-script-stack {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
+  gap: 10px;
+  width: min(444px, 100%);
+  transform: rotate(-1.2deg);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.di-script-stack:hover,
+.di-script-stack:focus-within {
+  transform: rotate(0deg);
+}
+.di-script-row {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 76px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
   text-align: left;
   cursor: pointer;
   font: inherit;
-}
-
-/* Soft neutral matte gallery frame — cradles floating white paper sheet */
-.di-cosmos-frame {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 1 / 0.92;
-  min-height: 244px;
-  padding: clamp(18px, 2.2vw, 26px);
-  border-radius: 22px;
-  background: #f1f3f6;
-  border: 1px solid rgba(15, 23, 42, 0.055);
-  overflow: hidden;
-  transition: background-color 0.3s ease, border-color 0.3s ease;
-}
-.di-cosmos-card:hover .di-cosmos-frame,
-.di-cosmos-card.is-lit .di-cosmos-frame {
-  background: #eceff3;
-  border-color: rgba(15, 23, 42, 0.09);
-}
-
-/* Physical stacked paper sheet inside the gallery frame */
-.di-cosmos-sheet {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  width: 100%;
-  min-height: 178px;
-  padding: 20px 18px 18px;
-  border-radius: 16px;
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.06);
   box-shadow:
-    0 18px 34px -20px rgba(15, 23, 42, 0.16),
-    0 2px 6px rgba(15, 23, 42, 0.04);
-  animation: di-cosmos-sheet-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    0 12px 28px -20px rgba(15, 23, 42, 0.16),
+    0 2px 5px rgba(15, 23, 42, 0.03);
   transition:
-    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    background-color 0.28s ease,
+    border-color 0.28s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease;
 }
-.di-cosmos-card--mid .di-cosmos-sheet {
-  animation-delay: 0.05s;
-}
-.di-cosmos-card--last .di-cosmos-sheet {
-  animation-delay: 0.1s;
-}
-/* Whisper-subtle secondary sheet stacked underneath (Fabric tactile cue) */
-.di-cosmos-sheet::before {
-  content: '';
-  position: absolute;
-  inset: -7px 12px auto 12px;
-  height: 7px;
-  border-radius: 10px 10px 0 0;
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(15, 23, 42, 0.05);
-  border-bottom: 0;
-}
-.di-cosmos-card:hover .di-cosmos-sheet {
-  transform: translateY(-4px);
-  box-shadow:
-    0 24px 44px -22px rgba(15, 23, 42, 0.22),
-    0 3px 8px rgba(15, 23, 42, 0.05);
-}
-
-.di-cosmos-sheet__lines {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.di-cosmos-sheet__lines i {
-  display: block;
-  width: 68%;
-  height: 4px;
-  border-radius: 999px;
-  background: #eceff3;
-}
-.di-cosmos-sheet__lines i.is-short {
-  width: 42%;
-}
-.di-cosmos-sheet__lines i.is-mid {
-  width: 54%;
-}
-
-.di-cosmos-sheet__prose {
-  display: block;
-  margin-block: 14px;
-  font-family: 'Newsreader', Georgia, serif;
-  font-optical-sizing: auto;
-  font-size: clamp(1.06rem, 1.38vw, 1.24rem);
-  font-weight: 400;
-  line-height: 1.48;
-  letter-spacing: -0.014em;
-  color: #14161a;
-  overflow-wrap: break-word;
-}
-.di-cosmos-sheet__prose--ar {
-  font-family: 'Amiri', 'IBM Plex Sans Arabic', Georgia, serif;
-  font-size: clamp(1.16rem, 1.56vw, 1.38rem);
-  line-height: 1.62;
-  letter-spacing: 0;
+.di-script-row[dir='rtl'] {
   text-align: right;
 }
-.di-cosmos-sheet__prose--fr {
+.di-script-row:hover {
+  transform: translateY(-2px);
+  border-color: rgba(15, 23, 42, 0.14);
+}
+.di-script-row.is-lit {
+  background: #fdf6dc;
+  border-color: #e6d7a0;
+  box-shadow:
+    0 16px 32px -20px rgba(15, 23, 42, 0.18),
+    0 2px 6px rgba(15, 23, 42, 0.04);
+}
+.di-script-row__body {
+  font-family: 'Newsreader', Georgia, serif;
+  font-optical-sizing: auto;
+  font-size: clamp(1rem, 1.32vw, 1.14rem);
+  line-height: 1.4;
+  color: #4f5765;
+  min-width: 0;
+}
+.di-script-row__body strong {
+  font-weight: 600;
+  color: #14161a;
+}
+.di-script-row__body--ar {
+  font-family: 'Amiri', 'IBM Plex Sans Arabic', Georgia, serif;
+  font-size: clamp(1.12rem, 1.45vw, 1.28rem);
+  line-height: 1.5;
+}
+.di-script-row__body--fr {
   font-style: italic;
 }
-.di-cosmos-muted {
-  color: #9ca3af;
+.di-script-row__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
-.di-cosmos-mark {
-  background-color: transparent;
-  background-image: linear-gradient(transparent 10%, rgba(255, 236, 130, 0.62) 10% 90%, transparent 90%);
-  background-repeat: no-repeat;
-  background-position: left center;
-  background-size: 0% 100%;
-  color: #0f1115;
-  font-weight: 500;
-  padding: 0 0.14em;
-  border-radius: 4px;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-  transition: background-size 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+.di-script-row__meta small {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #7a818f;
 }
-.di-cosmos-sheet[dir="rtl"] .di-cosmos-mark {
-  background-position: right center;
+.di-script-row.is-lit .di-script-row__meta small {
+  color: #14161a;
 }
-.di-cosmos-mark.is-on {
-  background-size: 100% 100%;
+.di-script-row__check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  background: #f0f2f6;
+  color: transparent;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  transition: background-color 0.24s ease, color 0.24s ease, border-color 0.24s ease;
+}
+.di-script-row.is-lit .di-script-row__check {
+  background: #14161a;
+  border-color: #14161a;
+  color: #faf9f5;
 }
 
-/* Cosmos-style clean typography directly beneath each gallery frame */
-.di-cosmos-caption {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 14px 4px 0;
-}
-.di-cosmos-caption strong {
-  font-family: 'IBM Plex Sans', 'Inter Tight', system-ui, sans-serif;
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.018em;
-  color: #0f1115;
-}
-.di-cosmos-caption small {
-  font-family: 'IBM Plex Sans', system-ui, sans-serif;
-  font-size: 13.5px;
-  line-height: 1.45;
-  color: #5b6370;
+@media (max-width: 900px) {
+  .di-feat-card {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 28px 24px 32px;
+  }
+  .di-feat-stage {
+    min-height: 0;
+  }
+  .di-script-stack {
+    transform: none;
+  }
 }
 
 @media (max-width: 860px) {
-  .di-mosaic,
-  .di-demo {
+  .di-mosaic {
     grid-template-columns: 1fr;
   }
   .di-tablist {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .di-cosmos-grid {
-    gap: 12px;
-  }
-  .di-cosmos-frame {
-    padding: 14px;
-    min-height: 210px;
-  }
-  .di-cosmos-sheet {
-    min-height: 158px;
-    padding: 16px 14px;
-  }
 }
 
-@media (max-width: 660px) {
-  .di-cosmos-grid {
-    grid-template-columns: 1fr;
-    gap: 20px;
+@media (max-width: 560px) {
+  .di-links-mini {
+    padding-bottom: 132px;
+    padding-right: 0;
   }
-  .di-cosmos-frame {
-    aspect-ratio: auto;
-    min-height: 186px;
-    padding: 20px;
-  }
-  .di-cosmos-sheet {
-    min-height: 146px;
+  .di-links-mini__pop {
+    width: 100%;
   }
 }
 
@@ -1560,14 +1550,16 @@
   .di-tab.is-active .di-tab__fill,
   .di-card,
   .di-panel,
-  .di-link-preview,
+  .di-hl-mark,
+  .di-hl-lines,
+  .di-links-mini__pop,
   .di-tag__dot,
-  .di-cosmos-sheet,
-  .di-cosmos-mark {
+  .di-script-row,
+  .di-script-stack {
     animation: none !important;
     transition: none !important;
   }
-  .di-cosmos-mark {
+  .di-hl-mark {
     background-size: 100% 100% !important;
   }
   .di-tab.is-active .di-tab__fill {

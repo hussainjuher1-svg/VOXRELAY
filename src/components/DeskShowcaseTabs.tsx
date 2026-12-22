@@ -132,7 +132,75 @@ const LINKED_TERMS = {
   },
 } as const;
 
+const HIGHLIGHT_SETS = {
+  en: {
+    label: 'English',
+    dir: 'ltr' as const,
+    lang: 'en',
+    lines: [
+      'Confirm informed consent calmly before the procedure.',
+      'Preserve the speaker’s exact tone and register.',
+      'Every note stays solely on your local desk.',
+    ],
+  },
+  ar: {
+    label: 'Arabic',
+    dir: 'rtl' as const,
+    lang: 'ar',
+    lines: [
+      'تأكيد الموافقة المستنيرة بهدوء قبل الإجراء.',
+      'الحفاظ على نبرة المتحدث وسجله اللغوي بدقة.',
+      'تبقى كل ملاحظة على مكتبك المحلي فقط.',
+    ],
+  },
+  fr: {
+    label: 'French',
+    dir: 'ltr' as const,
+    lang: 'fr',
+    lines: [
+      'Vérifier le consentement éclairé avant la séance.',
+      'Préserver le ton et le registre exacts.',
+      'Chaque note reste uniquement sur votre bureau local.',
+    ],
+  },
+} as const;
+
+type HighlightLang = keyof typeof HIGHLIGHT_SETS;
+
 type LinkedTermKey = keyof typeof LINKED_TERMS;
+
+function FeatureIcon({ kind }: { kind: TabId }) {
+  if (kind === 'focus') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" />
+        <path d="M9 10h6M9 14h4" />
+      </svg>
+    );
+  }
+  if (kind === 'links') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v18H4.5A2.5 2.5 0 0 1 2 18.5v-13Z" />
+        <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v18h7.5a2.5 2.5 0 0 0 2.5-2.5v-13Z" />
+      </svg>
+    );
+  }
+  if (kind === 'highlights') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" />
+        <path d="M9 16l3-8 3 8M10.2 13.4h3.6" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1" />
+      <path d="m22 22-5-10-5 10M14 18h6" />
+    </svg>
+  );
+}
 
 export function DeskShowcaseTabs() {
   const [selectedTag, setSelectedTag] = useState<IndexTag>('All');
@@ -141,6 +209,7 @@ export function DeskShowcaseTabs() {
   const [tabPaused, setTabPaused] = useState(false);
   const [dimmedFocus, setDimmedFocus] = useState(false);
   const [activeLink, setActiveLink] = useState<LinkedTermKey>('consent');
+  const [highlightLang, setHighlightLang] = useState<HighlightLang>('en');
   const [highlightSaved, setHighlightSaved] = useState(false);
   const [statementIdx, setStatementIdx] = useState(0);
   const [prevStatementIdx, setPrevStatementIdx] = useState<number | null>(null);
@@ -502,110 +571,131 @@ export function DeskShowcaseTabs() {
 
         <div className="di-panel" role="tabpanel" aria-label={TABS.find((t) => t.id === activeTab)?.label}>
           {activeTab === 'focus' && (
-            <div className={`di-demo di-demo--focus${dimmedFocus ? ' is-dimmed' : ''}`}>
-              <div className="di-demo__copy">
+            <div className={`di-feat-card di-feat-card--focus${dimmedFocus ? ' is-dimmed' : ''}`}>
+              <div className="di-feat-copy">
+                <span className="di-feat-icon"><FeatureIcon kind="focus" /></span>
                 <h3>Focus Mode</h3>
                 <p>
                   Quiet every panel except the phrase in front of you. Enter reading focus for high-stakes clinics or depositions.
                 </p>
                 <button
                   type="button"
-                  className="di-action-pill"
+                  className="di-feat-link"
                   aria-pressed={dimmedFocus}
                   onClick={() => setDimmedFocus((d) => !d)}
                 >
-                  {dimmedFocus ? 'Restore desk chrome' : 'Enter calm focus'}
+                  <span>{dimmedFocus ? 'Restore desk chrome' : 'Enter calm focus'}</span>
+                  <span aria-hidden="true">→</span>
                 </button>
               </div>
-              <div className="di-focus-stage">
-                <article className="di-focus-sheet">
-                  <button
-                    type="button"
-                    className="di-focus-corner"
-                    aria-label={dimmedFocus ? 'Restore desk chrome' : 'Expand calm focus'}
-                    aria-pressed={dimmedFocus}
-                    onClick={() => setDimmedFocus((d) => !d)}
-                  >
-                    <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d={dimmedFocus ? 'M6 12 12 6M8 6h4v4' : 'M12 6 6 12M10 12H6V8'} />
-                    </svg>
-                  </button>
-                  <span className="di-focus-sheet__k">Cardiology · EN ↔ ES · Local only</span>
-                  <strong className="di-focus-sheet__title">consentimiento informado</strong>
-                  <p className="di-focus-sheet__sub">informed consent — confirm calmly before triage</p>
-                  <div className="di-focus-sheet__fade" aria-hidden="true">
-                    <p>
-                      Hold a steady cadence through intake notes and consent clauses. Every paired term stays quietly on paper right beside you, with no alerts, sidebars, or outside audio entering the room.
+              <div className="di-feat-stage">
+                <div className="di-feat-stack">
+                  <span className="di-feat-ghost" aria-hidden="true" />
+                  <article className="di-feat-focus-card">
+                    <button
+                      type="button"
+                      className="di-focus-corner"
+                      aria-label={dimmedFocus ? 'Restore desk chrome' : 'Expand calm focus'}
+                      aria-pressed={dimmedFocus}
+                      onClick={() => setDimmedFocus((d) => !d)}
+                    >
+                      <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d={dimmedFocus ? 'M6 12 12 6M8 6h4v4' : 'M12 6 6 12M10 12H6V8'} />
+                      </svg>
+                    </button>
+                    <span className="di-feat-focus-mark" aria-hidden="true">
+                      <FeatureIcon kind="focus" />
+                    </span>
+                    <strong className="di-feat-focus-title">
+                      {dimmedFocus ? 'Focus Mode Active' : 'consentimiento informado'}
+                    </strong>
+                    <p className="di-feat-focus-sub">
+                      {dimmedFocus
+                        ? 'Only the essentials are shown.'
+                        : 'informed consent · Cardiology · EN ↔ ES'}
                     </p>
-                    <p>
-                      Related phrasing: sin perjuicio · tension artérielle · Einwilligung
-                    </p>
-                  </div>
-                </article>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'links' && (
-            <div className="di-demo di-demo--links">
-              <div className="di-demo__copy">
-                <h3>Bidirectional linking</h3>
-                <p>
-                  Connect briefings to private glossary entries automatically. Hover or click any inline term pill to inspect its paired card.
-                </p>
-              </div>
-              <div className="di-links-stage">
-                <p className="di-links-prose">
-                  Confirm{' '}
-                  <button
-                    type="button"
-                    className={`di-link-chip${activeLink === 'consent' ? ' is-active' : ''}`}
-                    onClick={() => setActiveLink('consent')}
-                    onMouseEnter={() => setActiveLink('consent')}
-                  >
-                    informed consent
-                  </button>{' '}
-                  prior to intake, keep notes{' '}
-                  <button
-                    type="button"
-                    className={`di-link-chip${activeLink === 'prejudice' ? ' is-active' : ''}`}
-                    onClick={() => setActiveLink('prejudice')}
-                    onMouseEnter={() => setActiveLink('prejudice')}
-                  >
-                    without prejudice
-                  </button>
-                  , and verify{' '}
-                  <button
-                    type="button"
-                    className={`di-link-chip${activeLink === 'pressure' ? ' is-active' : ''}`}
-                    onClick={() => setActiveLink('pressure')}
-                    onMouseEnter={() => setActiveLink('pressure')}
-                  >
-                    blood pressure
-                  </button>{' '}
-                  units with calm precision.
-                </p>
-                <div className="di-link-preview" key={activeLink}>
-                  <span className="di-link-preview__pair">{LINKED_TERMS[activeLink].pair}</span>
-                  <strong>{LINKED_TERMS[activeLink].target}</strong>
-                  <p>{LINKED_TERMS[activeLink].context}</p>
+                    <span className="di-feat-focus-note">
+                      No alerts, sidebars, or recordings enter the room.
+                    </span>
+                  </article>
                 </div>
               </div>
             </div>
           )}
 
-          {activeTab === 'highlights' && (
-            <div className="di-highlight-theater">
-              <div className="di-hl-page">
-                <p className="di-hl-ghost">
-                  Outpatient briefings, clinic schedules, as well as legal notes and glossary sheets can be helpful tools when you prepare quietly before entering the room:
+          {activeTab === 'links' && (
+            <div className="di-feat-card di-feat-card--links">
+              <div className="di-feat-copy">
+                <span className="di-feat-icon"><FeatureIcon kind="links" /></span>
+                <h3>Glossary Links</h3>
+                <p>
+                  Access helpful terminology and context instantly. Hover or click any inline term to inspect its paired card.
                 </p>
-                <p className="di-hl-active">
-                  <mark className={`di-hl-mark${isHighlightSaved ? ' is-saved' : ''}`}>
-                    Confirm informed consent calmly before the procedure. Preserve the speaker’s exact tone and register without paraphrasing risk.
-                  </mark>
-                </p>
-                <div className="di-hl-popover">
+                <span className="di-feat-meta">EN ↔ ES · EN ↔ FR · Local desk</span>
+              </div>
+              <div className="di-feat-stage">
+                <div className="di-links-mini">
+                  <div className="di-links-mini__back">
+                    <p className="di-links-mini__prose">
+                      Confirm{' '}
+                      <button
+                        type="button"
+                        className={`di-link-pill${activeLink === 'consent' ? ' is-active' : ''}`}
+                        onClick={() => setActiveLink('consent')}
+                        onMouseEnter={() => setActiveLink('consent')}
+                      >
+                        informed consent
+                      </button>{' '}
+                      prior to intake, keep phrasing{' '}
+                      <button
+                        type="button"
+                        className={`di-link-pill${activeLink === 'prejudice' ? ' is-active' : ''}`}
+                        onClick={() => setActiveLink('prejudice')}
+                        onMouseEnter={() => setActiveLink('prejudice')}
+                      >
+                        without prejudice
+                      </button>
+                      , and check{' '}
+                      <button
+                        type="button"
+                        className={`di-link-pill${activeLink === 'pressure' ? ' is-active' : ''}`}
+                        onClick={() => setActiveLink('pressure')}
+                        onMouseEnter={() => setActiveLink('pressure')}
+                      >
+                        blood pressure
+                      </button>{' '}
+                      units calmly.
+                    </p>
+                    <svg className="di-links-mini__cursor" viewBox="0 0 20 22" fill="none" aria-hidden="true">
+                      <path d="M3.2 2.2 16.5 11.4l-6.1 1.3-2.6 5.8L3.2 2.2Z" fill="#14161a" stroke="#ffffff" strokeWidth="1.6" strokeLinejoin="round" />
+                    </svg>
+                  </div>
+
+                  <div className="di-links-mini__pop" key={activeLink}>
+                    <div className="di-links-mini__pop-head">
+                      <span className="di-links-mini__pair">{LINKED_TERMS[activeLink].pair}</span>
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M9.5 3H13v3.5M13 3 7.5 8.5M11.5 9.5v2.2a1.3 1.3 0 0 1-1.3 1.3H4.3A1.3 1.3 0 0 1 3 11.7V5.8a1.3 1.3 0 0 1 1.3-1.3h2.2" />
+                      </svg>
+                    </div>
+                    <strong>{LINKED_TERMS[activeLink].target}</strong>
+                    <p>{LINKED_TERMS[activeLink].context}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'highlights' && (() => {
+            const hl = HIGHLIGHT_SETS[highlightLang];
+            return (
+              <div className="di-feat-card di-feat-card--highlights">
+                <div className="di-feat-copy">
+                  <span className="di-feat-icon"><FeatureIcon kind="highlights" /></span>
+                  <h3>Saving Highlights</h3>
+                  <p>
+                    See the active line of your briefing at a glance and save key phrases straight to your personal browser desk.
+                  </p>
                   <button
                     type="button"
                     className={`di-hl-btn${isHighlightSaved ? ' is-saved' : ''}`}
@@ -614,12 +704,38 @@ export function DeskShowcaseTabs() {
                     {isHighlightSaved ? '✓ Saved locally' : 'Save Highlight'}
                   </button>
                 </div>
-                <p className="di-hl-ghost di-hl-ghost--bottom">
-                  Remember that every term saved locally stays solely inside your personal browser desk — never uploaded, never recorded.
-                </p>
+                <div className="di-feat-stage">
+                  <div className="di-feat-stack">
+                    <span className="di-feat-ghost" aria-hidden="true" />
+                    <div className="di-hl-card">
+                      <div className="di-hl-langs" role="group" aria-label="Switch highlight language">
+                        {(['ar', 'en', 'fr'] as const).map((code) => (
+                          <button
+                            key={code}
+                            type="button"
+                            className={`di-hl-lang${highlightLang === code ? ' is-active' : ''}`}
+                            aria-pressed={highlightLang === code}
+                            onClick={() => setHighlightLang(code)}
+                          >
+                            {HIGHLIGHT_SETS[code].label}
+                          </button>
+                        ))}
+                      </div>
+                      <div key={highlightLang} className="di-hl-lines" dir={hl.dir} lang={hl.lang}>
+                        <p className="di-hl-line di-hl-line--lead">
+                          <mark className={`di-hl-mark${isHighlightSaved ? ' is-saved' : ''}`}>
+                            {hl.lines[0]}
+                          </mark>
+                        </p>
+                        <p className="di-hl-line">{hl.lines[1]}</p>
+                        <p className="di-hl-line di-hl-line--quiet">{hl.lines[2]}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
 
           {activeTab === 'scripts' && (() => {
             const activeScript = SCRIPT_SETS[scriptSetIdx];
@@ -628,15 +744,14 @@ export function DeskShowcaseTabs() {
             const frLit = reduced || scriptScanIdx === 2 || scriptScanIdx === 3;
             return (
               <div
-                className="di-cosmos-scripts"
+                className="di-feat-card di-feat-card--scripts"
                 onMouseEnter={() => setScriptsPaused(true)}
                 onMouseLeave={() => setScriptsPaused(false)}
               >
-                <div className="di-cosmos-head">
-                  <div className="di-cosmos-head__copy">
-                    <h3>Find text across scripts</h3>
-                    <p>Matched locally · 3 scripts — zero cloud upload.</p>
-                  </div>
+                <div className="di-feat-copy">
+                  <span className="di-feat-icon"><FeatureIcon kind="scripts" /></span>
+                  <h3>Find text across scripts</h3>
+                  <p>Matched locally · 3 scripts — zero cloud upload.</p>
                   <div className="di-cosmos-seg" role="group" aria-label="Switch matched phrase">
                     {SCRIPT_SETS.map((item, idx) => (
                       <button
@@ -656,87 +771,66 @@ export function DeskShowcaseTabs() {
                   </div>
                 </div>
 
-                <div className="di-cosmos-grid" aria-label="Multilingual script specimen cards">
-                  <button
-                    type="button"
-                    className={`di-cosmos-card${arLit ? ' is-lit' : ''}`}
-                    onClick={() => setScriptScanIdx(0)}
-                  >
-                    <span className="di-cosmos-frame">
-                      <span key={`${activeScript.id}-ar`} className="di-cosmos-sheet" dir="rtl" lang="ar">
-                        <span className="di-cosmos-sheet__lines" aria-hidden="true">
-                          <i />
-                          <i className="is-short" />
-                        </span>
-                        <span className="di-cosmos-sheet__prose di-cosmos-sheet__prose--ar">
-                          <span className="di-cosmos-muted">{activeScript.arBefore}</span>
-                          <mark className={`di-cosmos-mark${arLit ? ' is-on' : ''}`}>{activeScript.ar}</mark>
-                          <span className="di-cosmos-muted">{activeScript.arAfter}</span>
-                        </span>
-                        <span className="di-cosmos-sheet__lines" aria-hidden="true">
-                          <i className="is-mid" />
+                <div className="di-feat-stage">
+                  <div className="di-script-stack" aria-label="Multilingual script specimen cards">
+                    <button
+                      type="button"
+                      className={`di-script-row${arLit ? ' is-lit' : ''}`}
+                      dir="rtl"
+                      lang="ar"
+                      onClick={() => setScriptScanIdx(0)}
+                    >
+                      <span className="di-script-row__body di-script-row__body--ar">
+                        <span key={`${activeScript.id}-ar`}>
+                          {activeScript.arBefore}
+                          <strong>{activeScript.ar}</strong>
+                          {activeScript.arAfter}
                         </span>
                       </span>
-                    </span>
-                    <span className="di-cosmos-caption">
-                      <strong>Arabic</strong>
-                      <small>Right-to-left script matched in place</small>
-                    </span>
-                  </button>
+                      <span className="di-script-row__meta">
+                        <small>AR</small>
+                        <i className="di-script-row__check" aria-hidden="true">{arLit ? '✓' : ''}</i>
+                      </span>
+                    </button>
 
-                  <button
-                    type="button"
-                    className={`di-cosmos-card di-cosmos-card--mid${enLit ? ' is-lit' : ''}`}
-                    onClick={() => setScriptScanIdx(1)}
-                  >
-                    <span className="di-cosmos-frame">
-                      <span key={`${activeScript.id}-en`} className="di-cosmos-sheet" lang="en">
-                        <span className="di-cosmos-sheet__lines" aria-hidden="true">
-                          <i />
-                          <i className="is-short" />
-                        </span>
-                        <span className="di-cosmos-sheet__prose">
-                          <span className="di-cosmos-muted">{activeScript.enBefore}</span>
-                          <mark className={`di-cosmos-mark${enLit ? ' is-on' : ''}`}>{activeScript.term}</mark>
-                          <span className="di-cosmos-muted">{activeScript.enAfter}</span>
-                        </span>
-                        <span className="di-cosmos-sheet__lines" aria-hidden="true">
-                          <i className="is-mid" />
+                    <button
+                      type="button"
+                      className={`di-script-row${enLit ? ' is-lit' : ''}`}
+                      lang="en"
+                      onClick={() => setScriptScanIdx(1)}
+                    >
+                      <span className="di-script-row__body">
+                        <span key={`${activeScript.id}-en`}>
+                          {activeScript.enBefore}
+                          <strong>{activeScript.term}</strong>
+                          {activeScript.enAfter}
                         </span>
                       </span>
-                    </span>
-                    <span className="di-cosmos-caption">
-                      <strong>English</strong>
-                      <small>Source phrase held strictly on device</small>
-                    </span>
-                  </button>
+                      <span className="di-script-row__meta">
+                        <small>EN</small>
+                        <i className="di-script-row__check" aria-hidden="true">{enLit ? '✓' : ''}</i>
+                      </span>
+                    </button>
 
-                  <button
-                    type="button"
-                    className={`di-cosmos-card di-cosmos-card--last${frLit ? ' is-lit' : ''}`}
-                    onClick={() => setScriptScanIdx(2)}
-                  >
-                    <span className="di-cosmos-frame">
-                      <span key={`${activeScript.id}-fr`} className="di-cosmos-sheet" lang="fr">
-                        <span className="di-cosmos-sheet__lines" aria-hidden="true">
-                          <i />
-                          <i className="is-short" />
-                        </span>
-                        <span className="di-cosmos-sheet__prose di-cosmos-sheet__prose--fr">
-                          <span className="di-cosmos-muted">{activeScript.frBefore}</span>
-                          <mark className={`di-cosmos-mark${frLit ? ' is-on' : ''}`}>{activeScript.fr}</mark>
-                          <span className="di-cosmos-muted">{activeScript.frAfter}</span>
-                        </span>
-                        <span className="di-cosmos-sheet__lines" aria-hidden="true">
-                          <i className="is-mid" />
+                    <button
+                      type="button"
+                      className={`di-script-row${frLit ? ' is-lit' : ''}`}
+                      lang="fr"
+                      onClick={() => setScriptScanIdx(2)}
+                    >
+                      <span className="di-script-row__body di-script-row__body--fr">
+                        <span key={`${activeScript.id}-fr`}>
+                          {activeScript.frBefore}
+                          <strong>{activeScript.fr}</strong>
+                          {activeScript.frAfter}
                         </span>
                       </span>
-                    </span>
-                    <span className="di-cosmos-caption">
-                      <strong>French</strong>
-                      <small>Accents and register preserved verbatim</small>
-                    </span>
-                  </button>
+                      <span className="di-script-row__meta">
+                        <small>FR</small>
+                        <i className="di-script-row__check" aria-hidden="true">{frLit ? '✓' : ''}</i>
+                      </span>
+                    </button>
+                  </div>
                 </div>
               </div>
             );
