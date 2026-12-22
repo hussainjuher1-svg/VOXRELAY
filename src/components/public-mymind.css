@@ -1097,11 +1097,39 @@ html[data-vr-scrolled='true'] .public-shell .hdr-signin-link:hover {
 #landing-redesign-root.vox-landing-redesign .vr-spotlight {
   color: var(--vx-ink);
   font-weight: 400;
-  background: linear-gradient(transparent 12%, var(--vx-champagne) 12% 92%, transparent 92%);
+  background-color: transparent;
+  background-image: linear-gradient(
+    transparent 12%,
+    rgba(255, 238, 138, 0.56) 12% 90%,
+    transparent 90%
+  );
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 0% 100%;
   padding: 0.03em 0.16em;
-  border-radius: 4px;
+  border-radius: 5px;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+}
+#landing-redesign-root.vox-landing-redesign .vr-spotlight[data-vr-active='true'] {
+  animation: vr-marker-sweep-cycle 6.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@keyframes vr-marker-sweep-cycle {
+  0%, 8%   { background-size: 0% 100%; background-position: left center; }
+  24%, 56% { background-size: 100% 100%; background-position: left center; }
+  74%, 100%{ background-size: 0% 100%; background-position: right center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #landing-redesign-root.vox-landing-redesign .vr-spotlight,
+  #landing-redesign-root.vox-landing-redesign .vr-spotlight[data-vr-active='true'] {
+    animation: none !important;
+    background-size: 100% 100%;
+    background-image: linear-gradient(
+      transparent 12%,
+      rgba(255, 238, 138, 0.42) 12% 90%,
+      transparent 90%
+    );
+  }
 }
 #landing-redesign-root.vox-landing-redesign #purpose .dd {
   background: var(--vx-linen);

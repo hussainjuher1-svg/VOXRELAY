@@ -800,16 +800,16 @@
 .cf-micro-features {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 14px;
+  gap: 10px 12px;
   margin-top: 26px;
 }
 .cf-micro-item {
   position: relative;
   appearance: none;
-  border: 0;
+  border: 1px solid transparent;
   background: transparent;
-  padding: 10px 12px 11px;
-  margin: 0 -12px;
+  padding: 10px 14px 13px;
+  margin: 0;
   border-radius: 14px;
   display: inline-flex;
   align-items: center;
@@ -817,17 +817,21 @@
   text-align: left;
   cursor: pointer;
   overflow: hidden;
-  transition: background-color 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    background-color 0.28s ease,
+    border-color 0.28s ease,
+    box-shadow 0.28s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .cf-micro-item::after {
   content: '';
   position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 2px;
-  height: 1.5px;
+  left: 14px;
+  right: 14px;
+  bottom: 5px;
+  height: 2px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #c44d2d 0%, rgba(196, 77, 45, 0.24) 100%);
+  background: linear-gradient(90deg, #c44d2d 0%, rgba(196, 77, 45, 0.2) 100%);
   transform-origin: left center;
   transform: scaleX(0);
   opacity: 0;
@@ -836,7 +840,9 @@
   background: rgba(15, 23, 42, 0.035);
 }
 .cf-micro-item.is-active {
-  background: rgba(255, 255, 255, 0.68);
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(15, 23, 42, 0.07);
+  box-shadow: 0 10px 22px -16px rgba(15, 23, 42, 0.16);
 }
 .cf-micro-item.is-active::after {
   transform: scaleX(1);

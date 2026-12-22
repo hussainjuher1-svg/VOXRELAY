@@ -193,6 +193,14 @@ export function DeskShowcaseTabs() {
     return () => window.clearInterval(id);
   }, [inView, tabPaused, reduced]);
 
+  useEffect(() => {
+    if (!highlightSaved) return;
+    const t = window.setTimeout(() => setHighlightSaved(false), 1800);
+    return () => window.clearTimeout(t);
+  }, [highlightSaved]);
+
+  const isHighlightSaved = activeTab === 'highlights' && highlightSaved;
+
   // Live local matching activity inside the Script Recognition print stack (image-216)
   useEffect(() => {
     if (activeTab !== 'scripts' || !inView || reduced || scriptsPaused) return;
@@ -578,17 +586,17 @@ export function DeskShowcaseTabs() {
                   Outpatient briefings, clinic schedules, as well as legal notes and glossary sheets can be helpful tools when you prepare quietly before entering the room:
                 </p>
                 <p className="di-hl-active">
-                  <mark className="di-hl-mark">
+                  <mark className={`di-hl-mark${isHighlightSaved ? ' is-saved' : ''}`}>
                     Confirm informed consent calmly before the procedure. Preserve the speaker’s exact tone and register without paraphrasing risk.
                   </mark>
                 </p>
                 <div className="di-hl-popover">
                   <button
                     type="button"
-                    className={`di-hl-btn${highlightSaved ? ' is-saved' : ''}`}
+                    className={`di-hl-btn${isHighlightSaved ? ' is-saved' : ''}`}
                     onClick={() => setHighlightSaved((s) => !s)}
                   >
-                    {highlightSaved ? '✓ Saved locally' : 'Save Highlight'}
+                    {isHighlightSaved ? '✓ Saved locally' : 'Save Highlight'}
                   </button>
                 </div>
                 <p className="di-hl-ghost di-hl-ghost--bottom">

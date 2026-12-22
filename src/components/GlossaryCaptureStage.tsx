@@ -67,7 +67,7 @@ const CREDIT_REEL_BOTTOM = [
   'Consecutive & simultaneous · Human judgment first',
 ] as const;
 
-type Phase = 'idle' | 'highlight' | 'ready' | 'saving' | 'saved';
+type Phase = 'idle' | 'highlight' | 'ready' | 'saving' | 'saved' | 'clearing';
 
 const CAPTURE_WORDS = ['word.', 'term.', 'name.', 'note.'] as const;
 
@@ -128,15 +128,15 @@ export function GlossaryCaptureStage() {
     }, reduced ? 0 : 420);
   }, [sampleIndex, reduced]);
 
-  // Choreographed auto-sequence: highlight sweep -> button ready -> bead travel -> counter flip -> next sample
+  // Choreographed auto-sequence: blank idle -> highlight sweep -> ready -> save -> smooth clear -> next sample
   useEffect(() => {
     if (!inView || reduced || !autoPlay || hovered) return;
 
     let t: number;
     if (phase === 'idle') {
-      t = window.setTimeout(() => setPhase('highlight'), 420);
+      t = window.setTimeout(() => setPhase('highlight'), 680);
     } else if (phase === 'highlight') {
-      t = window.setTimeout(() => setPhase('ready'), 780);
+      t = window.setTimeout(() => setPhase('ready'), 820);
     } else if (phase === 'ready') {
       t = window.setTimeout(() => {
         setPhase('saving');
@@ -147,11 +147,15 @@ export function GlossaryCaptureStage() {
         setPulseKey((k) => k + 1);
         setPhase('saved');
       }, 520);
+    } else if (phase === 'saved') {
+      t = window.setTimeout(() => {
+        setPhase('clearing');
+      }, 1350);
     } else {
       t = window.setTimeout(() => {
         setSampleIndex((i) => (i + 1) % SAMPLES.length);
         setPhase('idle');
-      }, 2100);
+      }, 620);
     }
     return () => window.clearTimeout(t);
   }, [phase, inView, autoPlay, hovered, reduced, sampleIndex]);
@@ -173,7 +177,7 @@ export function GlossaryCaptureStage() {
     setPhase(reduced ? 'ready' : 'highlight');
   };
 
-  const isHighlighted = reduced || phase !== 'idle';
+  const isHighlighted = reduced || (phase !== 'idle' && phase !== 'clearing');
   const isSaved = phase === 'saved';
 
   return (

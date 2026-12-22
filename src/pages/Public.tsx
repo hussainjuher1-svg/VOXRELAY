@@ -475,7 +475,7 @@ function LandingRedesign() {
       });
     }
 
-    // Wrap the core human-led promise in #purpose with a soft canary reading spotlight.
+    // Wrap the core human-led promise in #purpose with a smooth, non-sticking marker sweep.
     const purposeProse = root.querySelector<HTMLElement>('#purpose .stg .sp');
     if (purposeProse && !purposeProse.dataset.vrSpotlightReady) {
       const originalHtml = purposeProse.innerHTML;
@@ -487,7 +487,30 @@ function LandingRedesign() {
         );
         purposeProse.classList.add('vr-spotlight-prose');
         purposeProse.dataset.vrSpotlightReady = 'true';
+        const markEl = purposeProse.querySelector<HTMLElement>('.vr-spotlight');
+        let inView = false;
+        const setActive = (active: boolean) => {
+          inView = active;
+          if (markEl) markEl.dataset.vrActive = String(active && !document.hidden);
+        };
+        const io = typeof IntersectionObserver === 'undefined'
+          ? null
+          : new IntersectionObserver(
+              ([entry]) => setActive(entry.isIntersecting),
+              { threshold: 0.35 },
+            );
+        if (io) {
+          io.observe(purposeProse);
+        } else {
+          setActive(true);
+        }
+        const onVis = () => {
+          if (markEl) markEl.dataset.vrActive = String(inView && !document.hidden);
+        };
+        document.addEventListener('visibilitychange', onVis);
         cleanups.push(() => {
+          io?.disconnect();
+          document.removeEventListener('visibilitychange', onVis);
           purposeProse.innerHTML = originalHtml;
           purposeProse.classList.remove('vr-spotlight-prose');
           delete purposeProse.dataset.vrSpotlightReady;
