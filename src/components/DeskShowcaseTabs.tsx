@@ -132,6 +132,7 @@ export function DeskShowcaseTabs() {
   const [pillPulse, setPillPulse] = useState(0);
   const [scriptSetIdx, setScriptSetIdx] = useState(0);
   const [scriptScanIdx, setScriptScanIdx] = useState(0);
+  const [scriptFocus, setScriptFocus] = useState<'trio' | 'ar' | 'en' | 'fr'>('trio');
   const [scriptsPaused, setScriptsPaused] = useState(false);
   const [receiptChecks, setReceiptChecks] = useState<Record<string, boolean>>({
     mic: true,
@@ -608,50 +609,104 @@ export function DeskShowcaseTabs() {
 
           {activeTab === 'scripts' && (() => {
             const activeScript = SCRIPT_SETS[scriptSetIdx];
-            const arLit = !reduced && scriptScanIdx === 1;
-            const frLit = !reduced && scriptScanIdx === 0;
-            const bothLit = !reduced && scriptScanIdx === 3;
+            const arLit = scriptFocus === 'ar' || (scriptFocus === 'trio' && !reduced && (scriptScanIdx === 1 || scriptScanIdx === 3));
+            const frLit = scriptFocus === 'fr' || (scriptFocus === 'trio' && !reduced && (scriptScanIdx === 0 || scriptScanIdx === 3));
+            const enLit = scriptFocus === 'en' || scriptFocus === 'trio';
+            const cycleNext = () => {
+              setScriptSetIdx((s) => (s + 1) % SCRIPT_SETS.length);
+              setScriptScanIdx(0);
+            };
             return (
               <div className="di-demo di-demo--scripts">
                 <div className="di-demo__copy">
                   <h3>Find text across scripts</h3>
                   <p>
-                    One quiet phrase held side by side across English, French, and Arabic — matched privately with zero cloud upload.
+                    One quiet phrase held side by side across Arabic, English, and French — matched privately with zero cloud upload.
                   </p>
+                  <div className="di-script-controls">
+                    <div className="di-script-seg" role="group" aria-label="Focus script view">
+                      {(
+                        [
+                          { id: 'trio', label: 'All' },
+                          { id: 'ar', label: 'AR' },
+                          { id: 'en', label: 'EN' },
+                          { id: 'fr', label: 'FR' },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          className={`di-script-seg__btn${scriptFocus === opt.id ? ' is-active' : ''}`}
+                          aria-pressed={scriptFocus === opt.id}
+                          onClick={() => {
+                            setScriptFocus(opt.id);
+                            if (opt.id === 'ar') setScriptScanIdx(1);
+                            if (opt.id === 'fr') setScriptScanIdx(0);
+                          }}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      className="di-script-next"
+                      onClick={cycleNext}
+                    >
+                      Next phrase <span aria-hidden="true">→</span>
+                    </button>
+                  </div>
                 </div>
                 <div
-                  className="di-scripts-gallery"
+                  className={`di-scripts-gallery is-focus-${scriptFocus}`}
                   aria-label="Multilingual script specimen prints"
                   onMouseEnter={() => setScriptsPaused(true)}
                   onMouseLeave={() => setScriptsPaused(false)}
                 >
                   <button
                     type="button"
-                    className={`di-script-print di-script-print--left${arLit || bothLit ? ' is-lit' : ''}`}
-                    onClick={() => setScriptScanIdx(1)}
+                    className={`di-script-print di-script-print--left${arLit ? ' is-lit' : ''}`}
+                    onClick={() => {
+                      setScriptFocus(scriptFocus === 'ar' ? 'trio' : 'ar');
+                      setScriptScanIdx(1);
+                    }}
                     aria-label={`Highlight Arabic match: ${activeScript.ar}`}
                   >
-                    <span className="di-script-print__echo" lang="ar" dir="rtl">{activeScript.ar}</span>
-                    <span className="di-script-print__lang">Arabic</span>
+                    <span className="di-script-card__top">
+                      <span className="di-script-card__code">AR · 01</span>
+                      <span className="di-script-card__dir">RTL</span>
+                    </span>
+                    <span key={`${activeScript.id}-ar`} className="di-script-print__echo" lang="ar" dir="rtl">
+                      {activeScript.ar}
+                    </span>
+                    <span className="di-script-card__foot">
+                      <span className="di-script-print__lang">Arabic</span>
+                      <span className="di-script-card__rule" aria-hidden="true" />
+                    </span>
                   </button>
-                  <button
-                    type="button"
-                    className={`di-script-print di-script-print--right${frLit || bothLit ? ' is-lit' : ''}`}
-                    onClick={() => setScriptScanIdx(0)}
-                    aria-label={`Highlight French match: ${activeScript.fr}`}
+
+                  <article
+                    className={`di-script-print di-script-print--hero${enLit ? ' is-lit' : ''}`}
                   >
-                    <span className="di-script-print__echo" lang="fr">{activeScript.fr}</span>
-                    <span className="di-script-print__lang">French</span>
-                  </button>
-                  <article className="di-script-print di-script-print--hero">
                     <span className="di-script-print__scanline" aria-hidden="true" />
-                    <p key={activeScript.id} className="di-script-print__hero-phrase">
-                      <mark>{activeScript.term}</mark>
-                    </p>
+                    <span className="di-script-card__top di-script-card__top--light">
+                      <span className="di-script-card__code">EN · SOURCE</span>
+                      <span className="di-script-card__badge">Local</span>
+                    </span>
+                    <button
+                      type="button"
+                      className="di-script-hero-btn"
+                      onClick={() => setScriptFocus(scriptFocus === 'en' ? 'trio' : 'en')}
+                      aria-label={`Focus English anchor: ${activeScript.term}`}
+                    >
+                      <span key={activeScript.id} className="di-script-print__hero-phrase">
+                        <mark>{activeScript.term}</mark>
+                      </span>
+                    </button>
                     <p className="di-script-print__fade" aria-hidden="true">
                       <span
                         lang="fr"
-                        className={`di-script-token${frLit || bothLit ? ' is-matched' : ''}`}
+                        className={`di-script-token${frLit ? ' is-matched' : ''}`}
                       >
                         {activeScript.fr}
                       </span>
@@ -659,7 +714,7 @@ export function DeskShowcaseTabs() {
                       <span
                         lang="ar"
                         dir="rtl"
-                        className={`di-script-token${arLit || bothLit ? ' is-matched' : ''}`}
+                        className={`di-script-token${arLit ? ' is-matched' : ''}`}
                       >
                         {activeScript.ar}
                       </span>
@@ -673,7 +728,7 @@ export function DeskShowcaseTabs() {
                       {' · '}
                       <span
                         lang="es"
-                        className={`di-script-token${bothLit ? ' is-matched' : ''}`}
+                        className={`di-script-token${scriptScanIdx === 3 ? ' is-matched' : ''}`}
                       >
                         {activeScript.es}
                       </span>
@@ -682,7 +737,11 @@ export function DeskShowcaseTabs() {
                       <span className="di-script-status__dot" aria-hidden="true" />
                       <span className="di-script-print__caption">Matched locally · 3 scripts</span>
                     </div>
-                    <div className="di-script-dots" role="group" aria-label="Switch matched phrase">
+                    <div
+                      className="di-script-dots"
+                      role="group"
+                      aria-label="Switch matched phrase"
+                    >
                       {SCRIPT_SETS.map((item, idx) => (
                         <button
                           key={item.id}
@@ -698,6 +757,28 @@ export function DeskShowcaseTabs() {
                       ))}
                     </div>
                   </article>
+
+                  <button
+                    type="button"
+                    className={`di-script-print di-script-print--right${frLit ? ' is-lit' : ''}`}
+                    onClick={() => {
+                      setScriptFocus(scriptFocus === 'fr' ? 'trio' : 'fr');
+                      setScriptScanIdx(0);
+                    }}
+                    aria-label={`Highlight French match: ${activeScript.fr}`}
+                  >
+                    <span className="di-script-card__top di-script-card__top--light">
+                      <span className="di-script-card__code">FR · 03</span>
+                      <span className="di-script-card__dir">LTR</span>
+                    </span>
+                    <span key={`${activeScript.id}-fr`} className="di-script-print__echo" lang="fr">
+                      {activeScript.fr}
+                    </span>
+                    <span className="di-script-card__foot">
+                      <span className="di-script-print__lang">French</span>
+                      <span className="di-script-card__rule" aria-hidden="true" />
+                    </span>
+                  </button>
                 </div>
               </div>
             );
