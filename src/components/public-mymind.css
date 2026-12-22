@@ -249,16 +249,16 @@ html[dir='rtl'] .vr-scroll-progress {
 
 #landing-redesign-root.vox-landing-redesign .pill,
 .public-shell .pub-header-inner {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.66) 0%, rgba(252, 249, 246, 0.52) 100%);
-  backdrop-filter: blur(22px) saturate(215%);
-  -webkit-backdrop-filter: blur(22px) saturate(215%);
-  border: 1px solid rgba(255, 255, 255, 0.84);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 252, 248, 0.26) 100%);
+  backdrop-filter: blur(18px) saturate(195%);
+  -webkit-backdrop-filter: blur(18px) saturate(195%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
   border-radius: 999px;
   box-shadow:
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.96),
-    inset 0 -1px 0 rgba(20, 20, 19, 0.04),
-    0 12px 34px -12px rgba(20, 20, 19, 0.11),
-    0 2px 6px rgba(20, 20, 19, 0.035);
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(20, 20, 19, 0.035),
+    0 12px 32px -12px rgba(20, 20, 19, 0.1),
+    0 2px 6px rgba(20, 20, 19, 0.03);
   transition:
     background 0.35s var(--vx-ease),
     box-shadow 0.35s var(--vx-ease),
@@ -267,15 +267,15 @@ html[dir='rtl'] .vr-scroll-progress {
 }
 html[data-vr-scrolled='true'] #landing-redesign-root.vox-landing-redesign .pill,
 html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
-  background: linear-gradient(180deg, rgba(255, 254, 252, 0.58) 0%, rgba(252, 249, 245, 0.44) 100%);
-  backdrop-filter: blur(26px) saturate(210%);
-  -webkit-backdrop-filter: blur(26px) saturate(210%);
-  border-color: rgba(255, 255, 255, 0.8);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 252, 248, 0.17) 100%);
+  backdrop-filter: blur(15px) saturate(215%);
+  -webkit-backdrop-filter: blur(15px) saturate(215%);
+  border-color: rgba(255, 255, 255, 0.66);
   box-shadow:
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.94),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.86),
     inset 0 -1px 0 rgba(20, 20, 19, 0.045),
-    0 18px 44px -16px rgba(20, 20, 19, 0.14),
-    0 2px 8px rgba(20, 20, 19, 0.035);
+    0 16px 40px -14px rgba(20, 20, 19, 0.13),
+    0 2px 8px rgba(20, 20, 19, 0.03);
 }
 
 #landing-redesign-root.vox-landing-redesign .pill .logo,
@@ -734,22 +734,22 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
   overflow: hidden;
 }
 #landing-redesign-root.vox-landing-redesign .hero .wt {
-  background: rgba(242, 238, 230, 0.55);
-  border-bottom: 1px solid var(--vx-line-soft);
+  background: rgba(244, 238, 229, 0.52);
+  border-bottom: 1px solid rgba(120, 92, 68, 0.08);
   padding: 12px 16px;
 }
-#landing-redesign-root.vox-landing-redesign .hero .wt i { width: 9px; height: 9px; }
-#landing-redesign-root.vox-landing-redesign .hero .wt i:first-child { background: #c9d2d6; }
-#landing-redesign-root.vox-landing-redesign .hero .wt i:nth-child(2) { background: var(--vx-brass-light); }
-#landing-redesign-root.vox-landing-redesign .hero .wt i:nth-child(3) { background: #7ab89c; }
+#landing-redesign-root.vox-landing-redesign .hero .wt i { width: 8.5px; height: 8.5px; background: #dfd6ca; }
+#landing-redesign-root.vox-landing-redesign .hero .wt i:first-child,
+#landing-redesign-root.vox-landing-redesign .hero .wt i:nth-child(2),
+#landing-redesign-root.vox-landing-redesign .hero .wt i:nth-child(3) { background: #dfd6ca; }
 
 #landing-redesign-root.vox-landing-redesign .hero .wb {
   border-radius: 0;
-  background: #ffffff;
+  background: #fffdfa;
 }
 #landing-redesign-root.vox-landing-redesign .hero .ws {
-  background: var(--vx-linen);
-  border-inline-end: 1px solid var(--vx-line-soft);
+  background: linear-gradient(180deg, #f5efe6 0%, #eee6da 100%);
+  border-inline-end: 1px solid rgba(120, 92, 68, 0.09);
   padding: 18px 14px;
 }
 #landing-redesign-root.vox-landing-redesign .hero .ws b {
@@ -765,35 +765,38 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
   border-radius: 10px;
 }
 #landing-redesign-root.vox-landing-redesign .hero .ws a:hover {
-  background: #ffffff;
+  background: rgba(255, 253, 249, 0.86);
   color: var(--vx-spruce);
 }
 #landing-redesign-root.vox-landing-redesign .hero .ws > span:last-child {
-  font-size: 12px;
-  color: #57554e;
-  border: 1px dashed rgba(20, 20, 19, 0.24);
-  background: rgba(255, 255, 255, 0.72);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #5b5248;
+  border: 1px dashed rgba(120, 92, 68, 0.28);
+  background: rgba(255, 253, 249, 0.78);
   border-radius: 999px;
   padding: 4px 10px;
   margin-top: 8px;
   align-self: flex-start;
 }
 #landing-redesign-root.vox-landing-redesign .hero .ws em {
-  font-size: 12px;
-  color: #57554e;
+  font-size: 11.5px;
+  color: #6b6157;
   opacity: 1;
 }
 
 #landing-redesign-root.vox-landing-redesign .hero .wc {
-  background: #f5f7f8;
-  padding: 24px 26px 26px;
+  background: linear-gradient(180deg, #fcfaf6 0%, #f6f1e9 100%);
+  padding: 24px 26px 28px;
 }
 #landing-redesign-root.vox-landing-redesign .hero .wc h4 {
   font-family: var(--vx-serif);
+  font-optical-sizing: auto;
   font-weight: 400;
   color: var(--vx-ink);
   font-size: 28px;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.022em;
   margin-bottom: 18px;
 }
 #landing-redesign-root.vox-landing-redesign .hero .cards {
@@ -809,20 +812,22 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
 #landing-redesign-root.vox-landing-redesign .hero .k {
   display: flex;
   flex-direction: column;
-  padding: 18px 16px 15px;
-  min-height: 148px;
+  padding: 18px 16px 16px;
+  min-height: 152px;
   border-radius: 18px;
-  background: #ffffff;
-  border: 1px solid rgba(20, 20, 19, 0.06);
-  color: var(--vx-ink-2);
-  box-shadow: 0 12px 28px -18px rgba(20, 20, 19, 0.14);
+  background: #fffdfa;
+  border: 1px solid rgba(120, 92, 68, 0.11);
+  color: #4d443c;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 12px 26px -20px rgba(34, 24, 16, 0.18);
   animation: vr-card-float 6.2s ease-in-out infinite alternate;
   transition: transform 0.28s var(--vx-spring), box-shadow 0.25s ease, border-color 0.25s ease;
 }
-#landing-redesign-root.vox-landing-redesign .hero .k1 { animation-delay: 0s;    background: linear-gradient(180deg, #f5f1ea 0%, #ffffff 48%); }
-#landing-redesign-root.vox-landing-redesign .hero .k2 { animation-delay: -1.6s; background: linear-gradient(180deg, #ebf3f8 0%, #ffffff 48%); }
-#landing-redesign-root.vox-landing-redesign .hero .k3 { animation-delay: -3.1s; background: linear-gradient(180deg, #f5efe9 0%, #ffffff 48%); }
-#landing-redesign-root.vox-landing-redesign .hero .k4 { animation-delay: -4.4s; background: linear-gradient(180deg, #faf4e3 0%, #ffffff 48%); }
+#landing-redesign-root.vox-landing-redesign .hero .k1 { animation-delay: 0s;    background: linear-gradient(180deg, #f6f0e6 0%, #fffdfa 56%); }
+#landing-redesign-root.vox-landing-redesign .hero .k2 { animation-delay: -1.6s; background: linear-gradient(180deg, #ebf0e9 0%, #fffdfa 56%); }
+#landing-redesign-root.vox-landing-redesign .hero .k3 { animation-delay: -3.1s; background: linear-gradient(180deg, #f7eee7 0%, #fffdfa 56%); }
+#landing-redesign-root.vox-landing-redesign .hero .k4 { animation-delay: -4.4s; background: linear-gradient(180deg, #f8f2e2 0%, #fffdfa 56%); }
 #landing-redesign-root.vox-landing-redesign .hero .k:hover {
   animation-play-state: paused;
   transform: translateY(-5px);
@@ -830,35 +835,38 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
   box-shadow: var(--vx-shadow);
 }
 #landing-redesign-root.vox-landing-redesign .hero .k b {
-  color: var(--vx-ink);
-  font-weight: 600;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  color: #201b17;
+  font-weight: 500;
   font-size: 13px;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.008em;
   margin-bottom: 10px;
 }
 #landing-redesign-root.vox-landing-redesign .hero .k p {
   margin: 0;
   padding: 6px 0;
-  border-bottom: 1px solid var(--vx-line-soft);
-  color: var(--vx-ink-2);
+  border-bottom: 1px solid rgba(120, 92, 68, 0.08);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  color: #4d443c;
   font-size: 12.5px;
+  line-height: 1.45;
 }
 #landing-redesign-root.vox-landing-redesign .hero .k p:last-child { border-bottom: 0; padding-bottom: 0; }
 #landing-redesign-root.vox-landing-redesign .hero .k3 u {
   display: block;
-  height: 5px;
+  height: 4px;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--vx-spruce), var(--vx-sage));
-  margin: 8px 0;
+  background: linear-gradient(90deg, #a83615 0%, #c86442 100%);
+  box-shadow: 0 0 0 1px rgba(168, 74, 42, 0.08);
+  margin: 10px 0 4px;
 }
 #landing-redesign-root.vox-landing-redesign .hero .k3 p {
   margin-top: auto;
   padding-top: 10px;
   border-bottom: 0;
-  color: var(--vx-sage);
+  color: #7c351b;
   font-size: 12px;
   font-weight: 500;
-  font-weight: 600;
 }
 
 /* ---- 05. Purpose Manifesto (Museum Ivory, Light 400-weight Serif, Brass Accent) ---- */
@@ -1152,11 +1160,23 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.64'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.58'/%3E%3C/svg%3E");
   background-size: 240px 240px;
   background-repeat: repeat;
   mix-blend-mode: multiply;
-  opacity: 0.16;
+  opacity: 0.105;
+  pointer-events: none;
+  z-index: 0;
+}
+#landing-redesign-root.vox-landing-redesign .pn.pb::after {
+  content: '';
+  position: absolute;
+  right: clamp(24px, 5vw, 72px);
+  top: 50%;
+  width: 280px;
+  height: 220px;
+  transform: translateY(-50%);
+  background: radial-gradient(50% 50% at 50% 50%, rgba(212, 107, 71, 0.11) 0%, rgba(235, 206, 182, 0.08) 48%, transparent 76%);
   pointer-events: none;
   z-index: 0;
 }
@@ -1167,14 +1187,19 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
 #landing-redesign-root.vox-landing-redesign .pn.pb h2,
 #landing-redesign-root.vox-landing-redesign .pn.pb h3 {
   font-family: var(--vx-serif);
+  font-optical-sizing: auto;
   font-weight: 400;
   letter-spacing: -0.026em;
   color: var(--vx-ink);
 }
-#landing-redesign-root.vox-landing-redesign .pn.pb p,
 #landing-redesign-root.vox-landing-redesign .pn.pb .sp {
-  color: var(--vx-ink-2);
-  max-width: 48ch;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 16.5px !important;
+  font-weight: 400;
+  line-height: 1.62;
+  letter-spacing: -0.008em;
+  color: #4f4841;
+  max-width: 46ch;
 }
 #landing-redesign-root.vox-landing-redesign .pn.pb .mono {
   color: #a83615;
@@ -1182,7 +1207,7 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
   font-weight: 600;
   letter-spacing: 0.14em;
 }
-/* Borderless freehand Claude-style animated ink drawing floating directly on parchment */
+/* Always-complete interlocking editorial arches floating directly on cotton parchment */
 #landing-redesign-root.vox-landing-redesign .pn.pb .dd2 {
   width: 248px;
   max-width: 248px;
@@ -1193,32 +1218,29 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
   border: 0;
   border-radius: 0;
   padding: 6px;
-  stroke: #141413;
-  stroke-width: 4.5;
+  stroke: #231e1a;
+  stroke-width: 4.2;
   box-shadow: none;
   transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 #landing-redesign-root.vox-landing-redesign .pn.pb:hover .dd2 {
-  transform: scale(1.035) translateY(-3px);
+  transform: scale(1.03) translateY(-3px);
 }
 #landing-redesign-root.vox-landing-redesign .pn.pb .dd2-ink {
   filter: none;
-  stroke: #141413;
+  stroke: #231e1a;
 }
-#landing-redesign-root.vox-landing-redesign .pn.pb .dd2-stroke {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-  animation: org-ink-draw 5.2s cubic-bezier(0.45, 0, 0.25, 1) infinite;
-}
+#landing-redesign-root.vox-landing-redesign .pn.pb .dd2-stroke,
 #landing-redesign-root.vox-landing-redesign .pn.pb .dd2-stroke--second {
-  animation-name: org-ink-draw-second;
-  animation-duration: 5.2s;
-  animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
-  animation-iteration-count: infinite;
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+  opacity: 1;
+  animation: none;
 }
 #landing-redesign-root.vox-landing-redesign .pn.pb .dd2-dot {
   fill: #d46b47;
-  animation: vr-ink-float 4.2s ease-in-out infinite;
+  opacity: 1;
+  animation: vr-ink-float 4.8s ease-in-out infinite;
   transform-box: fill-box;
   transform-origin: center;
 }
@@ -1245,6 +1267,13 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
   #landing-redesign-root.vox-landing-redesign .pn.pb {
     grid-template-columns: 1fr;
     text-align: left;
+  }
+  #landing-redesign-root.vox-landing-redesign .pn.pb::after {
+    right: auto;
+    left: 16px;
+    top: auto;
+    bottom: 24px;
+    transform: none;
   }
   #landing-redesign-root.vox-landing-redesign .pn.pb .dd2 {
     justify-self: start;
