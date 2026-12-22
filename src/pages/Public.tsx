@@ -3,6 +3,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
 import { VoxRelayOpening } from '../components/VoxRelayOpening';
+import { GlossaryCaptureStage } from '../components/GlossaryCaptureStage';
+import { PromisePledgeStage } from '../components/PromisePledgeStage';
 import privacyTypography from './PrivacyTypography.module.css';
 import { StatusSnapshotIllustration, StatusWritingIllustration } from '../components/StatusWritingIllustration';
 import { useLocale } from '../context/hooks';
@@ -331,11 +333,12 @@ function LandingRedesign() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [openingSlot, setOpeningSlot] = useState<HTMLElement | null>(null);
   const [heroChipsSlot, setHeroChipsSlot] = useState<HTMLElement | null>(null);
-  const [boundariesNoSlot, setBoundariesNoSlot] = useState<HTMLElement | null>(null);
+  const [captureSlot, setCaptureSlot] = useState<HTMLElement | null>(null);
+  const [pledgeSlot, setPledgeSlot] = useState<HTMLElement | null>(null);
 
   // Mount progressive, non-breaking editorial enhancements (VoxRelayOpening,
-  // hero inline category chips, reading spotlight highlight, and bold NO
-  // refusal anchor column) without mutating landing-redesign-body.html.
+  // hero inline category chips, reading spotlight highlight, GlossaryCaptureStage,
+  // and PromisePledgeStage) without mutating landing-redesign-body.html.
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -371,18 +374,33 @@ function LandingRedesign() {
       }
     }
 
-    const boundsPanel = root.querySelector<HTMLElement>('#clear .bounds__panel');
-    if (boundsPanel) {
-      const existingNo = root.querySelector<HTMLElement>('[data-vr-no-slot="true"]');
-      const noSlot = existingNo ?? document.createElement('div');
-      noSlot.dataset.vrNoSlot = 'true';
-      if (!existingNo) {
-        boundsPanel.insertAdjacentElement('beforebegin', noSlot);
+    const showcase = root.querySelector<HTMLElement>('#showcase');
+    if (showcase) {
+      const existingCapture = root.querySelector<HTMLElement>('[data-vr-capture-slot="true"]');
+      const cSlot = existingCapture ?? document.createElement('div');
+      cSlot.dataset.vrCaptureSlot = 'true';
+      if (!existingCapture) {
+        showcase.insertAdjacentElement('afterend', cSlot);
       }
-      setBoundariesNoSlot(noSlot);
+      setCaptureSlot(cSlot);
       cleanups.push(() => {
-        noSlot.remove();
-        setBoundariesNoSlot(null);
+        cSlot.remove();
+        setCaptureSlot(null);
+      });
+    }
+
+    const clearSection = root.querySelector<HTMLElement>('#clear');
+    if (clearSection) {
+      const existingPledge = root.querySelector<HTMLElement>('[data-vr-pledge-slot="true"]');
+      const pSlot = existingPledge ?? document.createElement('div');
+      pSlot.dataset.vrPledgeSlot = 'true';
+      if (!existingPledge) {
+        clearSection.insertAdjacentElement('afterend', pSlot);
+      }
+      setPledgeSlot(pSlot);
+      cleanups.push(() => {
+        pSlot.remove();
+        setPledgeSlot(null);
       });
     }
 
@@ -447,17 +465,8 @@ function LandingRedesign() {
             heroChipsSlot,
           )
         : null}
-      {boundariesNoSlot
-        ? createPortal(
-            <ul className="vr-no-list" aria-label="What VoxRelay refuses to do">
-              <li><b>NO</b><span>recordings</span></li>
-              <li><b>NO</b><span>call hosting</span></li>
-              <li><b>NO</b><span>AI replacing judgment</span></li>
-              <li><b>NO</b><span>hidden data sharing</span></li>
-            </ul>,
-            boundariesNoSlot,
-          )
-        : null}
+      {captureSlot ? createPortal(<GlossaryCaptureStage />, captureSlot) : null}
+      {pledgeSlot ? createPortal(<PromisePledgeStage />, pledgeSlot) : null}
     </>
   );
 }

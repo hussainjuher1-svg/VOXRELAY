@@ -1307,42 +1307,6 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ecd089' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M9 9l6 6M15 9l-6 6'/></svg>");
 }
 
-/* Signature vertical NO promise list (signal rust semantic emphasis, zero pink!) */
-#landing-redesign-root.vox-landing-redesign .vr-no-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 22px 0 0;
-  padding: 0;
-  border: 0;
-}
-#landing-redesign-root.vox-landing-redesign .vr-no-list li {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  padding: 0;
-  border: 0;
-  transition: transform 0.25s var(--vx-ease);
-}
-#landing-redesign-root.vox-landing-redesign .vr-no-list li:hover {
-  transform: translateX(4px);
-}
-#landing-redesign-root.vox-landing-redesign .vr-no-list b {
-  font-family: var(--vx-sans);
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--vx-rust);
-  flex: none;
-}
-#landing-redesign-root.vox-landing-redesign .vr-no-list span {
-  font-family: var(--vx-serif);
-  font-size: 23px;
-  font-weight: 400;
-  color: var(--vx-ink);
-}
-
 #landing-redesign-root.vox-landing-redesign #clear .bwin--do {
   background: #ffffff;
   border: 0;

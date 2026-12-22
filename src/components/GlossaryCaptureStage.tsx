@@ -1,0 +1,240 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import './public-stages.css';
+
+interface CaptureSample {
+  id: string;
+  glossary: string;
+  baseCount: number;
+  before: string;
+  term: string;
+  after: string;
+  translation: string;
+  pair: string;
+}
+
+const SAMPLES: readonly CaptureSample[] = [
+  {
+    id: 'cardiology',
+    glossary: 'Cardiology glossary:',
+    baseCount: 24,
+    before: 'The patient will need to give ',
+    term: 'informed consent',
+    after: ' before the procedure.',
+    translation: 'consentimiento informado',
+    pair: 'EN ↔ ES',
+  },
+  {
+    id: 'legal',
+    glossary: 'Legal glossary:',
+    baseCount: 18,
+    before: 'Both counsel agreed to speak ',
+    term: 'without prejudice',
+    after: ' during settlement.',
+    translation: 'sin perjuicio',
+    pair: 'EN ↔ ES',
+  },
+  {
+    id: 'intake',
+    glossary: 'Intake glossary:',
+    baseCount: 31,
+    before: 'Confirm the patient’s ',
+    term: 'blood pressure',
+    after: ' reading before triage.',
+    translation: 'রক্তচাপ',
+    pair: 'EN ↔ BN',
+  },
+];
+
+type Phase = 'idle' | 'highlight' | 'ready' | 'saving' | 'saved';
+
+export function GlossaryCaptureStage() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [sampleIndex, setSampleIndex] = useState(0);
+  const [phase, setPhase] = useState<Phase>('idle');
+  const [savedCounts, setSavedCounts] = useState<number[]>(() => SAMPLES.map((s) => s.baseCount));
+  const [pulseKey, setPulseKey] = useState(0);
+  const [inView, setInView] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [autoPlay, setAutoPlay] = useState(true);
+  const [reduced, setReduced] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+
+  const saveTimerRef = useRef<number | null>(null);
+  const sample = SAMPLES[sampleIndex];
+  const currentCount = savedCounts[sampleIndex];
+
+  useEffect(() => () => {
+    if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
+  }, []);
+
+  useEffect(() => {
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (!mq) return;
+    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.25 },
+    );
+    io.observe(node);
+    return () => io.disconnect();
+  }, []);
+
+  const triggerSave = useCallback(() => {
+    if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
+    setPhase('saving');
+    saveTimerRef.current = window.setTimeout(() => {
+      saveTimerRef.current = null;
+      setSavedCounts((prev) => prev.map((n, i) => (i === sampleIndex ? n + 1 : n)));
+      setPulseKey((k) => k + 1);
+      setPhase('saved');
+    }, reduced ? 0 : 420);
+  }, [sampleIndex, reduced]);
+
+  // Choreographed auto-sequence: highlight sweep -> button ready -> bead travel -> counter flip -> next sample
+  useEffect(() => {
+    if (!inView || reduced || !autoPlay || hovered) return;
+
+    let t: number;
+    if (phase === 'idle') {
+      t = window.setTimeout(() => setPhase('highlight'), 420);
+    } else if (phase === 'highlight') {
+      t = window.setTimeout(() => setPhase('ready'), 780);
+    } else if (phase === 'ready') {
+      t = window.setTimeout(() => {
+        setPhase('saving');
+      }, 1500);
+    } else if (phase === 'saving') {
+      t = window.setTimeout(() => {
+        setSavedCounts((prev) => prev.map((n, i) => (i === sampleIndex ? n + 1 : n)));
+        setPulseKey((k) => k + 1);
+        setPhase('saved');
+      }, 520);
+    } else {
+      t = window.setTimeout(() => {
+        setSampleIndex((i) => (i + 1) % SAMPLES.length);
+        setPhase('idle');
+      }, 2100);
+    }
+    return () => window.clearTimeout(t);
+  }, [phase, inView, autoPlay, hovered, reduced, sampleIndex]);
+
+  const selectSample = (idx: number) => {
+    setSampleIndex(idx);
+    setPhase(reduced ? 'ready' : 'highlight');
+  };
+
+  const isHighlighted = reduced || phase !== 'idle';
+  const isSaved = phase === 'saved';
+
+  return (
+    <section
+      ref={sectionRef}
+      id="capture"
+      className={`vr-capture${inView ? ' is-inview' : ''}${reduced ? ' is-reduced' : ''}`}
+      aria-labelledby="vr-capture-heading"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
+      <div className="vr-capture__inner">
+        <p className="vr-capture__eyebrow">Private terminology</p>
+        <h2 id="vr-capture-heading" className="vr-capture__title">
+          Catch a word.
+          <br />
+          <em>Keep it.</em>
+        </h2>
+
+        <div className="vr-capture__stage">
+          <p className="vr-capture__sentence" key={sample.id}>
+            {sample.before}
+            <span className={`vr-capture__term${isHighlighted ? ' is-swept' : ''}${isSaved ? ' is-saved' : ''}`}>
+              <span className="vr-capture__highlight" aria-hidden="true" />
+              <span className="vr-capture__word">{sample.term}</span>
+            </span>
+            {sample.after}
+          </p>
+
+          <p className={`vr-capture__meta${isHighlighted ? ' is-visible' : ''}`}>
+            <span>{sample.pair}</span>
+            <i aria-hidden="true">·</i>
+            <span className="vr-capture__translation">{sample.translation}</span>
+          </p>
+
+          <div className="vr-capture__action-wrap">
+            <button
+              type="button"
+              className={`vr-capture__btn${phase === 'saving' ? ' is-saving' : ''}${isSaved ? ' is-saved' : ''}`}
+              onClick={triggerSave}
+              disabled={phase === 'saving'}
+            >
+              {isSaved ? (
+                <>
+                  <span className="vr-capture__check" aria-hidden="true">✓</span>
+                  Saved to glossary
+                </>
+              ) : phase === 'saving' ? (
+                'Saving…'
+              ) : (
+                'Save to glossary'
+              )}
+            </button>
+
+            <span
+              className={`vr-capture__bead${phase === 'saving' ? ' is-flying' : ''}`}
+              aria-hidden="true"
+            />
+          </div>
+
+          <div
+            key={pulseKey}
+            className={`vr-capture__counter${pulseKey > 0 ? ' is-bumped' : ''}`}
+            aria-live="polite"
+          >
+            <span className="vr-capture__counter-label">{sample.glossary}</span>
+            <span className="vr-capture__count-window">
+              <strong className="vr-capture__count-num">{currentCount}</strong>
+            </span>
+            <span className="vr-capture__counter-unit">terms</span>
+          </div>
+        </div>
+
+        <div className="vr-capture__controls" role="group" aria-label="Choose example glossary sentence">
+          <div className="vr-capture__pills">
+            {SAMPLES.map((item, idx) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`vr-capture__dot${idx === sampleIndex ? ' is-active' : ''}`}
+                aria-pressed={idx === sampleIndex}
+                onClick={() => selectSample(idx)}
+              >
+                {item.id === 'cardiology' ? 'Cardiology' : item.id === 'legal' ? 'Legal' : 'Intake'}
+              </button>
+            ))}
+          </div>
+          {!reduced && (
+            <button
+              type="button"
+              className="vr-capture__auto"
+              aria-pressed={!autoPlay}
+              onClick={() => setAutoPlay((a) => !a)}
+            >
+              {autoPlay ? 'Pause loop' : 'Play loop'}
+            </button>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
