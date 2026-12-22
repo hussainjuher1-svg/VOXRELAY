@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import './desk-showcase-tabs.css';
 
-/* ---- Part A: Personal Desk Index (Alpine Spruce Statement + Live Search) ---- */
+/* ---- Part A: Personal Desk Index (mymind Use Cases + Anthropic Editorial) ---- */
 type IndexTag = 'All' | 'Cardiology' | 'Legal' | 'Intake' | 'Principles';
 
 interface IndexCard {
@@ -158,32 +158,57 @@ export function DeskShowcaseTabs() {
     setReceiptChecks((prev) => ({ ...prev, [k]: !prev[k] }));
   };
 
+  const activeFilterLabel =
+    selectedTag === 'All' ? 'All prepared notes' : `Made for ${selectedTag}`;
+
   return (
     <section ref={sectionRef} id="desk-index" className="di-wrap" aria-label="Personal desk index and workspace modes">
-      {/* Editorial Statement Header (mymind 071651 / image-84 cadence in VoxRelay Spruce) */}
+      {/* Editorial Statement Header — Anthropic bold sans lead + inline glyph badge + upright Newsreader */}
       <div className="di-statement">
         <p className="di-statement__kicker">Just prepare calmly</p>
         <h2 className="di-statement__title">
-          Just read it. Local{' '}
-          <span className="di-inline-pill" aria-hidden="true">VR</span>{' '}
-          prep takes
-          <br />
-          care of the rest.
+          <strong className="di-statement__lead">Just read it.</strong>{' '}
+          <span className="di-inline-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M4.5 12c2-4.6 4-4.6 6 0s4 4.6 6 0c1-2.3 2-3.4 3-3.4"
+                stroke="currentColor"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+              />
+            </svg>
+          </span>{' '}
+          Local prep takes care of the rest. Save terms in a click and stay inside the room.
         </h2>
-        <p className="di-statement__sub">
-          Save terms in a click and stay inside the conversation. VoxRelay keeps your glossaries, scripts, and cues quiet and close at hand.
-        </p>
       </div>
 
-      {/* Bold Alpine Spruce chapter band inspired by mymind 071705/071710 + Dia search bar */}
+      {/* mymind Use Cases cadence: airy blush-ivory header + terracotta-dot tabs over sculpted soft slab */}
+      <div className="di-index-head">
+        <p className="di-eyebrow">No folders to maintain</p>
+        <h2 className="di-heading">Your personal desk index.</h2>
+
+        <div className="di-tags" role="group" aria-label="Filter desk index cards">
+          {INDEX_TAGS.map((tag) => {
+            const isActive = selectedTag === tag;
+            return (
+              <button
+                key={tag}
+                type="button"
+                className={`di-tag${isActive ? ' is-active' : ''}`}
+                aria-pressed={isActive}
+                onClick={() => setSelectedTag(tag)}
+              >
+                <span>{tag}</span>
+                <i className="di-tag__dot" aria-hidden="true" />
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="di-band">
         <div className="di-band__inner">
-          <p className="di-eyebrow">No folders to maintain</p>
-          <h2 className="di-heading">
-            Folders are gone. This is your
-            <br />
-            personal desk index.
-          </h2>
+          <p className="di-band__kicker">{activeFilterLabel}</p>
           <p className="di-sub">
             Filter by clinical domain, language pair, or a single remembered phrase — calm visual recall built for interpreters.
           </p>
@@ -200,20 +225,6 @@ export function DeskShowcaseTabs() {
               />
               <kbd className="di-search__kbd" aria-hidden="true">⌘K</kbd>
             </label>
-          </div>
-
-          <div className="di-tags" role="group" aria-label="Filter desk index cards">
-            {INDEX_TAGS.map((tag) => (
-              <button
-                key={tag}
-                type="button"
-                className={`di-tag${selectedTag === tag ? ' is-active' : ''}`}
-                aria-pressed={selectedTag === tag}
-                onClick={() => setSelectedTag(tag)}
-              >
-                {tag}
-              </button>
-            ))}
           </div>
 
           <ul className="di-cards" aria-label="Filtered desk note cards">
@@ -236,9 +247,9 @@ export function DeskShowcaseTabs() {
         </div>
       </div>
 
-      {/* 2x2 Serene Matte Gallery Mosaic (matching image-85, image-86, image-88, image-89) */}
+      {/* 2x2 Serene Matte Ambient Mesh Bento Mosaic */}
       <div className="di-mosaic">
-        {/* Tile 1: Scalloped Perforated Receipt Slip over Warm Oat Linen */}
+        {/* Tile 1: Scalloped Perforated Receipt Slip over Sunlit Apricot-Cream */}
         <article className="di-tile di-tile--linen">
           <div className="di-tile__stage">
             <div className="di-receipt">
@@ -273,7 +284,10 @@ export function DeskShowcaseTabs() {
               </svg>
             </div>
           </div>
-          <h3 className="di-tile__title">Frictionless prep notes</h3>
+          <div className="di-tile__caption">
+            <h3 className="di-tile__title">Frictionless prep notes</h3>
+            <p className="di-tile__desc">Quiet checklists tucked beside each brief before the call starts.</p>
+          </div>
         </article>
 
         {/* Tile 2: Bidirectional Linking Sheet with Soft Vanishing Bottom Mask */}
@@ -292,10 +306,13 @@ export function DeskShowcaseTabs() {
               </p>
             </div>
           </div>
-          <h3 className="di-tile__title">Bidirectional linking</h3>
+          <div className="di-tile__caption">
+            <h3 className="di-tile__title">Bidirectional linking</h3>
+            <p className="di-tile__desc">Add links between briefings and glossary entries on your terms.</p>
+          </div>
         </article>
 
-        {/* Tile 3: Read Without Distractions (Pale Eucalyptus Sage) */}
+        {/* Tile 3: Read Without Distractions (Warm Sand Oat Ivory) */}
         <article className="di-tile di-tile--sage">
           <div className="di-tile__stage">
             <div className="di-fade-sheet di-fade-sheet--article">
@@ -306,12 +323,24 @@ export function DeskShowcaseTabs() {
               </p>
             </div>
           </div>
-          <h3 className="di-tile__title">Read without distractions</h3>
+          <div className="di-tile__caption">
+            <h3 className="di-tile__title">Read without distractions</h3>
+            <p className="di-tile__desc">Strip away chrome and review dense briefs calmly on clean paper.</p>
+          </div>
         </article>
 
-        {/* Tile 4: Top of Mind Overlapping Cards (Soft Mist Stone) */}
+        {/* Tile 4: Top of Mind Overlapping Cluster + Curved Terracotta Ribbon (image-107 cadence) */}
         <article className="di-tile di-tile--stone">
           <div className="di-tile__stage di-tile__stage--cluster">
+            <svg className="di-ribbon" viewBox="0 0 280 200" fill="none" aria-hidden="true">
+              <path
+                d="M36 142 C 92 204, 212 186, 232 98 C 244 46, 200 18, 150 28"
+                stroke="#d96b4a"
+                strokeWidth="4.5"
+                strokeLinecap="round"
+                opacity="0.88"
+              />
+            </svg>
             <div className="di-mini-quote">
               <span className="di-mini-quote__m" aria-hidden="true">“</span>
               <p>The interpreter who prepares calmly carries the room more gracefully.</p>
@@ -326,11 +355,14 @@ export function DeskShowcaseTabs() {
               <strong>Intake</strong>
             </div>
           </div>
-          <h3 className="di-tile__title">Top of mind</h3>
+          <div className="di-tile__caption">
+            <h3 className="di-tile__title">Top of mind</h3>
+            <p className="di-tile__desc">Pin high-stakes scripts and decks together without sorting folders.</p>
+          </div>
         </article>
       </div>
 
-      {/* 4-Tab Hairline Progress Showcase (mymind image-90 atmospheric reading sheet!) */}
+      {/* 4-Tab Hairline Progress Showcase */}
       <div
         className="di-tabs-shell"
         onMouseEnter={() => setTabPaused(true)}
@@ -377,11 +409,21 @@ export function DeskShowcaseTabs() {
                   {dimmedFocus ? 'Restore desk chrome' : 'Dim surrounding'}
                 </button>
               </div>
-              <div className="di-focus-card">
-                <span className="di-focus-card__k">Cardiology · EN ↔ ES</span>
-                <strong>consentimiento informado</strong>
-                <p>informed consent</p>
-                <small className="di-focus-card__chrome">09:30 clinic · Mic ready · Local only</small>
+              <div className="di-focus-stage">
+                <div className="di-focus-ghost di-focus-ghost--top" aria-hidden="true">
+                  <span>Legal · EN ↔ ES</span>
+                  <b>sin perjuicio</b>
+                </div>
+                <div className="di-focus-card">
+                  <span className="di-focus-card__k">Cardiology · EN ↔ ES</span>
+                  <strong>consentimiento informado</strong>
+                  <p>informed consent</p>
+                  <small className="di-focus-card__chrome">09:30 clinic · Mic ready · Local only</small>
+                </div>
+                <div className="di-focus-ghost di-focus-ghost--bottom" aria-hidden="true">
+                  <span>Intake · EN ↔ BN</span>
+                  <b>রক্তচাপ</b>
+                </div>
               </div>
             </div>
           )}
@@ -469,13 +511,26 @@ export function DeskShowcaseTabs() {
                   Search Latin, Bengali, Arabic, and Devanagari terms side by side — highlighted softly with zero cloud upload.
                 </p>
               </div>
-              <div className="di-optic-card">
-                <div className="di-optic-dots" aria-hidden="true" />
-                <div className="di-optic-content">
-                  <span className="di-optic-line">informed consent</span>
-                  <span className="di-optic-line di-optic-line--serif">অবহিত সম্মতি</span>
-                  <span className="di-optic-line di-optic-line--rtl">الموافقة المستنيرة</span>
-                  <span className="di-optic-tag">Matched locally · 3 scripts</span>
+              <div className="di-optic-deck">
+                <div className="di-optic-peek di-optic-peek--left" aria-hidden="true">
+                  <span>EN ↔ ES</span>
+                  <b>sin perjuicio</b>
+                </div>
+                <div className="di-optic-peek di-optic-peek--right" aria-hidden="true">
+                  <span>HI · DEV</span>
+                  <b>सूचित सहमति</b>
+                </div>
+                <div className="di-optic-card">
+                  <div className="di-optic-dots" aria-hidden="true" />
+                  <div className="di-optic-content">
+                    <span className="di-optic-eyebrow">Clinic Brief · Specimen</span>
+                    <span className="di-optic-line">
+                      <mark>informed consent</mark>
+                    </span>
+                    <span className="di-optic-line di-optic-line--serif">অবহিত সম্মতি</span>
+                    <span className="di-optic-line di-optic-line--rtl">الموافقة المستنيرة</span>
+                    <span className="di-optic-tag">Matched locally · 3 scripts</span>
+                  </div>
                 </div>
               </div>
             </div>

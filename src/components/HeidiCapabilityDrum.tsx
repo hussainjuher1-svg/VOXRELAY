@@ -70,13 +70,20 @@ export function HeidiCapabilityDrum() {
       onMouseLeave={() => setPaused(false)}
     >
       <div className="hd-glow" aria-hidden="true" />
+      <div className="hd-mesh" aria-hidden="true" />
       <div className="hd-inner">
         <div className="hd-left">
+          <p className="hd-kicker" aria-hidden="true">
+            {String(active + 1).padStart(2, '0')} / {String(CAPABILITIES.length).padStart(2, '0')} · Prep wheel
+          </p>
           <h2>
             Handles every prep detail.
             <br />
             Tailored to your desk.
           </h2>
+          <a className="hd-cta" href="/login?mode=signup&returnTo=/app">
+            Explore workspace
+          </a>
         </div>
 
         <div className="hd-drum" role="listbox" aria-label="Prep workflows">
@@ -92,22 +99,18 @@ export function HeidiCapabilityDrum() {
                 aria-selected={isActive}
                 className={`hd-item${isActive ? ' is-active' : ''}`}
                 style={{
-                  transform: `translate3d(0, calc(${off} * 66px), 0)`,
-                  opacity: abs === 0 ? 1 : abs === 1 ? 0.64 : abs === 2 ? 0.4 : 0,
+                  transform: `translate3d(0, calc(${off} * 62px), 0) scale(${isActive ? 1.02 : abs === 1 ? 0.96 : 0.92})`,
+                  opacity: abs === 0 ? 1 : abs === 1 ? 0.54 : abs === 2 ? 0.28 : 0,
+                  filter: abs === 0 ? 'blur(0px)' : abs === 1 ? 'blur(0.4px)' : 'blur(1px)',
                   pointerEvents: abs <= 2 ? 'auto' : 'none',
                 }}
                 onClick={() => setActive(idx)}
               >
-                {label}
+                <span className="hd-dot" aria-hidden="true" />
+                <span>{label}</span>
               </button>
             );
           })}
-        </div>
-
-        <div className="hd-right">
-          <a className="hd-cta" href="/login?mode=signup&returnTo=/app">
-            Explore workspace
-          </a>
         </div>
       </div>
     </section>

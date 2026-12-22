@@ -30,7 +30,7 @@ const STORIES: readonly EditorialStory[] = [
     meta: 'Interpreters · Desk view',
     href: '/interpreters',
     badge: '3 min',
-    halo: 'rgba(15, 76, 69, 0.12)',
+    halo: 'rgba(168, 74, 42, 0.11)',
   },
   {
     id: 'boundaries',
@@ -126,7 +126,7 @@ function StoryArtwork({ art }: { art: StoryArt }) {
       <div className="es-art es-art--linen" aria-hidden="true">
         <span className="es-art__kicker">Architecture &amp; Boundaries</span>
         <div className="es-matrix">
-          <span style={{ background: '#0f4c45', color: '#faf9f5' }}>ES</span>
+          <span style={{ background: '#141413', color: '#faf9f5' }}>ES</span>
           <span style={{ background: '#1b262e', color: '#ecd089' }}>BN</span>
           <span style={{ background: '#9e472d', color: '#fff9f2' }}>AR</span>
           <span style={{ background: '#2b698c', color: '#ffffff' }}>HI</span>
@@ -174,7 +174,7 @@ function StoryArtwork({ art }: { art: StoryArt }) {
           <line x1="88" y1="54" x2="66" y2="52" />
         </g>
         <g fill="#faf8f3">
-          <circle cx="88" cy="54" r="4.5" fill="#0f4c45" />
+          <circle cx="88" cy="54" r="4.5" fill="#a84a2a" />
           <circle cx="72" cy="34" r="3" />
           <circle cx="104" cy="32" r="3" />
           <circle cx="112" cy="54" r="3" />
