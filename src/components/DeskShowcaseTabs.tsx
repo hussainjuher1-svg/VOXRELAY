@@ -420,7 +420,7 @@ export function DeskShowcaseTabs() {
                   </button>
                   <span className="di-focus-sheet__k">Cardiology · EN ↔ ES · Local only</span>
                   <strong className="di-focus-sheet__title">consentimiento informado</strong>
-                  <p className="di-focus-sheet__sub">informed consent — confirm calmly before beginning</p>
+                  <p className="di-focus-sheet__sub">informed consent — confirm calmly before triage</p>
                   <div className="di-focus-sheet__fade" aria-hidden="true">
                     <p>
                       Hold a steady cadence through intake notes and consent clauses. Every paired term stays quietly on paper right beside you, with no alerts, sidebars, or outside audio entering the room.

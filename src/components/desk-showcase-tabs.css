@@ -907,18 +907,23 @@
 }
 .di-action-pill {
   appearance: none;
-  padding: 10px 20px;
+  padding: 10px 21px;
   border-radius: 999px;
-  border: 1px solid rgba(20, 20, 19, 0.16);
-  background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(246, 240, 232, 0.72) 100%);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
   color: #141413;
   font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
   font-size: 14.5px;
   font-weight: 500;
-  letter-spacing: -0.006em;
+  letter-spacing: -0.008em;
   cursor: pointer;
-  box-shadow: 0 8px 20px -16px rgba(20, 20, 19, 0.25);
-  transition: background-color 0.24s ease, border-color 0.24s ease, color 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 10px 24px -14px rgba(20, 20, 19, 0.24),
+    0 1px 3px rgba(20, 20, 19, 0.06);
+  transition: background 0.24s ease, border-color 0.24s ease, color 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
 }
 .di-action-pill:hover,
 .di-action-pill[aria-pressed='true'] {
@@ -938,8 +943,8 @@
 .di-focus-sheet {
   position: relative;
   width: 100%;
-  min-height: 332px;
-  padding: clamp(34px, 4.4vw, 52px) clamp(28px, 4.2vw, 48px) 28px;
+  min-height: 298px;
+  padding: clamp(30px, 3.8vw, 44px) clamp(26px, 3.8vw, 44px) 22px;
   border-radius: 26px;
   overflow: hidden;
   text-align: left;
@@ -1140,17 +1145,17 @@
 .di-optic-peek {
   position: absolute;
   top: 50%;
-  width: 224px;
-  height: 282px;
+  width: 230px;
+  height: 288px;
   border-radius: 24px;
   padding: 22px 20px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   gap: 3px;
-  filter: blur(2px);
-  opacity: 0.62;
-  border: 1px solid rgba(20, 20, 19, 0.06);
+  filter: blur(1.4px);
+  opacity: 0.76;
+  border: 1px solid rgba(255, 255, 255, 0.72);
   box-shadow: 0 24px 48px -26px rgba(20, 20, 19, 0.22);
   pointer-events: none;
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
@@ -1173,16 +1178,16 @@
   color: #6a635b;
 }
 .di-optic-peek--left {
-  left: 0;
+  left: -18px;
   text-align: left;
-  transform: translateY(-50%) rotate(-5.5deg) scale(0.92);
-  background: linear-gradient(160deg, #ede4d8 0%, #e1d6c6 100%);
+  transform: translateY(-50%) rotate(-6.5deg) scale(0.92);
+  background: linear-gradient(160deg, #ede4d8 0%, #dfd2c0 100%);
 }
 .di-optic-peek--right {
-  right: 0;
+  right: -18px;
   text-align: right;
-  transform: translateY(-50%) rotate(5.5deg) scale(0.92);
-  background: linear-gradient(160deg, #e7ebf2 0%, #d8dfea 100%);
+  transform: translateY(-50%) rotate(6.5deg) scale(0.92);
+  background: linear-gradient(160deg, #e7ebf2 0%, #d4dce8 100%);
 }
 .di-optic-deck:hover .di-optic-peek--left {
   opacity: 0.72;
