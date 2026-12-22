@@ -1,20 +1,20 @@
 .footer {
   position: relative;
-  background-color: #19222d;
+  background-color: #0f1820;
   background-image:
     linear-gradient(
       180deg,
-      rgba(25, 34, 45, 0.68) 0%,
-      rgba(25, 34, 45, 0.5) 54%,
-      rgba(18, 25, 34, 0.84) 100%
+      rgba(15, 24, 32, 0.72) 0%,
+      rgba(15, 24, 32, 0.54) 54%,
+      rgba(9, 15, 21, 0.86) 100%
     ),
     url('/images/horizon-hills.jpg');
   background-size: cover;
   background-position: center 90%;
   background-repeat: no-repeat;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
   padding: 72px 0 28px;
-  color: #f6f4ef;
+  color: #f4f7f8;
 }
 
 .inner {
@@ -46,9 +46,9 @@
 .workspaceLink {
   display: inline-block;
   font-size: 15px;
-  color: #fff29a;
+  color: #ecd089;
   text-decoration: none;
-  border-bottom: 1px solid rgba(255, 242, 154, 0.48);
+  border-bottom: 1px solid rgba(236, 208, 137, 0.48);
   padding-bottom: 2px;
   white-space: nowrap;
 }
@@ -70,7 +70,7 @@
   font-size: 28px;
   font-weight: 400;
   line-height: 1.15;
-  color: #fff29a;
+  color: #ecd089;
 }
 
 .col a {
@@ -111,7 +111,7 @@
   text-decoration: none;
 }
 .meta a:hover {
-  color: #fff29a;
+  color: #ecd089;
 }
 
 @media (max-width: 980px) {
@@ -123,7 +123,7 @@
     grid-column: 1 / -1;
     padding-right: 0;
     padding-bottom: 8px;
-    border-bottom: 1px solid rgba(25, 26, 22, 0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
   }
 }
 

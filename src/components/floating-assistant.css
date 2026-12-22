@@ -17,21 +17,21 @@
 .floating-assistant-trigger:hover .vox-companion { filter: drop-shadow(0 6px 10px rgba(19, 34, 29, .2)); }
 .floating-assistant-trigger .vox-companion { width: 100%; height: 100%; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
 .floating-assistant-trigger:hover .vox-companion { transform: translateY(-3px) rotate(-2deg); }
-.floating-assistant-trigger:focus-visible { outline: 3px solid #c44528; outline-offset: 2px; }
+.floating-assistant-trigger:focus-visible { outline: 3px solid #0f4c45; outline-offset: 2px; }
 .floating-assistant-trigger[aria-expanded="true"] { visibility: hidden; pointer-events: none; }
 
-/* Public "VoxRelay helper": unified calm stationery palette (zero static noise). */
+/* Public "VoxRelay helper": unified Alpine Spruce & Museum Ivory atelier glass. */
 .floating-assistant-drawer.assistant-drawer {
-  --helper-bg-outer: #f5f1ea;
+  --helper-bg-outer: #f2eee6;
   --helper-shell-bg: #ffffff;
-  --helper-user-bubble: #f5f1ea;
+  --helper-user-bubble: #f2eee6;
   --helper-card-bg: #ffffff;
-  --helper-ink: #232933;
-  --helper-muted: #555c67;
-  --helper-soft: #767d87;
-  --helper-terracotta: #f2542d;
-  --helper-terracotta-soft: #fff2ee;
-  --helper-line: rgba(35, 41, 51, 0.08);
+  --helper-ink: #0d181c;
+  --helper-muted: #445359;
+  --helper-soft: #65757c;
+  --helper-terracotta: #0f4c45;
+  --helper-terracotta-soft: #e6f2ef;
+  --helper-line: rgba(13, 24, 28, 0.08);
   --helper-serif: 'Newsreader', 'Amiri', Georgia, serif;
   --helper-sans: 'Inter Tight', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --helper-mono: 'DM Mono', ui-monospace, monospace;
@@ -48,8 +48,8 @@
   border-radius: 26px;
   overflow: hidden;
   background:
-    radial-gradient(68% 48% at 92% 4%, rgba(232, 240, 242, 0.65) 0%, rgba(232, 240, 242, 0) 70%),
-    radial-gradient(52% 44% at 8% 96%, rgba(196, 69, 40, 0.06) 0%, rgba(196, 69, 40, 0) 70%),
+    radial-gradient(68% 48% at 92% 4%, rgba(232, 240, 244, 0.72) 0%, rgba(232, 240, 244, 0) 70%),
+    radial-gradient(52% 44% at 8% 96%, rgba(15, 76, 69, 0.06) 0%, rgba(15, 76, 69, 0) 70%),
     var(--helper-shell-bg);
   color: var(--helper-ink);
   font-family: var(--helper-sans);
@@ -235,15 +235,15 @@
   margin: 0 1px;
   border-radius: 6px;
   background: var(--helper-terracotta-soft);
-  border: 1px solid rgba(162, 54, 36, 0.14);
+  border: 1px solid rgba(15, 76, 69, 0.16);
   color: var(--helper-terracotta);
   text-decoration: none;
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 .floating-assistant-drawer .assistant-inline-link:hover {
-  background: rgba(162, 54, 36, 0.14);
-  color: #7D2618;
-  border-color: rgba(162, 54, 36, 0.25);
+  background: rgba(15, 76, 69, 0.14);
+  color: #0b3a34;
+  border-color: rgba(15, 76, 69, 0.28);
 }
 .floating-assistant-drawer .assistant-msg-callout {
   font-family: var(--helper-sans);
@@ -289,9 +289,9 @@
   gap: 6px;
   max-width: 100%;
   padding: 4px 10px;
-  border: 1px solid rgba(162, 54, 36, 0.14);
+  border: 1px solid rgba(15, 76, 69, 0.16);
   border-radius: 999px;
-  background: #F5F2EA;
+  background: #f2eee6;
   color: var(--helper-muted);
   font-size: 11.5px;
   font-weight: 400;
@@ -305,7 +305,7 @@
 .floating-assistant-drawer .assistant-citation-chip:hover {
   background: var(--helper-terracotta-soft);
   color: var(--helper-terracotta);
-  border-color: rgba(162, 54, 36, 0.14);
+  border-color: rgba(15, 76, 69, 0.24);
 }
 .floating-assistant-drawer .assistant-citation-code {
   font-family: var(--helper-mono);
@@ -349,7 +349,7 @@
   font-family: var(--helper-sans);
   color: var(--helper-terracotta);
   background: var(--helper-terracotta-soft);
-  border-color: rgba(162, 54, 36, 0.18);
+  border-color: rgba(15, 76, 69, 0.22);
 }
 
 /* Bottom dock: suggestions + composer */
@@ -443,7 +443,7 @@
   box-shadow: none;
   transition: background 0.16s ease, transform 0.14s ease;
 }
-.floating-assistant-drawer .assistant-send-btn:hover:not(:disabled) { background: #8B2B1B; transform: translateY(-1px); }
+.floating-assistant-drawer .assistant-send-btn:hover:not(:disabled) { background: #0b3a34; transform: translateY(-1px); }
 .floating-assistant-drawer .assistant-send-btn:disabled { opacity: .45; }
 .floating-assistant-drawer .floating-assistant-notice,
 .floating-assistant-drawer .assistant-voice-notice {

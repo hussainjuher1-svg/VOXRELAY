@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useAuth, useLocale } from '../context/hooks';
 import { FloatingAssistant } from './FloatingAssistant';
 import { PublicHeader } from './PublicHeader';
+import { PublicScrollChrome } from './PublicScrollChrome';
 import { CommandPalette } from './ui/CommandPalette';
 import footerStyles from './PublicFooter.module.css';
 
@@ -35,11 +36,12 @@ export function PublicShell({
 
   // Landing redesign is full-page (has its own nav/footer) — render it unwrapped.
   if (pathname === '/') {
-    return <>{children}{assistant}</>;
+    return <><PublicScrollChrome />{children}{assistant}</>;
   }
 
   return (
     <div className={`public-shell${['/privacy', '/faq'].includes(pathname) ? ' public-shell--trust' : ''}${pathname === '/status' ? ' public-shell--status' : ''}`}>
+      <PublicScrollChrome />
       <a href="#main-content" className="skip-link">
         {isAr ? 'تخطي إلى المحتوى الرئيسي' : 'Skip to main content'}
       </a>

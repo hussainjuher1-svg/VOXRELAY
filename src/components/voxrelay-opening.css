@@ -8,22 +8,22 @@
 
 .vro-section {
   --p: 0;
-  --vro-paper: #f5f1ea;
-  --vro-forest: #232933;
-  --vro-vermilion: #f2542d;
-  --vro-ochre: #f2cf7e;
-  --vro-blush: #fff2ee;
-  --vro-mist: #eaeef6;
+  --vro-paper: #f2eee6;
+  --vro-forest: #0d181c;
+  --vro-vermilion: #0f4c45;
+  --vro-ochre: #ecd089;
+  --vro-blush: #e6f2ef;
+  --vro-mist: #e8f0f4;
   --vro-card: #ffffff;
-  --vro-ease: cubic-bezier(0.2, 0.8, 0.1, 1);
+  --vro-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --vro-serif: 'Newsreader', 'Instrument Serif', Georgia, serif;
   --vro-sans: 'Instrument Sans', 'Inter Tight', system-ui, -apple-system, sans-serif;
   --vro-bengali: 'Noto Serif Bengali', 'Kohinoor Bangla', 'Nirmala UI', 'Vrinda', Georgia, serif;
   --vro-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   position: relative;
-  padding: clamp(20px, 3vw, 36px) 0 clamp(52px, 6vw, 80px);
-  background: #ffffff;
+  padding: clamp(20px, 3vw, 36px) 0 clamp(56px, 6.5vw, 88px);
+  background: #faf9f5;
   border-bottom: 0;
   font-family: var(--vro-sans);
 }
@@ -75,31 +75,25 @@
   will-change: opacity, filter, transform;
 }
 
-/* Layer 2: Atmospheric slate -> sunlit pearl tint veil */
+/* Layer 2: Atmospheric midnight fjord -> glacial daylight veil */
 .vro-veil {
   position: absolute;
   inset: 0;
   z-index: -2;
   background:
-    radial-gradient(75% 65% at 50% 34%, rgba(255, 245, 240, calc(var(--p) * 0.58)) 0%, rgba(255, 245, 240, calc(var(--p) * 0.22)) 60%, transparent 100%),
+    radial-gradient(75% 65% at 50% 34%, rgba(232, 240, 244, calc(var(--p) * 0.54)) 0%, rgba(245, 230, 186, calc(var(--p) * 0.24)) 60%, transparent 100%),
     linear-gradient(
       180deg,
-      rgba(35, 41, 51, calc((1 - var(--p)) * 0.84)) 0%,
-      rgba(35, 41, 51, calc((1 - var(--p)) * 0.66)) 52%,
-      rgba(35, 41, 51, calc(0.14 + (1 - var(--p)) * 0.7)) 100%
+      rgba(13, 24, 28, calc((1 - var(--p)) * 0.86)) 0%,
+      rgba(15, 24, 32, calc((1 - var(--p)) * 0.66)) 52%,
+      rgba(13, 24, 28, calc(0.14 + (1 - var(--p)) * 0.7)) 100%
     );
   pointer-events: none;
 }
 
-/* Layer 3: Subtle high-frequency photographic grain scoped inside the stage */
+/* Layer 3: Disabled noisy grain overlay so cards and photo stay luminous */
 .vro-grain {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  opacity: 0.055;
-  mix-blend-mode: multiply;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+  display: none;
 }
 
 /* Top HUD */
@@ -267,7 +261,7 @@
 
 .vro-em {
   font-style: italic;
-  background: linear-gradient(transparent 62%, rgba(255, 242, 154, 0.92) 62% 91%, transparent 91%);
+  background: linear-gradient(transparent 68%, rgba(236, 208, 137, 0.72) 68% 92%, transparent 92%);
   padding: 0 0.08em;
 }
 
@@ -331,15 +325,15 @@
 }
 
 .vro-card--blush {
-  background: linear-gradient(180deg, rgba(255, 253, 251, 0.96), rgba(243, 221, 214, 0.92));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(226, 238, 232, 0.94));
 }
 
 .vro-card--mist {
-  background: linear-gradient(180deg, rgba(255, 253, 251, 0.96), rgba(211, 226, 232, 0.92));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(224, 236, 244, 0.94));
 }
 
 .vro-card--paper {
-  background: linear-gradient(180deg, rgba(255, 253, 251, 0.96), rgba(244, 241, 233, 0.94));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(242, 238, 230, 0.95));
 }
 
 @keyframes vro-bob {
@@ -484,8 +478,8 @@
   border-radius: 999px;
   background: linear-gradient(
     to right,
-    #f2cf7e 0%,
-    #f2cf7e var(--pct, 0%),
+    #ecd089 0%,
+    #ecd089 var(--pct, 0%),
     rgba(255, 255, 255, 0.34) var(--pct, 0%),
     rgba(255, 255, 255, 0.34) 100%
   );
@@ -496,10 +490,10 @@
 .vro-calm .vro-scrubber input[type='range'] {
   background: linear-gradient(
     to right,
-    #f2542d 0%,
-    #f2542d var(--pct, 100%),
-    rgba(35, 41, 51, 0.16) var(--pct, 100%),
-    rgba(35, 41, 51, 0.16) 100%
+    #0f4c45 0%,
+    #0f4c45 var(--pct, 100%),
+    rgba(13, 24, 28, 0.16) var(--pct, 100%),
+    rgba(13, 24, 28, 0.16) 100%
   );
 }
 
@@ -652,8 +646,8 @@
     transform: translateY(-5px) scale(1.015);
     box-shadow:
       inset 0 1px 0 #ffffff,
-      0 18px 34px -18px rgba(22, 25, 28, 0.22),
-      0 0 0 1px rgba(255, 242, 154, 0.65);
+      0 18px 34px -18px rgba(13, 24, 28, 0.22),
+      0 0 0 1px rgba(15, 76, 69, 0.22);
   }
 
   @keyframes vro-card-drift {
