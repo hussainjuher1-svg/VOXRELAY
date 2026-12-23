@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import './motion-showcase-sections.css';
 
 /* --------------------------------------------------------------------------
-   Shared helpers: IntersectionObserver + reduced motion
+   Shared helpers: reduced motion, IntersectionObserver, GPU scroll parallax
    -------------------------------------------------------------------------- */
 function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(() => {
@@ -23,7 +23,7 @@ function useReducedMotion(): boolean {
   return reduced;
 }
 
-function useInViewport(ref: React.RefObject<HTMLElement | null>, threshold = 0.18): boolean {
+function useInViewport(ref: React.RefObject<HTMLElement | null>, threshold = 0.14): boolean {
   const [inView, setInView] = useState(true);
 
   useEffect(() => {
@@ -40,8 +40,41 @@ function useInViewport(ref: React.RefObject<HTMLElement | null>, threshold = 0.1
   return inView;
 }
 
+function useScrollParallax(
+  ref: React.RefObject<HTMLElement | null>,
+  cssVar: string,
+  amplitude: number,
+  enabled: boolean,
+) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof window === 'undefined') return;
+    if (!enabled) {
+      el.style.removeProperty(cssVar);
+      return;
+    }
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      const progress = Math.max(-1, Math.min(1, (r.top + r.height * 0.5 - vh * 0.5) / vh));
+      el.style.setProperty(cssVar, `${(progress * amplitude).toFixed(1)}px`);
+    };
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [ref, cssVar, amplitude, enabled]);
+}
+
 /* --------------------------------------------------------------------------
-   1. Bento — 6-Card Horizontal Carousel ("Build your session, your way")
+   Static Data — Unified Session Studio (Brief Console + 6-Tool Deck)
    -------------------------------------------------------------------------- */
 const SPECIALTY_CYCLES = [
   {
@@ -50,7 +83,7 @@ const SPECIALTY_CYCLES = [
     c1Text: 'consentimiento informado',
     c3Tag: 'AR · DOSAGE',
     c3Text: 'جدول الجرعات',
-    c4Text: '48kHz Ready',
+    c4Text: 'Mic ok · Ready',
   },
   {
     pill: 'ONCOLOGY · FR',
@@ -58,7 +91,7 @@ const SPECIALTY_CYCLES = [
     c1Text: 'plan de traitement',
     c3Tag: 'AR · CARE',
     c3Text: 'خطة الرعاية',
-    c4Text: '48kHz Ready',
+    c4Text: 'Mic ok · Ready',
   },
   {
     pill: 'DISCHARGE · AR',
@@ -66,7 +99,7 @@ const SPECIALTY_CYCLES = [
     c1Text: 'alta hospitalaria',
     c3Tag: 'AR · SUMMARY',
     c3Text: 'ملخص الخروج',
-    c4Text: '48kHz Ready',
+    c4Text: 'Mic ok · Ready',
   },
 ] as const;
 
@@ -82,11 +115,13 @@ const COLLAB_CELLS = [
   { k: 'UNIT', v: 'Cardio' },
   { k: 'NOTE', v: 'Teach-back' },
   { k: 'TIME', v: '14:30 UTC' },
-  { k: 'SYNC', v: 'Local' },
+  { k: 'STORE', v: 'Local only' },
 ] as const;
 
-// Spiral wave activation order excluding center slot (index 4 sits under avatars)
+// Spiral wave activation order excluding center slot (index 4 sits under monograms)
 const SPIRAL_ORDER = [0, 1, 2, 5, 8, 7, 6, 3] as const;
+
+type ScanAct = 0 | 1 | 2 | 3;
 
 function OrbitIcons() {
   return (
@@ -124,7 +159,7 @@ function OrbitIcons() {
           </svg>
         </span>
       </div>
-      <div className="vxms-c6__node" style={{ '--i': 4 } as React.CSSProperties} title="Voice check">
+      <div className="vxms-c6__node" style={{ '--i': 4 } as React.CSSProperties} title="Mic check">
         <span className="vxms-c6__node-inner">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <rect x="9" y="3" width="6" height="11" rx="3" />
@@ -144,31 +179,39 @@ function OrbitIcons() {
   );
 }
 
-function BentoCarouselSection() {
-  const sectionRef = useRef<HTMLElement>(null);
+/* --------------------------------------------------------------------------
+   MERGED Section: Session Studio (Images 4 + 5 unified on one drafting table)
+   - Consistent warm alabaster-stone surface + grain + 24px dot-grid
+   - Upper centerpiece: AI Scan Brief Console (inset canvas wave, honest copy)
+   - Lower deck: 6-Card Precision Tool Carousel (purposeful imagery, fixed Card 2)
+   -------------------------------------------------------------------------- */
+function SessionStudioSection() {
+  const studioRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const rafRef = useRef(0);
+
   const reduced = useReducedMotion();
-  const inView = useInViewport(sectionRef, 0.14);
+  const inView = useInViewport(studioRef, 0.1);
   const active = inView && !reduced;
 
+  useScrollParallax(studioRef, '--vxms-studio-par', -24, active);
+
+  // Brief Console state (AI Scan)
+  const [act, setAct] = useState<ScanAct>(reduced ? 3 : 0);
+  const [litCount, setLitCount] = useState<number>(reduced ? 4 : 0);
+  const [runNonce, setRunNonce] = useState(0);
+
+  // Tool Deck state (Bento carousel)
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(true);
-
-  // Card 1: Search by specialty burst loop
   const [c1Idx, setC1Idx] = useState(0);
   const [c1Burst, setC1Burst] = useState(false);
-
-  // Card 2: 5-beat organize sequence (0..8 covers beats + 4 chip pops)
+  // Start fully populated (8) so Card 2 never flashes an empty box on first paint
   const [c2Step, setC2Step] = useState(8);
-
-  // Card 3: Hide PHI 3-way segmented pill
   const [phiMode, setPhiMode] = useState<PhiMode>('show');
   const phiManualRef = useRef(false);
-
-  // Card 4: Link related terms bloom
   const [c4Bloom, setC4Bloom] = useState(true);
-
-  // Card 5: Collaborate spiral wave
   const [c5Count, setC5Count] = useState(8);
 
   const syncScrollButtons = useCallback(() => {
@@ -190,367 +233,7 @@ function BentoCarouselSection() {
     el.scrollBy({ left: dir * 342, behavior: reduced ? 'auto' : 'smooth' });
   };
 
-  // Card 1 loop: pill → burst (hold 2.1s) → collapse → next specialty
-  useEffect(() => {
-    if (!active) return;
-    let alive = true;
-    const timers: number[] = [];
-    const run = () => {
-      if (!alive) return;
-      setC1Burst(false);
-      timers.push(window.setTimeout(() => alive && setC1Burst(true), 880));
-      timers.push(window.setTimeout(() => alive && setC1Burst(false), 3280));
-      timers.push(
-        window.setTimeout(() => {
-          if (!alive) return;
-          setC1Idx((i) => (i + 1) % SPECIALTY_CYCLES.length);
-          run();
-        }, 4180),
-      );
-    };
-    run();
-    return () => {
-      alive = false;
-      timers.forEach(clearTimeout);
-    };
-  }, [active]);
-
-  // Card 2 loop: 5-beat left-aligned choreography (chips 185ms apart)
-  useEffect(() => {
-    if (!active) return;
-    let alive = true;
-    const timers: number[] = [];
-    const run = () => {
-      if (!alive) return;
-      setC2Step(0);
-      timers.push(window.setTimeout(() => alive && setC2Step(1), 220));
-      timers.push(window.setTimeout(() => alive && setC2Step(2), 620));
-      timers.push(window.setTimeout(() => alive && setC2Step(3), 1020));
-      timers.push(window.setTimeout(() => alive && setC2Step(4), 1205));
-      timers.push(window.setTimeout(() => alive && setC2Step(5), 1390));
-      timers.push(window.setTimeout(() => alive && setC2Step(6), 1575));
-      timers.push(window.setTimeout(() => alive && setC2Step(7), 2020));
-      timers.push(window.setTimeout(() => alive && setC2Step(8), 2400));
-      timers.push(window.setTimeout(() => alive && run(), 4900));
-    };
-    run();
-    return () => {
-      alive = false;
-      timers.forEach(clearTimeout);
-    };
-  }, [active]);
-
-  // Card 3 loop: Show → Blur → Hide (pauses auto-advance briefly if user clicks)
-  useEffect(() => {
-    if (!active) return;
-    const id = window.setInterval(() => {
-      if (phiManualRef.current) {
-        phiManualRef.current = false;
-        return;
-      }
-      setPhiMode((m) => PHI_CYCLE[(PHI_CYCLE.indexOf(m) + 1) % PHI_CYCLE.length]);
-    }, 2400);
-    return () => clearInterval(id);
-  }, [active]);
-
-  // Card 4 loop: hub scales to 0.92 while 4 satellites bloom
-  useEffect(() => {
-    if (!active) return;
-    const id = window.setInterval(() => {
-      setC4Bloom((b) => !b);
-    }, 2500);
-    return () => clearInterval(id);
-  }, [active]);
-
-  // Card 5 loop: spiral wave (75ms step)
-  useEffect(() => {
-    if (!active) return;
-    let alive = true;
-    const timers: number[] = [];
-    const run = () => {
-      if (!alive) return;
-      setC5Count(0);
-      SPIRAL_ORDER.forEach((_, idx) => {
-        timers.push(window.setTimeout(() => alive && setC5Count(idx + 1), 240 + idx * 75));
-      });
-      timers.push(window.setTimeout(() => alive && run(), 3600));
-    };
-    run();
-    return () => {
-      alive = false;
-      timers.forEach(clearTimeout);
-    };
-  }, [active]);
-
-  const c1 = SPECIALTY_CYCLES[c1Idx];
-
-  return (
-    <section
-      ref={sectionRef}
-      className="vxms-bento"
-      id="motion-bento"
-      aria-labelledby="vxms-bento-heading"
-    >
-      <div className="vxms-bento__inner">
-        <div className="vxms-bento__head">
-          <div>
-            <p className="vxms-bento__eyebrow">04 · Session toolkit</p>
-            <h2 id="vxms-bento-heading" className="vxms-bento__title">
-              Build your session, your way
-            </h2>
-          </div>
-          <div className="vxms-bento__nav" role="group" aria-label="Carousel controls">
-            <button
-              type="button"
-              className="vxms-bento__arrow"
-              aria-label="Scroll cards left"
-              disabled={!canPrev}
-              onClick={() => scrollTrack(-1)}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              className="vxms-bento__arrow"
-              aria-label="Scroll cards right"
-              disabled={!canNext}
-              onClick={() => scrollTrack(1)}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M9 18l6-6-6-6" />
-              </svg>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div className="vxms-bento__track-wrap">
-        <div
-          ref={trackRef}
-          className="vxms-bento__track"
-          onScroll={syncScrollButtons}
-          role="list"
-          aria-label="VOXRELAY session capabilities"
-        >
-          {/* Card 1: Search by specialty */}
-          <article className="vxms-bcard" role="listitem">
-            <div className={`vxms-bcard__stage vxms-c1${c1Burst || reduced ? ' is-burst' : ''}`}>
-              <div className="vxms-c1__pill" aria-live="off">
-                <span className="vxms-c1__dot" aria-hidden="true" />
-                {c1.pill}
-              </div>
-              <div className="vxms-c1__tile vxms-c1__tile--1">
-                <span className="vxms-c1__tag">{c1.c1Tag}</span>
-                <span className="vxms-c1__text">{c1.c1Text}</span>
-              </div>
-              <div className="vxms-c1__tile vxms-c1__tile--2">
-                <img src="/images/opening-prep-room.jpg" alt="Prepared clinical consultation room" loading="lazy" decoding="async" />
-              </div>
-              <div className="vxms-c1__tile vxms-c1__tile--3">
-                <span className="vxms-c1__tag">{c1.c3Tag}</span>
-                <span className="vxms-c1__text vxms-c1__text--ar">{c1.c3Text}</span>
-              </div>
-              <div className="vxms-c1__tile vxms-c1__tile--4">
-                <span className="vxms-c1__tag">LOCAL MIC</span>
-                <span className="vxms-c1__ready">{c1.c4Text}</span>
-              </div>
-            </div>
-            <div className="vxms-bcard__meta">
-              <h3 className="vxms-bcard__name">Search by specialty</h3>
-              <p className="vxms-bcard__desc">Recall bilingual terms and briefs by clinic code.</p>
-            </div>
-          </article>
-
-          {/* Card 2: Organize your briefs */}
-          <article className="vxms-bcard" role="listitem">
-            <div className="vxms-bcard__stage">
-              <div className="vxms-c2">
-                <div className={`vxms-c2__beat vxms-c2__handle${c2Step >= 1 ? ' is-on' : ''}`}>
-                  <img className="vxms-c2__avatar" src="/images/editorial-ink/interpreter-at-work.webp" alt="" loading="lazy" decoding="async" />
-                  <span>@dr.patel</span>
-                </div>
-                <span className={`vxms-c2__beat vxms-c2__word${c2Step >= 2 ? ' is-on' : ''}`}>shared</span>
-                <div className={`vxms-c2__beat vxms-c2__tray${c2Step >= 2 ? ' is-on' : ''}`}>
-                  <span className={`vxms-c2__chip${c2Step >= 3 ? ' is-on' : ''}`}>ES</span>
-                  <span className={`vxms-c2__chip${c2Step >= 4 ? ' is-on' : ''}`}>AR</span>
-                  <span className={`vxms-c2__chip${c2Step >= 5 ? ' is-on' : ''}`}>PDF</span>
-                  <span className={`vxms-c2__chip vxms-c2__chip--ink${c2Step >= 6 ? ' is-on' : ''}`}>48k</span>
-                </div>
-                <span className={`vxms-c2__beat vxms-c2__word${c2Step >= 7 ? ' is-on' : ''}`}>to</span>
-                <div className={`vxms-c2__beat vxms-c2__dest${c2Step >= 8 ? ' is-on' : ''}`}>
-                  <span className="vxms-c2__dest-dot" aria-hidden="true" />
-                  Cardiology Intake #408
-                </div>
-              </div>
-            </div>
-            <div className="vxms-bcard__meta">
-              <h3 className="vxms-bcard__name">Organize your briefs</h3>
-              <p className="vxms-bcard__desc">Route language packs and handouts before call time.</p>
-            </div>
-          </article>
-
-          {/* Card 3: Hide PHI */}
-          <article className="vxms-bcard" role="listitem">
-            <div className="vxms-bcard__stage vxms-c3">
-              <div className="vxms-c3__sheet" data-mode={phiMode}>
-                <span className="vxms-c3__grabber" aria-hidden="true" />
-                <div className="vxms-c3__seg" data-mode={phiMode} role="group" aria-label="PHI visibility preview">
-                  <span className="vxms-c3__seg-thumb" aria-hidden="true" />
-                  {PHI_CYCLE.map((mode) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      className={`vxms-c3__seg-btn${phiMode === mode ? ' is-active' : ''}`}
-                      onClick={() => {
-                        phiManualRef.current = true;
-                        setPhiMode(mode);
-                      }}
-                    >
-                      {mode.charAt(0).toUpperCase() + mode.slice(1)}
-                    </button>
-                  ))}
-                </div>
-                <div className="vxms-c3__grid">
-                  <div className="vxms-c3__tile vxms-c3__tile--phi vxms-c3__tile--phi1 vxms-c3__tile--photo">
-                    <div className="vxms-c3__tile-content">
-                      <img src="/images/editorial-pages/interpreter-desk.webp" alt="Clinical session desk preview" loading="lazy" decoding="async" />
-                    </div>
-                    <span className="vxms-c3__phi-badge" aria-hidden="true">PHI</span>
-                  </div>
-                  <div className="vxms-c3__tile vxms-c3__tile--safe vxms-c3__tile--safe1">
-                    <div className="vxms-c3__tile-content">
-                      <span className="vxms-c3__tile-k">Specialty</span>
-                      <span className="vxms-c3__tile-v">Cardiology · ES</span>
-                    </div>
-                  </div>
-                  <div className="vxms-c3__tile vxms-c3__tile--safe vxms-c3__tile--safe2">
-                    <div className="vxms-c3__tile-content">
-                      <span className="vxms-c3__tile-k">Mic Check</span>
-                      <span className="vxms-c3__tile-v">48kHz Ch. A</span>
-                    </div>
-                  </div>
-                  <div className="vxms-c3__tile vxms-c3__tile--phi vxms-c3__tile--phi2">
-                    <div className="vxms-c3__tile-content">
-                      <span className="vxms-c3__tile-k">Identifier</span>
-                      <span className="vxms-c3__tile-v">MRN #884-209</span>
-                    </div>
-                    <span className="vxms-c3__phi-badge" aria-hidden="true">PHI</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="vxms-bcard__meta">
-              <h3 className="vxms-bcard__name">Hide PHI</h3>
-              <p className="vxms-bcard__desc">Blur or remove identifiers with instant layout reflow.</p>
-            </div>
-          </article>
-
-          {/* Card 4: Link related terms */}
-          <article className="vxms-bcard" role="listitem">
-            <div className={`vxms-bcard__stage vxms-c4${c4Bloom || reduced ? ' is-bloom' : ''}`}>
-              <svg className="vxms-c4__lines" viewBox="0 0 322 348" fill="none" aria-hidden="true">
-                <line x1="161" y1="174" x2="83" y2="90" stroke="rgba(20,19,17,0.14)" strokeDasharray="3 4" />
-                <line x1="161" y1="174" x2="239" y2="90" stroke="rgba(20,19,17,0.14)" strokeDasharray="3 4" />
-                <line x1="161" y1="174" x2="83" y2="258" stroke="rgba(20,19,17,0.14)" strokeDasharray="3 4" />
-                <line x1="161" y1="174" x2="233" y2="258" stroke="rgba(20,19,17,0.14)" strokeDasharray="3 4" />
-              </svg>
-              <div className="vxms-c4__hub">
-                <small>Core term</small>
-                <strong>informed consent</strong>
-              </div>
-              <div className="vxms-c4__sat vxms-c4__sat--es">
-                <span>ES</span>
-                <b>consentimiento</b>
-              </div>
-              <div className="vxms-c4__sat vxms-c4__sat--fr">
-                <span>FR</span>
-                <b>consentement</b>
-              </div>
-              <div className="vxms-c4__sat vxms-c4__sat--ar">
-                <span>AR</span>
-                <b>موافقة مستنيرة</b>
-              </div>
-              <div className="vxms-c4__sat vxms-c4__sat--tb">
-                <span>PROTOCOL</span>
-                <b>Teach-back verified</b>
-              </div>
-            </div>
-            <div className="vxms-bcard__meta">
-              <h3 className="vxms-bcard__name">Link related terms</h3>
-              <p className="vxms-bcard__desc">Keep bilingual equivalents anchored to one concept.</p>
-            </div>
-          </article>
-
-          {/* Card 5: Collaborate together */}
-          <article className="vxms-bcard" role="listitem">
-            <div className="vxms-bcard__stage vxms-c5">
-              <div className="vxms-c5__grid">
-                {COLLAB_CELLS.map((cell, idx) => {
-                  const spiralRank = SPIRAL_ORDER.indexOf(idx as (typeof SPIRAL_ORDER)[number]);
-                  const isLit = idx === 4 || (spiralRank !== -1 && spiralRank < c5Count) || reduced;
-                  return (
-                    <div key={cell.k} className={`vxms-c5__cell${isLit ? ' is-on' : ''}`}>
-                      <span>{cell.k}</span>
-                      <strong>{cell.v}</strong>
-                    </div>
-                  );
-                })}
-                <div className="vxms-c5__avatars">
-                  <div className="vxms-c5__av-wrap">
-                    <img className="vxms-c5__av" src="/images/editorial-ink/interpreter-at-work.webp" alt="@dr.patel avatar" loading="lazy" decoding="async" />
-                    <span className="vxms-c5__av-tag">@dr.patel</span>
-                  </div>
-                  <div className="vxms-c5__av-wrap">
-                    <img className="vxms-c5__av" src="/images/editorial-pages/chapter-prepare.webp" alt="@rafi avatar" loading="lazy" decoding="async" />
-                    <span className="vxms-c5__av-tag">@rafi</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="vxms-bcard__meta">
-              <h3 className="vxms-bcard__name">Collaborate together</h3>
-              <p className="vxms-bcard__desc">Align clinicians and interpreters on every intake.</p>
-            </div>
-          </article>
-
-          {/* Card 6: Join from anywhere */}
-          <article className="vxms-bcard" role="listitem">
-            <div className={`vxms-bcard__stage vxms-c6${!active ? ' is-paused' : ''}`}>
-              <span className="vxms-c6__ring" aria-hidden="true" />
-              <div className="vxms-c6__orbit">
-                <OrbitIcons />
-              </div>
-              <div className="vxms-c6__hub" aria-hidden="true">“V</div>
-            </div>
-            <div className="vxms-bcard__meta">
-              <h3 className="vxms-bcard__name">Join from anywhere</h3>
-              <p className="vxms-bcard__desc">Keep your desk alongside Zoom, Meet, Teams, or EHR.</p>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* --------------------------------------------------------------------------
-   2. AI Scan — Tactile Clinical Consent Brief + 60fps Canvas Dot-Matrix Wave
-   -------------------------------------------------------------------------- */
-type ScanAct = 0 | 1 | 2 | 3;
-
-function AiScanSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const rafRef = useRef(0);
-  const reduced = useReducedMotion();
-  const inView = useInViewport(sectionRef, 0.2);
-
-  const [act, setAct] = useState<ScanAct>(reduced ? 3 : 0);
-  const [litCount, setLitCount] = useState<number>(reduced ? 4 : 0);
-  const [runNonce, setRunNonce] = useState(0);
-
+  // 60fps DPR-aware concentric radial dot-matrix wave (inset inside card border)
   const startDotWave = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas || reduced) return;
@@ -563,43 +246,42 @@ function AiScanSection() {
     if (!ctx) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const width = canvas.clientWidth || 386;
-    const height = canvas.clientHeight || 350;
+    const width = canvas.clientWidth || 358;
+    const height = canvas.clientHeight || 310;
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const cx = width * 0.5;
     const cy = height * 0.48;
-    const maxRadius = Math.hypot(cx, cy) + 46;
+    const maxRadius = Math.hypot(cx, cy) + 32;
     const start = performance.now();
-    const duration = 1650;
+    const duration = 1580;
 
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
 
     const draw = (now: number) => {
       if (!ctx) return;
       const t = Math.min(1, (now - start) / duration);
-      // Scale ease mimicking 0.22 -> 1 expansion
       const eased = 0.22 + 0.78 * (1 - Math.pow(1 - t, 3));
       const radius = maxRadius * eased;
-      const bandWidth = 74;
+      const bandWidth = 66;
 
       ctx.clearRect(0, 0, width, height);
       const step = 15;
       const fadeOut = t > 0.72 ? 1 - (t - 0.72) / 0.28 : 1;
 
-      for (let y = step * 0.5; y < height; y += step) {
-        for (let x = step * 0.5; x < width; x += step) {
+      for (let y = step; y < height - step * 0.5; y += step) {
+        for (let x = step; x < width - step * 0.5; x += step) {
           const dist = Math.hypot(x - cx, y - cy);
           const delta = Math.abs(dist - radius);
           if (delta > bandWidth) continue;
-          const intensity = Math.pow(1 - delta / bandWidth, 1.8) * fadeOut;
-          if (intensity <= 0.03) continue;
-          const r = 1.15 + intensity * 2.1;
+          const intensity = Math.pow(1 - delta / bandWidth, 1.85) * fadeOut;
+          if (intensity <= 0.04) continue;
+          const r = 1.05 + intensity * 1.95;
           ctx.beginPath();
           ctx.arc(x, y, r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(228,78,36,${(intensity * 0.88).toFixed(3)})`;
+          ctx.fillStyle = `rgba(224,74,30,${(intensity * 0.82).toFixed(3)})`;
           ctx.fill();
         }
       }
@@ -615,12 +297,9 @@ function AiScanSection() {
     rafRef.current = requestAnimationFrame(draw);
   }, [reduced]);
 
+  // Brief Console 3-act 7.2s choreography
   useEffect(() => {
-    if (reduced) {
-      return;
-    }
-    if (!inView) return;
-
+    if (reduced || !inView) return;
     let alive = true;
     const timers: number[] = [];
 
@@ -629,23 +308,19 @@ function AiScanSection() {
       setAct(0);
       setLitCount(0);
 
-      // Act 1: Pointer cursor glides onto + Prep brief and presses
-      timers.push(window.setTimeout(() => alive && setAct(1), 520));
-      // Act 2: Pulse + 60fps canvas dot-matrix wave + highlight illumination
+      timers.push(window.setTimeout(() => alive && setAct(1), 500));
       timers.push(
         window.setTimeout(() => {
           if (!alive) return;
           setAct(2);
           startDotWave();
-        }, 1480),
+        }, 1420),
       );
-      timers.push(window.setTimeout(() => alive && setLitCount(1), 1740));
-      timers.push(window.setTimeout(() => alive && setLitCount(2), 1980));
-      timers.push(window.setTimeout(() => alive && setLitCount(3), 2220));
-      timers.push(window.setTimeout(() => alive && setLitCount(4), 2460));
-      // Act 3: 6 unobstructed orbital pill tags spring outward
-      timers.push(window.setTimeout(() => alive && setAct(3), 2950));
-      // Full loop every 7.2s
+      timers.push(window.setTimeout(() => alive && setLitCount(1), 1680));
+      timers.push(window.setTimeout(() => alive && setLitCount(2), 1920));
+      timers.push(window.setTimeout(() => alive && setLitCount(3), 2160));
+      timers.push(window.setTimeout(() => alive && setLitCount(4), 2400));
+      timers.push(window.setTimeout(() => alive && setAct(3), 2900));
       timers.push(window.setTimeout(() => alive && cycle(), 7200));
     };
 
@@ -665,6 +340,99 @@ function AiScanSection() {
     setRunNonce((n) => n + 1);
   };
 
+  // Card 1 loop: pill → burst → hold → collapse → next specialty
+  useEffect(() => {
+    if (!active) return;
+    let alive = true;
+    const timers: number[] = [];
+    const run = () => {
+      if (!alive) return;
+      setC1Burst(false);
+      timers.push(window.setTimeout(() => alive && setC1Burst(true), 820));
+      timers.push(window.setTimeout(() => alive && setC1Burst(false), 3220));
+      timers.push(
+        window.setTimeout(() => {
+          if (!alive) return;
+          setC1Idx((i) => (i + 1) % SPECIALTY_CYCLES.length);
+          run();
+        }, 4120),
+      );
+    };
+    run();
+    return () => {
+      alive = false;
+      timers.forEach(clearTimeout);
+    };
+  }, [active]);
+
+  // Card 2 loop: snappy 5-beat pulse that starts populated and shows crisp slot guides
+  useEffect(() => {
+    if (!active) return;
+    let alive = true;
+    const timers: number[] = [];
+    const run = () => {
+      if (!alive) return;
+      setC2Step(1);
+      timers.push(window.setTimeout(() => alive && setC2Step(2), 180));
+      timers.push(window.setTimeout(() => alive && setC2Step(3), 360));
+      timers.push(window.setTimeout(() => alive && setC2Step(4), 480));
+      timers.push(window.setTimeout(() => alive && setC2Step(5), 600));
+      timers.push(window.setTimeout(() => alive && setC2Step(6), 720));
+      timers.push(window.setTimeout(() => alive && setC2Step(7), 960));
+      timers.push(window.setTimeout(() => alive && setC2Step(8), 1180));
+      timers.push(window.setTimeout(() => alive && run(), 5400));
+    };
+    // Hold initial populated frame briefly before first replay cycle
+    timers.push(window.setTimeout(() => alive && run(), 2200));
+    return () => {
+      alive = false;
+      timers.forEach(clearTimeout);
+    };
+  }, [active]);
+
+  // Card 3 loop: Show → Blur → Hide
+  useEffect(() => {
+    if (!active) return;
+    const id = window.setInterval(() => {
+      if (phiManualRef.current) {
+        phiManualRef.current = false;
+        return;
+      }
+      setPhiMode((m) => PHI_CYCLE[(PHI_CYCLE.indexOf(m) + 1) % PHI_CYCLE.length]);
+    }, 2600);
+    return () => clearInterval(id);
+  }, [active]);
+
+  // Card 4 loop: hub scales to 0.92 while 4 satellites bloom
+  useEffect(() => {
+    if (!active) return;
+    const id = window.setInterval(() => {
+      setC4Bloom((b) => !b);
+    }, 2600);
+    return () => clearInterval(id);
+  }, [active]);
+
+  // Card 5 loop: spiral wave (75ms step)
+  useEffect(() => {
+    if (!active) return;
+    let alive = true;
+    const timers: number[] = [];
+    const run = () => {
+      if (!alive) return;
+      setC5Count(0);
+      SPIRAL_ORDER.forEach((_, idx) => {
+        timers.push(window.setTimeout(() => alive && setC5Count(idx + 1), 220 + idx * 75));
+      });
+      timers.push(window.setTimeout(() => alive && run(), 3600));
+    };
+    run();
+    return () => {
+      alive = false;
+      timers.forEach(clearTimeout);
+    };
+  }, [active]);
+
+  const c1 = SPECIALTY_CYCLES[c1Idx];
   const scanClass = [
     'vxms-scan',
     !inView || reduced ? 'is-paused' : '',
@@ -677,186 +445,460 @@ function AiScanSection() {
 
   return (
     <section
-      ref={sectionRef}
-      className={scanClass}
-      id="motion-ai-scan"
-      aria-labelledby="vxms-scan-heading"
+      ref={studioRef}
+      className="vxms-studio"
+      id="motion-studio"
+      aria-labelledby="vxms-studio-heading"
     >
-      <div className="vxms-scan__header">
-        <p className="vxms-scan__eyebrow">AI Scan · Prep Brief Preview</p>
-        <h2 id="vxms-scan-heading" className="vxms-scan__title">
-          From intake brief to bilingual cues
-        </h2>
-      </div>
+      <div className="vxms-studio__grain" aria-hidden="true" />
+      <div className="vxms-studio__dots" aria-hidden="true" />
 
-      <div className="vxms-scan__stage">
-        {/* Receding paper sheet: Session Checklist */}
-        <div className="vxms-scan__ghost vxms-scan__ghost--left" aria-hidden="true">
-          <div className="vxms-scan__ghost-k">Prep Desk</div>
-          <p className="vxms-scan__ghost-t">Session Checklist</p>
-          <div className="vxms-scan__ghost-line" />
-          <div className="vxms-scan__ghost-line vxms-scan__ghost-line--m" />
-          <div className="vxms-scan__ghost-line vxms-scan__ghost-line--s" />
-          <div className="vxms-scan__ghost-line" />
-          <div className="vxms-scan__ghost-line vxms-scan__ghost-line--m" />
-        </div>
+      <div className="vxms-studio__inner">
+        {/* Unified Studio Masthead */}
+        <header className="vxms-studio__head">
+          <div className="vxms-studio__head-copy">
+            <p className="vxms-studio__eyebrow">04 · Session Studio · Prep Brief & Toolkit</p>
+            <h2 id="vxms-studio-heading" className="vxms-studio__title">
+              Build your session, your way
+            </h2>
+            <p className="vxms-studio__sub">
+              <em>From intake brief to bilingual cues</em> — inspect key terms on clean paper, redact identifiers, and keep every tool ready inside one calm local desk.
+            </p>
+          </div>
+          <div className="vxms-studio__spec" aria-hidden="true">
+            <span>BRIEF #408</span>
+            <span>6 DESK TOOLS</span>
+            <span>NO AUDIO RECORDED</span>
+          </div>
+        </header>
 
-        {/* Receding paper sheet: Glossary Queue */}
-        <div className="vxms-scan__ghost vxms-scan__ghost--right" aria-hidden="true">
-          <div className="vxms-scan__ghost-k">Terminology</div>
-          <p className="vxms-scan__ghost-t">Glossary Queue</p>
-          <div className="vxms-scan__ghost-line vxms-scan__ghost-line--m" />
-          <div className="vxms-scan__ghost-line" />
-          <div className="vxms-scan__ghost-line vxms-scan__ghost-line--s" />
-          <div className="vxms-scan__ghost-line vxms-scan__ghost-line--m" />
-          <div className="vxms-scan__ghost-line" />
-        </div>
+        {/* Upper Centerpiece: Unified AI Scan Console */}
+        <div className={scanClass} id="motion-ai-scan">
+          <div className="vxms-console__meta" aria-hidden="true">
+            <span>PREP BRIEF PREVIEW · CARDIOLOGY</span>
+            <span>CLICK BRIEF TO REPLAY</span>
+          </div>
 
-        {/* Center warm ivory paper brief */}
-        <div className="vxms-scan__card-wrap">
-          <article className="vxms-scan__card">
+          <div className="vxms-scan__stage">
+            {/* Receding parchment sheets */}
+            <div className="vxms-scan__ghost vxms-scan__ghost--left" aria-hidden="true">
+              <div className="vxms-scan__ghost-k">Prep Desk</div>
+              <p className="vxms-scan__ghost-t">Session Checklist</p>
+              <div className="vxms-scan__ghost-line" />
+              <div className="vxms-scan__ghost-line vxms-scan__ghost-line--m" />
+              <div className="vxms-scan__ghost-line vxms-scan__ghost-line--s" />
+              <div className="vxms-scan__ghost-line" />
+              <div className="vxms-scan__ghost-line vxms-scan__ghost-line--m" />
+            </div>
+
+            <div className="vxms-scan__ghost vxms-scan__ghost--right" aria-hidden="true">
+              <div className="vxms-scan__ghost-k">Terminology</div>
+              <p className="vxms-scan__ghost-t">Glossary Queue</p>
+              <div className="vxms-scan__ghost-line vxms-scan__ghost-line--m" />
+              <div className="vxms-scan__ghost-line" />
+              <div className="vxms-scan__ghost-line vxms-scan__ghost-line--s" />
+              <div className="vxms-scan__ghost-line vxms-scan__ghost-line--m" />
+              <div className="vxms-scan__ghost-line" />
+            </div>
+
+            {/* Center warm ivory paper brief */}
+            <div className="vxms-scan__card-wrap">
+              <article className="vxms-scan__card">
+                <button
+                  type="button"
+                  className="vxms-scan__replay-hit"
+                  aria-label="Replay AI dot-matrix scan preview"
+                  onClick={replayScan}
+                />
+                <canvas ref={canvasRef} className="vxms-scan__canvas" aria-hidden="true" />
+                <div className="vxms-scan__card-top">
+                  <span>CARDIOLOGY CONSENT BRIEF · #408</span>
+                  <span>14:30 UTC</span>
+                </div>
+                <h3 className="vxms-scan__card-title">Cardiology Intake</h3>
+                <p className="vxms-scan__prose">
+                  Review{' '}
+                  <span className={`vxms-scan__hl${litCount >= 1 ? ' is-lit' : ''}`}>
+                    informed consent
+                  </span>{' '}
+                  before confirming baseline{' '}
+                  <span className={`vxms-scan__hl${litCount >= 2 ? ' is-lit' : ''}`}>
+                    blood pressure
+                  </span>{' '}
+                  targets and the post-visit{' '}
+                  <span className={`vxms-scan__hl${litCount >= 3 ? ' is-lit' : ''}`}>
+                    dosage schedule
+                  </span>
+                  . Redact{' '}
+                  <span className={`vxms-scan__hl${litCount >= 4 ? ' is-lit' : ''}`}>
+                    MRN #884-209
+                  </span>{' '}
+                  prior to saving notes.
+                </p>
+                <div className="vxms-scan__wave-row">
+                  <span className="vxms-scan__bars" aria-hidden="true">
+                    <i /><i /><i /><i /><i /><i />
+                  </span>
+                  <span className="vxms-scan__wave-label">
+                    Mic level check · EN ↔ ES · FR · AR
+                  </span>
+                </div>
+                <div className="vxms-scan__card-foot">
+                  <span className="vxms-scan__clinician">
+                    <span className="vxms-monogram" aria-hidden="true">DP</span>
+                    <span>Dr. A. Patel · No audio recorded · Sample</span>
+                  </span>
+                  <button
+                    type="button"
+                    className={`vxms-scan__cta${act === 2 ? ' is-pressed' : ''}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      replayScan();
+                    }}
+                  >
+                    + Prep brief
+                  </button>
+                </div>
+              </article>
+
+              <svg
+                className="vxms-scan__cursor"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M5 3l14 9-6.2 1.4L10 19.5 5 3z"
+                  fill="#141311"
+                  stroke="#FFFFFF"
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
+
+            {/* 6 orbital pill tags (orbit cleanly on desktop, dock in 3x2 grid below on medium/mobile) */}
+            <div className="vxms-scan__tag-row">
+              <div className="vxms-scan__tag vxms-scan__tag--1">
+                <code>ES</code> consentimiento informado
+              </div>
+              <div className="vxms-scan__tag vxms-scan__tag--2">
+                <code>FR</code> tension artérielle
+              </div>
+              <div className="vxms-scan__tag vxms-scan__tag--3 vxms-scan__tag--ar">
+                <code>AR</code> جدول الجرعات
+              </div>
+              <div className="vxms-scan__tag vxms-scan__tag--4">
+                <span className="vxms-c1__dot" aria-hidden="true" /> Cardiology Intake
+              </div>
+              <div className="vxms-scan__tag vxms-scan__tag--5">
+                <code>MIC</code> Level Check Ready
+              </div>
+              <div className="vxms-scan__tag vxms-scan__tag--6">
+                <code>PHI</code> Redacted · MRN Masked
+              </div>
+            </div>
+          </div>
+
+          <div className="vxms-scan__stepper" role="tablist" aria-label="AI Scan stages">
             <button
               type="button"
-              className="vxms-scan__replay-hit"
-              aria-label="Replay AI dot-matrix scan preview"
+              role="tab"
+              aria-selected={act <= 1}
+              className={`vxms-scan__step${act <= 1 ? ' is-active' : ''}`}
               onClick={replayScan}
-            />
-            <canvas ref={canvasRef} className="vxms-scan__canvas" aria-hidden="true" />
-            <div className="vxms-scan__card-top">
-              <span>CARDIOLOGY CONSENT BRIEF · #408</span>
-              <span>14:30 UTC</span>
+            >
+              1. Capture Brief
+            </button>
+            <span className="vxms-scan__step-sep" aria-hidden="true">→</span>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={act === 2}
+              className={`vxms-scan__step${act === 2 ? ' is-active' : ''}`}
+              onClick={() => {
+                setAct(2);
+                setLitCount(4);
+                startDotWave();
+              }}
+            >
+              2. AI Dot-Matrix Scan
+            </button>
+            <span className="vxms-scan__step-sep" aria-hidden="true">→</span>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={act === 3}
+              className={`vxms-scan__step${act === 3 ? ' is-active' : ''}`}
+              onClick={() => {
+                setAct(3);
+                setLitCount(4);
+              }}
+            >
+              3. Bilingual Cues Ready
+            </button>
+          </div>
+        </div>
+
+        {/* Lower Deck inside the SAME studio canvas */}
+        <div className="vxms-bento" id="motion-bento">
+          <div className="vxms-bento__bar">
+            <div className="vxms-bento__bar-copy">
+              <span className="vxms-bento__bar-k">Interactive workspace deck</span>
+              <span className="vxms-bento__bar-v">Six quiet tools designed around pre-session prep</span>
             </div>
-            <h3 className="vxms-scan__card-title">Cardiology Intake</h3>
-            <p className="vxms-scan__prose">
-              Review{' '}
-              <span className={`vxms-scan__hl${litCount >= 1 ? ' is-lit' : ''}`}>
-                informed consent
-              </span>{' '}
-              before confirming baseline{' '}
-              <span className={`vxms-scan__hl${litCount >= 2 ? ' is-lit' : ''}`}>
-                blood pressure
-              </span>{' '}
-              targets and the post-visit{' '}
-              <span className={`vxms-scan__hl${litCount >= 3 ? ' is-lit' : ''}`}>
-                dosage schedule
-              </span>
-              . Redact{' '}
-              <span className={`vxms-scan__hl${litCount >= 4 ? ' is-lit' : ''}`}>
-                MRN #884-209
-              </span>{' '}
-              prior to saving notes.
-            </p>
-            <div className="vxms-scan__wave-row">
-              <span className="vxms-scan__bars" aria-hidden="true">
-                <i /><i /><i /><i /><i /><i />
-              </span>
-              <span className="vxms-scan__wave-label">
-                48kHz Channel A · EN ↔ ES · FR · AR
-              </span>
-            </div>
-            <div className="vxms-scan__card-foot">
-              <span className="vxms-scan__clinician">
-                <img src="/images/editorial-ink/interpreter-at-work.webp" alt="" loading="lazy" decoding="async" />
-                <span>Dr. A. Patel · Local sample brief</span>
-              </span>
+            <div className="vxms-bento__nav" role="group" aria-label="Carousel controls">
               <button
                 type="button"
-                className={`vxms-scan__cta${act === 2 ? ' is-pressed' : ''}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  replayScan();
-                }}
+                className="vxms-bento__arrow"
+                aria-label="Scroll cards left"
+                disabled={!canPrev}
+                onClick={() => scrollTrack(-1)}
               >
-                + Prep brief
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className="vxms-bento__arrow"
+                aria-label="Scroll cards right"
+                disabled={!canNext}
+                onClick={() => scrollTrack(1)}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M9 18l6-6-6-6" />
+                </svg>
               </button>
             </div>
-          </article>
+          </div>
 
-          {/* Animated pointer cursor */}
-          <svg
-            className="vxms-scan__cursor"
-            viewBox="0 0 24 24"
-            fill="none"
-            aria-hidden="true"
+          <div
+            ref={trackRef}
+            className="vxms-bento__track"
+            onScroll={syncScrollButtons}
+            role="list"
+            aria-label="VOXRELAY session capabilities"
           >
-            <path
-              d="M5 3l14 9-6.2 1.4L10 19.5 5 3z"
-              fill="#141311"
-              stroke="#FFFFFF"
-              strokeWidth="1.6"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </div>
+            {/* Card 1: Search by specialty */}
+            <article className="vxms-bcard" role="listitem">
+              <div className={`vxms-bcard__stage vxms-c1${c1Burst || reduced ? ' is-burst' : ''}`}>
+                <div className="vxms-c1__pill" aria-live="off">
+                  <span className="vxms-c1__dot" aria-hidden="true" />
+                  {c1.pill}
+                </div>
+                <div className="vxms-c1__tile vxms-c1__tile--1">
+                  <span className="vxms-c1__tag">{c1.c1Tag}</span>
+                  <span className="vxms-c1__text">{c1.c1Text}</span>
+                </div>
+                <div className="vxms-c1__tile vxms-c1__tile--2">
+                  <img src="/images/opening-prep-room.jpg" alt="Prepared clinical consultation room 4B" loading="lazy" decoding="async" />
+                  <span className="vxms-c1__photo-cap">ROOM 4B · PREP</span>
+                </div>
+                <div className="vxms-c1__tile vxms-c1__tile--3">
+                  <span className="vxms-c1__tag">{c1.c3Tag}</span>
+                  <span className="vxms-c1__text vxms-c1__text--ar">{c1.c3Text}</span>
+                </div>
+                <div className="vxms-c1__tile vxms-c1__tile--4">
+                  <span className="vxms-c1__tag">LOCAL CHECK</span>
+                  <span className="vxms-c1__ready">{c1.c4Text}</span>
+                </div>
+              </div>
+              <div className="vxms-bcard__meta">
+                <h3 className="vxms-bcard__name">Search by specialty</h3>
+                <p className="vxms-bcard__desc">Recall bilingual terms and briefs by clinic code.</p>
+              </div>
+            </article>
 
-        {/* 6 unobstructed orbital floating pill tags */}
-        <div className="vxms-scan__tag-row">
-          <div className="vxms-scan__tag vxms-scan__tag--1">
-            <code>ES</code> consentimiento informado
-          </div>
-          <div className="vxms-scan__tag vxms-scan__tag--2">
-            <code>FR</code> tension artérielle
-          </div>
-          <div className="vxms-scan__tag vxms-scan__tag--3 vxms-scan__tag--ar">
-            <code>AR</code> جدول الجرعات
-          </div>
-          <div className="vxms-scan__tag vxms-scan__tag--4">
-            <span className="vxms-c1__dot" aria-hidden="true" /> Cardiology Intake
-          </div>
-          <div className="vxms-scan__tag vxms-scan__tag--5">
-            <code>MIC</code> 48kHz Audio Ready
-          </div>
-          <div className="vxms-scan__tag vxms-scan__tag--6">
-            <code>PHI</code> Redacted · MRN Masked
+            {/* Card 2: Organize your briefs (no blank flash, crisp monogram & slot guides) */}
+            <article className="vxms-bcard" role="listitem">
+              <div className="vxms-bcard__stage">
+                <div className="vxms-c2">
+                  <div className={`vxms-c2__beat vxms-c2__handle${c2Step >= 1 ? ' is-on' : ''}`}>
+                    <span className="vxms-monogram vxms-monogram--sm" aria-hidden="true">DP</span>
+                    <span>@dr.patel</span>
+                  </div>
+                  <span className={`vxms-c2__beat vxms-c2__word${c2Step >= 2 ? ' is-on' : ''}`}>shared</span>
+                  <div className={`vxms-c2__beat vxms-c2__tray${c2Step >= 2 ? ' is-on' : ''}`}>
+                    <span className={`vxms-c2__slot${c2Step >= 3 ? ' is-filled' : ''}`}>
+                      <span className="vxms-c2__chip">ES</span>
+                    </span>
+                    <span className={`vxms-c2__slot${c2Step >= 4 ? ' is-filled' : ''}`}>
+                      <span className="vxms-c2__chip">AR</span>
+                    </span>
+                    <span className={`vxms-c2__slot${c2Step >= 5 ? ' is-filled' : ''}`}>
+                      <span className="vxms-c2__chip">PDF</span>
+                    </span>
+                    <span className={`vxms-c2__slot${c2Step >= 6 ? ' is-filled' : ''}`}>
+                      <span className="vxms-c2__chip vxms-c2__chip--ink">BRIEF</span>
+                    </span>
+                  </div>
+                  <span className={`vxms-c2__beat vxms-c2__word${c2Step >= 7 ? ' is-on' : ''}`}>to</span>
+                  <div className={`vxms-c2__beat vxms-c2__dest${c2Step >= 8 ? ' is-on' : ''}`}>
+                    <span className="vxms-c2__dest-dot" aria-hidden="true" />
+                    Cardiology Intake #408
+                  </div>
+                </div>
+              </div>
+              <div className="vxms-bcard__meta">
+                <h3 className="vxms-bcard__name">Organize your briefs</h3>
+                <p className="vxms-bcard__desc">Route language packs and handouts before call time.</p>
+              </div>
+            </article>
+
+            {/* Card 3: Hide PHI (purposeful sample intake record instead of filler photo) */}
+            <article className="vxms-bcard" role="listitem">
+              <div className="vxms-bcard__stage vxms-c3">
+                <div className="vxms-c3__sheet" data-mode={phiMode}>
+                  <span className="vxms-c3__grabber" aria-hidden="true" />
+                  <div className="vxms-c3__seg" data-mode={phiMode} role="group" aria-label="PHI visibility preview">
+                    <span className="vxms-c3__seg-thumb" aria-hidden="true" />
+                    {PHI_CYCLE.map((mode) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        className={`vxms-c3__seg-btn${phiMode === mode ? ' is-active' : ''}`}
+                        onClick={() => {
+                          phiManualRef.current = true;
+                          setPhiMode(mode);
+                        }}
+                      >
+                        {mode.charAt(0).toUpperCase() + mode.slice(1)}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="vxms-c3__grid">
+                    <div className="vxms-c3__tile vxms-c3__tile--phi vxms-c3__tile--phi1 vxms-c3__tile--doc">
+                      <div className="vxms-c3__tile-content">
+                        <span className="vxms-c3__doc-k">Patient · Sample</span>
+                        <span className="vxms-c3__doc-name">J. Morales</span>
+                        <span className="vxms-c3__doc-line">DOB 1978-04-12</span>
+                      </div>
+                      <span className="vxms-c3__phi-badge" aria-hidden="true">PHI</span>
+                    </div>
+                    <div className="vxms-c3__tile vxms-c3__tile--safe vxms-c3__tile--safe1">
+                      <div className="vxms-c3__tile-content">
+                        <span className="vxms-c3__tile-k">Specialty</span>
+                        <span className="vxms-c3__tile-v">Cardiology · ES</span>
+                      </div>
+                    </div>
+                    <div className="vxms-c3__tile vxms-c3__tile--safe vxms-c3__tile--safe2">
+                      <div className="vxms-c3__tile-content">
+                        <span className="vxms-c3__tile-k">Mic Check</span>
+                        <span className="vxms-c3__tile-v">Ready · Local</span>
+                      </div>
+                    </div>
+                    <div className="vxms-c3__tile vxms-c3__tile--phi vxms-c3__tile--phi2">
+                      <div className="vxms-c3__tile-content">
+                        <span className="vxms-c3__tile-k">Identifier</span>
+                        <span className="vxms-c3__tile-v">MRN #884-209</span>
+                      </div>
+                      <span className="vxms-c3__phi-badge" aria-hidden="true">PHI</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="vxms-bcard__meta">
+                <h3 className="vxms-bcard__name">Hide PHI</h3>
+                <p className="vxms-bcard__desc">Blur or remove identifiers with instant layout reflow.</p>
+              </div>
+            </article>
+
+            {/* Card 4: Link related terms (curved Bézier connectors) */}
+            <article className="vxms-bcard" role="listitem">
+              <div className={`vxms-bcard__stage vxms-c4${c4Bloom || reduced ? ' is-bloom' : ''}`}>
+                <svg className="vxms-c4__lines" viewBox="0 0 322 348" fill="none" aria-hidden="true">
+                  <path d="M161 174 Q112 162 84 94" stroke="rgba(20,19,17,0.16)" strokeWidth="1.2" strokeDasharray="3 4" />
+                  <path d="M161 174 Q210 162 238 94" stroke="rgba(20,19,17,0.16)" strokeWidth="1.2" strokeDasharray="3 4" />
+                  <path d="M161 174 Q112 186 84 254" stroke="rgba(20,19,17,0.16)" strokeWidth="1.2" strokeDasharray="3 4" />
+                  <path d="M161 174 Q210 186 234 254" stroke="rgba(20,19,17,0.16)" strokeWidth="1.2" strokeDasharray="3 4" />
+                </svg>
+                <div className="vxms-c4__hub">
+                  <small>Core term</small>
+                  <strong>informed consent</strong>
+                </div>
+                <div className="vxms-c4__sat vxms-c4__sat--es">
+                  <span>ES</span>
+                  <b>consentimiento</b>
+                </div>
+                <div className="vxms-c4__sat vxms-c4__sat--fr">
+                  <span>FR</span>
+                  <b>consentement</b>
+                </div>
+                <div className="vxms-c4__sat vxms-c4__sat--ar">
+                  <span>AR</span>
+                  <b>موافقة مستنيرة</b>
+                </div>
+                <div className="vxms-c4__sat vxms-c4__sat--tb">
+                  <span>PROTOCOL</span>
+                  <b>Teach-back verified</b>
+                </div>
+              </div>
+              <div className="vxms-bcard__meta">
+                <h3 className="vxms-bcard__name">Link related terms</h3>
+                <p className="vxms-bcard__desc">Keep bilingual equivalents anchored to one concept.</p>
+              </div>
+            </article>
+
+            {/* Card 5: Collaborate together (distinct monogram badges, zero duplicate stock avatars) */}
+            <article className="vxms-bcard" role="listitem">
+              <div className="vxms-bcard__stage vxms-c5">
+                <div className="vxms-c5__grid">
+                  {COLLAB_CELLS.map((cell, idx) => {
+                    const spiralRank = SPIRAL_ORDER.indexOf(idx as (typeof SPIRAL_ORDER)[number]);
+                    const isLit = idx === 4 || (spiralRank !== -1 && spiralRank < c5Count) || reduced;
+                    return (
+                      <div key={cell.k} className={`vxms-c5__cell${isLit ? ' is-on' : ''}`}>
+                        <span>{cell.k}</span>
+                        <strong>{cell.v}</strong>
+                      </div>
+                    );
+                  })}
+                  <div className="vxms-c5__avatars">
+                    <div className="vxms-c5__av-wrap">
+                      <span className="vxms-c5__av vxms-c5__av--ink" aria-label="Dr. Patel clinician badge">DP</span>
+                      <span className="vxms-c5__av-tag">@dr.patel</span>
+                    </div>
+                    <div className="vxms-c5__av-wrap">
+                      <span className="vxms-c5__av vxms-c5__av--accent" aria-label="Rafi interpreter badge">RA</span>
+                      <span className="vxms-c5__av-tag">@rafi</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="vxms-bcard__meta">
+                <h3 className="vxms-bcard__name">Collaborate together</h3>
+                <p className="vxms-bcard__desc">Align clinicians and interpreters on every intake.</p>
+              </div>
+            </article>
+
+            {/* Card 6: Join from anywhere */}
+            <article className="vxms-bcard" role="listitem">
+              <div className={`vxms-bcard__stage vxms-c6${!active ? ' is-paused' : ''}`}>
+                <span className="vxms-c6__ring vxms-c6__ring--outer" aria-hidden="true" />
+                <span className="vxms-c6__ring" aria-hidden="true" />
+                <div className="vxms-c6__orbit">
+                  <OrbitIcons />
+                </div>
+                <div className="vxms-c6__hub" aria-hidden="true">“V</div>
+              </div>
+              <div className="vxms-bcard__meta">
+                <h3 className="vxms-bcard__name">Join from anywhere</h3>
+                <p className="vxms-bcard__desc">Keep your desk alongside Zoom, Meet, Teams, or EHR.</p>
+              </div>
+            </article>
           </div>
         </div>
-      </div>
-
-      {/* Centered stepper */}
-      <div className="vxms-scan__stepper" role="tablist" aria-label="AI Scan stages">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={act <= 1}
-          className={`vxms-scan__step${act <= 1 ? ' is-active' : ''}`}
-          onClick={replayScan}
-        >
-          1. Capture Brief
-        </button>
-        <span className="vxms-scan__step-sep" aria-hidden="true">→</span>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={act === 2}
-          className={`vxms-scan__step${act === 2 ? ' is-active' : ''}`}
-          onClick={() => {
-            setAct(2);
-            setLitCount(4);
-            startDotWave();
-          }}
-        >
-          2. AI Dot-Matrix Scan
-        </button>
-        <span className="vxms-scan__step-sep" aria-hidden="true">→</span>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={act === 3}
-          className={`vxms-scan__step${act === 3 ? ' is-active' : ''}`}
-          onClick={() => {
-            setAct(3);
-            setLitCount(4);
-          }}
-        >
-          3. Bilingual Cues Ready
-        </button>
       </div>
     </section>
   );
 }
 
 /* --------------------------------------------------------------------------
-   3. Search — Full-Bleed Terracotta Live Recall Cinema
+   CGI Film-Frame Hero Band: Full-Bleed Terracotta Live Recall Cinema (Image 1)
+   - Volumetric 3-stop terracotta studio cyclorama + film grain + rim light
+   - Perspective ceramic cards (zero muddy salmon-pink opacity washes)
+   - Single horizontal row on desktop AND ~950px screens (no 3+2 orphan wrap)
    -------------------------------------------------------------------------- */
 type SearchModeKey = 'quotes' | 'interpreters' | 'briefs';
 
@@ -1034,8 +1076,11 @@ const SEARCH_PRESETS: readonly SearchPreset[] = [
 
 function LiveRecallSearchSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
-  const inView = useInViewport(sectionRef, 0.16);
+  const inView = useInViewport(sectionRef, 0.14);
+
+  useScrollParallax(sectionRef, '--vxms-cinema-par', -30, inView && !reduced);
 
   const [presetIdx, setPresetIdx] = useState(0);
   const [phase, setPhase] = useState<'exit' | 'enter' | 'pill1' | 'typing' | 'matched'>(
@@ -1045,6 +1090,23 @@ function LiveRecallSearchSection() {
   const [manualNonce, setManualNonce] = useState(0);
 
   const preset = SEARCH_PRESETS[presetIdx];
+
+  useEffect(() => {
+    if (phase !== 'matched') return;
+    const row = rowRef.current;
+    if (!row || row.scrollWidth <= row.clientWidth + 4) return;
+    const activeCard = row.children[preset.matchIdx] as HTMLElement | undefined;
+    if (!activeCard) return;
+    const targetLeft = activeCard.offsetLeft - (row.clientWidth - activeCard.offsetWidth) / 2;
+    if (typeof row.scrollTo === 'function') {
+      row.scrollTo({
+        left: Math.max(0, targetLeft),
+        behavior: reduced ? 'auto' : 'smooth',
+      });
+    } else {
+      row.scrollLeft = Math.max(0, targetLeft);
+    }
+  }, [phase, preset.matchIdx, presetIdx, reduced]);
 
   useEffect(() => {
     if (reduced || !inView) return;
@@ -1058,23 +1120,19 @@ function LiveRecallSearchSection() {
       setPhase('enter');
       setTypedLen(0);
 
-      // Pill 1 pops in
-      timers.push(window.setTimeout(() => alive && setPhase('pill1'), 420));
+      timers.push(window.setTimeout(() => alive && setPhase('pill1'), 380));
 
-      // Type query at 64ms/char
-      const typeStart = 860;
+      const typeStart = 780;
       timers.push(window.setTimeout(() => alive && setPhase('typing'), typeStart));
       for (let i = 1; i <= target.query.length; i += 1) {
         timers.push(
-          window.setTimeout(() => alive && setTypedLen(i), typeStart + i * 64),
+          window.setTimeout(() => alive && setTypedLen(i), typeStart + i * 62),
         );
       }
 
-      // Morph typed text into Pill 2 and lift the matching card
-      const matchTime = typeStart + target.query.length * 64 + 340;
+      const matchTime = typeStart + target.query.length * 62 + 320;
       timers.push(window.setTimeout(() => alive && setPhase('matched'), matchTime));
 
-      // Exit cards downward and advance to next preset (6s cadence)
       timers.push(window.setTimeout(() => alive && setPhase('exit'), 5480));
       timers.push(
         window.setTimeout(() => {
@@ -1108,97 +1166,127 @@ function LiveRecallSearchSection() {
   return (
     <section
       ref={sectionRef}
-      className="vxms-search"
+      className={`vxms-search${phase === 'matched' ? ' is-resolved' : ''}`}
       id="motion-live-search"
       aria-labelledby="vxms-search-heading"
     >
-      <div className="vxms-search__inner">
-        <p id="vxms-search-heading" className="vxms-search__eyebrow">
-          Live Recall Cinema · Zero latency lookup
-        </p>
+      {/* Volumetric CGI lighting, film grain & cinema viewfinder frame */}
+      <div className="vxms-search__keylight" aria-hidden="true" />
+      <div className="vxms-search__grain" aria-hidden="true" />
+      <div className="vxms-search__rim" aria-hidden="true" />
 
-        <div className="vxms-search__bar" aria-live="polite">
-          {(phase === 'pill1' || phase === 'typing' || phase === 'matched') && (
-            <span className="vxms-search__pill">{preset.pill1}</span>
-          )}
-          {phase === 'typing' && (
-            <span className="vxms-search__typed">
-              {preset.query.slice(0, typedLen)}
-              <span className="vxms-search__caret" aria-hidden="true" />
-            </span>
-          )}
-          {phase === 'matched' && (
-            <span className="vxms-search__pill">{preset.pill2}</span>
-          )}
-          {(phase === 'enter' || phase === 'exit') && (
-            <span className="vxms-search__caret" aria-hidden="true" />
-          )}
+      <div className="vxms-search__frame">
+        <div className="vxms-search__hud" aria-hidden="true">
+          <span>FRAME 0{presetIdx + 1} / 03</span>
+          <span>LIVE RECALL</span>
+          <span>LOCAL · NO AUDIO</span>
         </div>
 
-        <div className="vxms-search__modes" role="tablist" aria-label="Search recall modes">
-          {SEARCH_PRESETS.map((p, idx) => (
-            <button
-              key={p.key}
-              type="button"
-              role="tab"
-              aria-selected={presetIdx === idx}
-              className={`vxms-search__mode${presetIdx === idx ? ' is-active' : ''}`}
-              onClick={() => handleSelectPreset(idx)}
-            >
-              {p.label}
-            </button>
-          ))}
-        </div>
+        <div className="vxms-search__inner">
+          <p id="vxms-search-heading" className="vxms-search__eyebrow">
+            Live Recall Cinema · Instant local lookup
+          </p>
 
-        <div className="vxms-search__row">
-          {preset.cards.map((card, idx) => {
-            const isMatch = phase === 'matched' && idx === preset.matchIdx;
-            const cls = [
-              'vxms-rcard',
-              phase === 'exit' ? 'is-out' : 'is-in',
-              isMatch ? 'is-match' : '',
-            ]
-              .filter(Boolean)
-              .join(' ');
-            const delayMs = phase === 'exit' ? idx * 35 : idx * 65;
+          <div className="vxms-search__bar" aria-live="polite">
+            <div className="vxms-search__bar-content">
+              {(phase === 'pill1' || phase === 'typing' || phase === 'matched') && (
+                <span className="vxms-search__pill">{preset.pill1}</span>
+              )}
+              {phase === 'typing' && (
+                <span className="vxms-search__typed">
+                  {preset.query.slice(0, typedLen)}
+                  <span className="vxms-search__caret" aria-hidden="true" />
+                </span>
+              )}
+              {phase === 'matched' && (
+                <span className="vxms-search__pill vxms-search__pill--accent">{preset.pill2}</span>
+              )}
+              {(phase === 'enter' || phase === 'exit') && (
+                <span className="vxms-search__caret" aria-hidden="true" />
+              )}
+            </div>
+            <span className="vxms-search__scan-beam" aria-hidden="true" />
+          </div>
 
-            return (
-              <article
-                key={card.id}
-                className={cls}
-                style={{ transitionDelay: `${delayMs}ms` }}
+          <div className="vxms-search__modes" role="tablist" aria-label="Search recall modes">
+            {SEARCH_PRESETS.map((p, idx) => (
+              <button
+                key={p.key}
+                type="button"
+                role="tab"
+                aria-selected={presetIdx === idx}
+                className={`vxms-search__mode${presetIdx === idx ? ' is-active' : ''}`}
+                onClick={() => handleSelectPreset(idx)}
               >
-                {card.kind === 'quotes' && (
-                  <div className="vxms-rcard__body">
-                    <span className="vxms-rcard__quote-mark" aria-hidden="true">“</span>
-                    <p className={`vxms-rcard__quote${card.ar ? ' vxms-rcard__quote--ar' : ''}`}>
-                      {card.quote}
-                    </p>
-                    <span className="vxms-rcard__tag">{card.meta}</span>
-                  </div>
-                )}
+                {p.label}
+              </button>
+            ))}
+          </div>
+        </div>
 
-                {card.kind === 'interpreters' && (
-                  <div className="vxms-rcard__body vxms-rcard__body--photo">
-                    {card.img && (
-                      <img src={card.img} alt={card.role ?? 'Certified interpreter'} loading="lazy" decoding="async" />
-                    )}
-                    <span className="vxms-rcard__role-pill">{card.role}</span>
-                  </div>
-                )}
+        <div className="vxms-search__stage">
+          <div className="vxms-search__floor-glow" aria-hidden="true" />
+          <div ref={rowRef} className="vxms-search__row">
+            {preset.cards.map((card, idx) => {
+              const isMatch = phase === 'matched' && idx === preset.matchIdx;
+              const offset = idx - 2;
+              const cls = [
+                'vxms-rcard',
+                phase === 'exit' ? 'is-out' : 'is-in',
+                isMatch ? 'is-match' : '',
+              ]
+                .filter(Boolean)
+                .join(' ');
+              const delayMs = phase === 'exit' ? idx * 35 : idx * 60;
 
-                {card.kind === 'briefs' && (
-                  <div className="vxms-rcard__body">
-                    <span className="vxms-rcard__urgent">{card.urgent}</span>
-                    <h3 className="vxms-rcard__brief-title">{card.title}</h3>
-                    <span className="vxms-rcard__tag">{card.meta}</span>
-                  </div>
-                )}
+              return (
+                <article
+                  key={card.id}
+                  className={cls}
+                  style={
+                    {
+                      transitionDelay: `${delayMs}ms`,
+                      '--tilt': `${offset * -2.2}deg`,
+                    } as React.CSSProperties
+                  }
+                >
+                  {card.kind === 'quotes' && (
+                    <div className="vxms-rcard__body">
+                      <span className="vxms-rcard__quote-mark" aria-hidden="true">“</span>
+                      <p className={`vxms-rcard__quote${card.ar ? ' vxms-rcard__quote--ar' : ''}`}>
+                        {card.quote}
+                      </p>
+                      <span className="vxms-rcard__tag">{card.meta}</span>
+                    </div>
+                  )}
 
-                <div className="vxms-rcard__caption">{card.caption}</div>
-              </article>
-            );
-          })}
+                  {card.kind === 'interpreters' && (
+                    <div className="vxms-rcard__body vxms-rcard__body--photo">
+                      {card.img && (
+                        <img src={card.img} alt={card.role ?? 'Certified interpreter'} loading="lazy" decoding="async" />
+                      )}
+                      <span className="vxms-rcard__photo-scrim" aria-hidden="true" />
+                      <span className="vxms-rcard__role-pill">{card.role}</span>
+                      <span className="vxms-rcard__photo-meta">{card.meta}</span>
+                    </div>
+                  )}
+
+                  {card.kind === 'briefs' && (
+                    <div className="vxms-rcard__body">
+                      <span className="vxms-rcard__urgent">{card.urgent}</span>
+                      <h3 className="vxms-rcard__brief-title">{card.title}</h3>
+                      <span className="vxms-rcard__tag">{card.meta}</span>
+                    </div>
+                  )}
+
+                  <div className="vxms-rcard__caption">
+                    <span className="vxms-rcard__cap-dot" aria-hidden="true" />
+                    <span>{card.caption}</span>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>
@@ -1206,13 +1294,12 @@ function LiveRecallSearchSection() {
 }
 
 /* --------------------------------------------------------------------------
-   Combined Export
+   Combined Export — Unified Session Studio (4+5) + CGI Live Recall Cinema (1)
    -------------------------------------------------------------------------- */
 export function MotionShowcaseSections() {
   return (
     <div className="vxms-root" data-vr-motion-showcase="true">
-      <BentoCarouselSection />
-      <AiScanSection />
+      <SessionStudioSection />
       <LiveRecallSearchSection />
     </div>
   );

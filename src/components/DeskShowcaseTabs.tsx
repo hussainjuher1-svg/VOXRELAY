@@ -253,6 +253,29 @@ export function DeskShowcaseTabs() {
     return () => io.disconnect();
   }, []);
 
+  // Scroll-driven depth parallax for the architectural drafting grid (GPU-only)
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node || reduced || !inView) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = node.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      const progress = Math.max(-1, Math.min(1, (r.top + r.height * 0.25 - vh * 0.5) / vh));
+      node.style.setProperty('--di-par-y', `${(progress * -28).toFixed(1)}px`);
+    };
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [inView, reduced]);
+
   useEffect(() => {
     if (!inView || reduced) return;
     const id = window.setInterval(() => {
@@ -324,103 +347,117 @@ export function DeskShowcaseTabs() {
       className={`di-wrap${inView ? ' is-inview' : ''}${reduced ? ' is-reduced' : ''}`}
       aria-label="Personal desk index and workspace modes"
     >
-      {/* Monumental mymind poster statement with kinetic inline outlined terracotta VR pill (image-211) */}
-      <div className="di-statement">
-        <p className="di-statement__kicker">It just works</p>
-        <h2 className="di-statement__title">
-          <span className="di-statement__line">
-            Just read it. Local{' '}
-            <span
-              key={reduced ? 'static' : pillPulse}
-              className={`di-inline-pill${pillPulse > 0 && !reduced ? ' is-pulsing' : ''}`}
-              aria-hidden="true"
-            >
-              VR
-            </span>{' '}
-            <span className="di-slot-word">
-              <span className="di-sr-only">prep</span>
-              <span className="di-slot-word__track" aria-hidden="true">
-                {STATEMENT_WORDS.map((word, idx) => (
-                  <span
-                    key={word}
-                    className={`di-slot-word__item${idx === statementIdx ? ' is-current' : idx === prevStatementIdx ? ' is-exit' : ''}`}
-                  >
-                    {word}
-                  </span>
-                ))}
+      {/* MERGED Section: Monumental Statement + Recessed Architectural Desk Index
+          (Replaces the duplicate terracotta search slab so Live Recall Cinema owns the page's single terracotta frame) */}
+      <div className="di-unified">
+        <div className="di-unified__grain" aria-hidden="true" />
+        <div className="di-unified__grid" aria-hidden="true" />
+
+        <div className="di-statement">
+          <div className="di-unified__meta" aria-hidden="true">
+            <span>LOCAL DESK INDEX · 01</span>
+            <span>NO RECORDING · BROWSER ONLY</span>
+          </div>
+          <p className="di-statement__kicker">It just works · No folders to maintain</p>
+          <h2 className="di-statement__title">
+            <span className="di-statement__line">
+              Just read it. Local{' '}
+              <span
+                key={reduced ? 'static' : pillPulse}
+                className={`di-inline-pill${pillPulse > 0 && !reduced ? ' is-pulsing' : ''}`}
+                aria-hidden="true"
+              >
+                VR
+              </span>{' '}
+              <span className="di-slot-word">
+                <span className="di-sr-only">prep</span>
+                <span className="di-slot-word__track" aria-hidden="true">
+                  {STATEMENT_WORDS.map((word, idx) => (
+                    <span
+                      key={word}
+                      className={`di-slot-word__item${idx === statementIdx ? ' is-current' : idx === prevStatementIdx ? ' is-exit' : ''}`}
+                    >
+                      {word}
+                    </span>
+                  ))}
+                </span>
               </span>
             </span>
-          </span>
-          <br />
-          <span className="di-statement__line di-statement__line--delay">takes care of the rest.</span>
-        </h2>
-        <p className="di-statement__sub">
-          Save terms in a click and stay in the flow. VoxRelay keeps your glossaries, scripts, and cues quiet and close at hand — so you never have to scramble.
-        </p>
-      </div>
-
-      {/* mymind Use Cases cadence: airy blush-ivory header + terracotta-dot tabs over sculpted soft slab */}
-      <div className="di-index-head">
-        <p className="di-eyebrow">No folders to maintain</p>
-        <h2 className="di-heading">Your personal desk index.</h2>
-
-        <div className="di-tags" role="group" aria-label="Filter desk index cards">
-          {INDEX_TAGS.map((tag) => {
-            const isActive = selectedTag === tag;
-            return (
-              <button
-                key={tag}
-                type="button"
-                className={`di-tag${isActive ? ' is-active' : ''}`}
-                aria-pressed={isActive}
-                onClick={() => setSelectedTag(tag)}
-              >
-                <span>{tag}</span>
-                <i className="di-tag__dot" aria-hidden="true" />
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="di-band">
-        <div className="di-band__inner">
-          <p className="di-band__kicker">{activeFilterLabel}</p>
-          <p className="di-sub">
-            Filter by clinical domain, language pair, or a single remembered phrase — calm visual recall built for interpreters.
+            <br />
+            <span className="di-statement__line di-statement__line--delay">takes care of the rest.</span>
+          </h2>
+          <p className="di-statement__sub">
+            Save terms in a click and filter every brief by clinical domain, language pair, or a single remembered phrase — calm visual recall stored solely on your local desk.
           </p>
+        </div>
 
-          <div className="di-search-row">
-            <label className="di-search" htmlFor="di-search-input">
-              <span className="di-search__icon" aria-hidden="true">⌕</span>
-              <input
-                id="di-search-input"
-                type="search"
-                value={query}
-                placeholder="Search by word, script, or context…"
-                onChange={(e) => setQuery(e.target.value)}
-              />
-              <kbd className="di-search__kbd" aria-hidden="true">⌘K</kbd>
-            </label>
+        {/* Unified Recessed Paper Index Tray */}
+        <div className="di-tray-shell">
+          <div className="di-tray">
+            <div className="di-tray__bar">
+              <div className="di-tags" role="group" aria-label="Filter desk index cards">
+                {INDEX_TAGS.map((tag) => {
+                  const isActive = selectedTag === tag;
+                  return (
+                    <button
+                      key={tag}
+                      type="button"
+                      className={`di-tag${isActive ? ' is-active' : ''}`}
+                      aria-pressed={isActive}
+                      onClick={() => setSelectedTag(tag)}
+                    >
+                      <span>{tag}</span>
+                      <i className="di-tag__dot" aria-hidden="true" />
+                    </button>
+                  );
+                })}
+              </div>
+
+              <label className="di-search" htmlFor="di-search-input">
+                <span className="di-search__icon" aria-hidden="true">⌕</span>
+                <input
+                  id="di-search-input"
+                  type="search"
+                  value={query}
+                  placeholder="Search by word, script, or context…"
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+                <kbd className="di-search__kbd" aria-hidden="true">⌘K</kbd>
+              </label>
+            </div>
+
+            <div className="di-tray__status">
+              <p className="di-band__kicker">{activeFilterLabel}</p>
+              <span className="di-tray__count">
+                {String(filteredCards.length).padStart(2, '0')} {filteredCards.length === 1 ? 'entry' : 'entries'}
+              </span>
+            </div>
+
+            <ul className="di-cards" aria-label="Filtered desk note cards">
+              {filteredCards.length === 0 ? (
+                <li className="di-empty">No matching cards. Clear the search or choose All.</li>
+              ) : (
+                filteredCards.map((card, idx) => (
+                  <li
+                    key={card.id}
+                    className="di-card"
+                    style={{ animationDelay: `${idx * 45}ms` }}
+                  >
+                    <div className="di-card__top">
+                      <span className="di-card__num">{String(idx + 1).padStart(2, '0')}</span>
+                      <span className="di-card__tag">{card.tag}</span>
+                    </div>
+                    <span className="di-card__marks" aria-hidden="true">“</span>
+                    <p className="di-card__quote">{card.quote}</p>
+                    <div className="di-card__foot">
+                      <span>{card.pair}</span>
+                      <em>{card.source}</em>
+                    </div>
+                  </li>
+                ))
+              )}
+            </ul>
           </div>
-
-          <ul className="di-cards" aria-label="Filtered desk note cards">
-            {filteredCards.length === 0 ? (
-              <li className="di-empty">No matching cards. Clear the search or choose All.</li>
-            ) : (
-              filteredCards.map((card) => (
-                <li key={card.id} className="di-card">
-                  <span className="di-card__marks" aria-hidden="true">“</span>
-                  <p className="di-card__quote">{card.quote}</p>
-                  <span className="di-card__marks di-card__marks--end" aria-hidden="true">”</span>
-                  <div className="di-card__foot">
-                    <span>{card.pair}</span>
-                    <em>{card.source}</em>
-                  </div>
-                </li>
-              ))
-            )}
-          </ul>
         </div>
       </div>
 
