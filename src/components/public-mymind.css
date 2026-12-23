@@ -691,12 +691,9 @@ html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger[aria-expanded='true
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: rgba(20, 20, 19, 0.16) transparent;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.985) 0%, rgba(250, 249, 245, 0.97) 100%);
-  background-image: none;
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-  border: 1px solid rgba(20, 20, 19, 0.085);
+  background-color: #ffffff;
+  background-image: linear-gradient(180deg, #ffffff 0%, #faf9f5 100%);
+  border: 1px solid rgba(20, 20, 19, 0.09);
   border-radius: 22px;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.96),
@@ -818,8 +815,8 @@ html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger[aria-expanded='true
 #landing-redesign-root.vox-landing-redesign .nav-choice .ol a {
   position: relative;
   display: block;
-  padding: 9px 28px 9px 36px;
-  padding-inline: 36px 28px;
+  padding: 9px 22px 9px 34px;
+  padding-inline: 34px 22px;
   border-radius: 12px;
   color: var(--vx-ink);
   text-decoration: none;
@@ -880,10 +877,14 @@ html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger[aria-expanded='true
 .public-shell .pub-nav-panel-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  align-items: stretch;
   gap: 10px;
 }
 #landing-redesign-root.vox-landing-redesign .mega .mp > a,
 .public-shell .pub-nav-panel-grid a {
+  box-sizing: border-box;
+  height: 100%;
   position: relative;
   display: block;
   padding: 15px 36px 15px 62px;
@@ -1089,11 +1090,9 @@ html[dir='rtl'] .public-shell .pub-nav-panel-grid a:focus-visible::after {
 .public-shell .mobile-nav-sheet {
   padding: 14px;
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.97);
-  background-image: none;
-  backdrop-filter: blur(26px) saturate(185%);
-  -webkit-backdrop-filter: blur(26px) saturate(185%);
-  border: 1px solid rgba(20, 20, 19, 0.085);
+  background-color: #ffffff;
+  background-image: linear-gradient(180deg, #ffffff 0%, #faf9f5 100%);
+  border: 1px solid rgba(20, 20, 19, 0.09);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
     0 24px 56px -22px rgba(20, 20, 19, 0.24);
@@ -1112,7 +1111,8 @@ html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .mega,
 html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-mobile__panel,
 html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel,
 html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet {
-  background: linear-gradient(180deg, rgba(16, 23, 34, 0.96) 0%, rgba(11, 17, 26, 0.96) 100%);
+  background-color: #0e1520;
+  background-image: linear-gradient(180deg, rgba(16, 23, 34, 0.985) 0%, rgba(11, 17, 26, 0.985) 100%);
   border-color: rgba(255, 255, 255, 0.14);
   scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
   box-shadow:
