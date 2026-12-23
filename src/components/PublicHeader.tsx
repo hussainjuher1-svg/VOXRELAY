@@ -103,7 +103,7 @@ export function PublicHeader() {
                   hoverOpened.current = null; setOpenMenu(current => current === group.key ? null : group.key);
                 }}
               >{group.label}</button>
-              {openMenu === group.key && <div id={`public-menu-${group.key}`} className="pub-nav-panel">
+              {openMenu === group.key && <div id={`public-menu-${group.key}`} className="pub-nav-panel" data-menu={group.key}>
                 <div className="pub-nav-panel-grid">
                   {group.links.map((link) => <Link key={link.title} to={link.to} onClick={closeAll}><b>{link.title}</b><span>{link.description}</span></Link>)}
                 </div>
