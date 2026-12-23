@@ -8,7 +8,7 @@
 
 /* A compact interactive companion; tucked discreetly clear of controls & footer copy. */
 .floating-assistant-trigger {
-  position: fixed; z-index: 201; inset-inline-end: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));
+  position: fixed; z-index: 55; inset-inline-end: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));
   display: grid; place-items: center; width: 46px; height: 58px; padding: 0;
   border: 0; border-radius: 16px; background: transparent; cursor: pointer; opacity: 0.88;
   transition: opacity .2s ease, transform .25s cubic-bezier(.22, 1, .36, 1); -webkit-tap-highlight-color: transparent;

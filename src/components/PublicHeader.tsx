@@ -74,6 +74,15 @@ export function PublicHeader() {
       { to: '/contact', title: 'Talk to us', description: 'Ask a question about getting started.' },
     ] },
   ];
+  const menuFoot: Record<MenuKey, { note: string; to: string; cta: string }> = isAr ? {
+    how: { note: 'بنية يقودها الإنسان · مجانية للمترجمين', to: '/how-it-works', cta: 'دليل آلية العمل ←' },
+    interpreters: { note: 'مساحة شخصية مجانية · تحضير وفحص جهاز', to: '/privacy', cta: 'الثقة والخصوصية ←' },
+    organizations: { note: 'وصول فرق بعد المراجعة · دعوات أحادية الاستخدام', to: '/contact', cta: 'تواصل مع الفريق ←' },
+  } : {
+    how: { note: 'Human-led, never AI-replaced · Free for interpreters', to: '/how-it-works', cta: 'How it works guide →' },
+    interpreters: { note: 'Free personal workspace · Prep & device check', to: '/privacy', cta: 'Trust & privacy →' },
+    organizations: { note: 'Reviewed team access · Single-use invites', to: '/contact', cta: 'Contact our team →' },
+  };
   const closeAll = () => { cancelClose(); setOpenMenu(null); setMobileOpen(false); hoverOpened.current = null; };
   const onLeave = (event: React.PointerEvent) => {
     if (event.pointerType !== 'mouse' || !hoverOpened.current) return;
@@ -103,9 +112,13 @@ export function PublicHeader() {
                   hoverOpened.current = null; setOpenMenu(current => current === group.key ? null : group.key);
                 }}
               >{group.label}</button>
-              {openMenu === group.key && <div id={`public-menu-${group.key}`} className="pub-nav-panel">
+              {openMenu === group.key && <div id={`public-menu-${group.key}`} className="pub-nav-panel" data-menu={group.key}>
                 <div className="pub-nav-panel-grid">
                   {group.links.map((link) => <Link key={link.title} to={link.to} onClick={closeAll}><b>{link.title}</b><span>{link.description}</span></Link>)}
+                </div>
+                <div className="pub-nav-panel-foot">
+                  <span>{menuFoot[group.key].note}</span>
+                  <Link to={menuFoot[group.key].to} onClick={closeAll}>{menuFoot[group.key].cta}</Link>
                 </div>
               </div>}
             </div>

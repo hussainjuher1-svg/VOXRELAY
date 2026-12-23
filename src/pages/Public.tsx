@@ -515,46 +515,57 @@ function LandingRedesign() {
       atmo.className = 'vr-final-atmo';
       atmo.setAttribute('aria-hidden', 'true');
       const starCoords: ReadonlyArray<readonly [number, number, number, string, string]> = [
-        [5, 14, 0.7, '0.2s', ''], [9, 28, 1.1, '1.4s', 'warm'], [13, 8, 0.8, '2.6s', ''],
-        [17, 21, 1.5, '0.9s', 'glint'], [21, 36, 0.7, '3.1s', ''], [25, 12, 1.0, '1.9s', ''],
-        [29, 27, 0.8, '4.0s', 'warm'], [34, 9, 1.2, '0.4s', 'cool'], [38, 31, 0.65, '2.2s', ''],
-        [43, 16, 0.9, '3.5s', ''], [47, 7, 1.4, '1.1s', 'glint'], [52, 24, 0.75, '2.9s', ''],
-        [56, 11, 1.0, '0.6s', 'warm'], [61, 19, 0.8, '3.8s', ''], [65, 6, 1.25, '1.7s', 'cool'],
-        [70, 29, 0.7, '2.4s', ''], [74, 13, 1.55, '3.2s', 'glint'], [79, 24, 0.85, '0.9s', ''],
-        [83, 9, 1.1, '2.1s', 'warm'], [88, 19, 0.75, '3.6s', ''], [92, 11, 1.35, '1.3s', 'glint'],
-        [95, 29, 0.8, '2.8s', ''], [8, 46, 0.8, '1.6s', ''], [15, 52, 0.65, '3.9s', 'cool'],
-        [23, 44, 0.9, '0.5s', ''], [31, 48, 0.7, '2.5s', 'warm'], [69, 46, 0.75, '1.8s', ''],
-        [77, 50, 0.95, '3.4s', 'cool'], [85, 43, 1.35, '0.7s', 'glint'], [93, 49, 0.7, '2.9s', ''],
+        [4, 10, 0.7, '0.2s', ''], [7, 22, 0.6, '2.1s', 'cool'], [9, 28, 1.1, '1.4s', 'warm'], [12, 16, 0.65, '3.3s', ''],
+        [13, 8, 0.8, '2.6s', ''], [17, 21, 1.55, '0.9s', 'glint'], [19, 13, 0.6, '4.2s', ''], [21, 36, 0.7, '3.1s', ''],
+        [24, 26, 0.65, '1.2s', 'warm'], [25, 12, 1.0, '1.9s', ''], [29, 27, 0.8, '4.0s', 'warm'], [32, 19, 0.6, '2.7s', ''],
+        [34, 9, 1.2, '0.4s', 'cool'], [38, 31, 0.65, '2.2s', ''], [41, 6, 0.7, '1.5s', ''], [43, 16, 0.9, '3.5s', ''],
+        [47, 7, 1.45, '1.1s', 'glint'], [50, 14, 0.6, '4.4s', 'warm'], [52, 24, 0.75, '2.9s', ''], [55, 8, 0.6, '2.0s', 'cool'],
+        [56, 11, 1.0, '0.6s', 'warm'], [59, 28, 0.6, '3.0s', ''], [61, 19, 0.8, '3.8s', ''], [65, 6, 1.25, '1.7s', 'cool'],
+        [68, 17, 0.65, '0.8s', ''], [70, 29, 0.7, '2.4s', ''], [74, 13, 1.6, '3.2s', 'glint'], [77, 7, 0.6, '4.1s', 'warm'],
+        [79, 24, 0.85, '0.9s', ''], [83, 9, 1.1, '2.1s', 'warm'], [86, 26, 0.6, '1.8s', 'cool'], [88, 19, 0.75, '3.6s', ''],
+        [92, 11, 1.4, '1.3s', 'glint'], [95, 29, 0.8, '2.8s', ''], [97, 16, 0.65, '3.9s', ''], [6, 39, 0.75, '1.1s', 'warm'],
+        [8, 46, 0.8, '1.6s', ''], [15, 52, 0.65, '3.9s', 'cool'], [23, 44, 0.9, '0.5s', ''], [31, 48, 0.7, '2.5s', 'warm'],
+        [69, 46, 0.75, '1.8s', ''], [77, 50, 0.95, '3.4s', 'cool'], [85, 43, 1.4, '0.7s', 'glint'], [93, 49, 0.7, '2.9s', ''],
+        [96, 39, 0.7, '2.3s', 'warm'], [2, 31, 0.6, '3.7s', ''],
       ];
       const starsHtml = starCoords
         .map(([x, y, s, d, kind]) => {
           const cls = kind ? ` class="vr-star--${kind}"` : '';
-          const size = kind === 'glint' ? 3 : Number((s * 2).toFixed(1));
+          const size = kind === 'glint' ? 3.2 : Number((s * 2).toFixed(1));
           return `<i${cls} style="left:${x}%;top:${y}%;width:${size}px;height:${size}px;animation-delay:${d}"></i>`;
         })
         .join('');
       const celestialSvg = [
         '<svg class="vr-final-celestial" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMax slice" fill="none">',
         '<g stroke="#f1ece1" stroke-linecap="round">',
-        '<circle cx="720" cy="860" r="390" stroke-opacity="0.065" stroke-width="0.9"/>',
-        '<circle cx="720" cy="860" r="540" stroke-opacity="0.055" stroke-width="0.85" stroke-dasharray="2 10"/>',
-        '<circle cx="720" cy="860" r="695" stroke-opacity="0.04" stroke-width="0.8"/>',
-        '<line x1="720" y1="74" x2="720" y2="620" stroke-opacity="0.05" stroke-dasharray="2 14"/>',
-        '<line x1="255" y1="315" x2="540" y2="640" stroke-opacity="0.032"/>',
-        '<line x1="1185" y1="315" x2="900" y2="640" stroke-opacity="0.032"/>',
-        '<line x1="420" y1="150" x2="618" y2="575" stroke-opacity="0.026"/>',
-        '<line x1="1020" y1="150" x2="822" y2="575" stroke-opacity="0.026"/>',
-        '<circle cx="720" cy="320" r="2.2" fill="#f3e3c2" fill-opacity="0.22" stroke="none"/>',
-        '<circle cx="486" cy="400" r="1.8" fill="#e2e8f0" fill-opacity="0.18" stroke="none"/>',
-        '<circle cx="954" cy="400" r="1.8" fill="#e2e8f0" fill-opacity="0.18" stroke="none"/>',
+        '<circle cx="720" cy="860" r="390" stroke-opacity="0.085" stroke-width="0.9"/>',
+        '<circle cx="720" cy="860" r="540" stroke-opacity="0.07" stroke-width="0.85" stroke-dasharray="2 10"/>',
+        '<circle cx="720" cy="860" r="695" stroke-opacity="0.05" stroke-width="0.8"/>',
+        '<circle cx="720" cy="860" r="850" stroke-opacity="0.035" stroke-width="0.7" stroke-dasharray="1 18"/>',
+        '<line x1="720" y1="48" x2="720" y2="620" stroke-opacity="0.06" stroke-dasharray="2 14"/>',
+        '<line x1="255" y1="315" x2="540" y2="640" stroke-opacity="0.038"/>',
+        '<line x1="1185" y1="315" x2="900" y2="640" stroke-opacity="0.038"/>',
+        '<line x1="420" y1="150" x2="618" y2="575" stroke-opacity="0.032"/>',
+        '<line x1="1020" y1="150" x2="822" y2="575" stroke-opacity="0.032"/>',
+        // Whisper astronomical constellation threads linking high-altitude stars
+        '<polyline points="188,61 245,160 360,91 490,68" stroke="#f5e6c4" stroke-opacity="0.085" stroke-width="0.65" stroke-dasharray="1 5"/>',
+        '<polyline points="936,46 1066,99 1195,68 1325,84" stroke="#cfe2f5" stroke-opacity="0.085" stroke-width="0.65" stroke-dasharray="1 5"/>',
+        '<circle cx="720" cy="320" r="2.4" fill="#f3e3c2" fill-opacity="0.28" stroke="none"/>',
+        '<circle cx="486" cy="400" r="1.9" fill="#e2e8f0" fill-opacity="0.22" stroke="none"/>',
+        '<circle cx="954" cy="400" r="1.9" fill="#e2e8f0" fill-opacity="0.22" stroke="none"/>',
+        '<circle cx="245" cy="160" r="1.8" fill="#f5e6c4" fill-opacity="0.26" stroke="none"/>',
+        '<circle cx="1066" cy="99" r="1.8" fill="#cfe2f5" fill-opacity="0.24" stroke="none"/>',
         '</g></svg>',
       ].join('');
       atmo.innerHTML = [
         '<div class="vr-final-aurora"></div>',
         celestialSvg,
         `<div class="vr-final-stars">${starsHtml}</div>`,
+        '<div class="vr-final-shoot"></div>',
         '<div class="vr-final-beam"></div>',
         '<div class="vr-final-mist"></div>',
+        '<div class="vr-final-alpenglow"></div>',
+        '<div class="vr-final-coords"><div><span>01 — 07 Scripts</span><b>EN · AR · ES · ZH · HI · JA · HE</b></div><div><span>Observatory Index</span><b>Human-led · Local desk</b></div></div>',
         '<div class="vr-final-cursor"></div>',
       ].join('');
       finalEl.prepend(atmo);
@@ -631,13 +642,13 @@ function LandingRedesign() {
       };
 
       const glyphLayout: Record<string, { x: string; y: string; size: string; op: string }> = {
-        A: { x: '358', y: '186', size: '24', op: '0.46' },
-        'अ': { x: '462', y: '148', size: '26', op: '0.40' },
-        'あ': { x: '522', y: '236', size: '24', op: '0.42' },
-        'ع': { x: '600', y: '230', size: '46', op: '0.96' },
-        'ñ': { x: '678', y: '236', size: '24', op: '0.42' },
-        '文': { x: '738', y: '148', size: '26', op: '0.40' },
-        'א': { x: '842', y: '186', size: '24', op: '0.46' },
+        A: { x: '352', y: '186', size: '25', op: '0.62' },
+        'अ': { x: '458', y: '146', size: '27', op: '0.58' },
+        'あ': { x: '518', y: '238', size: '25', op: '0.56' },
+        'ع': { x: '600', y: '231', size: '48', op: '1' },
+        'ñ': { x: '682', y: '238', size: '25', op: '0.56' },
+        '文': { x: '742', y: '146', size: '27', op: '0.58' },
+        'א': { x: '848', y: '186', size: '25', op: '0.62' },
       };
 
       endSvg.querySelectorAll<SVGTextElement>('.vr-glyph').forEach((node) => {
@@ -690,27 +701,81 @@ function LandingRedesign() {
         addEl('path', {
           d: 'M224 292 A376 376 0 0 1 976 292',
           stroke: '#f8fafc',
-          'stroke-opacity': '0.08',
-          'stroke-width': '0.75',
+          'stroke-opacity': '0.13',
+          'stroke-width': '0.85',
         });
+        // Fine engraved vernier outer degree arc
+        addEl('path', {
+          class: 'vr-astro-vernier',
+          d: 'M268 292 A332 332 0 0 1 932 292',
+          stroke: '#f3e3c2',
+          'stroke-opacity': '0.24',
+          'stroke-width': '1',
+          'stroke-dasharray': '1 14',
+          'stroke-linecap': 'round',
+        });
+        // Clip rotating dial ring cleanly at the horizon line (y=292) so it never crosses the caption
+        const clipPath = document.createElementNS(svgNS, 'clipPath');
+        clipPath.setAttribute('id', 'vrAstroHorizonClip');
+        const clipRect = document.createElementNS(svgNS, 'rect');
+        clipRect.setAttribute('x', '0');
+        clipRect.setAttribute('y', '0');
+        clipRect.setAttribute('width', '1200');
+        clipRect.setAttribute('height', '292');
+        clipPath.appendChild(clipRect);
+        extraGroup.appendChild(clipPath);
+
+        // Slow counter-rotating celestial dial ring (clipped above horizon)
+        const orbitWrap = document.createElementNS(svgNS, 'g');
+        orbitWrap.setAttribute('clip-path', 'url(#vrAstroHorizonClip)');
+        const orbitCircle = document.createElementNS(svgNS, 'circle');
+        orbitCircle.setAttribute('class', 'vr-astro-orbit-slow');
+        orbitCircle.setAttribute('cx', '600');
+        orbitCircle.setAttribute('cy', '292');
+        orbitCircle.setAttribute('r', '286');
+        orbitCircle.setAttribute('stroke', '#f5e6c4');
+        orbitCircle.setAttribute('stroke-opacity', '0.16');
+        orbitCircle.setAttribute('stroke-width', '0.85');
+        orbitCircle.setAttribute('stroke-dasharray', '3 18');
+        orbitWrap.appendChild(orbitCircle);
+        extraGroup.appendChild(orbitWrap);
         // Fine precision degree-tick compass echoing the inner sanctuary dome
         addEl('path', {
           d: 'M430 292 A170 170 0 0 1 770 292',
-          stroke: '#f8fafc',
-          'stroke-opacity': '0.26',
-          'stroke-width': '1.2',
-          'stroke-dasharray': '1 11',
+          stroke: '#f7ebd0',
+          'stroke-opacity': '0.38',
+          'stroke-width': '1.25',
+          'stroke-dasharray': '1 10',
           'stroke-linecap': 'round',
+        });
+        // Warm backlit sanctuary disc behind the central Arabic glyph
+        addEl('circle', {
+          class: 'vr-astro-sanctuary',
+          cx: '600',
+          cy: '218',
+          r: '68',
+          fill: '#f0d295',
+          'fill-opacity': '0.11',
+          stroke: 'none',
         });
         // Quiet sanctuary halo ring around central Arabic glyph
         addEl('circle', {
           class: 'vr-astro-halo',
           cx: '600',
           cy: '218',
-          r: '46',
+          r: '48',
           stroke: '#f3e6c8',
-          'stroke-opacity': '0.22',
-          'stroke-width': '0.8',
+          'stroke-opacity': '0.34',
+          'stroke-width': '0.9',
+        });
+        addEl('circle', {
+          cx: '600',
+          cy: '218',
+          r: '56',
+          stroke: '#f3e6c8',
+          'stroke-opacity': '0.14',
+          'stroke-width': '0.7',
+          'stroke-dasharray': '1 6',
         });
         // Acoustic ripple rings pulsing delicately outward from the apex beacon
         addEl('circle', {
@@ -719,7 +784,7 @@ function LandingRedesign() {
           cy: '124',
           r: '9',
           stroke: '#f7ebd0',
-          'stroke-width': '0.85',
+          'stroke-width': '0.9',
         });
         addEl('circle', {
           class: 'vr-astro-pulse vr-astro-pulse--delayed',
@@ -727,24 +792,42 @@ function LandingRedesign() {
           cy: '124',
           r: '9',
           stroke: '#f7ebd0',
-          'stroke-width': '0.85',
+          'stroke-width': '0.9',
         });
-        // Subtle terracotta node rings
+        // Breathing terracotta resonance node rings
         addEl('circle', {
+          class: 'vr-node-ring',
           cx: '472',
           cy: '72',
-          r: '7.5',
-          stroke: '#df7b5b',
-          'stroke-opacity': '0.32',
-          'stroke-width': '0.8',
+          r: '9',
+          stroke: '#e07d5d',
+          'stroke-opacity': '0.46',
+          'stroke-width': '0.9',
         });
         addEl('circle', {
+          class: 'vr-node-ring vr-node-ring--r',
           cx: '728',
           cy: '72',
-          r: '7.5',
-          stroke: '#df7b5b',
-          'stroke-opacity': '0.32',
-          'stroke-width': '0.8',
+          r: '9',
+          stroke: '#e07d5d',
+          'stroke-opacity': '0.46',
+          'stroke-width': '0.9',
+        });
+        // Subtle cardinal azimuth degree annotations flanking the outer dial
+        const degreeMarks: ReadonlyArray<readonly [string, string, string]> = [
+          ['294', '283', '270°'],
+          ['392', '98', '315°'],
+          ['808', '98', '045°'],
+          ['906', '283', '090°'],
+        ];
+        degreeMarks.forEach(([x, y, label]) => {
+          const t = document.createElementNS(svgNS, 'text');
+          t.setAttribute('x', x);
+          t.setAttribute('y', y);
+          t.setAttribute('class', 'vr-astro-deg');
+          t.setAttribute('text-anchor', 'middle');
+          t.textContent = label;
+          extraGroup!.appendChild(t);
         });
         // Crisp luminous horizon reflection streak beneath center axis
         addEl('line', {
