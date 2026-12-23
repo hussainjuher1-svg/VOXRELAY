@@ -28,6 +28,8 @@
   --vxms-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
   --vxms-ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --vxms-ease-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
+  --vxms-rail: min(1280px, calc(100% - clamp(32px, 5vw, 80px)));
+  --vxms-pad-y: clamp(72px, 7.5vw, 112px);
 
   display: block;
   width: 100%;
@@ -117,7 +119,7 @@
   position: relative;
   width: 100%;
   overflow: hidden;
-  padding: clamp(78px, 8.2vw, 122px) clamp(18px, 3vw, 44px) clamp(82px, 8.2vw, 124px);
+  padding: var(--vxms-pad-y) 0;
   background:
     radial-gradient(64% 46% at 50% 8%, rgba(255, 255, 255, 0.96) 0%, rgba(244, 241, 234, 0) 70%),
     radial-gradient(46% 36% at 88% 30%, rgba(228, 78, 36, 0.06) 0%, transparent 72%),
@@ -161,8 +163,7 @@
 .vxms-bento__inner {
   position: relative;
   z-index: 1;
-  width: 100%;
-  max-width: 1320px;
+  width: var(--vxms-rail);
   margin-inline: auto;
 }
 
@@ -170,8 +171,8 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 24px 36px;
-  margin-bottom: clamp(32px, 4vw, 48px);
+  gap: 28px 40px;
+  margin-bottom: clamp(36px, 4.2vw, 52px);
   flex-wrap: wrap;
 }
 
@@ -307,12 +308,12 @@
 }
 
 .vxms-bcard {
-  flex: 0 0 364px;
-  width: 364px;
+  flex: 0 0 368px;
+  width: 368px;
   scroll-snap-align: start;
   display: flex;
   flex-direction: column;
-  padding: 10px 10px 18px;
+  padding: 12px 12px 20px;
   border-radius: 26px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 245, 239, 0.9) 100%);
   border: 1px solid rgba(20, 19, 17, 0.08);
@@ -342,8 +343,8 @@
 .vxms-bcard__stage {
   position: relative;
   width: 100%;
-  height: 368px;
-  border-radius: 19px;
+  height: 380px;
+  border-radius: 18px;
   background: #ede9e0;
   border: 1px solid rgba(20, 19, 17, 0.065);
   overflow: hidden;
@@ -353,14 +354,15 @@
 }
 
 .vxms-bcard__meta {
-  padding: 16px 8px 0;
+  padding: 18px 10px 2px;
 }
 
 .vxms-bcard__meta-top {
-  display: flex;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
   align-items: baseline;
-  gap: 9px;
-  margin-bottom: 5px;
+  gap: 8px;
+  margin-bottom: 6px;
 }
 
 .vxms-bcard__idx {
@@ -373,10 +375,10 @@
 
 .vxms-bcard__desc {
   margin: 0;
-  padding-left: 24px;
+  padding-left: 34px;
   font-family: var(--vxms-sans);
   font-size: 13.5px;
-  line-height: 1.46;
+  line-height: 1.48;
   color: var(--vxms-muted);
 }
 
@@ -477,21 +479,21 @@
 }
 
 .vxms-c1__plate--top {
-  left: 16px;
-  top: 56px;
+  left: 18px;
+  top: 62px;
   max-width: 196px;
   transition-delay: 0ms;
 }
 
 .vxms-c1__plate--mid {
-  right: 16px;
-  bottom: 72px;
+  right: 18px;
+  bottom: 76px;
   max-width: 184px;
   transition-delay: 90ms;
 }
 
 .vxms-c1__plate--bot {
-  left: 16px;
+  left: 18px;
   bottom: 18px;
   flex-direction: row;
   align-items: center;
@@ -993,15 +995,15 @@
   color: #141311;
 }
 
-.vxms-c4__sat--es { left: 16px; top: 48px; transition-delay: 0ms; }
-.vxms-c4__sat--fr { right: 16px; top: 48px; transition-delay: 70ms; }
-.vxms-c4__sat--ar { left: 16px; bottom: 48px; transition-delay: 140ms; }
+.vxms-c4__sat--es { left: 18px; top: 32px; transition-delay: 0ms; }
+.vxms-c4__sat--fr { right: 18px; top: 32px; transition-delay: 70ms; }
+.vxms-c4__sat--ar { left: 18px; bottom: 32px; transition-delay: 140ms; }
 .vxms-c4__sat--ar b {
   font-family: 'Amiri', 'IBM Plex Sans Arabic', Georgia, serif;
   direction: rtl;
   font-size: 15px;
 }
-.vxms-c4__sat--tb { right: 16px; bottom: 48px; transition-delay: 210ms; }
+.vxms-c4__sat--tb { right: 18px; bottom: 32px; transition-delay: 210ms; }
 
 /* ---- Card 5: Quiet room architectural banner + crisp ceramic matrix ---- */
 .vxms-c5 {
@@ -1229,7 +1231,7 @@
   position: relative;
   width: 100%;
   overflow: hidden;
-  padding: clamp(64px, 6.8vw, 96px) clamp(16px, 3vw, 40px) clamp(76px, 7.8vw, 112px);
+  padding: var(--vxms-pad-y) 0;
   background:
     radial-gradient(66% 58% at 50% 0%, #f56b3f 0%, #e44e24 44%, #c63914 78%, #a62d0e 100%);
   color: #fffaf5;
@@ -1268,13 +1270,12 @@
 .vxms-search__frame {
   position: relative;
   z-index: 1;
-  width: 100%;
-  max-width: 1320px;
+  width: var(--vxms-rail);
   margin-inline: auto;
   border-radius: 30px;
   border: 1px solid rgba(255, 240, 230, 0.2);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(42, 10, 2, 0.08) 100%);
-  padding: clamp(22px, 2.8vw, 34px) clamp(18px, 2.8vw, 34px) clamp(28px, 3.2vw, 40px);
+  padding: clamp(28px, 3.4vw, 44px) clamp(20px, 3vw, 40px) clamp(34px, 3.8vw, 48px);
   box-shadow:
     inset 0 1px 0 rgba(255, 242, 234, 0.24),
     0 34px 70px -36px rgba(40, 8, 2, 0.56);
@@ -1285,8 +1286,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding-bottom: 16px;
-  margin-bottom: clamp(22px, 3vw, 34px);
+  padding-bottom: 18px;
+  margin-bottom: clamp(26px, 3.2vw, 38px);
   border-bottom: 1px solid rgba(255, 240, 230, 0.18);
   font-family: var(--vxms-mono);
   font-size: 10.5px;
@@ -1297,7 +1298,7 @@
 }
 
 .vxms-search__inner {
-  max-width: 780px;
+  max-width: 920px;
   margin: 0 auto;
   text-align: center;
 }
@@ -1410,8 +1411,8 @@
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 10px 14px;
-  margin-bottom: 14px;
+  gap: 12px 18px;
+  margin-bottom: 18px;
 }
 
 .vxms-search__filters {
@@ -1523,7 +1524,7 @@
   justify-content: center;
   flex-wrap: wrap;
   gap: 10px 18px;
-  margin-bottom: clamp(18px, 2.4vw, 28px);
+  margin-bottom: clamp(24px, 3vw, 38px);
 }
 
 .vxms-search__status {
@@ -1571,7 +1572,7 @@
 .vxms-search__stage {
   position: relative;
   perspective: 1400px;
-  padding-top: 8px;
+  padding: 20px 0 12px;
 }
 
 .vxms-search__floor-glow {
@@ -1588,10 +1589,10 @@
   z-index: 1;
   list-style: none;
   margin: 0;
-  padding: 16px 4px 18px;
+  padding: 28px 8px 34px;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 16px;
+  gap: clamp(16px, 1.5vw, 22px);
   align-items: stretch;
 }
 
@@ -1623,7 +1624,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 292px;
+  min-height: 304px;
   border-radius: 18px;
   overflow: hidden;
   background: linear-gradient(180deg, #fffdf9 0%, #f8f3eb 100%);
@@ -1678,7 +1679,7 @@
   flex-direction: column;
   justify-content: space-between;
   flex: 1;
-  padding: 18px 18px 15px;
+  padding: 22px 20px 18px;
   text-align: center;
 }
 
@@ -1776,7 +1777,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-top: 11px;
+  padding-top: 13px;
   border-top: 1px solid rgba(20, 19, 17, 0.085);
   font-family: var(--vxms-mono);
   font-size: 9.5px;

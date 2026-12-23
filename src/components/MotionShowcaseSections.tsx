@@ -233,7 +233,7 @@ function BentoStudioSection() {
     setCanPrev(el.scrollLeft > 8);
     setCanNext(el.scrollLeft < maxScroll - 8);
     setScrollPct(maxScroll > 0 ? Math.min(1, Math.max(0, el.scrollLeft / maxScroll)) : 0);
-    const cardStep = 382;
+    const cardStep = 388;
     setActiveCardIdx(Math.min(5, Math.max(0, Math.round(el.scrollLeft / cardStep))));
   }, []);
 
