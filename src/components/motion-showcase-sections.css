@@ -350,14 +350,9 @@
   font-weight: 500;
   letter-spacing: -0.015em;
   color: #141311;
-  transition:
-    opacity 0.34s var(--vxms-ease-expo),
-    transform 0.42s var(--vxms-ease-expo);
 }
 
 .vxms-c1.is-burst .vxms-c1__pill {
-  opacity: 0;
-  transform: scale(0.84);
   pointer-events: none;
 }
 
@@ -379,12 +374,9 @@
   position: absolute;
   margin: 0;
   overflow: hidden;
-  border-radius: 3px;
-  opacity: 0;
-  transform: translate3d(0, 14px, 0) scale(0.54);
-  transition:
-    opacity 0.42s var(--vxms-ease-expo),
-    transform 0.68s var(--vxms-ease-spring);
+  border-radius: 4px;
+  background: #e5e2dc;
+  will-change: transform, opacity;
 }
 
 .vxms-c1__print img {
@@ -392,12 +384,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.8s var(--vxms-ease-expo);
-}
-
-.vxms-c1.is-burst .vxms-c1__print {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transition: transform 0.72s var(--vxms-ease-expo);
 }
 
 .vxms-c1.is-burst:hover .vxms-c1__print img {
@@ -426,16 +413,7 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  opacity: 0;
-  transform: translate3d(0, 12px, 0) scale(0.96);
-  transition:
-    opacity 0.44s var(--vxms-ease-expo),
-    transform 0.56s var(--vxms-ease-spring);
-}
-
-.vxms-c2__row.is-on {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  will-change: transform, opacity;
 }
 
 .vxms-c2__pill {
@@ -512,21 +490,15 @@
 
 .vxms-c3__seg-thumb {
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: calc((100% - 6px) / 3);
-  height: calc(100% - 6px);
+  inset: 0;
   border-radius: 999px;
   background: #141311;
-  transition: transform 0.38s var(--vxms-ease-spring);
+  z-index: 0;
 }
 
-.vxms-c3__seg[data-mode='blur'] .vxms-c3__seg-thumb {
-  transform: translateX(100%);
-}
-
-.vxms-c3__seg[data-mode='hide'] .vxms-c3__seg-thumb {
-  transform: translateX(200%);
+.vxms-c3__seg-label {
+  position: relative;
+  z-index: 1;
 }
 
 .vxms-c3__seg-btn {
@@ -639,11 +611,7 @@
   overflow: hidden;
   border-radius: 6px;
   background: #e5e2dc;
-  transition:
-    transform 0.72s var(--vxms-ease-spring),
-    width 0.72s var(--vxms-ease-expo),
-    height 0.72s var(--vxms-ease-expo),
-    opacity 0.45s ease;
+  will-change: transform, opacity;
 }
 
 .vxms-c4__frame img {
@@ -651,35 +619,17 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.8s var(--vxms-ease-expo);
+  transition: transform 0.72s var(--vxms-ease-expo);
 }
 
 .vxms-c4__frame--left {
-  width: 156px;
-  height: 196px;
-  transform: translate3d(-12px, 0, 0) scale(0.92);
-  opacity: 0;
+  width: 146px;
+  height: 192px;
 }
 
 .vxms-c4__frame--right {
-  width: 184px;
-  height: 132px;
-  transform: translate3d(0, 0, 0) scale(1);
-  opacity: 1;
-}
-
-.vxms-c4.is-split .vxms-c4__frame--left {
-  width: 146px;
-  height: 192px;
-  transform: translate3d(-80px, 8px, 0) scale(1);
-  opacity: 1;
-}
-
-.vxms-c4.is-split .vxms-c4__frame--right {
   width: 148px;
-  height: 204px;
-  transform: translate3d(78px, -10px, 0) scale(1);
-  opacity: 1;
+  height: 200px;
 }
 
 .vxms-c4:hover .vxms-c4__frame img {
@@ -794,9 +744,7 @@
   border-radius: 50%;
   overflow: hidden;
   box-shadow: 0 16px 34px -14px rgba(20, 19, 17, 0.32);
-  transition:
-    opacity 0.36s var(--vxms-ease-expo),
-    transform 0.56s var(--vxms-ease-spring);
+  will-change: transform, opacity;
 }
 
 .vxms-c6__core img {
@@ -805,11 +753,6 @@
   height: 100%;
   object-fit: cover;
   transform: scale(1.22);
-}
-
-.vxms-c6.is-spread .vxms-c6__core {
-  opacity: 0;
-  transform: scale(0.5);
 }
 
 .vxms-c6__ring-wrap {
@@ -830,21 +773,12 @@
   align-items: center;
   justify-content: center;
   box-shadow: 0 12px 24px -10px rgba(20, 19, 17, 0.28);
-  opacity: 0;
-  transform: rotate(var(--deg)) translateX(0) rotate(calc(var(--deg) * -1)) scale(0.42);
-  transition:
-    opacity 0.36s var(--vxms-ease-expo),
-    transform 0.68s var(--vxms-ease-spring);
+  will-change: transform, opacity;
 }
 
 .vxms-c6__disc svg {
   width: 24px;
   height: 24px;
-}
-
-.vxms-c6.is-spread .vxms-c6__disc {
-  opacity: 1;
-  transform: rotate(var(--deg)) translateX(84px) rotate(calc(var(--deg) * -1)) scale(1);
 }
 
 /* ==========================================================================

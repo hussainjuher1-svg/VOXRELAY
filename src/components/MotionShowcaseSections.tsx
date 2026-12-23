@@ -75,41 +75,54 @@ function useScrollParallax(
 }
 
 /* --------------------------------------------------------------------------
-   Section 1: Cosmos-Inspired Gallery Bento (#motion-bento)
-   Ultra-clean #FFFFFF gallery canvas, flat #F6F5F2 stone slabs (zero nested
-   borders or dot-grid clutter), edge-to-edge bespoke editorial photography,
-   spring-weighted choreography. Title from Image 5 in crisp tight sans.
+   Section 1: VOXRELAY Minimalist Gallery Bento (#motion-bento)
+   Pure #FFFFFF canvas, flat #F6F5F2 stone slabs, 100% VOXRELAY-authentic
+   editorial photography (headphones, glossary cards, privacy glass, quiet
+   prep desk, cotton briefs, consultation room), and real motion/react
+   damped spring physics across every card transition.
    -------------------------------------------------------------------------- */
+const BENTO_SPRING = {
+  type: 'spring' as const,
+  stiffness: 270,
+  damping: 24,
+  mass: 0.9,
+};
+
+const BENTO_SNAP_SPRING = {
+  type: 'spring' as const,
+  stiffness: 380,
+  damping: 29,
+  mass: 0.78,
+};
+
+const BENTO_BLOOM_SPRING = {
+  type: 'spring' as const,
+  stiffness: 260,
+  damping: 22,
+  mass: 0.84,
+};
+
 const CARD1_BURSTS = [
-  {
-    pill: 'CARDIOLOGY · ES',
-    dot: '#d9381e',
-  },
-  {
-    pill: 'INTAKE · FR',
-    dot: '#c4431d',
-  },
-  {
-    pill: 'ETHICS · AR',
-    dot: '#141311',
-  },
+  { pill: 'CARDIOLOGY · ES', dot: '#d9381e' },
+  { pill: 'LEGAL · ES', dot: '#c4431d' },
+  { pill: 'INTAKE · FR', dot: '#141311' },
 ] as const;
 
 const CARD1_PRINTS = [
-  { src: '/images/studio-bento/cosmos-terracotta-study.jpg', alt: 'Terracotta vessel and cream archival paper in afternoon light', slot: 'p1' },
-  { src: '/images/studio-bento/cosmos-crimson-glow.jpg', alt: 'Warm vermilion architectural gallery arch', slot: 'p2' },
-  { src: '/images/studio-bento/interpreter-desk-hero.jpg', alt: 'Prepared clinical consultation desk', slot: 'p3' },
-  { src: '/images/studio-bento/cosmos-linen-notes.jpg', alt: 'Archival cotton index cards on travertine', slot: 'p4' },
-  { src: '/images/studio-bento/clinical-brief-macro.jpg', alt: 'Cotton brief folder bound with terracotta ribbon', slot: 'p5' },
-  { src: '/images/studio-bento/cosmos-light-corridor.jpg', alt: 'Sunlit plaster doorway with walnut chairs', slot: 'p6' },
+  { src: '/images/studio-bento/vr-bento-headphones.jpg', alt: 'Matte charcoal interpreter headphones beside blank glossary cards and fountain pen', slot: 'p1' },
+  { src: '/images/studio-bento/vr-bento-glossary-stack.jpg', alt: 'Deckle-edge archival cotton index cards bound with terracotta ribbon', slot: 'p2' },
+  { src: '/images/studio-bento/vr-bento-prep-desk.jpg', alt: 'Quiet sunlit interpreter preparation desk with linen notebook and earpiece', slot: 'p3' },
+  { src: '/images/studio-bento/vr-bento-privacy-glass.jpg', alt: 'Fluted frosted privacy glass softening a clinical paper folio', slot: 'p4' },
+  { src: '/images/studio-bento/clinical-brief-macro.jpg', alt: 'Cotton briefing folder tied with narrow terracotta linen ribbon', slot: 'p5' },
+  { src: '/images/studio-bento/quiet-room-portrait.jpg', alt: 'Quiet consultation doorway prepared before a live session', slot: 'p6' },
 ] as const;
 
 const CARD2_THUMBS = [
-  { src: '/images/studio-bento/cosmos-terracotta-study.jpg', alt: '' },
-  { src: '/images/studio-bento/interpreter-desk-hero.jpg', alt: '' },
-  { src: '/images/studio-bento/cosmos-crimson-glow.jpg', alt: '' },
-  { src: '/images/studio-bento/cosmos-linen-notes.jpg', alt: '' },
-  { src: '/images/studio-bento/quiet-room-portrait.jpg', alt: '' },
+  { src: '/images/studio-bento/vr-bento-headphones.jpg', alt: '' },
+  { src: '/images/studio-bento/vr-bento-glossary-stack.jpg', alt: '' },
+  { src: '/images/studio-bento/vr-bento-prep-desk.jpg', alt: '' },
+  { src: '/images/studio-bento/vr-bento-privacy-glass.jpg', alt: '' },
+  { src: '/images/studio-bento/clinical-brief-macro.jpg', alt: '' },
 ] as const;
 
 type PhiMode = 'show' | 'blur' | 'hide';
@@ -202,21 +215,21 @@ function BentoStudioSection() {
   const [scrollPct, setScrollPct] = useState(0);
   const [activeCardIdx, setActiveCardIdx] = useState(0);
 
-  // Card 1: Cosmos Pill ↔ Asymmetric Borderless Gallery Burst
+  // Card 1: Minimal specialty pill ↔ 6-print VOXRELAY spring burst (starts expanded so never sparse on load)
   const [c1Idx, setC1Idx] = useState(0);
-  const [c1Expanded, setC1Expanded] = useState(false);
+  const [c1Expanded, setC1Expanded] = useState(true);
 
-  // Card 2: Cosmos Calm 3-line sentence stack
-  const [c2Step, setC2Step] = useState(3);
+  // Card 2: Always-visible 3-line sentence stack with gentle active-line spring pulse (never blank!)
+  const [c2ActiveRow, setC2ActiveRow] = useState(0);
 
-  // Card 3: Floating pure-white bezel Show | Blur | Hide
+  // Card 3: Floating pure-white bezel Show | Blur | Hide w/ spring layoutId thumb
   const [phiMode, setPhiMode] = useState<PhiMode>('blur');
   const phiManualRef = useRef(false);
 
-  // Card 4: Single centered editorial print ↔ warm 2-print gallery diptic
+  // Card 4: Single centered prep desk ↔ balanced 2-print bilingual pairing diptic
   const [c4Split, setC4Split] = useState(true);
 
-  // Card 6: Single studio orb ↔ 6 circular platform discs blooming outward
+  // Card 6: Single studio acoustic orb ↔ 6 circular VOXRELAY platform discs
   const [c6Spread, setC6Spread] = useState(true);
 
   const syncScrollButtons = useCallback(() => {
@@ -246,7 +259,7 @@ function BentoStudioSection() {
     }
   };
 
-  // Card 1: alternating clean pill state and 6-print gallery burst
+  // Card 1: smooth alternating specialty pill & 6-print gallery burst
   useEffect(() => {
     if (!active) return;
     let alive = true;
@@ -254,49 +267,31 @@ function BentoStudioSection() {
 
     const cycle = () => {
       if (!alive) return;
-      setC1Expanded(true);
+      setC1Expanded(false);
       timers.push(
         window.setTimeout(() => {
           if (!alive) return;
-          setC1Expanded(false);
-          timers.push(
-            window.setTimeout(() => {
-              if (!alive) return;
-              setC1Idx((i) => (i + 1) % CARD1_BURSTS.length);
-            }, 420),
-          );
-        }, 2800),
+          setC1Idx((i) => (i + 1) % CARD1_BURSTS.length);
+          timers.push(window.setTimeout(() => alive && setC1Expanded(true), 1100));
+        }, 520),
       );
-      timers.push(window.setTimeout(cycle, 5000));
+      timers.push(window.setTimeout(cycle, 5400));
     };
 
-    timers.push(window.setTimeout(cycle, 1600));
+    timers.push(window.setTimeout(cycle, 3200));
     return () => {
       alive = false;
       timers.forEach(clearTimeout);
     };
   }, [active]);
 
-  // Card 2: gentle 3-beat spring settle
+  // Card 2: gentle wave highlighting row 0 → row 1 → row 2 (all 3 always readable!)
   useEffect(() => {
     if (!active) return;
-    let alive = true;
-    const timers: number[] = [];
-
-    const run = () => {
-      if (!alive) return;
-      setC2Step(0);
-      timers.push(window.setTimeout(() => alive && setC2Step(1), 260));
-      timers.push(window.setTimeout(() => alive && setC2Step(2), 620));
-      timers.push(window.setTimeout(() => alive && setC2Step(3), 980));
-      timers.push(window.setTimeout(run, 4800));
-    };
-
-    timers.push(window.setTimeout(run, 3000));
-    return () => {
-      alive = false;
-      timers.forEach(clearTimeout);
-    };
+    const id = window.setInterval(() => {
+      setC2ActiveRow((r) => (r + 1) % 3);
+    }, 1700);
+    return () => window.clearInterval(id);
   }, [active]);
 
   // Card 3: auto cycle Show → Blur → Hide until user interacts
@@ -319,7 +314,7 @@ function BentoStudioSection() {
   // Card 6: single orb ↔ 6 circular discs bloom
   useEffect(() => {
     if (!active) return;
-    const id = window.setInterval(() => setC6Spread((s) => !s), 3400);
+    const id = window.setInterval(() => setC6Spread((s) => !s), 3600);
     return () => window.clearInterval(id);
   }, [active]);
 
@@ -384,7 +379,7 @@ function BentoStudioSection() {
             role="list"
             aria-label="VOXRELAY session capabilities"
           >
-            {/* Card 1: Cosmos Pill → Borderless Asymmetric Fine-Art Print Burst */}
+            {/* Card 1: Specialty Pill ↔ 6-Print VOXRELAY Spring Burst */}
             <article className="vxms-bcard" role="listitem" style={{ '--i': 0 } as React.CSSProperties}>
               <button
                 type="button"
@@ -392,19 +387,39 @@ function BentoStudioSection() {
                 className={`vxms-bcard__stage vxms-c1${c1Expanded ? ' is-burst' : ''}`}
                 onClick={() => !reduced && setC1Expanded((v) => !v)}
               >
-                <div className="vxms-c1__pill" aria-live="off">
+                <motion.div
+                  className="vxms-c1__pill"
+                  aria-live="off"
+                  animate={
+                    c1Expanded && !reduced
+                      ? { opacity: 0, scale: 0.8 }
+                      : { opacity: 1, scale: 1 }
+                  }
+                  transition={BENTO_SNAP_SPRING}
+                >
                   <span className="vxms-c1__dot" style={{ background: c1.dot }} aria-hidden="true" />
                   <span>{c1.pill}</span>
-                </div>
+                </motion.div>
+
                 <div className="vxms-c1__collage" aria-hidden={!c1Expanded}>
                   {CARD1_PRINTS.map((print, idx) => (
-                    <figure
+                    <motion.figure
                       key={print.slot}
                       className={`vxms-c1__print vxms-c1__print--${print.slot}`}
-                      style={{ transitionDelay: `${idx * 45}ms` }}
+                      initial={false}
+                      animate={
+                        c1Expanded || reduced
+                          ? { opacity: 1, scale: 1, y: 0 }
+                          : { opacity: 0, scale: 0.54, y: 18 }
+                      }
+                      whileHover={reduced ? undefined : { scale: 1.055, y: -3 }}
+                      transition={{
+                        ...BENTO_BLOOM_SPRING,
+                        delay: c1Expanded ? idx * 0.042 : (CARD1_PRINTS.length - 1 - idx) * 0.025,
+                      }}
                     >
                       <img src={print.src} alt={print.alt} loading="lazy" decoding="async" />
-                    </figure>
+                    </motion.figure>
                   ))}
                 </div>
               </button>
@@ -414,32 +429,71 @@ function BentoStudioSection() {
               </div>
             </article>
 
-            {/* Card 2: Cosmos Ultra-Clean 3-Line Pill Sentence Stack */}
+            {/* Card 2: Always-Visible 3-Line Pill Sentence Stack w/ Gentle Spring Wave */}
             <article className="vxms-bcard" role="listitem" style={{ '--i': 1 } as React.CSSProperties}>
               <div className="vxms-bcard__stage vxms-c2">
                 <div className="vxms-c2__stack">
-                  <div className={`vxms-c2__row${c2Step >= 1 || reduced ? ' is-on' : ''}`}>
+                  <motion.div
+                    className="vxms-c2__row"
+                    initial={false}
+                    animate={
+                      reduced
+                        ? { opacity: 1, y: 0, scale: 1 }
+                        : {
+                            opacity: c2ActiveRow === 0 ? 1 : 0.62,
+                            y: c2ActiveRow === 0 ? -2 : 0,
+                            scale: c2ActiveRow === 0 ? 1.03 : 0.99,
+                          }
+                    }
+                    transition={BENTO_SPRING}
+                  >
                     <span className="vxms-c2__pill vxms-c2__pill--handle">
                       <span className="vxms-monogram vxms-monogram--xs" aria-hidden="true">DP</span>
                       <span>@dr.patel</span>
                     </span>
                     <span className="vxms-c2__word">saved</span>
-                  </div>
+                  </motion.div>
 
-                  <div className={`vxms-c2__row${c2Step >= 2 || reduced ? ' is-on' : ''}`}>
+                  <motion.div
+                    className="vxms-c2__row"
+                    initial={false}
+                    animate={
+                      reduced
+                        ? { opacity: 1, y: 0, scale: 1 }
+                        : {
+                            opacity: c2ActiveRow === 1 ? 1 : 0.62,
+                            y: c2ActiveRow === 1 ? -2 : 0,
+                            scale: c2ActiveRow === 1 ? 1.03 : 0.99,
+                          }
+                    }
+                    transition={BENTO_SPRING}
+                  >
                     <span className="vxms-c2__pill vxms-c2__pill--thumbs">
                       {CARD2_THUMBS.map((t, i) => (
                         <img key={i} src={t.src} alt={t.alt} loading="lazy" decoding="async" />
                       ))}
                     </span>
                     <span className="vxms-c2__word">to</span>
-                  </div>
+                  </motion.div>
 
-                  <div className={`vxms-c2__row${c2Step >= 3 || reduced ? ' is-on' : ''}`}>
+                  <motion.div
+                    className="vxms-c2__row"
+                    initial={false}
+                    animate={
+                      reduced
+                        ? { opacity: 1, y: 0, scale: 1 }
+                        : {
+                            opacity: c2ActiveRow === 2 ? 1 : 0.62,
+                            y: c2ActiveRow === 2 ? -2 : 0,
+                            scale: c2ActiveRow === 2 ? 1.03 : 0.99,
+                          }
+                    }
+                    transition={BENTO_SPRING}
+                  >
                     <span className="vxms-c2__pill vxms-c2__pill--dest">
                       Cardiology Intake #408
                     </span>
-                  </div>
+                  </motion.div>
                 </div>
               </div>
               <div className="vxms-bcard__meta">
@@ -448,42 +502,54 @@ function BentoStudioSection() {
               </div>
             </article>
 
-            {/* Card 3: Cosmos Rising Pure-White Phone Bezel + Edge-to-Edge 2×2 Grid */}
+            {/* Card 3: Rising Pure-White Sheet w/ Spring layoutId Segmented Control */}
             <article className="vxms-bcard" role="listitem" style={{ '--i': 2 } as React.CSSProperties}>
               <div className="vxms-bcard__stage vxms-c3">
                 <div className="vxms-c3__sheet" data-mode={phiMode}>
                   <div className="vxms-c3__seg" data-mode={phiMode} role="group" aria-label="PHI visibility preview">
-                    <span className="vxms-c3__seg-thumb" aria-hidden="true" />
-                    {PHI_CYCLE.map((mode) => (
-                      <button
-                        key={mode}
-                        type="button"
-                        className={`vxms-c3__seg-btn${phiMode === mode ? ' is-active' : ''}`}
-                        onClick={() => {
-                          phiManualRef.current = true;
-                          setPhiMode(mode);
-                        }}
-                      >
-                        {mode.charAt(0).toUpperCase() + mode.slice(1)}
-                      </button>
-                    ))}
+                    {PHI_CYCLE.map((mode) => {
+                      const isActive = phiMode === mode;
+                      return (
+                        <button
+                          key={mode}
+                          type="button"
+                          className={`vxms-c3__seg-btn${isActive ? ' is-active' : ''}`}
+                          onClick={() => {
+                            phiManualRef.current = true;
+                            setPhiMode(mode);
+                          }}
+                        >
+                          {isActive && (
+                            <motion.span
+                              layoutId="vxms-phi-thumb"
+                              className="vxms-c3__seg-thumb"
+                              transition={BENTO_SNAP_SPRING}
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span className="vxms-c3__seg-label">
+                            {mode.charAt(0).toUpperCase() + mode.slice(1)}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
 
                   <div className="vxms-c3__grid">
-                    <div className="vxms-c3__tile vxms-c3__tile--phi">
+                    <motion.div layout transition={BENTO_SPRING} className="vxms-c3__tile vxms-c3__tile--phi">
+                      <img src="/images/studio-bento/vr-bento-privacy-glass.jpg" alt="Fluted frosted privacy glass softening a clinical folio" loading="lazy" decoding="async" />
+                      <span className="vxms-c3__phi-badge" aria-hidden="true">PHI</span>
+                    </motion.div>
+                    <motion.div layout transition={BENTO_SPRING} className="vxms-c3__tile">
+                      <img src="/images/studio-bento/vr-bento-glossary-stack.jpg" alt="Archival glossary note cards tied with terracotta ribbon" loading="lazy" decoding="async" />
+                    </motion.div>
+                    <motion.div layout transition={BENTO_SPRING} className="vxms-c3__tile">
+                      <img src="/images/studio-bento/vr-bento-prep-desk.jpg" alt="Quiet sunlit interpreter preparation booth desk" loading="lazy" decoding="async" />
+                    </motion.div>
+                    <motion.div layout transition={BENTO_SPRING} className="vxms-c3__tile vxms-c3__tile--phi">
                       <img src="/images/studio-bento/quiet-room-portrait.jpg" alt="Private consultation doorway preview" loading="lazy" decoding="async" />
                       <span className="vxms-c3__phi-badge" aria-hidden="true">PHI</span>
-                    </div>
-                    <div className="vxms-c3__tile">
-                      <img src="/images/studio-bento/cosmos-terracotta-study.jpg" alt="Terracotta vessel still life" loading="lazy" decoding="async" />
-                    </div>
-                    <div className="vxms-c3__tile">
-                      <img src="/images/studio-bento/interpreter-desk-hero.jpg" alt="Clinical preparation desk" loading="lazy" decoding="async" />
-                    </div>
-                    <div className="vxms-c3__tile vxms-c3__tile--phi">
-                      <img src="/images/studio-bento/cosmos-crimson-glow.jpg" alt="Architectural light wall" loading="lazy" decoding="async" />
-                      <span className="vxms-c3__phi-badge" aria-hidden="true">PHI</span>
-                    </div>
+                    </motion.div>
                   </div>
                 </div>
               </div>
@@ -493,7 +559,7 @@ function BentoStudioSection() {
               </div>
             </article>
 
-            {/* Card 4: Cosmos Minimalist Single Print ↔ Warm Gallery Diptic */}
+            {/* Card 4: Single Prep Desk ↔ Balanced 2-Print Bilingual Spring Diptic */}
             <article className="vxms-bcard" role="listitem" style={{ '--i': 3 } as React.CSSProperties}>
               <button
                 type="button"
@@ -502,12 +568,30 @@ function BentoStudioSection() {
                 onClick={() => !reduced && setC4Split((s) => !s)}
               >
                 <div className="vxms-c4__diptic">
-                  <figure className="vxms-c4__frame vxms-c4__frame--left">
-                    <img src="/images/studio-bento/cosmos-light-corridor.jpg" alt="Warm plaster doorway leading to quiet study" loading="lazy" decoding="async" />
-                  </figure>
-                  <figure className="vxms-c4__frame vxms-c4__frame--right">
-                    <img src="/images/studio-bento/cosmos-reading-table.jpg" alt="Sunlit oak reading table and ceramic lamp" loading="lazy" decoding="async" />
-                  </figure>
+                  <motion.figure
+                    className="vxms-c4__frame vxms-c4__frame--left"
+                    initial={false}
+                    animate={
+                      c4Split || reduced
+                        ? { x: -74, y: 8, scale: 1, opacity: 1 }
+                        : { x: -10, y: 0, scale: 0.88, opacity: 0 }
+                    }
+                    transition={BENTO_SPRING}
+                  >
+                    <img src="/images/studio-bento/vr-bento-headphones.jpg" alt="Matte charcoal interpreter headphones beside glossary cards" loading="lazy" decoding="async" />
+                  </motion.figure>
+                  <motion.figure
+                    className="vxms-c4__frame vxms-c4__frame--right"
+                    initial={false}
+                    animate={
+                      c4Split || reduced
+                        ? { x: 74, y: -10, scale: 1, opacity: 1 }
+                        : { x: 0, y: 0, scale: 1.08, opacity: 1 }
+                    }
+                    transition={BENTO_SPRING}
+                  >
+                    <img src="/images/studio-bento/vr-bento-glossary-stack.jpg" alt="Archival cotton briefing cards and brass clip" loading="lazy" decoding="async" />
+                  </motion.figure>
                 </div>
               </button>
               <div className="vxms-bcard__meta">
@@ -516,29 +600,37 @@ function BentoStudioSection() {
               </div>
             </article>
 
-            {/* Card 5: Cosmos Full-Bleed Edge-to-Edge Moodboard Collage + Overlapping Handles */}
+            {/* Card 5: Full-Bleed VOXRELAY Collage + Overlapping Collaborator Badges */}
             <article className="vxms-bcard" role="listitem" style={{ '--i': 4 } as React.CSSProperties}>
               <div className="vxms-bcard__stage vxms-c5">
                 <div className="vxms-c5__collage">
-                  <img className="vxms-c5__img vxms-c5__img--1" src="/images/studio-bento/cosmos-terracotta-study.jpg" alt="" loading="lazy" decoding="async" />
-                  <img className="vxms-c5__img vxms-c5__img--2" src="/images/studio-bento/cosmos-reading-table.jpg" alt="" loading="lazy" decoding="async" />
-                  <img className="vxms-c5__img vxms-c5__img--3" src="/images/studio-bento/cosmos-light-corridor.jpg" alt="" loading="lazy" decoding="async" />
+                  <img className="vxms-c5__img vxms-c5__img--1" src="/images/studio-bento/vr-bento-headphones.jpg" alt="" loading="lazy" decoding="async" />
+                  <img className="vxms-c5__img vxms-c5__img--2" src="/images/studio-bento/vr-bento-prep-desk.jpg" alt="" loading="lazy" decoding="async" />
+                  <img className="vxms-c5__img vxms-c5__img--3" src="/images/studio-bento/vr-bento-privacy-glass.jpg" alt="" loading="lazy" decoding="async" />
                   <img className="vxms-c5__img vxms-c5__img--4" src="/images/studio-bento/interpreter-desk-hero.jpg" alt="" loading="lazy" decoding="async" />
-                  <img className="vxms-c5__img vxms-c5__img--5" src="/images/studio-bento/cosmos-linen-notes.jpg" alt="" loading="lazy" decoding="async" />
+                  <img className="vxms-c5__img vxms-c5__img--5" src="/images/studio-bento/vr-bento-glossary-stack.jpg" alt="" loading="lazy" decoding="async" />
                   <img className="vxms-c5__img vxms-c5__img--6" src="/images/studio-bento/clinical-brief-macro.jpg" alt="" loading="lazy" decoding="async" />
-                  <img className="vxms-c5__img vxms-c5__img--7" src="/images/studio-bento/cosmos-crimson-glow.jpg" alt="" loading="lazy" decoding="async" />
+                  <img className="vxms-c5__img vxms-c5__img--7" src="/images/editorial-pages/workflow-folio.webp" alt="" loading="lazy" decoding="async" />
                   <img className="vxms-c5__img vxms-c5__img--8" src="/images/studio-bento/quiet-room-portrait.jpg" alt="" loading="lazy" decoding="async" />
                 </div>
 
                 <div className="vxms-c5__people">
-                  <div className="vxms-c5__person">
+                  <motion.div
+                    className="vxms-c5__person"
+                    whileHover={reduced ? undefined : { y: -4, scale: 1.05 }}
+                    transition={BENTO_SNAP_SPRING}
+                  >
                     <span className="vxms-c5__avatar vxms-c5__avatar--ink" aria-label="Dr. Patel">DP</span>
                     <span className="vxms-c5__handle">@dr.patel</span>
-                  </div>
-                  <div className="vxms-c5__person">
+                  </motion.div>
+                  <motion.div
+                    className="vxms-c5__person"
+                    whileHover={reduced ? undefined : { y: -4, scale: 1.05 }}
+                    transition={BENTO_SNAP_SPRING}
+                  >
                     <span className="vxms-c5__avatar vxms-c5__avatar--terra" aria-label="Rafi">RA</span>
                     <span className="vxms-c5__handle">@rafi</span>
-                  </div>
+                  </motion.div>
                 </div>
               </div>
               <div className="vxms-bcard__meta">
@@ -547,7 +639,7 @@ function BentoStudioSection() {
               </div>
             </article>
 
-            {/* Card 6: Cosmos Single Circular Emblem ↔ 6 Circular Platform Discs */}
+            {/* Card 6: Single Acoustic Puck ↔ 6 Hexagonal Platform Discs (Spring Bloom) */}
             <article className="vxms-bcard" role="listitem" style={{ '--i': 5 } as React.CSSProperties}>
               <button
                 type="button"
@@ -555,27 +647,47 @@ function BentoStudioSection() {
                 className={`vxms-bcard__stage vxms-c6${c6Spread || reduced ? ' is-spread' : ''}`}
                 onClick={() => !reduced && setC6Spread((s) => !s)}
               >
-                <div className="vxms-c6__core" aria-hidden="true">
+                <motion.div
+                  className="vxms-c6__core"
+                  aria-hidden="true"
+                  initial={false}
+                  animate={
+                    c6Spread && !reduced
+                      ? { opacity: 0, scale: 0.48 }
+                      : { opacity: 1, scale: 1 }
+                  }
+                  transition={BENTO_SPRING}
+                >
                   <img src="/images/studio-bento/studio-acoustic-orb.jpg" alt="" loading="lazy" decoding="async" />
-                </div>
+                </motion.div>
                 <div className="vxms-c6__ring-wrap" aria-hidden="true">
-                  {CARD6_PLATFORMS.map((p, idx) => (
-                    <span
-                      key={p.id}
-                      className="vxms-c6__disc"
-                      style={
-                        {
-                          '--deg': `${idx * 60 - 90}deg`,
-                          background: p.bg,
-                          color: p.color,
-                          transitionDelay: `${idx * 38}ms`,
-                        } as React.CSSProperties
-                      }
-                      title={p.label}
-                    >
-                      {p.svg}
-                    </span>
-                  ))}
+                  {CARD6_PLATFORMS.map((p, idx) => {
+                    const rad = ((idx * 60 - 90) * Math.PI) / 180;
+                    const dist = 84;
+                    const tx = Math.cos(rad) * dist;
+                    const ty = Math.sin(rad) * dist;
+                    return (
+                      <motion.span
+                        key={p.id}
+                        className="vxms-c6__disc"
+                        style={{ background: p.bg, color: p.color }}
+                        title={p.label}
+                        initial={false}
+                        animate={
+                          c6Spread || reduced
+                            ? { opacity: 1, x: tx, y: ty, scale: 1 }
+                            : { opacity: 0, x: 0, y: 0, scale: 0.36 }
+                        }
+                        whileHover={reduced ? undefined : { scale: 1.12 }}
+                        transition={{
+                          ...BENTO_BLOOM_SPRING,
+                          delay: idx * 0.036,
+                        }}
+                      >
+                        {p.svg}
+                      </motion.span>
+                    );
+                  })}
                 </div>
               </button>
               <div className="vxms-bcard__meta">
@@ -778,8 +890,8 @@ const SEARCH_PRESETS: readonly SearchPreset[] = [
         pair: 'CMI · AR',
         title: 'Arabic oncology prep desk ready before morning clinic.',
         source: 'Prep Room 2A',
-        img: '/images/studio-recall/desk-lamp-chalk.jpg',
-        caption: 'Quiet desk lighting · Oncology prep',
+        img: '/images/studio-recall/vr-headphones-chalk.jpg',
+        caption: 'Interpreter headset · Oncology prep',
       },
       {
         id: 'i2',
@@ -789,8 +901,8 @@ const SEARCH_PRESETS: readonly SearchPreset[] = [
         pair: 'MED · FR',
         title: 'French pediatric consultation desk and glossary set.',
         source: 'Desk Ready',
-        img: '/images/studio-recall/acoustic-sphere-stone.jpg',
-        caption: 'Acoustic focus · French pediatrics',
+        img: '/images/studio-bento/vr-bento-privacy-glass.jpg',
+        caption: 'Fluted privacy screen · French pediatrics',
       },
       {
         id: 'i3',
@@ -800,8 +912,8 @@ const SEARCH_PRESETS: readonly SearchPreset[] = [
         pair: 'CHI · ES',
         title: 'Senior Spanish Lead prepared for informed consent.',
         source: 'Outpatient Clinic',
-        img: '/images/studio-recall/focal-vermilion-vessel.jpg',
-        caption: 'Senior Spanish Lead · Informed consent',
+        img: '/images/studio-recall/vr-timer-vermilion.jpg',
+        caption: 'Silent session timer · Informed consent',
       },
       {
         id: 'i4',
@@ -811,8 +923,8 @@ const SEARCH_PRESETS: readonly SearchPreset[] = [
         pair: 'LEAD · ZH',
         title: 'Mandarin discharge coordination and teach-back sheet.',
         source: 'Ward 6C',
-        img: '/images/studio-recall/dome-diffuser-porcelain.jpg',
-        caption: 'Discharge room · Mandarin teach-back',
+        img: '/images/studio-recall/vr-loupe-porcelain.jpg',
+        caption: 'Optical reading dome · Mandarin teach-back',
       },
       {
         id: 'i5',
@@ -822,8 +934,8 @@ const SEARCH_PRESETS: readonly SearchPreset[] = [
         pair: 'COORD · PT',
         title: 'Portuguese scheduling lead aligned on UTC handoff.',
         source: 'Coordination',
-        img: '/images/studio-recall/minimal-glow-column.jpg',
-        caption: 'Morning intake · UTC handoff',
+        img: '/images/studio-recall/vr-notebook-alabaster.jpg',
+        caption: 'Alabaster glossary notebook · UTC handoff',
       },
     ],
   },
