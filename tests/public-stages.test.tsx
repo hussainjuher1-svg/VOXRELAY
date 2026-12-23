@@ -106,21 +106,11 @@ describe('Interactive landing storytelling stages', () => {
     expect(within(shelf).queryByRole('button', { name: 'Scroll right' })).toBeNull();
   });
 
-  it('mounts DeskShowcaseTabs with live search filter, tag pills, and 4 interactive tabs', () => {
+  it('mounts DeskShowcaseTabs with 4 interactive tabs and moved Desk Index cards inside Live Recall Cinema', () => {
     renderHome();
     const desk = document.getElementById('desk-index')!;
     expect(desk).not.toBeNull();
-
-    const cards = within(desk).getByRole('list', { name: /filtered desk note cards/i });
-    expect(within(cards).getAllByRole('listitem')).toHaveLength(5);
-
-    fireEvent.click(within(desk).getByRole('button', { name: 'Legal' }));
-    expect(within(cards).getAllByRole('listitem')).toHaveLength(1);
-    expect(within(cards).getByText(/without prejudice/i)).toBeInTheDocument();
-
-    fireEvent.click(within(desk).getByRole('button', { name: 'All' }));
-    fireEvent.change(within(desk).getByRole('searchbox'), { target: { value: 'blood pressure' } });
-    expect(within(cards).getAllByRole('listitem')).toHaveLength(1);
+    expect(within(desk).queryByRole('searchbox')).toBeNull();
 
     fireEvent.click(within(desk).getByRole('tab', { name: 'Glossary Links' }));
     expect(within(desk).getByRole('tab', { name: 'Glossary Links' })).toHaveAttribute('aria-selected', 'true');
@@ -133,6 +123,20 @@ describe('Interactive landing storytelling stages', () => {
 
     fireEvent.click(within(desk).getByRole('tab', { name: 'Script Recognition' }));
     expect(within(desk).getByText(/matched locally · 3 scripts/i)).toBeInTheDocument();
+
+    // Verify all Image 2 Desk Index cards, filters & search live inside Image 1 (#motion-live-search)
+    const cinema = document.getElementById('motion-live-search')!;
+    expect(cinema).not.toBeNull();
+    const cards = within(cinema).getByRole('list', { name: /filtered desk note cards/i });
+    expect(within(cards).getAllByRole('listitem')).toHaveLength(5);
+
+    fireEvent.click(within(cinema).getByRole('button', { name: 'Legal' }));
+    expect(within(cards).getAllByRole('listitem')).toHaveLength(1);
+    expect(within(cards).getByText(/without prejudice/i)).toBeInTheDocument();
+
+    fireEvent.click(within(cinema).getByRole('button', { name: 'All' }));
+    fireEvent.change(within(cinema).getByRole('searchbox'), { target: { value: 'blood pressure' } });
+    expect(within(cards).getAllByRole('listitem')).toHaveLength(1);
   });
 
   it('enhances #organizations and #showcase with synchronized beats, accessible titles, and SVG motion layer', () => {
@@ -217,14 +221,16 @@ describe('Interactive landing storytelling stages', () => {
     finalBand.getBoundingClientRect = origRect;
   });
 
-  it('mounts MotionShowcaseSections (Bento, AI Scan, Live Recall Search) and handles interactive controls', () => {
+  it('mounts MotionShowcaseSections (Bento Studio w/ moved title, AI Scan removed, Live Recall Cinema w/ Desk Index cards)', () => {
     const { container } = renderHome();
 
     const motionRoot = container.querySelector('[data-vr-motion-showcase="true"]') as HTMLElement;
     expect(motionRoot).not.toBeNull();
 
-    // 1. Bento 6-card carousel
-    expect(within(motionRoot).getByRole('heading', { name: /Build your session, your way/i })).toBeInTheDocument();
+    // 1. Bento 6-card studio now carries Image 5's title; #motion-ai-scan is removed
+    expect(motionRoot.querySelector('#motion-ai-scan')).toBeNull();
+    expect(motionRoot.querySelector('canvas.vxms-scan__canvas')).toBeNull();
+    expect(within(motionRoot).getByRole('heading', { name: /From intake brief to bilingual cues/i })).toBeInTheDocument();
     expect(motionRoot.querySelectorAll('.vxms-bcard').length).toBe(6);
 
     const hideBtn = within(motionRoot).getByRole('button', { name: 'Hide' });
@@ -233,14 +239,11 @@ describe('Interactive landing storytelling stages', () => {
     fireEvent.click(within(motionRoot).getByRole('button', { name: 'Blur' }));
     expect(motionRoot.querySelector('.vxms-c3__sheet')?.getAttribute('data-mode')).toBe('blur');
 
-    // 2. AI Scan brief + stepper + canvas
-    expect(within(motionRoot).getByText(/CARDIOLOGY CONSENT BRIEF · #408/i)).toBeInTheDocument();
-    expect(motionRoot.querySelector('canvas.vxms-scan__canvas')).not.toBeNull();
-    const stage3 = within(motionRoot).getByRole('tab', { name: /3\. Bilingual Cues Ready/i });
-    fireEvent.click(stage3);
-    expect(motionRoot.querySelector('.vxms-scan')?.classList.contains('is-tagged')).toBe(true);
+    // 2. Full-bleed Terracotta Live Recall Cinema hosts Desk Index (default) + mode switching
+    const deskIndexTab = within(motionRoot).getByRole('tab', { name: /Desk Index/i });
+    expect(deskIndexTab).toHaveAttribute('aria-selected', 'true');
+    expect(motionRoot.querySelectorAll('.vxms-rcard').length).toBe(5);
 
-    // 3. Full-bleed Terracotta Live Recall Cinema mode switching
     const interpretersTab = within(motionRoot).getByRole('tab', { name: /Certified Interpreters/i });
     fireEvent.click(interpretersTab);
     expect(interpretersTab).toHaveAttribute('aria-selected', 'true');

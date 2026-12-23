@@ -1,58 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './desk-showcase-tabs.css';
 
-/* ---- Part A: Personal Desk Index (mymind Use Cases + Anthropic Editorial) ---- */
-type IndexTag = 'All' | 'Cardiology' | 'Legal' | 'Intake' | 'Principles';
-
-interface IndexCard {
-  id: string;
-  tag: Exclude<IndexTag, 'All'>;
-  pair: string;
-  quote: string;
-  source: string;
-}
-
-const INDEX_CARDS: readonly IndexCard[] = [
-  {
-    id: 'c1',
-    tag: 'Principles',
-    pair: 'Desk ethos',
-    quote: 'Preparation is quiet work. The strongest interpreter enters the room before the first syllable.',
-    source: 'VoxRelay Charter',
-  },
-  {
-    id: 'c2',
-    tag: 'Cardiology',
-    pair: 'EN ↔ ES',
-    quote: 'informed consent — consentimiento informado. Confirm comprehension calmly without paraphrasing risk.',
-    source: 'Outpatient Clinic',
-  },
-  {
-    id: 'c3',
-    tag: 'Legal',
-    pair: 'EN ↔ ES',
-    quote: 'without prejudice — sin perjuicio. Preserve formal register during settlement discussions.',
-    source: 'Civil Deposition',
-  },
-  {
-    id: 'c4',
-    tag: 'Intake',
-    pair: 'EN ↔ FR',
-    quote: 'blood pressure — tension artérielle. Keep numeric units crisp and confirm baseline reading before triage.',
-    source: 'Morning Intake',
-  },
-  {
-    id: 'c5',
-    tag: 'Principles',
-    pair: 'Local only',
-    quote: 'No recordings, no transcripts, no cloud listener. What happens in the room stays in the room.',
-    source: 'Privacy Standard',
-  },
-];
-
-const INDEX_TAGS: readonly IndexTag[] = ['All', 'Cardiology', 'Legal', 'Intake', 'Principles'];
-
-/* ---- Part B: 4-Tab Progress-Underline Feature Showcase ---- */
+/* ---- Part A: 4-Tab Progress-Underline Feature Showcase ---- */
 type TabId = 'focus' | 'links' | 'highlights' | 'scripts';
 
 interface ShowcaseTab {
@@ -66,8 +15,6 @@ const TABS: readonly ShowcaseTab[] = [
   { id: 'highlights', label: 'Saving Highlights' },
   { id: 'scripts', label: 'Script Recognition' },
 ];
-
-const STATEMENT_WORDS = ['prep', 'terms', 'cues', 'notes'] as const;
 
 const SCRIPT_SETS = [
   {
@@ -203,17 +150,12 @@ function FeatureIcon({ kind }: { kind: TabId }) {
 }
 
 export function DeskShowcaseTabs() {
-  const [selectedTag, setSelectedTag] = useState<IndexTag>('All');
-  const [query, setQuery] = useState('');
   const [activeTab, setActiveTab] = useState<TabId>('highlights');
   const [tabPaused, setTabPaused] = useState(false);
   const [dimmedFocus, setDimmedFocus] = useState(false);
   const [activeLink, setActiveLink] = useState<LinkedTermKey>('consent');
   const [highlightLang, setHighlightLang] = useState<HighlightLang>('en');
   const [highlightSaved, setHighlightSaved] = useState(false);
-  const [statementIdx, setStatementIdx] = useState(0);
-  const [prevStatementIdx, setPrevStatementIdx] = useState<number | null>(null);
-  const [pillPulse, setPillPulse] = useState(0);
   const [scriptSetIdx, setScriptSetIdx] = useState(0);
   const [scriptScanIdx, setScriptScanIdx] = useState(1);
   const [scriptsPaused, setScriptsPaused] = useState(false);
@@ -253,42 +195,6 @@ export function DeskShowcaseTabs() {
     return () => io.disconnect();
   }, []);
 
-  // Scroll-driven depth parallax for the architectural drafting grid (GPU-only)
-  useEffect(() => {
-    const node = sectionRef.current;
-    if (!node || reduced || !inView) return;
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const r = node.getBoundingClientRect();
-      const vh = window.innerHeight || 900;
-      const progress = Math.max(-1, Math.min(1, (r.top + r.height * 0.25 - vh * 0.5) / vh));
-      node.style.setProperty('--di-par-y', `${(progress * -28).toFixed(1)}px`);
-    };
-    const onScroll = () => {
-      if (!raf) raf = window.requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      if (raf) window.cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, [inView, reduced]);
-
-  useEffect(() => {
-    if (!inView || reduced) return;
-    const id = window.setInterval(() => {
-      if (document.hidden) return;
-      setStatementIdx((curr) => {
-        setPrevStatementIdx(curr);
-        return (curr + 1) % STATEMENT_WORDS.length;
-      });
-      setPillPulse((k) => k + 1);
-    }, 3100);
-    return () => window.clearInterval(id);
-  }, [inView, reduced]);
-
   useEffect(() => {
     if (!inView || tabPaused || reduced) return;
     const id = window.setInterval(() => {
@@ -324,143 +230,18 @@ export function DeskShowcaseTabs() {
     return () => window.clearInterval(id);
   }, [activeTab, inView, reduced, scriptsPaused]);
 
-  const filteredCards = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return INDEX_CARDS.filter((c) => {
-      if (selectedTag !== 'All' && c.tag !== selectedTag) return false;
-      if (!q) return true;
-      return `${c.quote} ${c.tag} ${c.pair} ${c.source}`.toLowerCase().includes(q);
-    });
-  }, [selectedTag, query]);
-
   const toggleReceipt = (k: string) => {
     setReceiptChecks((prev) => ({ ...prev, [k]: !prev[k] }));
   };
-
-  const activeFilterLabel =
-    selectedTag === 'All' ? 'All prepared notes' : `Made for ${selectedTag}`;
 
   return (
     <section
       ref={sectionRef}
       id="desk-index"
       className={`di-wrap${inView ? ' is-inview' : ''}${reduced ? ' is-reduced' : ''}`}
-      aria-label="Personal desk index and workspace modes"
+      aria-label="Desk capabilities and workspace modes"
     >
-      {/* MERGED Section: Monumental Statement + Recessed Architectural Desk Index
-          (Replaces the duplicate terracotta search slab so Live Recall Cinema owns the page's single terracotta frame) */}
-      <div className="di-unified">
-        <div className="di-unified__grain" aria-hidden="true" />
-        <div className="di-unified__grid" aria-hidden="true" />
-
-        <div className="di-statement">
-          <div className="di-unified__meta" aria-hidden="true">
-            <span>LOCAL DESK INDEX · 01</span>
-            <span>NO RECORDING · BROWSER ONLY</span>
-          </div>
-          <p className="di-statement__kicker">It just works · No folders to maintain</p>
-          <h2 className="di-statement__title">
-            <span className="di-statement__line">
-              Just read it. Local{' '}
-              <span
-                key={reduced ? 'static' : pillPulse}
-                className={`di-inline-pill${pillPulse > 0 && !reduced ? ' is-pulsing' : ''}`}
-                aria-hidden="true"
-              >
-                VR
-              </span>{' '}
-              <span className="di-slot-word">
-                <span className="di-sr-only">prep</span>
-                <span className="di-slot-word__track" aria-hidden="true">
-                  {STATEMENT_WORDS.map((word, idx) => (
-                    <span
-                      key={word}
-                      className={`di-slot-word__item${idx === statementIdx ? ' is-current' : idx === prevStatementIdx ? ' is-exit' : ''}`}
-                    >
-                      {word}
-                    </span>
-                  ))}
-                </span>
-              </span>
-            </span>
-            <br />
-            <span className="di-statement__line di-statement__line--delay">takes care of the rest.</span>
-          </h2>
-          <p className="di-statement__sub">
-            Save terms in a click and filter every brief by clinical domain, language pair, or a single remembered phrase — calm visual recall stored solely on your local desk.
-          </p>
-        </div>
-
-        {/* Unified Recessed Paper Index Tray */}
-        <div className="di-tray-shell">
-          <div className="di-tray">
-            <div className="di-tray__bar">
-              <div className="di-tags" role="group" aria-label="Filter desk index cards">
-                {INDEX_TAGS.map((tag) => {
-                  const isActive = selectedTag === tag;
-                  return (
-                    <button
-                      key={tag}
-                      type="button"
-                      className={`di-tag${isActive ? ' is-active' : ''}`}
-                      aria-pressed={isActive}
-                      onClick={() => setSelectedTag(tag)}
-                    >
-                      <span>{tag}</span>
-                      <i className="di-tag__dot" aria-hidden="true" />
-                    </button>
-                  );
-                })}
-              </div>
-
-              <label className="di-search" htmlFor="di-search-input">
-                <span className="di-search__icon" aria-hidden="true">⌕</span>
-                <input
-                  id="di-search-input"
-                  type="search"
-                  value={query}
-                  placeholder="Search by word, script, or context…"
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-                <kbd className="di-search__kbd" aria-hidden="true">⌘K</kbd>
-              </label>
-            </div>
-
-            <div className="di-tray__status">
-              <p className="di-band__kicker">{activeFilterLabel}</p>
-              <span className="di-tray__count">
-                {String(filteredCards.length).padStart(2, '0')} {filteredCards.length === 1 ? 'entry' : 'entries'}
-              </span>
-            </div>
-
-            <ul className="di-cards" aria-label="Filtered desk note cards">
-              {filteredCards.length === 0 ? (
-                <li className="di-empty">No matching cards. Clear the search or choose All.</li>
-              ) : (
-                filteredCards.map((card, idx) => (
-                  <li
-                    key={card.id}
-                    className="di-card"
-                    style={{ animationDelay: `${idx * 45}ms` }}
-                  >
-                    <div className="di-card__top">
-                      <span className="di-card__num">{String(idx + 1).padStart(2, '0')}</span>
-                      <span className="di-card__tag">{card.tag}</span>
-                    </div>
-                    <span className="di-card__marks" aria-hidden="true">“</span>
-                    <p className="di-card__quote">{card.quote}</p>
-                    <div className="di-card__foot">
-                      <span>{card.pair}</span>
-                      <em>{card.source}</em>
-                    </div>
-                  </li>
-                ))
-              )}
-            </ul>
-          </div>
-        </div>
-      </div>
-
+      {/* Note cards, filters & search moved directly into Live Recall Cinema (#motion-live-search) so there is zero duplication */}
       {/* 2x2 Serene Matte Ambient Mesh Bento Mosaic */}
       <div className="di-mosaic">
         {/* Tile 1: Scalloped Perforated Receipt Slip over Sunlit Apricot-Cream */}
