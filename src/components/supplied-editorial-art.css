@@ -2,6 +2,39 @@
 .public-shell .supplied-ink { display: block; width: 100%; height: auto; overflow: visible; }
 .public-shell .supplied-dialogue { width: 100%; max-width: 480px; }
 .public-shell .supplied-handoff { width: 100%; }
+.public-shell .supplied-handoff--fine-art {
+  perspective: 960px;
+  border-radius: 18px;
+  overflow: hidden;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.public-shell .supplied-handoff__plate {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+  mix-blend-mode: multiply;
+  transform: translate3d(var(--handoff-x, 0px), var(--handoff-y, 0px), 0)
+    rotateX(var(--handoff-rx, 0deg)) rotateY(var(--handoff-ry, 0deg));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .public-shell .supplied-handoff--fine-art[data-art-active='true'] .supplied-handoff__plate {
+    animation: supplied-plate-breathe 7.2s ease-in-out infinite;
+  }
+}
+@keyframes supplied-plate-breathe {
+  0%, 100% { filter: contrast(1) saturate(1); scale: 1; }
+  50% { filter: contrast(1.02) saturate(1.03); scale: 1.012; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-shell .supplied-handoff__plate {
+    transform: none;
+    transition: none;
+    animation: none !important;
+  }
+}
 .public-shell .supplied-boundary-button { display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; touch-action: manipulation; }
 .public-shell .supplied-boundary-button:focus-visible { outline: 2px solid #173a32; outline-offset: -4px; }
 .public-shell .supplied-boundary { width: 100%; max-width: 320px; }

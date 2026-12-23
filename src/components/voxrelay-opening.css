@@ -1,0 +1,693 @@
+/* ============================================================================
+   VOXRELAY OPENING — Interactive Preparation Settling Stage + Motion Layer
+   Blends user's VoxRelay opening prototype (5:00 -> You're on., smoothstep
+   --p veil, 4 drifting bilingual cards, fine film grain inside frame, word
+   rise blur reveals, equalizer) with Heidi's sunlit bokeh stage & Craft's
+   beveled hairline stationery polish. Zero external CDN font requests (CSP).
+   ============================================================================ */
+
+.vro-section {
+  --p: 0;
+  --vro-paper: #f2eee6;
+  --vro-forest: #0d181c;
+  --vro-vermilion: #0f4c45;
+  --vro-ochre: #ecd089;
+  --vro-blush: #e6f2ef;
+  --vro-mist: #e8f0f4;
+  --vro-card: #ffffff;
+  --vro-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --vro-serif: 'Newsreader', 'Instrument Serif', Georgia, serif;
+  --vro-sans: 'Instrument Sans', 'Inter Tight', system-ui, -apple-system, sans-serif;
+  --vro-bengali: 'Noto Serif Bengali', 'Kohinoor Bangla', 'Nirmala UI', 'Vrinda', Georgia, serif;
+  --vro-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  position: relative;
+  padding: clamp(20px, 3vw, 36px) 0 clamp(56px, 6.5vw, 88px);
+  background: #faf9f5;
+  border-bottom: 0;
+  font-family: var(--vro-sans);
+}
+
+.vro-shell {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto;
+}
+
+.vro-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(28px, 3.6vw, 46px);
+  min-height: clamp(510px, 52vw, 590px);
+  padding: clamp(26px, 3.4vw, 38px) clamp(24px, 3.6vw, 42px) clamp(28px, 3.6vw, 40px);
+  border-radius: 28px;
+  background: #fcfbf8;
+  border: 1px solid rgba(13, 24, 28, 0.065);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 1px 2px rgba(13, 24, 28, 0.025),
+    0 32px 80px -42px rgba(13, 24, 28, 0.14);
+  transition: border-color 0.6s var(--vro-ease), box-shadow 0.6s var(--vro-ease);
+}
+
+.vro-calm .vro-stage {
+  border-color: rgba(15, 76, 69, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 2px 6px rgba(13, 24, 28, 0.025),
+    0 36px 86px -42px rgba(15, 76, 69, 0.16);
+}
+
+/* Layer 1: Architectural ambient light pools — zero mismatched stock photography */
+.vro-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  background:
+    radial-gradient(48% 58% at calc(18% + var(--p) * 14%) calc(22% + var(--p) * 10%), rgba(230, 242, 239, 0.92) 0%, rgba(230, 242, 239, 0) 72%),
+    radial-gradient(46% 54% at calc(86% - var(--p) * 12%) calc(28% + var(--p) * 8%), rgba(232, 240, 244, 0.9) 0%, rgba(232, 240, 244, 0) 70%),
+    radial-gradient(56% 56% at 50% calc(84% - var(--p) * 16%), rgba(245, 230, 186, calc(0.28 + var(--p) * 0.2)) 0%, rgba(245, 230, 186, 0) 72%),
+    #fcfbf8;
+  will-change: background;
+}
+
+/* Layer 2: Delicate concentric compass arcs echoing the hero — settle gently into alignment */
+.vro-veil {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    repeating-radial-gradient(
+      circle at 50% 48%,
+      transparent 0 118px,
+      rgba(15, 76, 69, calc(0.032 + var(--p) * 0.018)) 118px 119px
+    ),
+    radial-gradient(66% 54% at 50% 46%, rgba(252, 251, 248, 0.72) 0%, rgba(252, 251, 248, 0) 78%);
+  mask-image: radial-gradient(72% 72% at 50% 48%, #000 32%, transparent 96%);
+  -webkit-mask-image: radial-gradient(72% 72% at 50% 48%, #000 32%, transparent 96%);
+  transform: scale(calc(1.06 - var(--p) * 0.06));
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Layer 3: Disabled noisy grain overlay so cards and photo stay luminous */
+.vro-grain {
+  display: none;
+}
+
+/* Top HUD */
+.vro-hud-top {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.vro-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid rgba(13, 24, 28, 0.08);
+  color: #0d181c;
+  font-family: var(--vro-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 8px 20px -14px rgba(13, 24, 28, 0.18);
+  transition: background 0.45s var(--vro-ease), color 0.45s var(--vro-ease), border-color 0.45s var(--vro-ease);
+}
+
+.vro-calm .vro-status-pill {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(15, 76, 69, 0.16);
+}
+
+.vro-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b8892a;
+  box-shadow: 0 0 0 3px rgba(184, 137, 42, 0.22);
+  animation: vro-pulse 2.4s ease-in-out infinite;
+  transition: background 0.45s var(--vro-ease), box-shadow 0.45s var(--vro-ease);
+}
+
+.vro-calm .vro-dot {
+  background: #1e7a54;
+  box-shadow: 0 0 0 3px rgba(30, 122, 84, 0.2);
+}
+
+@keyframes vro-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.22); opacity: 0.72; }
+}
+
+.vro-hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vro-chip-btn {
+  appearance: none;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(13, 24, 28, 0.08);
+  background: #0d181c;
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: 0 10px 22px -14px rgba(13, 24, 28, 0.45);
+  transition: transform 0.22s var(--vro-ease), background 0.22s var(--vro-ease), color 0.22s var(--vro-ease);
+}
+
+.vro-chip-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #0f4c45;
+}
+
+.vro-chip-btn--ghost {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #0d181c;
+  border-color: rgba(13, 24, 28, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+.vro-chip-btn--ghost:hover:not(:disabled) {
+  background: #ffffff;
+  color: #0f4c45;
+  border-color: rgba(15, 76, 69, 0.28);
+}
+
+.vro-calm .vro-chip-btn--ghost {
+  background: rgba(255, 255, 255, 0.9);
+  color: #0d181c;
+  border-color: rgba(13, 24, 28, 0.12);
+}
+
+.vro-chip-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Center dual headline with serene optical swap (zero yellow marker slab!) */
+.vro-center {
+  position: relative;
+  z-index: 2;
+  max-width: 760px;
+  margin: auto;
+  text-align: center;
+  padding: clamp(8px, 1.5vw, 18px) 0;
+}
+
+.vro-headline {
+  position: relative;
+  display: grid;
+  margin: 0;
+  font-family: var(--vro-serif);
+  font-weight: 400;
+  font-size: clamp(36px, 5.2vw, 66px);
+  line-height: 1.03;
+  letter-spacing: -0.03em;
+}
+
+.vro-line {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.22em;
+  pointer-events: none;
+  transition: opacity 0.65s var(--vro-ease);
+}
+
+.vro-line--chaos {
+  color: #0d181c;
+  opacity: calc(1 - max(0, min(1, (var(--p) - 0.34) * 3.1)));
+  text-shadow: 0 1px 28px rgba(250, 249, 245, 0.9);
+}
+
+.vro-line--calm {
+  color: #0d181c;
+  opacity: calc(max(0, min(1, (var(--p) - 0.44) * 3.1)));
+  text-shadow: 0 1px 28px rgba(250, 249, 245, 0.92);
+}
+
+.vro-w {
+  display: inline-block;
+  transition:
+    transform 0.72s var(--vro-ease),
+    filter 0.72s var(--vro-ease),
+    opacity 0.58s var(--vro-ease);
+  transition-delay: calc(var(--i, 0) * 50ms);
+}
+
+.vro-line--chaos .vro-w {
+  transform: translateY(calc(max(0, var(--p) - 0.3) * -14px));
+  filter: blur(calc(max(0, var(--p) - 0.3) * 10px));
+}
+
+.vro-line--calm .vro-w {
+  transform: translateY(calc(max(0, 0.68 - var(--p)) * 22px));
+  filter: blur(calc(max(0, 0.68 - var(--p)) * 8px));
+}
+
+.vro-em {
+  font-style: italic;
+  color: #0f4c45;
+  background: none;
+  border-bottom: 0;
+  padding: 0 0.03em;
+}
+
+.vro-sub {
+  max-width: 48ch;
+  margin: 18px auto 0;
+  font-size: clamp(14.5px, 1.35vw, 16px);
+  line-height: 1.62;
+  color: #46575e;
+  text-shadow: none;
+  transition: color 0.5s var(--vro-ease);
+}
+
+.vro-calm .vro-sub {
+  color: #3a4a50;
+}
+
+/* Four aligned glass index cards — NEVER overlap, NEVER clip, generous vertical clearance */
+.vro-dock {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+  padding-bottom: 10px;
+}
+
+.vro-card {
+  --scatter: calc(1 - var(--p));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 112px;
+  padding: 16px 18px 17px;
+  border-radius: 18px;
+  background: #ffffff;
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  border: 1px solid rgba(13, 24, 28, 0.06);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 16px 34px -22px rgba(13, 24, 28, 0.16);
+  transform: translate3d(0, calc(var(--y) * var(--scatter) * 0.55), 0);
+  opacity: calc(0.82 + (var(--p) * 0.18));
+  animation: vro-bob 6.2s ease-in-out infinite alternate;
+  animation-delay: var(--delay, 0s);
+  will-change: transform, opacity;
+  transition: box-shadow 0.28s var(--vro-ease), border-color 0.28s var(--vro-ease), transform 0.28s var(--vro-ease);
+}
+
+.vro-card:hover {
+  border-color: rgba(15, 76, 69, 0.22);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 20px 38px -18px rgba(13, 24, 28, 0.24);
+}
+
+.vro-card--blush {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(235, 244, 240, 0.94));
+}
+
+.vro-card--mist {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(234, 242, 247, 0.94));
+}
+
+.vro-card--paper {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(246, 243, 236, 0.95));
+}
+
+@keyframes vro-bob {
+  from { margin-top: 0; margin-bottom: 6px; }
+  to { margin-top: 6px; margin-bottom: 0; }
+}
+
+.vro-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vro-card__lang {
+  font-family: var(--vro-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--vro-vermilion);
+}
+
+.vro-card__tag {
+  font-size: 10.5px;
+  color: #5b625f;
+}
+
+.vro-card__term {
+  font-family: var(--vro-serif), var(--vro-bengali);
+  font-weight: 400;
+  font-size: clamp(15.5px, 1.8vw, 19px);
+  line-height: 1.15;
+  color: #16191c;
+}
+
+.vro-card__gloss {
+  font-size: 11.5px;
+  color: #52595f;
+}
+
+/* Bottom controls row: crisp high-contrast light glass pills over sunlit oak desk */
+.vro-controls {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  padding-inline-end: clamp(0px, 2vw, 24px);
+  border-top: 1px solid rgba(13, 24, 28, 0.08);
+  transition: border-color 0.5s var(--vro-ease);
+}
+
+.vro-calm .vro-controls {
+  border-top-color: rgba(13, 24, 28, 0.1);
+}
+
+.vro-eq-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(13, 24, 28, 0.08);
+  color: #0d181c;
+  font-size: 12px;
+  font-family: var(--vro-mono);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 8px 20px -14px rgba(13, 24, 28, 0.2);
+}
+
+.vro-calm .vro-eq-pill {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(15, 76, 69, 0.14);
+  color: #0f4c45;
+}
+
+.vro-eq {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 14px;
+}
+
+.vro-eq i {
+  display: block;
+  width: 2.5px;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  transform-origin: center bottom;
+  animation: vro-eq 1.15s ease-in-out infinite alternate;
+}
+
+.vro-eq i:nth-child(2) { animation-delay: -0.2s; animation-duration: 0.95s; }
+.vro-eq i:nth-child(3) { animation-delay: -0.55s; animation-duration: 1.3s; }
+.vro-eq i:nth-child(4) { animation-delay: -0.35s; animation-duration: 1.05s; }
+.vro-eq i:nth-child(5) { animation-delay: -0.7s; animation-duration: 1.25s; }
+
+@keyframes vro-eq {
+  0% { transform: scaleY(0.28); opacity: 0.65; }
+  100% { transform: scaleY(1); opacity: 1; }
+}
+
+.vro-scrubber {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 220px;
+  max-width: 340px;
+  margin-left: auto;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(13, 24, 28, 0.08);
+  font-family: var(--vro-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: #0d181c;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 8px 20px -14px rgba(13, 24, 28, 0.2);
+  transition: background 0.45s var(--vro-ease), color 0.45s var(--vro-ease), border-color 0.45s var(--vro-ease);
+}
+
+.vro-calm .vro-scrubber {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(15, 76, 69, 0.14);
+}
+
+.vro-scrubber input[type='range'] {
+  flex: 1;
+  appearance: none;
+  -webkit-appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #0f4c45 0%,
+    #0f4c45 var(--pct, 0%),
+    rgba(13, 24, 28, 0.14) var(--pct, 0%),
+    rgba(13, 24, 28, 0.14) 100%
+  );
+  cursor: pointer;
+  outline: none;
+}
+
+.vro-calm .vro-scrubber input[type='range'] {
+  background: linear-gradient(
+    to right,
+    #0f4c45 0%,
+    #0f4c45 var(--pct, 100%),
+    rgba(13, 24, 28, 0.14) var(--pct, 100%),
+    rgba(13, 24, 28, 0.14) 100%
+  );
+}
+
+.vro-scrubber input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fffdfb;
+  border: 2px solid var(--vro-vermilion);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  transition: transform 0.18s var(--vro-ease);
+}
+
+.vro-scrubber input[type='range']::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fffdfb;
+  border: 2px solid var(--vro-vermilion);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  transition: transform 0.18s var(--vro-ease);
+}
+
+.vro-scrubber input[type='range']:hover::-webkit-slider-thumb {
+  transform: scale(1.14);
+}
+
+.vro-scrubber input[type='range']:focus-visible {
+  outline: 2px solid var(--vro-ochre);
+  outline-offset: 4px;
+}
+
+/* Reduced / paused motion state */
+.vro-still .vro-card,
+.vro-still .vro-dot,
+.vro-still .vro-eq i {
+  animation: none !important;
+}
+
+.vro-still .vro-photo,
+.vro-still .vro-card,
+.vro-still .vro-w {
+  filter: none !important;
+}
+
+/* Responsive — keep all 4 cards on one sleek bottom row down to 680px so the desk photo breathes */
+@media (max-width: 820px) {
+  .vro-dock {
+    gap: 8px;
+  }
+  .vro-card {
+    padding: 11px 12px;
+    min-height: 86px;
+    transform: translate3d(0, calc(var(--y) * var(--scatter) * 0.5), 0);
+  }
+  .vro-card__term {
+    font-size: 14.5px;
+  }
+  .vro-card__tag {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .vro-stage {
+    min-height: 500px;
+    padding: 18px;
+    border-radius: 22px;
+  }
+  .vro-dock {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .vro-scrubber {
+    max-width: 100%;
+    margin-left: 0;
+  }
+}
+
+/* ============================================================================
+   UPGRADED LANDING MOTION CHOREOGRAPHY (Living mymind × Heidi × Craft Feel)
+   ============================================================================ */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Optical blur-rise scroll reveals replacing plain flat opacity fade */
+  #landing-redesign-root.vox-landing-redesign .rv {
+    opacity: 0;
+    transform: translateY(20px);
+    filter: blur(6px);
+    transition:
+      opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #landing-redesign-root.vox-landing-redesign .rv.on {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+
+  /* Subtle stagger on 3-up cards & FAQ rows */
+  #landing-redesign-root.vox-landing-redesign .three > div:nth-child(2),
+  #landing-redesign-root.vox-landing-redesign .q:nth-child(2) { transition-delay: 75ms; }
+  #landing-redesign-root.vox-landing-redesign .three > div:nth-child(3),
+  #landing-redesign-root.vox-landing-redesign .q:nth-child(3) { transition-delay: 150ms; }
+  #landing-redesign-root.vox-landing-redesign .q:nth-child(4) { transition-delay: 225ms; }
+
+  /* Hero rotating multilingual word: silky blur-crossfade instead of jump */
+  #landing-redesign-root.vox-landing-redesign #w {
+    transition:
+      opacity 0.38s cubic-bezier(0.2, 0.8, 0.1, 1),
+      transform 0.38s cubic-bezier(0.2, 0.8, 0.1, 1),
+      filter 0.38s cubic-bezier(0.2, 0.8, 0.1, 1);
+  }
+  #landing-redesign-root.vox-landing-redesign #w.o {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(6px);
+  }
+
+  /* Hero preview window cards gently breathe in depth & spring-lift on hover */
+  #landing-redesign-root.vox-landing-redesign .hero .cards .k {
+    transition:
+      transform 0.36s cubic-bezier(0.34, 1.4, 0.64, 1),
+      box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.25s ease;
+  }
+  #landing-redesign-root.vox-landing-redesign .hero .cards .k1 {
+    animation: vro-card-drift 6.2s ease-in-out infinite alternate;
+  }
+  #landing-redesign-root.vox-landing-redesign .hero .cards .k2 {
+    animation: vro-card-drift 7.1s ease-in-out infinite alternate -1.4s;
+  }
+  #landing-redesign-root.vox-landing-redesign .hero .cards .k3 {
+    animation: vro-card-drift 6.6s ease-in-out infinite alternate -2.8s;
+  }
+  #landing-redesign-root.vox-landing-redesign .hero .cards .k4 {
+    animation: vro-card-drift 7.6s ease-in-out infinite alternate -0.9s;
+  }
+  #landing-redesign-root.vox-landing-redesign .hero .cards .k:hover {
+    animation-play-state: paused;
+    transform: translateY(-5px) scale(1.015);
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 18px 34px -18px rgba(13, 24, 28, 0.22),
+      0 0 0 1px rgba(15, 76, 69, 0.22);
+  }
+
+  @keyframes vro-card-drift {
+    from { translate: 0 0; }
+    to { translate: 0 -4px; }
+  }
+
+  /* Subtle Craft whisper-edge sheen on hero window & primary prep panel */
+  #landing-redesign-root.vox-landing-redesign .hero .win,
+  #landing-redesign-root.vox-landing-redesign .prep-win {
+    transition:
+      transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #landing-redesign-root.vox-landing-redesign .prep-panel:hover .prep-win--back {
+    transform: translate3d(-4px, -4px, 0);
+  }
+
+  /* Primary pill & CTA tactile spring press */
+  #landing-redesign-root.vox-landing-redesign .pill .cb,
+  #landing-redesign-root.vox-landing-redesign .hero .cta .btn {
+    transition:
+      transform 0.24s cubic-bezier(0.34, 1.4, 0.64, 1),
+      background-color 0.22s ease,
+      box-shadow 0.24s ease;
+  }
+  #landing-redesign-root.vox-landing-redesign .pill .cb:hover,
+  #landing-redesign-root.vox-landing-redesign .hero .cta .btn:hover {
+    transform: translateY(-1.5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vro-card,
+  .vro-dot,
+  .vro-eq i,
+  #landing-redesign-root.vox-landing-redesign .hero .cards .k {
+    animation: none !important;
+  }
+  #landing-redesign-root.vox-landing-redesign .rv {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}

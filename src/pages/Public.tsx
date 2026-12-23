@@ -1,6 +1,15 @@
 import '@fontsource/kalam/700.css';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
+import { CraftFolioChapters } from '../components/CraftFolioChapters';
+import { HeidiCapabilityDrum } from '../components/HeidiCapabilityDrum';
+import { DeskShowcaseTabs } from '../components/DeskShowcaseTabs';
+import { GlossaryCaptureStage } from '../components/GlossaryCaptureStage';
+import { PromisePledgeStage } from '../components/PromisePledgeStage';
+import { EditorialStoriesShelf } from '../components/EditorialStoriesShelf';
+import { MotionShowcaseSections } from '../components/MotionShowcaseSections';
+import { LandingEditorialMotion } from '../components/LandingEditorialMotion';
 import privacyTypography from './PrivacyTypography.module.css';
 import { StatusSnapshotIllustration, StatusWritingIllustration } from '../components/StatusWritingIllustration';
 import { useLocale } from '../context/hooks';
@@ -227,17 +236,24 @@ function LandingRedesign() {
     // Marquee languages
     const tr = root.querySelector<HTMLElement>('#tr');
     if (tr && !tr.dataset.ready) {
-      const L = ['বাংলা','Español','Français','العربية','Português','हिन्दी','中文','Kiswahili','Русский','Tagalog'];
+      const L = ['English','Français','Español','Deutsch','العربية','日本語','Português','Italiano','中文','Kiswahili'];
       const h = L.map((x) => `<span>${x}</span>`).join('');
       tr.innerHTML = h + h;
       tr.dataset.ready = 'true';
     }
 
+    // Keep landing showcase language pairs international
+    root.querySelectorAll<HTMLElement>('.chip2').forEach((chip) => {
+      if (chip.textContent?.includes('Bengali')) {
+        chip.textContent = chip.textContent.replace('Bengali', 'German');
+      }
+    });
+
     // Rotating word in hero headline (spec: #w, .o class)
     const w = root.querySelector<HTMLElement>('#w');
     const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     if (w) {
-      const W = ['زبانوں','langues','idiomas','ভাষার','भाषाओं','lenguas'];
+      const W = ['languages','langues','idiomas','Sprachen','言語','لغات'];
       let wi = 0;
       let timer: number | undefined;
       let fade: number | undefined;
@@ -298,6 +314,63 @@ function LandingRedesign() {
       });
     }
 
+    // Append additional landing FAQ items (05–07) without editing raw landing HTML.
+    const faqList = root.querySelector<HTMLElement>('#faq .qs');
+    if (faqList && !faqList.querySelector('[data-vr-extra-faq]')) {
+      const extraFaqs = [
+        {
+          num: '05',
+          q: 'Is VoxRelay free for interpreters, and how do organizations get access?',
+          a: 'Personal workspaces are free for independent interpreters. Clinics and language teams request organization access through the contact form so access and confidentiality rules can be configured around their workflow.',
+        },
+        {
+          num: '06',
+          q: 'Where are my glossaries and notes stored, and can I export them?',
+          a: 'Microphone and device checks run strictly in your browser with no audio uploaded. You can export your glossaries and assignment records, inspect active device sessions, sign out everywhere, or remove records cleanly from workspace settings.',
+        },
+        {
+          num: '07',
+          q: 'Does VoxRelay support right-to-left and non-Latin scripts?',
+          a: 'Yes. VoxRelay supports side-by-side Latin and non-Latin typography — including English, French, Spanish, German, Arabic (RTL), and Bengali — with English and Arabic interface switching built into the workspace.',
+        },
+      ];
+      const appended: HTMLElement[] = [];
+      extraFaqs.forEach(({ num, q, a }) => {
+        const row = document.createElement('div');
+        row.className = 'q';
+        row.dataset.vrExtraFaq = num;
+
+        const btn = document.createElement('button');
+        btn.setAttribute('aria-expanded', 'false');
+
+        const n = document.createElement('span');
+        n.className = 'mono';
+        n.textContent = num;
+
+        const qt = document.createElement('span');
+        qt.className = 'qt';
+        qt.textContent = q;
+
+        const icon = document.createElement('i');
+        btn.append(n, qt, icon);
+
+        const ans = document.createElement('div');
+        ans.className = 'a';
+        const inner = document.createElement('div');
+        const p = document.createElement('p');
+        p.textContent = a;
+        inner.append(p);
+        ans.append(inner);
+
+        row.append(btn, ans);
+        faqList.append(row);
+        appended.push(row);
+      });
+      cleanups.push(() => {
+        appended.forEach((node) => node.remove());
+      });
+    }
+
     // FAQ accordion
     root.querySelectorAll<HTMLButtonElement>('.q button').forEach((b) => {
       const onClick = () => {
@@ -326,12 +399,634 @@ function LandingRedesign() {
     return () => { cleanups.forEach((fn) => fn()); };
   }, []);
 
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [heroChipsSlot, setHeroChipsSlot] = useState<HTMLElement | null>(null);
+  const [craftSlot, setCraftSlot] = useState<HTMLElement | null>(null);
+  const [drumSlot, setDrumSlot] = useState<HTMLElement | null>(null);
+  const [deskSlot, setDeskSlot] = useState<HTMLElement | null>(null);
+  const [captureSlot, setCaptureSlot] = useState<HTMLElement | null>(null);
+  const [pledgeSlot, setPledgeSlot] = useState<HTMLElement | null>(null);
+  const [storiesSlot, setStoriesSlot] = useState<HTMLElement | null>(null);
+  const [motionSlot, setMotionSlot] = useState<HTMLElement | null>(null);
+  const [footerMarkSlot, setFooterMarkSlot] = useState<HTMLElement | null>(null);
+
+  // Mount progressive, non-breaking editorial enhancements (CraftFolioChapters,
+  // HeidiCapabilityDrum, hero inline category chips, reading spotlight,
+  // GlossaryCaptureStage, PromisePledgeStage, and monumental horizon footer
+  // wordmark) without mutating landing-redesign-body.html.
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const cleanups: Array<() => void> = [];
+
+    const hero = root.querySelector<HTMLElement>('#home > header#top');
+    if (hero) {
+      const existingCraft = root.querySelector<HTMLElement>('[data-vr-craft-slot="true"]');
+      const crSlot = existingCraft ?? document.createElement('div');
+      crSlot.dataset.vrCraftSlot = 'true';
+      if (!existingCraft) {
+        hero.insertAdjacentElement('afterend', crSlot);
+      }
+      setCraftSlot(crSlot);
+      cleanups.push(() => {
+        crSlot.remove();
+        setCraftSlot(null);
+      });
+
+      const sub = hero.querySelector<HTMLElement>('.sub');
+      if (sub) {
+        const existingChips = root.querySelector<HTMLElement>('[data-vr-chips-slot="true"]');
+        const chipsSlot = existingChips ?? document.createElement('div');
+        chipsSlot.dataset.vrChipsSlot = 'true';
+        if (!existingChips) {
+          sub.insertAdjacentElement('afterend', chipsSlot);
+        }
+        setHeroChipsSlot(chipsSlot);
+        cleanups.push(() => {
+          chipsSlot.remove();
+          setHeroChipsSlot(null);
+        });
+      }
+    }
+
+    const showcase = root.querySelector<HTMLElement>('#showcase');
+    if (showcase) {
+      const existingDrum = root.querySelector<HTMLElement>('[data-vr-drum-slot="true"]');
+      const dSlot = existingDrum ?? document.createElement('div');
+      dSlot.dataset.vrDrumSlot = 'true';
+      if (!existingDrum) {
+        showcase.insertAdjacentElement('afterend', dSlot);
+      }
+      setDrumSlot(dSlot);
+      cleanups.push(() => {
+        dSlot.remove();
+        setDrumSlot(null);
+      });
+
+      const existingDesk = root.querySelector<HTMLElement>('[data-vr-desk-slot="true"]');
+      const dkSlot = existingDesk ?? document.createElement('div');
+      dkSlot.dataset.vrDeskSlot = 'true';
+      if (!existingDesk) {
+        dSlot.insertAdjacentElement('afterend', dkSlot);
+      }
+      setDeskSlot(dkSlot);
+      cleanups.push(() => {
+        dkSlot.remove();
+        setDeskSlot(null);
+      });
+
+      const existingCapture = root.querySelector<HTMLElement>('[data-vr-capture-slot="true"]');
+      const cSlot = existingCapture ?? document.createElement('div');
+      cSlot.dataset.vrCaptureSlot = 'true';
+      if (!existingCapture) {
+        dkSlot.insertAdjacentElement('afterend', cSlot);
+      }
+      setCaptureSlot(cSlot);
+      cleanups.push(() => {
+        cSlot.remove();
+        setCaptureSlot(null);
+      });
+    }
+
+    const footerEl = root.querySelector<HTMLElement>('footer');
+    const footerInner = footerEl?.querySelector<HTMLElement>('.in');
+    const footerLegal = footerInner?.querySelector<HTMLElement>('.legal');
+    if (footerInner && footerLegal) {
+      const existingFm = root.querySelector<HTMLElement>('[data-vr-footer-mark="true"]');
+      const fmSlot = existingFm ?? document.createElement('div');
+      fmSlot.dataset.vrFooterMark = 'true';
+      fmSlot.className = 'vr-horizon-mark';
+      fmSlot.setAttribute('aria-hidden', 'true');
+      if (!existingFm) {
+        footerInner.insertBefore(fmSlot, footerLegal);
+      }
+      setFooterMarkSlot(fmSlot);
+      cleanups.push(() => {
+        fmSlot.remove();
+        setFooterMarkSlot(null);
+      });
+    }
+
+    // Harmonize .final horizon mark symmetry, add celestial depth layer & pointer atmosphere (zero raw HTML edits).
+    const finalEl = root.querySelector<HTMLElement>('.final');
+    const endSvg = root.querySelector<SVGSVGElement>('.final .vr-end-mark__svg');
+    if (finalEl && !finalEl.querySelector('.vr-final-atmo')) {
+      const atmo = document.createElement('div');
+      atmo.className = 'vr-final-atmo';
+      atmo.setAttribute('aria-hidden', 'true');
+      const starCoords: ReadonlyArray<readonly [number, number, number, string, string]> = [
+        [5, 14, 0.7, '0.2s', ''], [9, 28, 1.1, '1.4s', 'warm'], [13, 8, 0.8, '2.6s', ''],
+        [17, 21, 1.5, '0.9s', 'glint'], [21, 36, 0.7, '3.1s', ''], [25, 12, 1.0, '1.9s', ''],
+        [29, 27, 0.8, '4.0s', 'warm'], [34, 9, 1.2, '0.4s', 'cool'], [38, 31, 0.65, '2.2s', ''],
+        [43, 16, 0.9, '3.5s', ''], [47, 7, 1.4, '1.1s', 'glint'], [52, 24, 0.75, '2.9s', ''],
+        [56, 11, 1.0, '0.6s', 'warm'], [61, 19, 0.8, '3.8s', ''], [65, 6, 1.25, '1.7s', 'cool'],
+        [70, 29, 0.7, '2.4s', ''], [74, 13, 1.55, '3.2s', 'glint'], [79, 24, 0.85, '0.9s', ''],
+        [83, 9, 1.1, '2.1s', 'warm'], [88, 19, 0.75, '3.6s', ''], [92, 11, 1.35, '1.3s', 'glint'],
+        [95, 29, 0.8, '2.8s', ''], [8, 46, 0.8, '1.6s', ''], [15, 52, 0.65, '3.9s', 'cool'],
+        [23, 44, 0.9, '0.5s', ''], [31, 48, 0.7, '2.5s', 'warm'], [69, 46, 0.75, '1.8s', ''],
+        [77, 50, 0.95, '3.4s', 'cool'], [85, 43, 1.35, '0.7s', 'glint'], [93, 49, 0.7, '2.9s', ''],
+      ];
+      const starsHtml = starCoords
+        .map(([x, y, s, d, kind]) => {
+          const cls = kind ? ` class="vr-star--${kind}"` : '';
+          const size = kind === 'glint' ? 3 : Number((s * 2).toFixed(1));
+          return `<i${cls} style="left:${x}%;top:${y}%;width:${size}px;height:${size}px;animation-delay:${d}"></i>`;
+        })
+        .join('');
+      const celestialSvg = [
+        '<svg class="vr-final-celestial" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMax slice" fill="none">',
+        '<g stroke="#f1ece1" stroke-linecap="round">',
+        '<circle cx="720" cy="860" r="390" stroke-opacity="0.065" stroke-width="0.9"/>',
+        '<circle cx="720" cy="860" r="540" stroke-opacity="0.055" stroke-width="0.85" stroke-dasharray="2 10"/>',
+        '<circle cx="720" cy="860" r="695" stroke-opacity="0.04" stroke-width="0.8"/>',
+        '<line x1="720" y1="74" x2="720" y2="620" stroke-opacity="0.05" stroke-dasharray="2 14"/>',
+        '<line x1="255" y1="315" x2="540" y2="640" stroke-opacity="0.032"/>',
+        '<line x1="1185" y1="315" x2="900" y2="640" stroke-opacity="0.032"/>',
+        '<line x1="420" y1="150" x2="618" y2="575" stroke-opacity="0.026"/>',
+        '<line x1="1020" y1="150" x2="822" y2="575" stroke-opacity="0.026"/>',
+        '<circle cx="720" cy="320" r="2.2" fill="#f3e3c2" fill-opacity="0.22" stroke="none"/>',
+        '<circle cx="486" cy="400" r="1.8" fill="#e2e8f0" fill-opacity="0.18" stroke="none"/>',
+        '<circle cx="954" cy="400" r="1.8" fill="#e2e8f0" fill-opacity="0.18" stroke="none"/>',
+        '</g></svg>',
+      ].join('');
+      atmo.innerHTML = [
+        '<div class="vr-final-aurora"></div>',
+        celestialSvg,
+        `<div class="vr-final-stars">${starsHtml}</div>`,
+        '<div class="vr-final-beam"></div>',
+        '<div class="vr-final-mist"></div>',
+        '<div class="vr-final-cursor"></div>',
+      ].join('');
+      finalEl.prepend(atmo);
+
+      const finalIn = finalEl.querySelector<HTMLElement>('.in');
+      const finalH2 = finalIn?.querySelector<HTMLElement>('h2');
+      const finalBtn = finalIn?.querySelector<HTMLElement>('a.btn');
+      let kickerEl: HTMLElement | null = null;
+      let metaEl: HTMLElement | null = null;
+      let threadEl: HTMLElement | null = null;
+
+      if (finalIn && finalH2 && !finalIn.querySelector('.vr-final-kicker')) {
+        kickerEl = document.createElement('p');
+        kickerEl.className = 'vr-final-kicker';
+        kickerEl.setAttribute('aria-hidden', 'true');
+        kickerEl.innerHTML = '<span></span><i class="vr-final-kicker-pip"></i>06 / BEGIN<i class="vr-final-kicker-pip"></i><span></span>';
+        finalIn.insertBefore(kickerEl, finalH2);
+      }
+      if (finalIn && finalBtn && !finalIn.querySelector('.vr-final-meta')) {
+        metaEl = document.createElement('p');
+        metaEl.className = 'vr-final-meta';
+        metaEl.textContent = 'Free for interpreters · No recordings · Local desk';
+        finalBtn.insertAdjacentElement('afterend', metaEl);
+
+        threadEl = document.createElement('div');
+        threadEl.className = 'vr-final-thread';
+        threadEl.setAttribute('aria-hidden', 'true');
+        metaEl.insertAdjacentElement('afterend', threadEl);
+      }
+
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      let fRaf = 0;
+      const onFinalMove = (e: PointerEvent) => {
+        if (reduced || e.pointerType !== 'mouse' || fRaf) return;
+        const { clientX, clientY } = e;
+        fRaf = window.requestAnimationFrame(() => {
+          fRaf = 0;
+          const r = finalEl.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          const rx = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+          const ry = Math.max(0, Math.min(1, (clientY - r.top) / r.height));
+          finalEl.style.setProperty('--fx', `${(rx * 100).toFixed(1)}%`);
+          finalEl.style.setProperty('--fy', `${(ry * 100).toFixed(1)}%`);
+          finalEl.style.setProperty('--fnx', ((rx - 0.5) * 2).toFixed(3));
+          finalEl.style.setProperty('--fny', ((ry - 0.5) * 2).toFixed(3));
+        });
+      };
+      const onFinalLeave = () => {
+        finalEl.style.setProperty('--fx', '50%');
+        finalEl.style.setProperty('--fy', '68%');
+        finalEl.style.setProperty('--fnx', '0');
+        finalEl.style.setProperty('--fny', '0');
+      };
+      finalEl.addEventListener('pointermove', onFinalMove, { passive: true });
+      finalEl.addEventListener('pointerleave', onFinalLeave);
+
+      cleanups.push(() => {
+        if (fRaf) window.cancelAnimationFrame(fRaf);
+        finalEl.removeEventListener('pointermove', onFinalMove);
+        finalEl.removeEventListener('pointerleave', onFinalLeave);
+        atmo.remove();
+        kickerEl?.remove();
+        metaEl?.remove();
+        threadEl?.remove();
+      });
+    }
+
+    if (endSvg) {
+      const saved: Array<{ el: Element; attr: string; prev: string | null }> = [];
+      const setAttr = (el: Element | null, attr: string, value: string) => {
+        if (!el) return;
+        saved.push({ el, attr, prev: el.getAttribute(attr) });
+        el.setAttribute(attr, value);
+      };
+
+      const glyphLayout: Record<string, { x: string; y: string; size: string; op: string }> = {
+        A: { x: '358', y: '186', size: '24', op: '0.46' },
+        'अ': { x: '462', y: '148', size: '26', op: '0.40' },
+        'あ': { x: '522', y: '236', size: '24', op: '0.42' },
+        'ع': { x: '600', y: '230', size: '46', op: '0.96' },
+        'ñ': { x: '678', y: '236', size: '24', op: '0.42' },
+        '文': { x: '738', y: '148', size: '26', op: '0.40' },
+        'א': { x: '842', y: '186', size: '24', op: '0.46' },
+      };
+
+      endSvg.querySelectorAll<SVGTextElement>('.vr-glyph').forEach((node) => {
+        const ch = node.textContent?.trim() ?? '';
+        const spec = glyphLayout[ch];
+        if (!spec) return;
+        setAttr(node, 'x', spec.x);
+        setAttr(node, 'y', spec.y);
+        setAttr(node, 'font-size', spec.size);
+        setAttr(node, 'text-anchor', 'middle');
+        setAttr(node, 'fill-opacity', spec.op);
+      });
+
+      const axisLine = endSvg.querySelector<SVGLineElement>('.vr-light');
+      setAttr(axisLine, 'y1', '128');
+      setAttr(axisLine, 'y2', '292');
+      setAttr(axisLine, 'stroke', '#f3e6c8');
+      setAttr(axisLine, 'stroke-opacity', '0.32');
+      setAttr(axisLine, 'stroke-dasharray', '2 8');
+
+      const centerDot = endSvg.querySelector<SVGCircleElement>('.vr-center-dot');
+      setAttr(centerDot, 'r', '3.1');
+
+      const arcStops = endSvg.querySelectorAll('#vrArc stop');
+      if (arcStops.length >= 2) {
+        setAttr(arcStops[0], 'stop-color', '#f8fafc');
+        setAttr(arcStops[0], 'stop-opacity', '0.02');
+        setAttr(arcStops[1], 'stop-color', '#f8fafc');
+        setAttr(arcStops[1], 'stop-opacity', '0.62');
+      }
+
+      const caption = endSvg.querySelector<SVGTextElement>('.vr-caption');
+      setAttr(caption, 'y', '324');
+      setAttr(caption, 'letter-spacing', '6');
+
+      const svgNS = 'http://www.w3.org/2000/svg';
+      let extraGroup: SVGGElement | null = null;
+      if (!endSvg.querySelector('.vr-astrolabe-extra')) {
+        extraGroup = document.createElementNS(svgNS, 'g');
+        extraGroup.setAttribute('class', 'vr-astrolabe-extra');
+        extraGroup.setAttribute('fill', 'none');
+
+        const addEl = (tag: string, attrs: Record<string, string>) => {
+          const el = document.createElementNS(svgNS, tag);
+          Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+          extraGroup!.appendChild(el);
+        };
+
+        // Grand celestial meridian frame spanning the ridge valley
+        addEl('path', {
+          d: 'M224 292 A376 376 0 0 1 976 292',
+          stroke: '#f8fafc',
+          'stroke-opacity': '0.08',
+          'stroke-width': '0.75',
+        });
+        // Fine precision degree-tick compass echoing the inner sanctuary dome
+        addEl('path', {
+          d: 'M430 292 A170 170 0 0 1 770 292',
+          stroke: '#f8fafc',
+          'stroke-opacity': '0.26',
+          'stroke-width': '1.2',
+          'stroke-dasharray': '1 11',
+          'stroke-linecap': 'round',
+        });
+        // Quiet sanctuary halo ring around central Arabic glyph
+        addEl('circle', {
+          class: 'vr-astro-halo',
+          cx: '600',
+          cy: '218',
+          r: '46',
+          stroke: '#f3e6c8',
+          'stroke-opacity': '0.22',
+          'stroke-width': '0.8',
+        });
+        // Acoustic ripple rings pulsing delicately outward from the apex beacon
+        addEl('circle', {
+          class: 'vr-astro-pulse',
+          cx: '600',
+          cy: '124',
+          r: '9',
+          stroke: '#f7ebd0',
+          'stroke-width': '0.85',
+        });
+        addEl('circle', {
+          class: 'vr-astro-pulse vr-astro-pulse--delayed',
+          cx: '600',
+          cy: '124',
+          r: '9',
+          stroke: '#f7ebd0',
+          'stroke-width': '0.85',
+        });
+        // Subtle terracotta node rings
+        addEl('circle', {
+          cx: '472',
+          cy: '72',
+          r: '7.5',
+          stroke: '#df7b5b',
+          'stroke-opacity': '0.32',
+          'stroke-width': '0.8',
+        });
+        addEl('circle', {
+          cx: '728',
+          cy: '72',
+          r: '7.5',
+          stroke: '#df7b5b',
+          'stroke-opacity': '0.32',
+          'stroke-width': '0.8',
+        });
+        // Crisp luminous horizon reflection streak beneath center axis
+        addEl('line', {
+          class: 'vr-astro-horizon-beam',
+          x1: '430',
+          y1: '292',
+          x2: '770',
+          y2: '292',
+          stroke: '#f7ebd0',
+          'stroke-width': '1.6',
+          'stroke-linecap': 'round',
+        });
+        // Fine observatory meridian tick marks flanking the ridge silhouette
+        const tickAngles = [-68, -52, -36, -20, 20, 36, 52, 68];
+        tickAngles.forEach((deg) => {
+          const rad = (deg * Math.PI) / 180;
+          const r1 = 228;
+          const r2 = deg % 36 === 0 ? 242 : 236;
+          const x1 = (600 + Math.sin(rad) * r1).toFixed(1);
+          const y1 = (292 - Math.cos(rad) * r1).toFixed(1);
+          const x2 = (600 + Math.sin(rad) * r2).toFixed(1);
+          const y2 = (292 - Math.cos(rad) * r2).toFixed(1);
+          addEl('line', {
+            x1,
+            y1,
+            x2,
+            y2,
+            stroke: '#f3e3c2',
+            'stroke-opacity': deg % 36 === 0 ? '0.38' : '0.20',
+            'stroke-width': deg % 36 === 0 ? '1.1' : '0.8',
+            'stroke-linecap': 'round',
+          });
+        });
+        // Apex beacon collar framing the vertical thread down from the CTA
+        addEl('circle', {
+          cx: '600',
+          cy: '124',
+          r: '13',
+          stroke: '#f3e3c2',
+          'stroke-opacity': '0.18',
+          'stroke-width': '0.75',
+        });
+
+        const anchorRef = endSvg.querySelector('.vr-arcs');
+        endSvg.insertBefore(extraGroup, anchorRef ?? endSvg.firstChild);
+      }
+
+      cleanups.push(() => {
+        extraGroup?.remove();
+        for (let i = saved.length - 1; i >= 0; i -= 1) {
+          const { el, attr, prev } = saved[i];
+          if (prev === null) el.removeAttribute(attr);
+          else el.setAttribute(attr, prev);
+        }
+      });
+    }
+
+    const clearSection = root.querySelector<HTMLElement>('#clear');
+    if (clearSection) {
+      const existingPledge = root.querySelector<HTMLElement>('[data-vr-pledge-slot="true"]');
+      const pSlot = existingPledge ?? document.createElement('div');
+      pSlot.dataset.vrPledgeSlot = 'true';
+      if (!existingPledge) {
+        clearSection.insertAdjacentElement('afterend', pSlot);
+      }
+      setPledgeSlot(pSlot);
+      cleanups.push(() => {
+        pSlot.remove();
+        setPledgeSlot(null);
+      });
+
+      const existingStories = root.querySelector<HTMLElement>('[data-vr-stories-slot="true"]');
+      const stSlot = existingStories ?? document.createElement('div');
+      stSlot.dataset.vrStoriesSlot = 'true';
+      if (!existingStories) {
+        pSlot.insertAdjacentElement('afterend', stSlot);
+      }
+      setStoriesSlot(stSlot);
+      cleanups.push(() => {
+        stSlot.remove();
+        setStoriesSlot(null);
+      });
+
+      const existingMotion = root.querySelector<HTMLElement>('[data-vr-motion-slot="true"]');
+      const mSlot = existingMotion ?? document.createElement('div');
+      mSlot.dataset.vrMotionSlot = 'true';
+      if (!existingMotion) {
+        stSlot.insertAdjacentElement('afterend', mSlot);
+      }
+      setMotionSlot(mSlot);
+      cleanups.push(() => {
+        mSlot.remove();
+        setMotionSlot(null);
+      });
+    }
+
+    // Inject quiet architectural studio atmosphere into #top.hero (zero edits to raw HTML).
+    const heroEl = root.querySelector<HTMLElement>('#top.hero');
+    if (heroEl && !heroEl.querySelector('.vr-hero-studio')) {
+      const studio = document.createElement('div');
+      studio.className = 'vr-hero-studio';
+      studio.setAttribute('aria-hidden', 'true');
+      studio.innerHTML = [
+        '<div class="vr-hero-studio__dots"></div>',
+        '<div class="vr-hero-studio__spot"></div>',
+        '<svg class="vr-hero-studio__geo" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" fill="none" focusable="false">',
+        '  <g stroke="rgba(15,23,42,0.05)" stroke-width="1">',
+        '    <circle cx="720" cy="300" r="240" />',
+        '    <circle cx="720" cy="300" r="360" stroke-dasharray="3 9" />',
+        '    <circle cx="720" cy="300" r="490" />',
+        '    <circle cx="720" cy="300" r="640" stroke="rgba(15,23,42,0.032)" />',
+        '    <line x1="160" y1="300" x2="1280" y2="300" stroke="rgba(15,23,42,0.036)" />',
+        '    <line x1="720" y1="40" x2="720" y2="560" stroke="rgba(15,23,42,0.036)" />',
+        '  </g>',
+        '  <g class="vr-hero-studio__ticks" stroke="rgba(15,23,42,0.16)" stroke-width="1">',
+        '    <line x1="355" y1="300" x2="365" y2="300" />',
+        '    <line x1="1075" y1="300" x2="1085" y2="300" />',
+        '    <line x1="720" y1="55" x2="720" y2="65" />',
+        '    <line x1="720" y1="535" x2="720" y2="545" />',
+        '  </g>',
+        '  <g class="vr-hero-studio__orbit">',
+        '    <circle cx="1080" cy="300" r="3.2" fill="#c44d2d" />',
+        '    <circle cx="1080" cy="300" r="9" fill="none" stroke="rgba(196,77,45,0.28)" stroke-width="1" />',
+        '  </g>',
+        '  <g class="vr-hero-studio__waves" stroke-linecap="round">',
+        '    <path class="vr-hero-wave vr-hero-wave--a" d="M-40 538 C200 500, 420 572, 720 538 C1020 504, 1240 568, 1480 538" stroke="rgba(15,23,42,0.068)" stroke-width="1.1" />',
+        '    <path class="vr-hero-wave vr-hero-wave--b" d="M-40 546 C220 582, 460 510, 720 546 C980 582, 1220 512, 1480 546" stroke="rgba(196,77,45,0.18)" stroke-width="1.1" />',
+        '  </g>',
+        '</svg>',
+        '<div class="vr-cosmos-orbit">',
+        '  <span class="vr-orb vr-orb--fg vr-orb--1"><span class="vr-orb__float"><img src="/images/opening-prep-room.jpg" alt="" decoding="async" /></span></span>',
+        '  <span class="vr-orb vr-orb--fg vr-orb--2"><span class="vr-orb__float"><img src="/images/editorial-ink/listen.webp" alt="" decoding="async" /></span></span>',
+        '  <span class="vr-orb vr-orb--fg vr-orb--3"><span class="vr-orb__float"><img src="/images/horizon-hills.jpg" alt="" decoding="async" /></span></span>',
+        '  <span class="vr-orb vr-orb--fg vr-orb--4"><span class="vr-orb__float"><img src="/images/editorial-pages/interpreter-desk.webp" alt="" decoding="async" /></span></span>',
+        '  <span class="vr-orb vr-orb--fg vr-orb--5"><span class="vr-orb__float"><img src="/images/editorial-ink/prepare.webp" alt="" decoding="async" /></span></span>',
+        '  <span class="vr-orb vr-orb--fg vr-orb--6"><span class="vr-orb__float"><img src="/images/editorial-pages/chapter-prepare.webp" alt="" decoding="async" /></span></span>',
+        '  <span class="vr-orb vr-orb--bg vr-orb--7"><span class="vr-orb__float"><img src="/images/session-preparation/legal-editorial.webp" alt="" decoding="async" /></span></span>',
+        '  <span class="vr-orb vr-orb--bg vr-orb--8"><span class="vr-orb__float"><img src="/images/session-preparation/medical-editorial.webp" alt="" decoding="async" /></span></span>',
+        '  <span class="vr-orb vr-orb--bg vr-orb--9"><span class="vr-orb__float"><img src="/images/editorial-ink/two-perspectives.webp" alt="" decoding="async" /></span></span>',
+        '  <span class="vr-orb vr-orb--bg vr-orb--10"><span class="vr-orb__float"><img src="/images/editorial-ink/working-together.webp" alt="" decoding="async" /></span></span>',
+        '</div>',
+      ].join('');
+      heroEl.prepend(studio);
+
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      let raf = 0;
+      const onMove = (e: PointerEvent) => {
+        if (reduced || e.pointerType !== 'mouse' || raf) return;
+        const { clientX, clientY } = e;
+        raf = window.requestAnimationFrame(() => {
+          raf = 0;
+          const r = heroEl.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          const rx = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+          const ry = Math.max(0, Math.min(1, (clientY - r.top) / r.height));
+          studio.style.setProperty('--hx', `${(rx * 100).toFixed(1)}%`);
+          studio.style.setProperty('--hy', `${(ry * 100).toFixed(1)}%`);
+          studio.style.setProperty('--nx', ((rx - 0.5) * 2).toFixed(3));
+          studio.style.setProperty('--ny', ((ry - 0.5) * 2).toFixed(3));
+        });
+      };
+      const onLeave = () => {
+        studio.style.setProperty('--hx', '50%');
+        studio.style.setProperty('--hy', '36%');
+        studio.style.setProperty('--nx', '0');
+        studio.style.setProperty('--ny', '0');
+      };
+      heroEl.addEventListener('pointermove', onMove, { passive: true });
+      heroEl.addEventListener('pointerleave', onLeave);
+      cleanups.push(() => {
+        if (raf) window.cancelAnimationFrame(raf);
+        heroEl.removeEventListener('pointermove', onMove);
+        heroEl.removeEventListener('pointerleave', onLeave);
+        studio.remove();
+      });
+    }
+
+    // Wrap the core human-led promise in #purpose with a smooth, non-sticking marker sweep.
+    const purposeProse = root.querySelector<HTMLElement>('#purpose .stg .sp');
+    if (purposeProse && !purposeProse.dataset.vrSpotlightReady) {
+      const originalHtml = purposeProse.innerHTML;
+      const needle = 'Nothing is recorded. Nothing replaces your judgment.';
+      if (purposeProse.textContent?.includes(needle)) {
+        purposeProse.innerHTML = originalHtml.replace(
+          needle,
+          `<mark class="vr-spotlight">${needle}</mark>`,
+        );
+        purposeProse.classList.add('vr-spotlight-prose');
+        purposeProse.dataset.vrSpotlightReady = 'true';
+        const markEl = purposeProse.querySelector<HTMLElement>('.vr-spotlight');
+        let inView = false;
+        const setActive = (active: boolean) => {
+          inView = active;
+          if (markEl) markEl.dataset.vrActive = String(active && !document.hidden);
+        };
+        const io = typeof IntersectionObserver === 'undefined'
+          ? null
+          : new IntersectionObserver(
+              ([entry]) => setActive(entry.isIntersecting),
+              { threshold: 0.35 },
+            );
+        if (io) {
+          io.observe(purposeProse);
+        } else {
+          setActive(true);
+        }
+        const onVis = () => {
+          if (markEl) markEl.dataset.vrActive = String(inView && !document.hidden);
+        };
+        document.addEventListener('visibilitychange', onVis);
+        cleanups.push(() => {
+          io?.disconnect();
+          document.removeEventListener('visibilitychange', onVis);
+          purposeProse.innerHTML = originalHtml;
+          purposeProse.classList.remove('vr-spotlight-prose');
+          delete purposeProse.dataset.vrSpotlightReady;
+        });
+      }
+    }
+
+    return () => {
+      cleanups.forEach((fn) => fn());
+    };
+  }, []);
+
+  const jumpToShowcaseFeature = useCallback((feature: 'terms' | 'device' | 'assignments' | 'availability') => {
+    const root = rootRef.current;
+    if (!root) return;
+    const choice = root.querySelector<HTMLInputElement>(`#workspace-${feature}`);
+    if (choice) choice.checked = true;
+    root.querySelector<HTMLElement>('#showcase')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
   return (
-    <div
-      id="landing-redesign-root"
-      className="vox-landing-redesign"
-      dangerouslySetInnerHTML={{ __html: landingRedesignHtml }}
-    />
+    <>
+      <div
+        ref={rootRef}
+        id="landing-redesign-root"
+        className="vox-landing-redesign"
+        dangerouslySetInnerHTML={{ __html: landingRedesignHtml }}
+      />
+      <LandingEditorialMotion rootRef={rootRef} />
+      {craftSlot ? createPortal(<CraftFolioChapters />, craftSlot) : null}
+      {heroChipsSlot
+        ? createPortal(
+            <div className="vr-chip-row" role="group" aria-label="Jump to workspace preview">
+              <button type="button" className="vr-inline-chip vr-inline-chip--rose" onClick={() => jumpToShowcaseFeature('terms')}>
+                <i aria-hidden="true" />terminology
+              </button>
+              <button type="button" className="vr-inline-chip vr-inline-chip--sky" onClick={() => jumpToShowcaseFeature('assignments')}>
+                <i aria-hidden="true" />briefings
+              </button>
+              <button type="button" className="vr-inline-chip vr-inline-chip--sage" onClick={() => jumpToShowcaseFeature('device')}>
+                <i aria-hidden="true" />device check
+              </button>
+              <button type="button" className="vr-inline-chip vr-inline-chip--gold" onClick={() => jumpToShowcaseFeature('availability')}>
+                <i aria-hidden="true" />availability
+              </button>
+            </div>,
+            heroChipsSlot,
+          )
+        : null}
+      {drumSlot ? createPortal(<HeidiCapabilityDrum />, drumSlot) : null}
+      {deskSlot ? createPortal(<DeskShowcaseTabs />, deskSlot) : null}
+      {captureSlot ? createPortal(<GlossaryCaptureStage />, captureSlot) : null}
+      {pledgeSlot ? createPortal(<PromisePledgeStage />, pledgeSlot) : null}
+      {storiesSlot ? createPortal(<EditorialStoriesShelf />, storiesSlot) : null}
+      {motionSlot ? createPortal(<MotionShowcaseSections />, motionSlot) : null}
+      {footerMarkSlot
+        ? createPortal(
+            <>
+              <svg className="vr-horizon-mark__emblem" viewBox="0 0 80 80" fill="none">
+                <circle cx="40" cy="40" r="34" stroke="#f3e6c8" strokeWidth="4.2" />
+                <path d="M22 40c5-12 11-12 18 0s13 12 18 0" stroke="#f3e6c8" strokeWidth="4.5" strokeLinecap="round" />
+                <circle cx="57" cy="23" r="4.8" fill="#f3e6c8" />
+              </svg>
+              <span className="vr-horizon-mark__word">VoxRelay</span>
+            </>,
+            footerMarkSlot,
+          )
+        : null}
+    </>
   );
 }
 
@@ -848,7 +1543,7 @@ export function PrivacyPage() {
               <p className="editorial-prose">
                 {isAr
                   ? 'لا تُخزن كلمات المرور أو بيانات المرضى أو الهوية السريرية في ملفات تعريف الارتباط. يمكنك إدارة التفضيلات أو مسح ملفات تعريف الارتباط الاختيارية من الإعدادات > Cookie management، كما يمكنك تسجيل الخروج أو إبطال الجلسات لمسح جلسات المصادقة.'
-                  : 'Passwords, patient data, clinical content, and unnecessary identifiers are never stored in cookies. You can manage cookie preferences and clear optional cookies from Settings &gt; Cookie management, and sign out or revoke sessions to clear auth sessions.'}
+                  : 'Passwords, patient data, clinical content, and unnecessary identifiers are never stored in cookies. You can manage cookie preferences and clear optional cookies from Settings > Cookie management, and sign out or revoke sessions to clear auth sessions.'}
               </p>
             </section>
           </article>
@@ -885,6 +1580,18 @@ export function FaqPage({ onOpenAssistant }: { onOpenAssistant?: (q?: string) =>
           q: 'هل يسجل VoxRelay محادثاتي؟',
           a: 'لا. VoxRelay لا يسجل محادثات الترجمة. فحص الميكروفون يعمل محليًا على جهازك للتحقق من الإشارة فقط، ولا يرفع صوت الجلسة.',
         },
+        {
+          q: 'هل VoxRelay مجاني للمترجمين، وكيف تنضم المؤسسات؟',
+          a: 'مساحة العمل الشخصية مجانية للمترجمين المستقلين. أما العيادات وفرق اللغة فتطلب الوصول المؤسسي عبر صفحة التواصل لضبط الصلاحيات وقواعد السرية بما يناسب عملها.',
+        },
+        {
+          q: 'أين تُخزَّن مساردي وملاحظاتي، وهل يمكنني تصديرها؟',
+          a: 'يعمل فحص الميكروفون والجهاز محليًا داخل المتصفح دون رفع أي صوت. ويمكنك تصدير مساردك وسجلات مهامك ومراجعة الجلسات النشطة أو تسجيل الخروج من كل الأجهزة أو حذف السجلات من إعدادات مساحة العمل.',
+        },
+        {
+          q: 'هل يدعم VoxRelay اللغات التي تُكتب من اليمين إلى اليسار والخطوط غير اللاتينية؟',
+          a: 'نعم. يدعم VoxRelay العرض جنبًا إلى جنب للخطوط اللاتينية وغير اللاتينية — بما يشمل الإنجليزية والفرنسية والإسبانية والألمانية والعربية (RTL) والبنغالية — مع تبديل واجهة الاستخدام بين الإنجليزية والعربية.',
+        },
       ]
     : [
         {
@@ -907,6 +1614,18 @@ export function FaqPage({ onOpenAssistant }: { onOpenAssistant?: (q?: string) =>
           q: 'Does VoxRelay record my conversations?',
           a: 'No. VoxRelay does not record interpreting conversations. The microphone check runs locally on your device to confirm signal only, and it does not upload session audio.',
         },
+        {
+          q: 'Is VoxRelay free for interpreters, and how do organizations get access?',
+          a: 'Personal workspaces are free for independent interpreters. Clinics and language teams request organization access through the contact form so access and confidentiality rules can be configured around their workflow.',
+        },
+        {
+          q: 'Where are my glossaries and notes stored, and can I export them?',
+          a: 'Microphone and device checks run strictly in your browser with no audio uploaded. You can export your glossaries and assignment records, inspect active device sessions, sign out everywhere, or remove records cleanly from workspace settings.',
+        },
+        {
+          q: 'Does VoxRelay support right-to-left and non-Latin scripts?',
+          a: 'Yes. VoxRelay supports side-by-side Latin and non-Latin typography — including English, French, Spanish, German, Arabic (RTL), and Bengali — with English and Arabic interface switching built into the workspace.',
+        },
       ];
 
   return (
@@ -919,10 +1638,10 @@ export function FaqPage({ onOpenAssistant }: { onOpenAssistant?: (q?: string) =>
             <h1 className="page-display">{isAr ? <>قليل من <em>الوضوح</em>.</> : <>A little <em>clarity</em>.</>}</h1>
             <p className="editorial-prose">{isAr ? 'الأساسيات، قبل أن تبدأ.' : 'The essentials, before you get started.'}</p>
             <TrustIllustration variant="faq" src="/images/faq-art.webp" label={isAr ? 'الأسئلة الشائعة' : 'FREQUENTLY ASKED'} title={isAr ? 'إجابات واضحة.' : 'Questions, answered.'} />
-            <div className="faq-index__note" aria-hidden="true"><span>✳</span><small>VOXRELAY<br />FIELD NOTES / 05</small></div>
+            <div className="faq-index__note" aria-hidden="true"><span>✳</span><small>VOXRELAY<br />FIELD NOTES / 08</small></div>
           </div>
           <div className="faq-index__content">
-            <div className="faq-index__label"><span>{isAr ? 'الأسئلة' : 'THE QUESTIONS'}</span><span>01 — 05</span></div>
+            <div className="faq-index__label"><span>{isAr ? 'الأسئلة' : 'THE QUESTIONS'}</span><span>01 — 08</span></div>
             <div className="faq-editorial">
               {items.map((item, index) => (
                 <details key={item.q} className="faq-editorial-row">

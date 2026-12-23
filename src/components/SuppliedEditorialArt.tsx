@@ -127,21 +127,68 @@ export function DialogueStudy() {
   );
 }
 
-/** The user's handoff illustration, placed next to the matching comparison. */
+/** Realistic fine-art editorial handoff illustration (replaces cartoon vector mittens). */
 export function HandoffStudy() {
-  const root = useArtworkVisibility();
-  const ink = useArtParallax(root);
-  const id = useArtIds('handoff');
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(false);
+
+  useEffect(() => {
+    const el = frameRef.current;
+    if (!el) return;
+    let visible = typeof IntersectionObserver === 'undefined';
+    const sync = () => setActive(visible && !document.hidden);
+    const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver((entries) => {
+      visible = entries.some((entry) => entry.isIntersecting);
+      sync();
+    }, { rootMargin: '80px' });
+    observer?.observe(el);
+    document.addEventListener('visibilitychange', sync);
+    sync();
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, []);
+
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const el = frameRef.current;
+    if (!el || event.pointerType !== 'mouse') return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = el.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const x = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width - 0.5) * 2));
+    const y = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height - 0.5) * 2));
+    el.style.setProperty('--handoff-x', `${(x * 6).toFixed(2)}px`);
+    el.style.setProperty('--handoff-y', `${(y * 5).toFixed(2)}px`);
+    el.style.setProperty('--handoff-ry', `${(x * 1.4).toFixed(2)}deg`);
+    el.style.setProperty('--handoff-rx', `${(y * -1.1).toFixed(2)}deg`);
+  };
+
+  const handlePointerLeave = () => {
+    const el = frameRef.current;
+    if (!el) return;
+    el.style.setProperty('--handoff-x', '0px');
+    el.style.setProperty('--handoff-y', '0px');
+    el.style.setProperty('--handoff-ry', '0deg');
+    el.style.setProperty('--handoff-rx', '0deg');
+  };
+
   return (
-    <svg ref={root} className="supplied-ink supplied-handoff" data-art-active="false" viewBox="0 0 380 250" fill="none" aria-hidden="true" focusable="false" onPointerMove={ink.onPointerMove} onPointerLeave={ink.reset}>
-      <defs><filter id={id} x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" result="noise" /><feDisplacementMap in="SourceGraphic" in2="noise" scale="1.1" xChannelSelector="R" yChannelSelector="G" /></filter></defs>
-      <g filter={`url(#${id})`}>
-        <g className="supplied-handoff__left-paper" stroke="#3A5641" strokeWidth="1.8" strokeLinejoin="round" fill="#f2e8d9"><path d="M18 82 L60 66 L86 112 L42 132 Z" /><path d="M60 66 L94 52 L116 98 L86 112 Z" /><path d="M24 144 L96 118 L100 124 L28 150 Z" /></g>
-        <g className="supplied-handoff__right-paper" stroke="#3A5641" strokeWidth="1.6" strokeLinejoin="round" fill="#f2e8d9"><path d="M308 104 L348 112 L340 162 L300 154 Z" /><path d="M316 108 L356 116 L348 166 L308 158 Z" /></g>
-        <g className="supplied-handoff__cards" stroke="#23211E" strokeWidth="1.6" strokeLinejoin="round"><path d="M158 118 L206 94 L224 128 L176 152 Z" fill="#C56B45" /><path d="M196 102 L244 76 L264 110 L216 136 Z" fill="#D17A55" /></g>
-        <g className="supplied-handoff__left-hand"><path d="M84 238 C100 212, 114 188, 126 168 C134 152, 144 136, 158 130 C166 126, 174 132, 166 142 C158 152, 164 158, 176 154 C186 150, 192 158, 182 166 C172 174, 166 184, 158 194 C146 208, 134 224, 120 242" fill="#f2e8d9" stroke="#23211E" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></g>
-        <g className="supplied-handoff__right-hand"><path d="M320 22 C298 44, 276 62, 258 76 C244 86, 232 96, 224 106 C218 114, 226 122, 238 114 C248 106, 256 112, 248 122 C240 132, 248 138, 260 128 C272 118, 286 106, 298 92 C314 74, 330 56, 344 38" fill="#f2e8d9" stroke="#23211E" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></g>
-      </g>
-    </svg>
+    <div
+      ref={frameRef}
+      className="supplied-ink supplied-handoff supplied-handoff--fine-art"
+      data-art-active={String(active)}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      aria-hidden="true"
+    >
+      <img
+        className="supplied-handoff__plate"
+        src="/images/editorial-ink/handoff-study.png"
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
   );
 }

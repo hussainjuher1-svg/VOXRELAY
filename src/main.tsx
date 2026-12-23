@@ -16,4 +16,6 @@ createRoot(rootEl).render(
   </StrictMode>
 );
 
+import './components/editorial-layout.css';
 import './components/editorial-stories.css';
+import './components/public-mymind.css';

@@ -1,0 +1,1027 @@
+/* ============================================================================
+   CRAFT FOLIO CHAPTERS — Luminous Atmospheric Gallery Materiality
+   Direct alignment with serene pastel mist zones, pure frosted porcelain cards,
+   zero nested tan inner boxes, circular checks, and Newsreader 400 + IBM Plex Sans.
+   ============================================================================ */
+
+.cf-wrap {
+  width: 100%;
+  background:
+    radial-gradient(58% 220px at 50% 0%, rgba(226, 231, 240, 0.28) 0%, transparent 74%),
+    #fcfcfd;
+  padding: clamp(42px, 5vw, 72px) clamp(16px, 3vw, 32px) clamp(40px, 4.5vw, 68px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(28px, 3.2vw, 46px);
+}
+
+/* Editorial intro statement + tactile frosted glass chapter icons */
+.cf-intro {
+  width: min(860px, 100%);
+  text-align: center;
+  padding: clamp(12px, 2vw, 24px) 12px clamp(8px, 1.6vw, 16px);
+}
+.cf-intro__title,
+#landing-redesign-root.vox-landing-redesign .cf-wrap h2.cf-intro__title {
+  margin: 0 auto clamp(28px, 3.4vw, 42px);
+  font-family: 'Newsreader', Georgia, serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-size: clamp(2.15rem, 4.1vw, 3.35rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: #16181d;
+}
+@keyframes cf-line-settle {
+  from { transform: translate3d(0, 14px, 0); }
+  to   { transform: translate3d(0, 0, 0); }
+}
+@keyframes cf-slot-in {
+  from { opacity: 0; transform: translate3d(0, 74%, 0); filter: blur(2px); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+}
+@keyframes cf-slot-out {
+  from { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+  to   { opacity: 0; transform: translate3d(0, -74%, 0); filter: blur(2px); }
+}
+@keyframes cf-em-sheen {
+  0%, 72% { background-position: 160% 0; }
+  100%    { background-position: -60% 0; }
+}
+.cf-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.cf-intro__line {
+  display: inline-block;
+  animation: cf-line-settle 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.cf-intro__line--delay {
+  animation-delay: 0.08s;
+}
+.cf-intro__title em,
+.cf-intro__em {
+  font-style: normal;
+  color: #c44d2d;
+  background-image: linear-gradient(108deg, #c44d2d 36%, #e38262 50%, #c44d2d 64%);
+  background-size: 240% 100%;
+  background-position: 160% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.cf-wrap.is-inview:not(.is-reduced) .cf-intro__em {
+  animation: cf-em-sheen 5.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.cf-slot-word {
+  display: inline-block;
+  vertical-align: baseline;
+}
+.cf-slot-word__track {
+  display: inline-grid;
+  align-items: baseline;
+  justify-items: start;
+  overflow: hidden;
+  padding-block: 0.12em;
+  margin-block: -0.12em;
+  vertical-align: baseline;
+}
+.cf-slot-word__item {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate3d(0, 74%, 0);
+  pointer-events: none;
+}
+.cf-slot-word__item.is-current {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  animation: cf-slot-in 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.cf-slot-word__item.is-exit {
+  opacity: 0;
+  animation: cf-slot-out 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.cf-wrap.is-reduced .cf-intro__line,
+.cf-wrap.is-reduced .cf-intro__em,
+.cf-wrap.is-reduced .cf-slot-word__item.is-current {
+  animation: none;
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+.cf-wrap.is-reduced .cf-slot-word__item:not(.is-current) {
+  display: none;
+}
+.cf-pillars {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(14px, 2.8vw, 32px);
+}
+.cf-pillar {
+  position: relative;
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 78px;
+  padding: 4px 6px 6px;
+  border: 0;
+  background: transparent;
+  color: #5a6270;
+  cursor: pointer;
+  transition: transform 0.28s cubic-bezier(0.34, 1.45, 0.64, 1), color 0.22s ease;
+}
+.cf-pillar:hover {
+  transform: translateY(-2px);
+  color: #16181d;
+}
+.cf-pillar.is-active {
+  color: #c44d2d;
+}
+.cf-pillar__icon {
+  display: inline-flex;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(32, 42, 68, 0.06);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 8px 20px -14px rgba(32, 42, 68, 0.16);
+  transition:
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.26s cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+.cf-pillar:hover .cf-pillar__icon {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(32, 42, 68, 0.1);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 12px 24px -14px rgba(32, 42, 68, 0.2);
+}
+.cf-pillar.is-active .cf-pillar__icon {
+  background: #ffffff;
+  border-color: rgba(196, 77, 45, 0.18);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 12px 24px -12px rgba(196, 77, 45, 0.22),
+    0 4px 10px -4px rgba(32, 42, 68, 0.07);
+  transform: translateY(-2px);
+}
+.cf-pillar__icon svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.7;
+}
+.cf-pillar__label {
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.006em;
+  color: currentColor;
+  white-space: nowrap;
+}
+.cf-pillar.is-active .cf-pillar__label {
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf-pillar,
+  .cf-pillar__icon {
+    transition: none;
+  }
+}
+
+/* Luminous Pastel Atmospheric Folio Shells (mist-periwinkle, seafoam, blush-lavender) */
+.cf-folio {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: min(1120px, 100%);
+  border-radius: 32px;
+  padding: clamp(36px, 4.5vw, 60px);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  scroll-margin-top: 96px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 28px 64px -38px rgba(32, 42, 68, 0.14);
+}
+/* Whisper periwinkle-alabaster mist (mirrors serene cool-ice gallery stage) */
+.cf-folio--linen {
+  background:
+    radial-gradient(64% 64% at 86% 12%, rgba(255, 255, 255, 0.72) 0%, transparent 72%),
+    radial-gradient(52% 62% at 10% 90%, rgba(214, 222, 240, 0.42) 0%, transparent 72%),
+    linear-gradient(155deg, #f3f5fa 0%, #eaeef6 58%, #f1f3f8 100%);
+}
+/* Restrained mineral-stone mist */
+.cf-folio--sage {
+  background:
+    radial-gradient(64% 60% at 14% 12%, rgba(255, 255, 255, 0.72) 0%, transparent 70%),
+    radial-gradient(58% 66% at 88% 88%, rgba(208, 218, 216, 0.42) 0%, transparent 72%),
+    linear-gradient(155deg, #eef2f1 0%, #e3e9e7 58%, #ecf0ef 100%);
+}
+/* Crisp architectural slate-platinum mist */
+.cf-folio--fjord {
+  background:
+    radial-gradient(65% 60% at 14% 16%, rgba(255, 255, 255, 0.78) 0%, transparent 68%),
+    radial-gradient(60% 62% at 88% 18%, rgba(220, 226, 236, 0.56) 0%, transparent 68%),
+    linear-gradient(160deg, #f3f5f8 0%, #e8ecf2 100%);
+}
+/* Compact side companion illustration inside Briefings copy — adapts cleanly at every viewport */
+.cf-folio__copy {
+  container-type: inline-size;
+}
+.cf-briefings-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 216px;
+  gap: 24px;
+  align-items: center;
+}
+.cf-briefings-head__text {
+  min-width: 0;
+}
+.cf-briefings-head__text .cf-folio__p {
+  margin-bottom: 22px;
+}
+.cf-art-plate {
+  margin: 0;
+  padding: 9px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 14px 30px -22px rgba(15, 23, 42, 0.16);
+}
+.cf-art-plate--side {
+  width: 100%;
+  max-width: 216px;
+  justify-self: end;
+}
+.cf-art-plate__canvas {
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fafbfd;
+}
+@container (max-width: 500px) {
+  .cf-briefings-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .cf-art-plate--side {
+    max-width: 220px;
+    justify-self: start;
+  }
+}
+
+/* Ultra-whisper optical silk sheen (no muddy brown noise) */
+.cf-folio__paper {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.5'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+  background-repeat: repeat;
+  mix-blend-mode: soft-light;
+  opacity: 0.04;
+  pointer-events: none;
+}
+
+.cf-folio__grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+  gap: clamp(32px, 4.6vw, 66px);
+  align-items: center;
+}
+.cf-folio__grid--reverse {
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr);
+}
+.cf-folio__kicker {
+  margin: 0 0 14px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #636b78;
+}
+.cf-folio__h3,
+#landing-redesign-root.vox-landing-redesign .cf-folio h3.cf-folio__h3 {
+  margin: 0 0 16px;
+  font-family: 'Newsreader', Georgia, serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-size: clamp(1.95rem, 3.15vw, 2.75rem);
+  line-height: 1.09;
+  letter-spacing: -0.026em;
+  color: #16181d;
+}
+.cf-folio__p {
+  margin: 0 0 30px;
+  max-width: 39ch;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.62;
+  letter-spacing: -0.008em;
+  color: #555c68;
+}
+.cf-folio__cta,
+#landing-redesign-root.vox-landing-redesign .cf-folio a.cf-folio__cta {
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  color: #16181d;
+  text-decoration: none;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.006em;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 12px 28px -18px rgba(32, 42, 68, 0.18);
+  transition: background-color 0.22s ease, transform 0.24s cubic-bezier(0.34, 1.45, 0.64, 1), box-shadow 0.24s ease;
+}
+.cf-folio__cta:hover {
+  background: rgba(255, 255, 255, 0.96);
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 18px 34px -18px rgba(32, 42, 68, 0.22);
+}
+
+/* Pure Floating Frosted-Porcelain Tiles (ZERO dirty grain, ZERO double-nested tan boxes) */
+.cf-bento {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.cf-sage-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.cf-sage-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  gap: 18px;
+}
+.cf-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border-radius: 26px;
+  padding: 24px 26px;
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 22px 48px -28px rgba(32, 42, 68, 0.14);
+  transition: transform 0.3s cubic-bezier(0.34, 1.45, 0.64, 1), box-shadow 0.3s ease, background-color 0.25s ease;
+}
+.cf-tile:hover {
+  transform: translateY(-3px);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 28px 56px -28px rgba(32, 42, 68, 0.18);
+}
+.cf-tile__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.006em;
+  color: #5b6270;
+}
+.cf-mini-icon {
+  display: inline-flex;
+  width: 19px;
+  height: 19px;
+  color: #6b7280;
+}
+.cf-mini-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+/* Open borderless editorial typography resting straight on porcelain (NO sunken inner boxes!) */
+.cf-date-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 0 2px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+}
+.cf-date-card__num {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7b8290;
+}
+.cf-date-card__today {
+  font-family: 'Newsreader', Georgia, serif;
+  font-optical-sizing: auto;
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.06;
+  color: #c44d2d;
+  letter-spacing: -0.03em;
+}
+.cf-date-card__day {
+  font-size: 14px;
+  color: #5c6370;
+}
+
+/* Circular minimalist checks (calm editorial cadence) */
+.cf-checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cf-check-btn {
+  appearance: none;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 13.5px;
+  color: #20232a;
+  transition: background-color 0.16s ease;
+}
+.cf-check-btn:hover {
+  background: rgba(24, 32, 52, 0.035);
+}
+.cf-box {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.4px solid #c7cdd8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #ffffff;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+.cf-check-btn.is-done .cf-box {
+  background: #c44d2d;
+  border-color: #c44d2d;
+}
+.cf-check-btn.is-done .cf-check-text {
+  text-decoration: line-through;
+  color: #9aa1ad;
+}
+.cf-tag {
+  padding: 2.5px 9px;
+  border-radius: 999px;
+  background: #f1f3f7;
+  color: #5a616e;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+.cf-tag--sky {
+  background: rgba(196, 77, 45, 0.09);
+  color: #a83e22;
+}
+
+.cf-note-peek {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 0 4px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.cf-note-peek__k {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  color: #c44d2d;
+}
+.cf-note-peek strong {
+  font-family: 'Newsreader', Georgia, serif;
+  font-optical-sizing: auto;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: #16181d;
+}
+
+/* Luminous Frosted Pastel Script Keycaps (NO heavy dark bricks!) */
+.cf-badge-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 62px));
+  gap: 10px;
+  justify-content: center;
+  padding: 6px 0 4px;
+}
+.cf-script-badge {
+  width: 100%;
+  max-width: 62px;
+  height: 60px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 4px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 10px 22px -14px rgba(32, 42, 68, 0.16);
+  transition: transform 0.24s cubic-bezier(0.34, 1.45, 0.64, 1), box-shadow 0.24s ease;
+}
+.cf-script-badge:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 16px 26px -14px rgba(32, 42, 68, 0.22);
+}
+.cf-script-badge__glyph {
+  font-family: 'Newsreader', 'Noto Serif Bengali', 'Amiri', 'Noto Sans Devanagari', Georgia, serif;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+}
+.cf-script-badge[data-code='AR'] .cf-script-badge__glyph {
+  font-family: 'Amiri', 'IBM Plex Sans Arabic', Georgia, serif;
+  font-size: 21px;
+  line-height: 0.78;
+  transform: translateY(-3px);
+}
+.cf-script-badge__code {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 9.5px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  opacity: 0.78;
+}
+.cf-badge-note {
+  margin: 14px 0 0;
+  text-align: center;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: #6b7280;
+}
+
+/* Frosted Balanced Floating Pill Toolbar for Desk Tools (symmetric at both 1×4 & 2×2!) */
+.cf-tool-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px;
+  margin-top: auto;
+  border-radius: 22px;
+  background: rgba(235, 242, 240, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: inset 0 1px 2px rgba(32, 42, 68, 0.04);
+}
+.cf-tool-key {
+  flex: 1 1 116px;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.006em;
+  color: #28303b;
+  white-space: nowrap;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.22s ease;
+}
+.cf-tool-key svg {
+  width: 15px;
+  height: 15px;
+  color: #c44d2d;
+  flex-shrink: 0;
+}
+.cf-tool-key:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(255, 255, 255, 1);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 8px 18px -10px rgba(32, 42, 68, 0.16);
+}
+
+/* Balanced Full-Width Pill-Chip Deck Selector (Start Preparing) */
+.cf-tile--decks {
+  padding: 22px 26px 24px;
+}
+.cf-deck-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.cf-deck-btn {
+  flex: 1 1 150px;
+  appearance: none;
+  padding: 11px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(28, 38, 60, 0.08);
+  background: rgba(245, 248, 247, 0.85);
+  color: #1f242d;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.006em;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 5px 14px -10px rgba(32, 42, 68, 0.14);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+}
+.cf-deck-btn:hover {
+  transform: translateY(-2px);
+  background: #ffffff;
+  border-color: rgba(196, 77, 45, 0.24);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 12px 22px -12px rgba(32, 42, 68, 0.2);
+}
+.cf-deck-btn:focus-visible {
+  outline: 2px solid #c44d2d;
+  outline-offset: 2px;
+}
+.cf-deck-btn.is-active {
+  background: #16181d;
+  border-color: #16181d;
+  color: #ffffff;
+  box-shadow: 0 10px 22px -10px rgba(22, 24, 29, 0.4);
+}
+
+/* Overlapping Translucent Frosted-Glass Windows (blush-lavender-sky folio) */
+.cf-windows {
+  position: relative;
+  min-height: 368px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.cf-win {
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 26px 56px -28px rgba(32, 42, 68, 0.16);
+  overflow: hidden;
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cf-win--back {
+  width: 82%;
+  margin-bottom: -56px;
+  z-index: 1;
+}
+.cf-win--front {
+  position: relative;
+  width: 86%;
+  margin-left: auto;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 32px 64px -28px rgba(32, 42, 68, 0.2);
+  z-index: 2;
+}
+.cf-windows:hover .cf-win--back {
+  transform: translate3d(-6px, -6px, 0);
+}
+.cf-windows:hover .cf-win--front {
+  transform: translate3d(6px, 6px, 0);
+}
+.cf-win__bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 13px 18px;
+  border-bottom: 1px solid rgba(28, 38, 60, 0.055);
+}
+.cf-win__bar i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d5dae3;
+}
+.cf-win__pill {
+  margin: 0 auto;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(235, 239, 246, 0.82);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  color: #535b68;
+}
+.cf-win__pill--warm {
+  background: rgba(196, 77, 45, 0.09);
+  color: #a83e22;
+}
+.cf-win__body {
+  padding: 20px 24px 24px;
+  font-family: 'IBM Plex Sans', 'IBM Plex Sans Arabic', 'Amiri', system-ui, sans-serif;
+  color: #20232a;
+}
+.cf-win__body h4 {
+  margin: 0 0 16px;
+  font-family: 'Newsreader', Georgia, serif;
+  font-optical-sizing: auto;
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: -0.024em;
+  color: #16181d;
+}
+.cf-win__item,
+.cf-win__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 11px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #414854;
+}
+.cf-win__sq {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.3px solid #c6ccd6;
+  flex-shrink: 0;
+}
+.cf-win__foot {
+  margin: 16px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #6d7482;
+}
+
+@keyframes cf-micro-note-tilt {
+  0%, 100% { transform: rotate(0deg); }
+  25%      { transform: rotate(-10deg) translateY(-1px); }
+  55%      { transform: rotate(6deg); }
+  80%      { transform: rotate(-3deg); }
+}
+@keyframes cf-micro-page-bob {
+  0%, 100% { transform: translateY(0); }
+  45%      { transform: translateY(-2.5px); }
+}
+@keyframes cf-micro-mic-ring {
+  0%   { transform: scale(0.8); opacity: 0.65; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+@keyframes cf-micro-cal-dot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%      { transform: scale(1.3); opacity: 0.65; }
+}
+@keyframes cf-micro-bar {
+  from { transform: scaleX(0); opacity: 0.4; }
+  to   { transform: scaleX(1); opacity: 0.9; }
+}
+
+.cf-micro-features {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+  margin-top: 26px;
+}
+.cf-micro-item {
+  position: relative;
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 10px 14px 13px;
+  margin: 0;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    background-color 0.28s ease,
+    border-color 0.28s ease,
+    box-shadow 0.28s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cf-micro-item::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 5px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #c44d2d 0%, rgba(196, 77, 45, 0.2) 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+}
+.cf-micro-item:hover {
+  background: rgba(15, 23, 42, 0.035);
+}
+.cf-micro-item.is-active {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(15, 23, 42, 0.07);
+  box-shadow: 0 10px 22px -16px rgba(15, 23, 42, 0.16);
+}
+.cf-micro-item.is-active::after {
+  transform: scaleX(1);
+  opacity: 0.85;
+  animation: cf-micro-bar 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.cf-micro-item:focus-visible {
+  outline: 2px solid #c44d2d;
+  outline-offset: 2px;
+}
+.cf-micro-item__icon {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #5b6270;
+  flex-shrink: 0;
+  transition: color 0.3s ease;
+}
+.cf-micro-item.is-active .cf-micro-item__icon {
+  color: #c44d2d;
+}
+.cf-micro-features svg {
+  width: 21px;
+  height: 21px;
+  position: relative;
+  z-index: 1;
+}
+.cf-micro-item__ring {
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 1.5px solid #c44d2d;
+  opacity: 0;
+  pointer-events: none;
+}
+.cf-micro-item__dot {
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #c44d2d;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.cf-micro-item.is-active .cf-micro-item__dot {
+  opacity: 1;
+}
+.cf-wrap.is-inview:not(.is-reduced) .cf-micro-item--glossaries.is-active svg {
+  animation: cf-micro-page-bob 1.9s ease-in-out infinite;
+}
+.cf-wrap.is-inview:not(.is-reduced) .cf-micro-item--notes.is-active svg {
+  animation: cf-micro-note-tilt 1.8s ease-in-out infinite;
+  transform-origin: bottom left;
+}
+.cf-wrap.is-inview:not(.is-reduced) .cf-micro-item--audio.is-active .cf-micro-item__ring {
+  animation: cf-micro-mic-ring 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.cf-wrap.is-inview:not(.is-reduced) .cf-micro-item--availability.is-active .cf-micro-item__dot {
+  animation: cf-micro-cal-dot 1.6s ease-in-out infinite;
+}
+.cf-micro-item__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.cf-micro-item__label {
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: #2a2f38;
+  transition: color 0.28s ease;
+}
+.cf-micro-item.is-active .cf-micro-item__label {
+  color: #16181d;
+}
+.cf-micro-item__status {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: #7b8290;
+  transition: color 0.28s ease, opacity 0.28s ease;
+}
+.cf-micro-item.is-active .cf-micro-item__status {
+  color: #c44d2d;
+}
+.cf-wrap.is-reduced .cf-micro-item::after,
+.cf-wrap.is-reduced .cf-micro-item svg,
+.cf-wrap.is-reduced .cf-micro-item__ring,
+.cf-wrap.is-reduced .cf-micro-item__dot {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf-micro-item,
+  .cf-micro-item::after,
+  .cf-micro-item svg,
+  .cf-micro-item__ring,
+  .cf-micro-item__dot {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .cf-folio__grid,
+  .cf-folio__grid--reverse,
+  .cf-sage-row {
+    grid-template-columns: 1fr;
+  }
+  .cf-windows {
+    min-height: 0;
+  }
+  .cf-win--back,
+  .cf-win--front {
+    width: 100%;
+    margin-bottom: 12px;
+  }
+  .cf-win--back {
+    margin-bottom: -24px;
+  }
+}
+@media (max-width: 560px) {
+  .cf-bento {
+    grid-template-columns: 1fr;
+  }
+  .cf-folio {
+    border-radius: 26px;
+    padding: 28px 20px;
+  }
+}

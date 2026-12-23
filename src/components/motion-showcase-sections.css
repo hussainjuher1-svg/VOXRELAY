@@ -1,0 +1,1447 @@
+/* ==========================================================================
+   VOXRELAY — Cinema-Grade Motion Showcase System
+   1. Bento Studio (#motion-bento): Image 4 elevated with bespoke Leica/CGI
+      studio imagery + Image 5's title in v2/v3 tight-tracked sans.
+      (Image 5 #motion-ai-scan deleted.)
+   2. Terracotta Live Recall Cinema (#motion-live-search): Image 1 base frame,
+      volumetric 3-stop cyclorama, lighting, film grain & motion — carrying
+      ALL Image 2 material (All/Cardiology/Legal/Intake/Principles filters,
+      #di-search-input live search, all 5 entries) rendered with Image 2's
+      exact ivory letterpress card & Newsreader serif typography.
+   Specificity explicitly overrides #landing-redesign-root global serif rule.
+   ========================================================================== */
+
+.vxms-root {
+  --vxms-bg: #ffffff;
+  --vxms-paper: #fffdf9;
+  --vxms-studio: #f4f1ea;
+  --vxms-card: #f9f6f0;
+  --vxms-ink: #141311;
+  --vxms-muted: #5f5951;
+  --vxms-accent: #e44e24;
+  --vxms-accent-ink: #c4431d;
+  --vxms-accent-soft: #fff1ec;
+  --vxms-border: rgba(20, 19, 17, 0.085);
+  --vxms-serif: 'Newsreader', 'Instrument Serif', Georgia, serif;
+  --vxms-display-serif: 'Instrument Serif', 'Newsreader', Georgia, serif;
+  --vxms-sans: 'Inter', 'Inter Tight', 'Instrument Sans', system-ui, -apple-system, sans-serif;
+  --vxms-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  --vxms-ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --vxms-ease-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
+  --vxms-rail: min(1280px, calc(100% - clamp(32px, 5vw, 80px)));
+  --vxms-pad-y: clamp(72px, 7.5vw, 112px);
+
+  display: block;
+  width: 100%;
+  background: var(--vxms-studio);
+  color: var(--vxms-ink);
+  font-family: var(--vxms-sans);
+  overflow-x: clip;
+}
+
+.vxms-root *,
+.vxms-root *::before,
+.vxms-root *::after {
+  box-sizing: border-box;
+}
+
+/* Architectural monogram badge (zero cartoon avatar crops) */
+.vxms-monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #141311;
+  color: #fcfbf8;
+  font-family: var(--vxms-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 3px 8px rgba(20, 19, 17, 0.26);
+}
+
+.vxms-monogram--sm {
+  width: 24px;
+  height: 24px;
+  font-size: 8.5px;
+}
+
+.vxms-monogram--xs {
+  width: 22px;
+  height: 22px;
+  font-size: 8px;
+}
+
+/* ==========================================================================
+   1. BENTO STUDIO (#motion-bento — Cosmos.so Pure Minimalist Gallery Rail)
+   Pure #FFFFFF canvas, flat #F6F5F2 stone slabs (zero nested boxes/dot-grid),
+   edge-to-edge bespoke editorial imagery, spring-weighted choreography.
+   ========================================================================== */
+
+.vxms-bento {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding: clamp(76px, 8vw, 118px) 0 clamp(84px, 8.6vw, 126px);
+  background: #ffffff;
+  border-top: 1px solid rgba(20, 19, 17, 0.06);
+}
+
+.vxms-bento__inner {
+  position: relative;
+  z-index: 1;
+  width: var(--vxms-rail);
+  margin-inline: auto;
+}
+
+.vxms-bento__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 36px;
+  margin-bottom: clamp(28px, 3.4vw, 40px);
+  flex-wrap: wrap;
+}
+
+.vxms-bento__title-col {
+  max-width: 720px;
+}
+
+.vxms-bento__eyebrow {
+  margin: 0 0 10px;
+  font-family: var(--vxms-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vxms-accent-ink);
+}
+
+#landing-redesign-root.vox-landing-redesign .vxms-root h2.vxms-bento__title,
+.vxms-bento__title {
+  margin: 0;
+  font-family: var(--vxms-sans);
+  font-weight: 600;
+  font-size: clamp(2.15rem, 3.7vw, 3.15rem);
+  line-height: 1.04;
+  letter-spacing: -0.044em;
+  color: #141311;
+}
+
+.vxms-bento__controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.vxms-bento__counter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--vxms-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: #7c7770;
+}
+
+.vxms-bento__counter-rule {
+  position: relative;
+  display: block;
+  width: 48px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: rgba(20, 19, 17, 0.12);
+  overflow: hidden;
+}
+
+.vxms-bento__counter-rule i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #141311;
+  transform-origin: left center;
+  transition: transform 0.42s var(--vxms-ease-expo);
+}
+
+.vxms-bento__arrows {
+  display: flex;
+  gap: 8px;
+}
+
+.vxms-bento__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid rgba(20, 19, 17, 0.12);
+  color: #141311;
+  cursor: pointer;
+  transition:
+    transform 0.28s var(--vxms-ease-expo),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.vxms-bento__arrow:hover:not(:disabled) {
+  background: #141311;
+  color: #ffffff;
+  border-color: #141311;
+  transform: scale(1.04);
+}
+
+.vxms-bento__arrow:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+.vxms-bento__arrow:focus-visible,
+.vxms-bento__float-next:focus-visible {
+  outline: 2px solid var(--vxms-accent);
+  outline-offset: 2px;
+}
+
+.vxms-bento__rail-wrap {
+  position: relative;
+}
+
+.vxms-bento__float-next {
+  position: absolute;
+  top: 192px;
+  right: 12px;
+  z-index: 6;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(20, 19, 17, 0.08);
+  color: #141311;
+  cursor: pointer;
+  box-shadow: 0 10px 28px -8px rgba(20, 19, 17, 0.22);
+  transition: transform 0.28s var(--vxms-ease-expo), box-shadow 0.28s ease;
+}
+
+.vxms-bento__float-next:hover {
+  transform: translate3d(2px, -1px, 0) scale(1.05);
+  box-shadow: 0 14px 32px -8px rgba(20, 19, 17, 0.28);
+}
+
+/* Horizontal gallery rail */
+.vxms-bento__track {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0;
+  padding: 2px 2px 8px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.vxms-bento__track::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes vxms-card-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Flat, borderless Cosmos card slab — zero nested boxes or white framing! */
+.vxms-bcard {
+  flex: 0 0 366px;
+  width: 366px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.vxms-bento.is-inview .vxms-bcard {
+  animation: vxms-card-rise 0.68s var(--vxms-ease-expo) calc(var(--i, 0) * 55ms) both;
+}
+
+.vxms-bcard__stage {
+  position: relative;
+  width: 100%;
+  height: 410px;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: #f6f5f2;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  appearance: none;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.48s var(--vxms-ease-expo);
+}
+
+.vxms-bcard__stage:focus-visible {
+  outline: 2px solid #141311;
+  outline-offset: 3px;
+}
+
+.vxms-bcard:hover .vxms-bcard__stage {
+  transform: translate3d(0, -2px, 0);
+}
+
+.vxms-bcard__meta {
+  padding: 15px 4px 0;
+}
+
+#landing-redesign-root.vox-landing-redesign .vxms-root h3.vxms-bcard__name,
+.vxms-bcard__name {
+  margin: 0 0 3px;
+  font-family: var(--vxms-sans);
+  font-weight: 500;
+  font-size: 15.5px;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: #141311;
+}
+
+.vxms-bcard__desc {
+  margin: 0;
+  font-family: var(--vxms-sans);
+  font-size: 13.5px;
+  line-height: 1.44;
+  color: #6b665f;
+}
+
+/* ---- Card 1: Cosmos Pill ↔ Borderless Asymmetric Gallery Print Burst ---- */
+.vxms-c1 {
+  cursor: pointer;
+}
+
+.vxms-c1__pill {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 22px;
+  border-radius: 999px;
+  background: #ebe9e5;
+  font-family: var(--vxms-sans);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: #141311;
+}
+
+.vxms-c1.is-burst .vxms-c1__pill {
+  pointer-events: none;
+}
+
+.vxms-c1__dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.vxms-c1__collage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.vxms-c1__print {
+  position: absolute;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #e5e2dc;
+  will-change: transform, opacity;
+}
+
+.vxms-c1__print img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.72s var(--vxms-ease-expo);
+}
+
+.vxms-c1.is-burst:hover .vxms-c1__print img {
+  transform: scale(1.045);
+}
+
+/* Balanced asymmetric fine-art museum placement */
+.vxms-c1__print--p1 { left: 108px; top: 34px; width: 112px; height: 142px; }
+.vxms-c1__print--p2 { left: 48px; top: 184px; width: 118px; height: 146px; }
+.vxms-c1__print--p3 { left: 32px; top: 86px; width: 66px; height: 88px; }
+.vxms-c1__print--p4 { right: 34px; top: 100px; width: 92px; height: 110px; }
+.vxms-c1__print--p5 { left: 178px; bottom: 38px; width: 70px; height: 92px; }
+.vxms-c1__print--p6 { right: 36px; bottom: 26px; width: 104px; height: 132px; }
+
+/* ---- Card 2: Cosmos Ultra-Clean 3-Line Pill Sentence Stack ---- */
+.vxms-c2__stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+  padding: 24px;
+}
+
+.vxms-c2__row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  will-change: transform, opacity;
+}
+
+.vxms-c2__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border-radius: 14px;
+  background: #ebe9e5;
+  color: #141311;
+  font-family: var(--vxms-sans);
+  font-size: 16px;
+  font-weight: 450;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.vxms-c2__pill--handle {
+  padding: 7px 14px 7px 8px;
+}
+
+.vxms-c2__pill--thumbs {
+  gap: 5px;
+  padding: 6px 8px;
+}
+
+.vxms-c2__pill--thumbs img {
+  width: 24px;
+  height: 24px;
+  object-fit: cover;
+  border-radius: 5px;
+  display: block;
+}
+
+.vxms-c2__pill--dest {
+  padding: 10px 18px;
+  font-weight: 500;
+}
+
+.vxms-c2__word {
+  font-family: var(--vxms-sans);
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  color: #2f2c28;
+}
+
+/* ---- Card 3: Cosmos Rising Pure-White Phone Bezel + 2×2 Edge-to-Edge Grid ---- */
+.vxms-c3 {
+  align-items: flex-end;
+  padding: 36px 26px 0;
+}
+
+.vxms-c3__sheet {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 14px 0;
+  border-radius: 30px 30px 0 0;
+  background: #ffffff;
+  box-shadow: 0 -4px 28px -12px rgba(20, 19, 17, 0.14);
+}
+
+.vxms-c3__seg {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 3px;
+  margin-bottom: 14px;
+  border-radius: 999px;
+  background: #f3f2ef;
+}
+
+.vxms-c3__seg-thumb {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: #141311;
+  z-index: 0;
+}
+
+.vxms-c3__seg-label {
+  position: relative;
+  z-index: 1;
+}
+
+.vxms-c3__seg-btn {
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 8px 10px;
+  border-radius: 999px;
+  font-family: var(--vxms-sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: #3c3834;
+  cursor: pointer;
+  transition: color 0.22s ease;
+}
+
+.vxms-c3__seg-btn.is-active {
+  color: #ffffff;
+}
+
+.vxms-c3__grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.vxms-c3__tile {
+  position: relative;
+  border-radius: 13px;
+  overflow: hidden;
+  background: #eae8e4;
+  transition:
+    opacity 0.36s var(--vxms-ease-expo),
+    transform 0.48s var(--vxms-ease-spring);
+}
+
+.vxms-c3__tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: filter 0.38s ease, transform 0.56s var(--vxms-ease-expo);
+}
+
+.vxms-c3__phi-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.46);
+  color: #ffffff;
+  font-family: var(--vxms-sans);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  opacity: 0;
+  transform: scale(0.76);
+  transition: opacity 0.28s ease, transform 0.36s var(--vxms-ease-spring);
+}
+
+.vxms-c3__sheet[data-mode='blur'] .vxms-c3__tile--phi img {
+  filter: blur(14px) saturate(0.85);
+  transform: scale(1.14);
+}
+
+.vxms-c3__sheet[data-mode='blur'] .vxms-c3__tile--phi .vxms-c3__phi-badge {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.vxms-c3__sheet[data-mode='hide'] .vxms-c3__tile--phi {
+  display: none;
+}
+
+.vxms-c3__sheet[data-mode='hide'] .vxms-c3__grid {
+  grid-template-columns: 1fr;
+}
+
+/* ---- Card 4: Cosmos Minimalist Single Print ↔ Warm Gallery Diptic ---- */
+.vxms-c4 {
+  cursor: pointer;
+}
+
+.vxms-c4__diptic {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vxms-c4__frame {
+  position: absolute;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #e5e2dc;
+  will-change: transform, opacity;
+}
+
+.vxms-c4__frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.72s var(--vxms-ease-expo);
+}
+
+.vxms-c4__frame--left {
+  width: 146px;
+  height: 192px;
+}
+
+.vxms-c4__frame--right {
+  width: 148px;
+  height: 200px;
+}
+
+.vxms-c4:hover .vxms-c4__frame img {
+  transform: scale(1.045);
+}
+
+/* ---- Card 5: Cosmos Full-Bleed Edge-to-Edge Moodboard Collage + Handles ---- */
+.vxms-c5 {
+  padding: 0;
+  background: #ffffff;
+}
+
+.vxms-c5__collage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1.15fr 0.95fr 0.72fr;
+  grid-template-rows: 1.05fr 1fr 0.85fr;
+  gap: 5px;
+  background: #ffffff;
+}
+
+.vxms-c5__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.85s var(--vxms-ease-expo);
+}
+
+.vxms-bcard:hover .vxms-c5__img {
+  transform: scale(1.03);
+}
+
+.vxms-c5__img--1 { grid-column: 1 / 2; grid-row: 1 / 2; }
+.vxms-c5__img--2 { grid-column: 2 / 3; grid-row: 1 / 2; }
+.vxms-c5__img--3 { grid-column: 3 / 4; grid-row: 1 / 3; }
+.vxms-c5__img--4 { grid-column: 1 / 2; grid-row: 2 / 3; }
+.vxms-c5__img--5 { grid-column: 2 / 3; grid-row: 2 / 3; }
+.vxms-c5__img--6 { grid-column: 1 / 2; grid-row: 3 / 4; }
+.vxms-c5__img--7 { grid-column: 2 / 3; grid-row: 3 / 4; }
+.vxms-c5__img--8 { grid-column: 3 / 4; grid-row: 3 / 4; }
+
+.vxms-c5__people {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 14px;
+}
+
+.vxms-c5__person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.vxms-c5__avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 4px solid #ffffff;
+  font-family: var(--vxms-sans);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  box-shadow: 0 12px 28px -10px rgba(20, 19, 17, 0.34);
+  transition: transform 0.45s var(--vxms-ease-spring);
+}
+
+.vxms-bcard:hover .vxms-c5__avatar {
+  transform: translate3d(0, -3px, 0) scale(1.03);
+}
+
+.vxms-c5__avatar--ink {
+  background: radial-gradient(circle at 30% 25%, #34312d 0%, #141311 72%);
+  color: #fffdf9;
+}
+
+.vxms-c5__avatar--terra {
+  background: radial-gradient(circle at 30% 25%, #e66037 0%, #b53614 78%);
+  color: #fff8f5;
+}
+
+.vxms-c5__handle {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #141311;
+  font-family: var(--vxms-sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  box-shadow: 0 4px 12px -4px rgba(20, 19, 17, 0.2);
+}
+
+/* ---- Card 6: Cosmos Single Circular Emblem ↔ 6 Circular Platform Discs ---- */
+.vxms-c6 {
+  cursor: pointer;
+}
+
+.vxms-c6__core {
+  position: relative;
+  z-index: 2;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 16px 34px -14px rgba(20, 19, 17, 0.32);
+  will-change: transform, opacity;
+}
+
+.vxms-c6__core img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.22);
+}
+
+.vxms-c6__ring-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.vxms-c6__disc {
+  position: absolute;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 24px -10px rgba(20, 19, 17, 0.28);
+  will-change: transform, opacity;
+}
+
+.vxms-c6__disc svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* ==========================================================================
+   2. RADIANT VERMILION LIVE RECALL CINEMA (#motion-live-search — Cosmos.so)
+   Seamless museum vermilion sweep, giant italic serif prompt + hairline rule,
+   razor-sharp 4px paper & edge-to-edge sculpture cards, warm coral veil,
+   real motion/react damped spring physics, calm controls tucked below stage.
+   ========================================================================== */
+.vxms-search {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding: clamp(68px, 7vw, 108px) 0 clamp(56px, 5.8vw, 88px);
+  background: linear-gradient(180deg, #ff5d28 0%, #f44a18 48%, #eb4113 100%);
+  color: #fffaf6;
+}
+
+.vxms-search__keylight {
+  position: absolute;
+  inset: -12% 10% auto;
+  height: 520px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 210, 178, 0.28) 0%,
+    rgba(255, 146, 98, 0.08) 46%,
+    transparent 74%
+  );
+  transform: translate3d(0, var(--vxms-cinema-par, 0px), 0);
+  will-change: transform;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.vxms-search__grain {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.45'/%3E%3C/svg%3E");
+  background-size: 210px 210px;
+  mix-blend-mode: soft-light;
+  opacity: 0.07;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.vxms-search__shell {
+  position: relative;
+  z-index: 1;
+  width: min(1320px, calc(100% - clamp(28px, 4.5vw, 72px)));
+  margin-inline: auto;
+  text-align: center;
+}
+
+.vxms-search__eyebrow {
+  margin: 0 0 clamp(26px, 3vw, 40px);
+  font-family: var(--vxms-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 248, 244, 0.72);
+}
+
+/* Signature Cosmos Single-Line Sculptural Prompt */
+@keyframes vxms-caret-blink {
+  0%, 48% { opacity: 1; }
+  49%, 100% { opacity: 0; }
+}
+
+@keyframes vxms-beam-sweep {
+  0% { transform: translateX(-100%); opacity: 0; }
+  25% { opacity: 1; }
+  75% { opacity: 1; }
+  100% { transform: translateX(100%); opacity: 0; }
+}
+
+.vxms-search__prompt-wrap {
+  width: min(820px, 100%);
+  margin: 0 auto clamp(44px, 5vw, 66px);
+}
+
+.vxms-search__prompt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(58px, 6.2vw, 74px);
+  padding: 0 46px 14px;
+}
+
+.vxms-search__prompt-center {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 1.4vw, 18px);
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.vxms-search__pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #141311;
+  font-family: var(--vxms-sans);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 8px 22px -12px rgba(74, 14, 2, 0.36);
+}
+
+.vxms-search__query-line {
+  display: inline-flex;
+  align-items: center;
+  min-height: clamp(40px, 4.4vw, 56px);
+}
+
+.vxms-search__italic-query {
+  font-family: var(--vxms-display-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.4rem, 4.1vw, 3.65rem);
+  line-height: 0.96;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.vxms-search__italic-query--ghost {
+  opacity: 0.72;
+}
+
+.vxms-search__caret {
+  display: inline-block;
+  width: 1.5px;
+  height: clamp(38px, 4.2vw, 54px);
+  margin-left: 5px;
+  background: rgba(255, 255, 255, 0.9);
+  animation: vxms-caret-blink 1s steps(1) infinite;
+}
+
+.vxms-search__magnifier {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-60%);
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 8px;
+  color: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease, transform 0.28s var(--vxms-ease-expo);
+}
+
+.vxms-search__magnifier:hover {
+  color: #ffffff;
+  transform: translateY(-60%) scale(1.08);
+}
+
+.vxms-search__hairline {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.42);
+  overflow: hidden;
+}
+
+.vxms-search__scan-beam {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.95) 50%, transparent 100%);
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+
+.vxms-search.is-resolved .vxms-search__scan-beam {
+  animation: vxms-beam-sweep 1.15s var(--vxms-ease-expo) both;
+}
+
+/* Seamless 5-Card Gallery Row */
+.vxms-search__stage {
+  position: relative;
+  padding: 18px 0 clamp(44px, 5vw, 62px);
+}
+
+.vxms-search__row {
+  position: relative;
+  z-index: 1;
+  list-style: none;
+  margin: 0;
+  padding: 10px 6px 38px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(12px, 1.3vw, 18px);
+  align-items: stretch;
+}
+
+.vxms-search__row.is-compact {
+  grid-template-columns: repeat(2, minmax(0, 360px));
+  justify-content: center;
+}
+
+.vxms-search__row.is-solo {
+  grid-template-columns: minmax(0, 520px);
+  justify-content: center;
+}
+
+.vxms-search__empty {
+  grid-column: 1 / -1;
+  padding: 52px 24px;
+  border-radius: 4px;
+  background: rgba(255, 250, 246, 0.16);
+  border: 1px solid rgba(255, 244, 238, 0.36);
+  color: #ffffff;
+  text-align: center;
+  font-family: var(--vxms-sans);
+  font-size: 14.5px;
+}
+
+/* Sharp Architectural 4px Gallery Card Wrapper (motion.li handles spring transform!) */
+.vxms-rcard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  z-index: 1;
+}
+
+.vxms-rcard.is-match {
+  z-index: 10;
+}
+
+.vxms-rcard__frame {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 18px 38px -22px rgba(72, 12, 2, 0.34);
+  transition: box-shadow 0.48s var(--vxms-ease-expo);
+}
+
+.vxms-rcard.is-match .vxms-rcard__frame {
+  box-shadow: 0 38px 72px -22px rgba(68, 12, 2, 0.48);
+}
+
+/* Warm translucent coral-blush veil on flanking cards (replaces muddy dark gray!) */
+.vxms-rcard__veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 212, 194, 0.38);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.44s var(--vxms-ease-expo);
+}
+
+.vxms-rcard.is-dimmed .vxms-rcard__veil {
+  opacity: 1;
+}
+
+/* Edge-to-Edge Sculptural Photography Card (Certified Interpreters — Image 4 & 5!) */
+.vxms-rcard--photo .vxms-rcard__frame {
+  aspect-ratio: 4 / 4.75;
+  background: #f2f0ec;
+}
+
+.vxms-rcard__media {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.vxms-rcard__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  transition: transform 0.72s var(--vxms-ease-expo);
+}
+
+.vxms-rcard--photo:hover .vxms-rcard__media img {
+  transform: scale(1.04);
+}
+
+/* Pure White Letterpress Quote & Desk Index Card (Image 3 rhythm — zero pill bloat!) */
+.vxms-rcard--paper .vxms-rcard__frame {
+  min-height: clamp(296px, 23vw, 336px);
+}
+
+.vxms-rcard__inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+  padding: 18px 20px 18px;
+  text-align: center;
+  background: #ffffff;
+  color: #141311;
+}
+
+.vxms-rcard__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.vxms-rcard__num {
+  font-family: var(--vxms-mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: rgba(20, 19, 17, 0.36);
+}
+
+.vxms-rcard__tag {
+  font-family: var(--vxms-mono);
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(20, 19, 17, 0.44);
+}
+
+.vxms-rcard__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 2px;
+}
+
+.vxms-rcard__marks {
+  display: block;
+  font-family: var(--vxms-display-serif);
+  font-size: 32px;
+  line-height: 0.55;
+  color: #141311;
+  margin-bottom: 10px;
+}
+
+.vxms-rcard__marks--close {
+  margin-top: 10px;
+  margin-bottom: 0;
+}
+
+#landing-redesign-root.vox-landing-redesign .vxms-root h3.vxms-rcard__brief-title,
+.vxms-rcard__brief-title {
+  margin: 0 0 8px;
+  font-family: var(--vxms-serif);
+  font-weight: 500;
+  font-size: 1.08rem;
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+  color: #141311;
+}
+
+.vxms-rcard__quote {
+  margin: 0;
+  font-family: var(--vxms-serif);
+  font-optical-sizing: auto;
+  font-size: 1rem;
+  line-height: 1.44;
+  letter-spacing: -0.01em;
+  color: #171614;
+}
+
+.vxms-search__row.is-solo .vxms-rcard__inner {
+  padding: 32px 42px 26px;
+}
+
+.vxms-search__row.is-solo .vxms-rcard__quote {
+  font-size: clamp(1.3rem, 2vw, 1.66rem);
+  line-height: 1.38;
+}
+
+.vxms-rcard__quote--ar {
+  font-family: 'Amiri', 'IBM Plex Sans Arabic', Georgia, serif;
+  direction: rtl;
+  font-size: 1.14rem;
+}
+
+.vxms-rcard__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(20, 19, 17, 0.06);
+  font-family: var(--vxms-mono);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  color: rgba(20, 19, 17, 0.48);
+  text-align: left;
+}
+
+.vxms-rcard__foot em {
+  font-style: normal;
+  font-family: var(--vxms-sans);
+  font-size: 9.5px;
+  font-weight: 500;
+  color: #c63914;
+  text-align: right;
+}
+
+/* Signature Cosmos Floating Caption Underneath Matched Card */
+.vxms-rcard__caption {
+  position: absolute;
+  left: -16px;
+  right: -16px;
+  top: calc(100% + 14px);
+  margin: 0;
+  font-family: var(--vxms-sans);
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  color: rgba(255, 250, 246, 0.94);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+/* Quiet Minimalist Utility Dock Tucked Cleanly Below the Gallery */
+.vxms-search__controls {
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 244, 238, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.vxms-search__dock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+
+.vxms-search__filters {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+.vxms-search__ftag {
+  appearance: none;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 250, 246, 0.92);
+  font-family: var(--vxms-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+.vxms-search__ftag:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.vxms-search__ftag.is-active {
+  background: #ffffff;
+  color: #141311;
+}
+
+.vxms-search__input-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 244px;
+  max-width: 300px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: rgba(255, 250, 246, 0.88);
+  transition: background-color 0.24s ease, border-color 0.24s ease;
+}
+
+.vxms-search__input-wrap:focus-within {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #141311;
+}
+
+.vxms-search__input-wrap input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font-family: var(--vxms-sans);
+  font-size: 12.5px;
+}
+
+.vxms-search__input-wrap input::placeholder {
+  color: rgba(255, 250, 246, 0.72);
+}
+
+.vxms-search__input-wrap:focus-within input::placeholder {
+  color: #7c756e;
+}
+
+.vxms-search__clear {
+  appearance: none;
+  border: 0;
+  background: rgba(20, 19, 17, 0.1);
+  color: inherit;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vxms-search__status-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.vxms-search__status {
+  font-family: var(--vxms-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 248, 244, 0.76);
+}
+
+.vxms-search__modes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 12px;
+}
+
+.vxms-search__mode {
+  appearance: none;
+  border: 0;
+  border-bottom: 1.5px solid transparent;
+  background: transparent;
+  color: rgba(255, 248, 244, 0.72);
+  padding: 4px 2px;
+  font-family: var(--vxms-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.vxms-search__mode:hover {
+  color: #ffffff;
+}
+
+.vxms-search__mode.is-active {
+  color: #ffffff;
+  border-bottom-color: #ffffff;
+}
+
+/* ==========================================================================
+   Responsive — Keep Live Recall Cinema on ONE clean film row (< 1080px)
+   ========================================================================== */
+@media (max-width: 1079px) {
+  .vxms-search__row:not(.is-solo):not(.is-compact) {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 14px;
+    padding: 18px 10px 44px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .vxms-search__row:not(.is-solo):not(.is-compact)::-webkit-scrollbar {
+    display: none;
+  }
+  .vxms-search__row:not(.is-solo):not(.is-compact) .vxms-rcard {
+    flex: 0 0 242px;
+    scroll-snap-align: center;
+  }
+}
+
+@media (max-width: 720px) {
+  .vxms-bento__header {
+    align-items: flex-start;
+  }
+  .vxms-bcard {
+    flex-basis: 306px;
+    width: 306px;
+  }
+  .vxms-bcard__stage {
+    height: 364px;
+  }
+  .vxms-c1__collage {
+    transform: scale(0.84);
+    transform-origin: center center;
+  }
+  .vxms-bento__float-next {
+    display: none;
+  }
+  .vxms-search__prompt {
+    padding: 0 38px 12px;
+  }
+  .vxms-search__pill {
+    font-size: 13px;
+    padding: 8px 14px;
+  }
+  .vxms-search__row.is-compact {
+    grid-template-columns: 1fr;
+  }
+  .vxms-search__filters {
+    border-radius: 18px;
+  }
+  .vxms-search__input-wrap {
+    max-width: 100%;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vxms-root *,
+  .vxms-root *::before,
+  .vxms-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .vxms-search__caret {
+    animation: none !important;
+  }
+}
