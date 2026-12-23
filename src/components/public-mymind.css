@@ -217,10 +217,6 @@ html[dir='rtl'] .vr-scroll-progress {
   display: none;
   background-image: none;
 }
-#landing-redesign-root.vox-landing-redesign .mega {
-  background-image: none;
-  background-color: rgba(255, 255, 255, 0.96);
-}
 #landing-redesign-root.vox-landing-redesign > nav {
   z-index: 68;
 }
@@ -654,6 +650,10 @@ html[data-vr-nav-tone='dark'] .public-shell .hdr-lang-btn:hover {
   0% { opacity: 0; transform: translate3d(0, -6px, 0) scale(0.985); }
   100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
+@keyframes vr-mega-item-in {
+  0% { opacity: 0; transform: translate3d(0, 6px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
 
 /* Grounded nav trigger hover & refined open pill state */
 #landing-redesign-root.vox-landing-redesign .pill .nav-choice summary.l:hover {
@@ -687,6 +687,7 @@ html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger[aria-expanded='true
   max-height: calc(100dvh - 96px);
   margin-inline: auto;
   padding: 16px;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -696,11 +697,109 @@ html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger[aria-expanded='true
   border: 1px solid rgba(20, 20, 19, 0.09);
   border-radius: 22px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
     0 0 0 0.5px rgba(20, 20, 19, 0.04),
-    0 4px 14px -2px rgba(20, 20, 19, 0.05),
-    0 28px 64px -22px rgba(20, 20, 19, 0.24);
+    0 6px 18px -4px rgba(20, 20, 19, 0.06),
+    0 34px 72px -24px rgba(20, 20, 19, 0.28);
   transform-origin: top center;
+}
+/* Recessed top audience spectrum hairline tying each panel to its role accent */
+#landing-redesign-root.vox-landing-redesign .mega::before,
+.public-shell .pub-nav-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: 28px;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(168, 74, 42, 0.78) 0%, rgba(168, 74, 42, 0.14) 46%, rgba(43, 105, 140, 0.14) 54%, rgba(43, 105, 140, 0.78) 100%);
+}
+#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(2) .mega::before,
+.public-shell .pub-nav-panel[data-menu='interpreters']::before {
+  background: linear-gradient(90deg, transparent 0%, rgba(168, 74, 42, 0.76) 50%, transparent 100%);
+}
+#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(3) .mega::before,
+.public-shell .pub-nav-panel[data-menu='organizations']::before {
+  background: linear-gradient(90deg, transparent 0%, rgba(43, 105, 140, 0.78) 50%, transparent 100%);
+}
+/* Whisper-quiet edge-to-edge architectural footer strip */
+#landing-redesign-root.vox-landing-redesign .nav-choice .mega::after {
+  content: 'Human-led, never AI-replaced   ·   Free for interpreters   ·   Every request reviewed';
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px -12px -12px;
+  padding: 10px 18px;
+  border-top: 1px solid rgba(20, 20, 19, 0.06);
+  border-radius: 0 0 21px 21px;
+  background: #f6f4ef;
+  font-family: var(--vx-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: #6b655c;
+  text-align: center;
+  pointer-events: none;
+}
+#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(2) .mega::after {
+  content: 'Free personal workspace   ·   Prep, glossaries & local device check';
+  margin: 12px -14px -14px;
+}
+#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(3) .mega::after {
+  content: 'Reviewed team access   ·   Single-use invites   ·   Briefings & rules';
+  margin: 12px -14px -14px;
+}
+#landing-redesign-root.vox-landing-redesign .nav-mobile .mega::before,
+#landing-redesign-root.vox-landing-redesign .nav-mobile .mega::after {
+  content: none;
+  display: none;
+}
+/* Inner-route footer bar (real clickable link + localized metadata) */
+.public-shell .pub-nav-panel {
+  padding: 14px;
+}
+.public-shell .pub-nav-panel-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: 12px -14px -14px;
+  padding: 10px 18px;
+  border-top: 1px solid rgba(20, 20, 19, 0.06);
+  border-radius: 0 0 21px 21px;
+  background: #f6f4ef;
+  font-family: var(--vx-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.11em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: #6b655c;
+}
+.public-shell .pub-nav-panel-foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--vx-spruce);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: opacity 0.18s ease, transform 0.2s var(--vx-ease);
+}
+.public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-foot a {
+  color: var(--vx-sapphire);
+}
+.public-shell .pub-nav-panel-foot a:hover {
+  opacity: 0.8;
+  transform: translateX(2px);
+}
+html[dir='rtl'] .public-shell .pub-nav-panel-foot a:hover {
+  transform: translateX(-2px);
 }
 #landing-redesign-root.vox-landing-redesign .mega::-webkit-scrollbar,
 .public-shell .pub-nav-panel::-webkit-scrollbar {
@@ -722,7 +821,22 @@ html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger[aria-expanded='true
   animation: vr-mega-in 0.24s var(--vx-ease) both;
 }
 #landing-redesign-root.vox-landing-redesign .nav-choice[open] .mp > * {
-  animation: none;
+  animation: vr-mega-item-in 0.26s var(--vx-ease) both;
+}
+#landing-redesign-root.vox-landing-redesign .nav-choice[open] .mp > *:nth-child(2),
+.public-shell .pub-nav-panel-grid > a:nth-child(2) {
+  animation-delay: 0.028s;
+}
+#landing-redesign-root.vox-landing-redesign .nav-choice[open] .mp > *:nth-child(3),
+.public-shell .pub-nav-panel-grid > a:nth-child(3) {
+  animation-delay: 0.056s;
+}
+#landing-redesign-root.vox-landing-redesign .nav-choice[open] .mp > *:nth-child(4),
+.public-shell .pub-nav-panel-grid > a:nth-child(4) {
+  animation-delay: 0.084s;
+}
+.public-shell .pub-nav-panel-grid > a {
+  animation: vr-mega-item-in 0.26s var(--vx-ease) both;
 }
 
 /* Strip the accidental nested white box inside .mega */
@@ -781,6 +895,20 @@ html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger[aria-expanded='true
 #landing-redesign-root.vox-landing-redesign .mega .mp > div:nth-child(2) .mono::before {
   background: var(--vx-sapphire);
   box-shadow: 0 0 0 3px rgba(43, 105, 140, 0.14);
+}
+#landing-redesign-root.vox-landing-redesign .mega .mp > div .mono::after {
+  content: '01—04';
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  opacity: 0.55;
+}
+/* Gallery spotlight dimming when sweeping over steps */
+#landing-redesign-root.vox-landing-redesign .nav-choice .ol li {
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+#landing-redesign-root.vox-landing-redesign .nav-choice .ol:has(a:hover) li:not(:has(a:hover)) {
+  opacity: 0.52;
 }
 #landing-redesign-root.vox-landing-redesign .nav-choice .ol {
   margin: 0;
@@ -896,10 +1024,20 @@ html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger[aria-expanded='true
   color: #141413;
   text-decoration: none;
   transition:
+    opacity 0.22s ease,
     transform 0.22s var(--vx-ease),
     background-color 0.2s ease,
     border-color 0.2s ease,
     box-shadow 0.22s ease;
+}
+/* Gallery spotlight dimming on unhovered sibling tiles */
+#landing-redesign-root.vox-landing-redesign .mega .mp:has(> a:hover) > a:not(:hover),
+.public-shell .pub-nav-panel-grid:has(a:hover) a:not(:hover) {
+  opacity: 0.56;
+}
+#landing-redesign-root.vox-landing-redesign .mega .mp > a:active,
+.public-shell .pub-nav-panel-grid a:active {
+  transform: translateY(0) scale(0.99);
 }
 /* Icon badge container (::before) */
 #landing-redesign-root.vox-landing-redesign .mega .mp > a::before,
@@ -916,8 +1054,14 @@ html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger[aria-expanded='true
   background-position: center;
   background-size: 17px 17px;
   border: 1px solid rgba(20, 20, 19, 0.08);
-  box-shadow: 0 1px 2px rgba(20, 20, 19, 0.04);
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.22s var(--vx-spring);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(20, 20, 19, 0.04);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.22s ease,
+    transform 0.22s var(--vx-spring);
 }
 /* Subtle sliding arrow affordance (::after) */
 #landing-redesign-root.vox-landing-redesign .mega .mp > a::after,
@@ -976,13 +1120,19 @@ html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger[aria-expanded='true
 #landing-redesign-root.vox-landing-redesign .mega .mp > a:hover::before,
 .public-shell .pub-nav-panel-grid a:hover::before {
   background-color: var(--vx-spruce-soft);
-  border-color: rgba(168, 74, 42, 0.24);
-  transform: scale(1.04);
+  border-color: rgba(168, 74, 42, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 0 0 4px rgba(168, 74, 42, 0.085);
+  transform: scale(1.06);
 }
 #landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(3) .mega .mp > a:hover::before,
 .public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-grid a:hover::before {
   background-color: #eaf2f6;
-  border-color: rgba(43, 105, 140, 0.26);
+  border-color: rgba(43, 105, 140, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 0 0 4px rgba(43, 105, 140, 0.09);
 }
 #landing-redesign-root.vox-landing-redesign .mega .mp > a:hover::after,
 #landing-redesign-root.vox-landing-redesign .mega .mp > a:focus-visible::after,
@@ -992,7 +1142,7 @@ html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger[aria-expanded='true
   transform: translateX(0);
 }
 
-/* Primary action highlight tile inside each audience menu */
+/* Primary action highlight tile + quiet mono micro-pills ("Free" / "Reviewed") */
 #landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(2) .mega .mp > a:nth-child(4),
 .public-shell .pub-nav-panel[data-menu='interpreters'] .pub-nav-panel-grid a:nth-child(4) {
   background: linear-gradient(135deg, #fbf4ef 0%, #f7eee8 100%);
@@ -1002,6 +1152,52 @@ html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger[aria-expanded='true
 .public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-grid a:nth-child(1) {
   background: linear-gradient(135deg, #f3f7fa 0%, #edf3f7 100%);
   border-color: rgba(43, 105, 140, 0.16);
+}
+#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(2) .mega .mp > a:nth-child(4) b::after,
+.public-shell .pub-nav-panel[data-menu='interpreters'] .pub-nav-panel-grid a:nth-child(4) b::after {
+  content: 'Free';
+  display: inline-flex;
+  align-items: center;
+  vertical-align: 1px;
+  margin-inline-start: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(168, 74, 42, 0.11);
+  border: 1px solid rgba(168, 74, 42, 0.16);
+  font-family: var(--vx-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  color: var(--vx-spruce-deep);
+}
+#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(3) .mega .mp > a:nth-child(1) b::after,
+.public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-grid a:nth-child(1) b::after {
+  content: 'Reviewed';
+  display: inline-flex;
+  align-items: center;
+  vertical-align: 1px;
+  margin-inline-start: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(43, 105, 140, 0.1);
+  border: 1px solid rgba(43, 105, 140, 0.18);
+  font-family: var(--vx-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  color: #21516d;
+}
+html[dir='rtl'] .public-shell .pub-nav-panel[data-menu='interpreters'] .pub-nav-panel-grid a:nth-child(4) b::after {
+  content: 'مجاني';
+  letter-spacing: 0;
+}
+html[dir='rtl'] .public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-grid a:nth-child(1) b::after {
+  content: 'مراجعة';
+  letter-spacing: 0;
 }
 
 /* Bespoke monoline SVG icons (Alpine Terracotta for Interpreters, Fjord Sapphire for Orgs) */
@@ -1126,6 +1322,30 @@ html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .mega 
 html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .mega .mp > div .mono {
   color: rgba(226, 232, 240, 0.65);
   border-bottom-color: rgba(255, 255, 255, 0.09);
+}
+html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-choice .mega::after,
+html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel-foot {
+  background: rgba(255, 255, 255, 0.035);
+  border-top-color: rgba(255, 255, 255, 0.09);
+  color: rgba(203, 213, 225, 0.68);
+}
+html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel-foot a {
+  color: #e48464;
+}
+html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-foot a {
+  color: #7bb4d4;
+}
+html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(2) .mega .mp > a:nth-child(4) b::after,
+html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel[data-menu='interpreters'] .pub-nav-panel-grid a:nth-child(4) b::after {
+  background: rgba(228, 132, 100, 0.18);
+  border-color: rgba(228, 132, 100, 0.34);
+  color: #f4b29a;
+}
+html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(3) .mega .mp > a:nth-child(1) b::after,
+html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-grid a:nth-child(1) b::after {
+  background: rgba(123, 180, 212, 0.18);
+  border-color: rgba(123, 180, 212, 0.34);
+  color: #a8d4eb;
 }
 html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-choice .ol li {
   border-top-color: rgba(255, 255, 255, 0.07);
@@ -3756,6 +3976,11 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   #landing-redesign-root.vox-landing-redesign #showcase .tile,
   #landing-redesign-root.vox-landing-redesign #showcase .workspace-panel,
   #landing-redesign-root.vox-landing-redesign #faq::before,
+  #landing-redesign-root.vox-landing-redesign .nav-choice[open] .mega,
+  #landing-redesign-root.vox-landing-redesign .nav-choice[open] .mp > *,
+  #landing-redesign-root.vox-landing-redesign .nav-mobile[open] .mega,
+  .public-shell .pub-nav-panel,
+  .public-shell .pub-nav-panel-grid > a,
   .public-shell .page-header-band > *,
   .public-shell .status-masthead > *,
   .public-shell .public-page--contact .contact-masthead > * {
@@ -3778,15 +4003,19 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   #landing-redesign-root.vox-landing-redesign .hero #w::after,
   #landing-redesign-root.vox-landing-redesign .pill .cb::after,
   #landing-redesign-root.vox-landing-redesign .mega,
+  #landing-redesign-root.vox-landing-redesign .nav-choice[open] .mp > *,
   #landing-redesign-root.vox-landing-redesign .mega .mp > a,
   #landing-redesign-root.vox-landing-redesign .mega .mp > a::before,
   #landing-redesign-root.vox-landing-redesign .mega .mp > a::after,
+  #landing-redesign-root.vox-landing-redesign .nav-choice .ol li,
   #landing-redesign-root.vox-landing-redesign .nav-choice .ol a,
   #landing-redesign-root.vox-landing-redesign .nav-choice .ol a::after,
   .public-shell .pub-nav-panel,
+  .public-shell .pub-nav-panel-grid > a,
   .public-shell .pub-nav-panel-grid a,
   .public-shell .pub-nav-panel-grid a::before,
   .public-shell .pub-nav-panel-grid a::after,
+  .public-shell .pub-nav-panel-foot a,
   .public-shell .hdr-start-pill::after,
   .public-shell .chapter-illustration__art,
   .public-shell .public-page--interpreters .explore-tool-row,
