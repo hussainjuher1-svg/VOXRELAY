@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import './motion-showcase-sections.css';
 
 /* --------------------------------------------------------------------------
@@ -694,18 +695,18 @@ const SEARCH_PRESETS: readonly SearchPreset[] = [
   {
     key: 'index',
     label: 'Desk Index',
-    pill1: 'EN ↔ ES',
-    query: 'informed consent',
-    pill2: 'CARDIOLOGY',
+    pill1: 'Desk Index',
+    query: '#consent',
+    pill2: 'Cardiology',
     matchIdx: 1,
     cards: DESK_INDEX_CARDS,
   },
   {
     key: 'quotes',
     label: 'Bilingual Quotes',
-    pill1: 'ES · CONSENT',
-    query: 'plain language',
-    pill2: 'TEACH-BACK',
+    pill1: 'Quotes',
+    query: '#clarity',
+    pill2: 'Outpatient',
     matchIdx: 2,
     cards: [
       {
@@ -764,10 +765,10 @@ const SEARCH_PRESETS: readonly SearchPreset[] = [
   {
     key: 'interpreters',
     label: 'Certified Interpreters',
-    pill1: 'CARDIOLOGY',
-    query: 'Spanish lead',
+    pill1: 'studio',
+    query: '#calm',
     pill2: 'CHI · ES',
-    matchIdx: 1,
+    matchIdx: 2,
     cards: [
       {
         id: 'i1',
@@ -777,30 +778,30 @@ const SEARCH_PRESETS: readonly SearchPreset[] = [
         pair: 'CMI · AR',
         title: 'Arabic oncology prep desk ready before morning clinic.',
         source: 'Prep Room 2A',
-        img: '/images/studio-bento/quiet-room-portrait.jpg',
-        caption: 'Available · Arabic oncology prep',
+        img: '/images/studio-recall/desk-lamp-chalk.jpg',
+        caption: 'Quiet desk lighting · Oncology prep',
       },
       {
         id: 'i2',
         kind: 'interpreters',
         indexNum: '02',
-        tag: 'Cardiology',
-        pair: 'CHI · ES',
-        title: 'Senior Spanish Lead prepared for informed consent.',
-        source: 'Outpatient Clinic',
-        img: '/images/editorial-ink/interpreter-at-work.webp',
-        caption: 'Matched · Senior Spanish Lead (CHI)',
+        tag: 'Pediatrics',
+        pair: 'MED · FR',
+        title: 'French pediatric consultation desk and glossary set.',
+        source: 'Desk Ready',
+        img: '/images/studio-recall/acoustic-sphere-stone.jpg',
+        caption: 'Acoustic focus · French pediatrics',
       },
       {
         id: 'i3',
         kind: 'interpreters',
         indexNum: '03',
-        tag: 'Pediatrics',
-        pair: 'MED · FR',
-        title: 'French pediatric consultation desk and glossary set.',
-        source: 'Desk Ready',
-        img: '/images/studio-bento/interpreter-desk-hero.jpg',
-        caption: 'French pediatric consultation desk',
+        tag: 'Cardiology',
+        pair: 'CHI · ES',
+        title: 'Senior Spanish Lead prepared for informed consent.',
+        source: 'Outpatient Clinic',
+        img: '/images/studio-recall/focal-vermilion-vessel.jpg',
+        caption: 'Senior Spanish Lead · Informed consent',
       },
       {
         id: 'i4',
@@ -810,8 +811,8 @@ const SEARCH_PRESETS: readonly SearchPreset[] = [
         pair: 'LEAD · ZH',
         title: 'Mandarin discharge coordination and teach-back sheet.',
         source: 'Ward 6C',
-        img: '/images/editorial-pages/chapter-session.webp',
-        caption: 'Mandarin discharge coordination',
+        img: '/images/studio-recall/dome-diffuser-porcelain.jpg',
+        caption: 'Discharge room · Mandarin teach-back',
       },
       {
         id: 'i5',
@@ -821,17 +822,17 @@ const SEARCH_PRESETS: readonly SearchPreset[] = [
         pair: 'COORD · PT',
         title: 'Portuguese scheduling lead aligned on UTC handoff.',
         source: 'Coordination',
-        img: '/images/editorial-pages/organization-table.webp',
-        caption: 'Portuguese scheduling lead',
+        img: '/images/studio-recall/minimal-glow-column.jpg',
+        caption: 'Morning intake · UTC handoff',
       },
     ],
   },
   {
     key: 'briefs',
     label: 'Clinical Briefs',
-    pill1: '14:30 UTC',
-    query: 'consent #408',
-    pill2: 'URGENT',
+    pill1: 'Briefs',
+    query: '#408',
+    pill2: 'Cardiology',
     matchIdx: 3,
     cards: [
       {
@@ -893,13 +894,35 @@ const SEARCH_PRESETS: readonly SearchPreset[] = [
   },
 ];
 
+const COSMOS_SPRING = {
+  type: 'spring' as const,
+  stiffness: 270,
+  damping: 25,
+  mass: 0.9,
+};
+
+const COSMOS_MATCH_SPRING = {
+  type: 'spring' as const,
+  stiffness: 300,
+  damping: 26,
+  mass: 0.86,
+};
+
+const COSMOS_PILL_SPRING = {
+  type: 'spring' as const,
+  stiffness: 380,
+  damping: 26,
+  mass: 0.72,
+};
+
 function LiveRecallSearchSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const rowRef = useRef<HTMLUListElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const reduced = useReducedMotion();
   const inView = useInViewport(sectionRef, 0.14);
 
-  useScrollParallax(sectionRef, '--vxms-cinema-par', -30, inView && !reduced);
+  useScrollParallax(sectionRef, '--vxms-cinema-par', -24, inView && !reduced);
 
   const [presetIdx, setPresetIdx] = useState(0);
   const [selectedTag, setSelectedTag] = useState<IndexTag>('All');
@@ -924,7 +947,7 @@ function LiveRecallSearchSection() {
     });
   }, [preset, selectedTag, userQuery]);
 
-  // Run automated Live Recall Cinema loop only when NOT actively filtered by user
+  // Run automated Cosmos vermilion search choreography only when NOT actively filtered by user
   useEffect(() => {
     if (reduced || !inView || isUserFiltering) return;
 
@@ -937,25 +960,25 @@ function LiveRecallSearchSection() {
       setPhase('enter');
       setTypedLen(0);
 
-      timers.push(window.setTimeout(() => alive && setPhase('pill1'), 360));
+      timers.push(window.setTimeout(() => alive && setPhase('pill1'), 340));
 
-      const typeStart = 760;
+      const typeStart = 700;
       timers.push(window.setTimeout(() => alive && setPhase('typing'), typeStart));
       for (let i = 1; i <= target.query.length; i += 1) {
         timers.push(
-          window.setTimeout(() => alive && setTypedLen(i), typeStart + i * 58),
+          window.setTimeout(() => alive && setTypedLen(i), typeStart + i * 74),
         );
       }
 
-      const matchTime = typeStart + target.query.length * 58 + 300;
+      const matchTime = typeStart + target.query.length * 74 + 340;
       timers.push(window.setTimeout(() => alive && setPhase('matched'), matchTime));
 
-      timers.push(window.setTimeout(() => alive && setPhase('exit'), 5480));
+      timers.push(window.setTimeout(() => alive && setPhase('exit'), 5400));
       timers.push(
         window.setTimeout(() => {
           if (!alive) return;
           setPresetIdx((prev) => (prev + 1) % SEARCH_PRESETS.length);
-        }, 6000),
+        }, 5960),
       );
     };
 
@@ -1020,70 +1043,241 @@ function LiveRecallSearchSection() {
     }
   };
 
+  const showTyped = isUserFiltering
+    ? userQuery.trim()
+    : phase === 'typing' || phase === 'matched'
+      ? preset.query.slice(0, typedLen)
+      : '';
+
+  const hasMatchActive = isUserFiltering
+    ? displayedCards.length === 1
+    : phase === 'matched';
+
   const activeFilterSummary = isUserFiltering
-    ? `${selectedTag === 'All' ? 'All prepared notes' : `Made for ${selectedTag}`} · ${String(displayedCards.length).padStart(2, '0')} ${displayedCards.length === 1 ? 'entry' : 'entries'}`
+    ? `${selectedTag === 'All' ? 'All prepared notes' : selectedTag} · ${String(displayedCards.length).padStart(2, '0')} ${displayedCards.length === 1 ? 'entry' : 'entries'}`
     : `${String(displayedCards.length).padStart(2, '0')} entries · Local recall`;
 
   return (
     <section
       ref={sectionRef}
-      className={`vxms-search${phase === 'matched' ? ' is-resolved' : ''}${isUserFiltering ? ' is-filtering' : ''}`}
+      className={`vxms-search${hasMatchActive ? ' is-resolved' : ''}${isUserFiltering ? ' is-filtering' : ''}`}
       id="motion-live-search"
       aria-labelledby="vxms-search-heading"
     >
-      {/* Volumetric CGI terracotta lighting, 35mm film grain & rim light */}
+      {/* Radiant electric vermilion backdrop + subtle solar glow & fine grain */}
       <div className="vxms-search__keylight" aria-hidden="true" />
       <div className="vxms-search__grain" aria-hidden="true" />
-      <div className="vxms-search__rim" aria-hidden="true" />
 
-      <div className="vxms-search__frame">
-        <div className="vxms-search__hud" aria-hidden="true">
-          <span>FRAME 0{presetIdx + 1} / 04</span>
-          <span>LIVE RECALL · DESK INDEX</span>
-          <span>LOCAL · NO AUDIO</span>
+      <div className="vxms-search__shell">
+        <p id="vxms-search-heading" className="vxms-search__eyebrow">
+          Live Recall · Local Desk Index
+        </p>
+
+        {/* Signature Cosmos Single-Line Sculptural Prompt: White Pill + High-Contrast Italic Serif + Hairline Rule */}
+        <div className="vxms-search__prompt-wrap" aria-live="polite">
+          <div className="vxms-search__prompt">
+            <div className="vxms-search__prompt-center">
+              <AnimatePresence mode="popLayout" initial={false}>
+                {(isUserFiltering || phase === 'pill1' || phase === 'typing' || phase === 'matched') && (
+                  <motion.span
+                    key={isUserFiltering ? `filter-${selectedTag}` : `pill-${preset.key}`}
+                    className="vxms-search__pill"
+                    initial={reduced ? false : { opacity: 0, scale: 0.78, y: 8 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.86, y: -6 }}
+                    transition={COSMOS_PILL_SPRING}
+                  >
+                    {isUserFiltering
+                      ? selectedTag === 'All' ? 'Filtered' : selectedTag
+                      : preset.pill1}
+                  </motion.span>
+                )}
+              </AnimatePresence>
+
+              <span className="vxms-search__query-line">
+                {showTyped ? (
+                  <span className="vxms-search__italic-query">{showTyped}</span>
+                ) : isUserFiltering ? (
+                  <span className="vxms-search__italic-query vxms-search__italic-query--ghost">
+                    {displayedCards.length} {displayedCards.length === 1 ? 'note' : 'notes'}
+                  </span>
+                ) : null}
+                <span className="vxms-search__caret" aria-hidden="true" />
+              </span>
+            </div>
+
+            <button
+              type="button"
+              className="vxms-search__magnifier"
+              aria-label="Focus desk search input"
+              onClick={() => inputRef.current?.focus()}
+            >
+              <svg
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.25"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.6-3.6" />
+              </svg>
+            </button>
+          </div>
+          <span className="vxms-search__hairline" aria-hidden="true">
+            <span className="vxms-search__scan-beam" />
+          </span>
         </div>
 
-        <div className="vxms-search__inner">
-          <p id="vxms-search-heading" className="vxms-search__eyebrow">
-            Live Recall Cinema · All prepared notes
-          </p>
+        {/* Seamless 5-Card Gallery Row with Real Spring Physics & Signature Cosmos Match Curve */}
+        <div className="vxms-search__stage">
+          <ul
+            ref={rowRef}
+            className={`vxms-search__row${displayedCards.length === 1 ? ' is-solo' : ''}${displayedCards.length <= 2 ? ' is-compact' : ''}${hasMatchActive ? ' has-match' : ''}`}
+            aria-label="Filtered desk note cards"
+          >
+            {displayedCards.length === 0 ? (
+              <li className="vxms-search__empty">
+                No matching cards. Clear the search or choose All.
+              </li>
+            ) : (
+              displayedCards.map((card, idx) => {
+                const isMatch = isUserFiltering
+                  ? displayedCards.length === 1
+                  : phase === 'matched' && idx === preset.matchIdx;
+                const isDimmed = hasMatchActive && !isMatch;
+                const matchIdxRef = isUserFiltering ? 0 : preset.matchIdx;
+                const dist = idx - matchIdxRef;
+                const isPhoto = card.kind === 'interpreters' && Boolean(card.img);
+                const cls = [
+                  'vxms-rcard',
+                  isPhoto ? 'vxms-rcard--photo' : 'vxms-rcard--paper',
+                  isMatch ? 'is-match' : '',
+                  isDimmed ? 'is-dimmed' : '',
+                  isUserFiltering ? 'is-filtered' : '',
+                  phase === 'exit' && !isUserFiltering ? 'is-out' : 'is-in',
+                ]
+                  .filter(Boolean)
+                  .join(' ');
 
-          {/* Animated cinema search capsule with live input when typing */}
-          <div className="vxms-search__bar" aria-live="polite">
-            <div className="vxms-search__bar-content">
-              {isUserFiltering ? (
-                <>
-                  <span className="vxms-search__pill">
-                    {selectedTag === 'All' ? 'FILTERED' : selectedTag.toUpperCase()}
-                  </span>
-                  <span className="vxms-search__typed">
-                    {userQuery.trim() || `${displayedCards.length} match${displayedCards.length === 1 ? '' : 'es'}`}
-                  </span>
-                </>
-              ) : (
-                <>
-                  {(phase === 'pill1' || phase === 'typing' || phase === 'matched') && (
-                    <span className="vxms-search__pill">{preset.pill1}</span>
-                  )}
-                  {phase === 'typing' && (
-                    <span className="vxms-search__typed">
-                      {preset.query.slice(0, typedLen)}
-                      <span className="vxms-search__caret" aria-hidden="true" />
-                    </span>
-                  )}
-                  {phase === 'matched' && (
-                    <span className="vxms-search__pill vxms-search__pill--accent">{preset.pill2}</span>
-                  )}
-                  {(phase === 'enter' || phase === 'exit') && (
-                    <span className="vxms-search__caret" aria-hidden="true" />
-                  )}
-                </>
-              )}
-            </div>
-            <span className="vxms-search__scan-beam" aria-hidden="true" />
-          </div>
+                // Real damped spring physics mimicking Cosmos mass, curve & settling
+                const targetX = !reduced && isDimmed ? (dist < 0 ? -12 : 12) : 0;
+                const targetY = reduced
+                  ? 0
+                  : phase === 'exit' && !isUserFiltering
+                    ? 18
+                    : isMatch
+                      ? -16
+                      : isDimmed
+                        ? 8
+                        : 0;
+                const targetScale = reduced
+                  ? 1
+                  : phase === 'exit' && !isUserFiltering
+                    ? 0.94
+                    : isMatch
+                      ? 1.07
+                      : isDimmed
+                        ? 0.96
+                        : 1;
+                const targetOpacity =
+                  phase === 'exit' && !isUserFiltering ? 0 : isDimmed ? 0.62 : 1;
 
-          {/* Image 2 filter rail + search box merged cleanly inside Image 1 */}
+                return (
+                  <motion.li
+                    key={card.id}
+                    className={cls}
+                    initial={reduced ? false : { opacity: 0, y: 24, scale: 0.95 }}
+                    animate={{
+                      opacity: targetOpacity,
+                      x: targetX,
+                      y: targetY,
+                      scale: targetScale,
+                    }}
+                    whileHover={
+                      reduced
+                        ? undefined
+                        : {
+                            y: isMatch ? -20 : -8,
+                            scale: isMatch ? 1.08 : 1.025,
+                            opacity: 1,
+                            transition: { type: 'spring', stiffness: 420, damping: 28 },
+                          }
+                    }
+                    transition={
+                      isMatch
+                        ? COSMOS_MATCH_SPRING
+                        : {
+                            ...COSMOS_SPRING,
+                            delay: isUserFiltering ? idx * 0.025 : phase === 'exit' ? idx * 0.02 : idx * 0.04,
+                          }
+                    }
+                  >
+                    <div className="vxms-rcard__frame">
+                      {isPhoto ? (
+                        <article className="vxms-rcard__media" aria-label={card.title ?? card.tag}>
+                          <img
+                            src={card.img}
+                            alt={card.title ?? card.tag}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </article>
+                      ) : (
+                        <article className="vxms-rcard__inner">
+                          <div className="vxms-rcard__top">
+                            <span className="vxms-rcard__num">{card.indexNum}</span>
+                            <span className="vxms-rcard__tag">{card.tag}</span>
+                          </div>
+
+                          <div className="vxms-rcard__body">
+                            <span className="vxms-rcard__marks" aria-hidden="true">“</span>
+                            {card.title && (
+                              <h3 className="vxms-rcard__brief-title">{card.title}</h3>
+                            )}
+                            {card.quote && (
+                              <p className={`vxms-rcard__quote${card.ar ? ' vxms-rcard__quote--ar' : ''}`}>
+                                {card.quote}
+                              </p>
+                            )}
+                            <span className="vxms-rcard__marks vxms-rcard__marks--close" aria-hidden="true">”</span>
+                          </div>
+
+                          <div className="vxms-rcard__foot">
+                            <span>{card.pair}</span>
+                            <em>{card.source}</em>
+                          </div>
+                        </article>
+                      )}
+                      {/* Luminous warm coral blush veil for non-matched flanking cards (never muddy gray!) */}
+                      <span className="vxms-rcard__veil" aria-hidden="true" />
+                    </div>
+
+                    {/* Floating caption directly on the radiant orange floor (Cosmos "Buy for Apartment" signature!) */}
+                    <motion.p
+                      className="vxms-rcard__caption"
+                      initial={false}
+                      animate={{
+                        opacity: isMatch ? 1 : 0,
+                        y: isMatch ? 0 : -6,
+                      }}
+                      transition={COSMOS_PILL_SPRING}
+                    >
+                      {card.caption}
+                    </motion.p>
+                  </motion.li>
+                );
+              })
+            )}
+          </ul>
+        </div>
+
+        {/* Calm Minimalist Single-Line Controls Dock Tucked Cleanly Below the Stage */}
+        <div className="vxms-search__controls">
           <div className="vxms-search__dock">
             <div className="vxms-search__filters" role="group" aria-label="Filter desk index cards">
               {INDEX_TAGS.map((tag) => {
@@ -1097,15 +1291,28 @@ function LiveRecallSearchSection() {
                     onClick={() => handleFilterTag(tag)}
                   >
                     <span>{tag}</span>
-                    {isActive && <i aria-hidden="true" />}
                   </button>
                 );
               })}
             </div>
 
             <label className="vxms-search__input-wrap" htmlFor="di-search-input">
-              <span className="vxms-search__input-icon" aria-hidden="true">⌕</span>
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.6-3.6" />
+              </svg>
               <input
+                ref={inputRef}
                 id="di-search-input"
                 type="search"
                 value={userQuery}
@@ -1142,99 +1349,6 @@ function LiveRecallSearchSection() {
               ))}
             </div>
           </div>
-        </div>
-
-        {/* Exact Image 2 letterpress ivory card design inside Image 1's terracotta cinema stage */}
-        <div className="vxms-search__stage">
-          <div className="vxms-search__floor-glow" aria-hidden="true" />
-          <ul
-            ref={rowRef}
-            className={`vxms-search__row${displayedCards.length === 1 ? ' is-solo' : ''}${displayedCards.length <= 2 ? ' is-compact' : ''}`}
-            aria-label="Filtered desk note cards"
-          >
-            {displayedCards.length === 0 ? (
-              <li className="vxms-search__empty">
-                No matching cards. Clear the search or choose All.
-              </li>
-            ) : (
-              displayedCards.map((card, idx) => {
-                const isMatch = isUserFiltering
-                  ? displayedCards.length === 1
-                  : phase === 'matched' && idx === preset.matchIdx;
-                const center = (displayedCards.length - 1) / 2;
-                const offset = idx - center;
-                const cls = [
-                  'vxms-rcard',
-                  phase === 'exit' && !isUserFiltering ? 'is-out' : 'is-in',
-                  isMatch ? 'is-match' : '',
-                  isUserFiltering ? 'is-filtered' : '',
-                ]
-                  .filter(Boolean)
-                  .join(' ');
-                const delayMs = isUserFiltering ? idx * 42 : phase === 'exit' ? idx * 35 : idx * 58;
-
-                return (
-                  <li
-                    key={card.id}
-                    className={cls}
-                    style={
-                      {
-                        transitionDelay: `${delayMs}ms`,
-                        '--tilt': `${isUserFiltering ? 0 : offset * -2.1}deg`,
-                      } as React.CSSProperties
-                    }
-                  >
-                    <article className="vxms-rcard__inner">
-                      {/* Image 2 EXACT top header row (fixed spacing between index number and tag) */}
-                      <div className="vxms-rcard__top">
-                        <span className="vxms-rcard__num">{card.indexNum}</span>
-                        <span className="vxms-rcard__tag-pill">{card.tag}</span>
-                      </div>
-
-                      {/* Optional photo plate for Certified Interpreters mode */}
-                      {card.kind === 'interpreters' && card.img && (
-                        <div className="vxms-rcard__plate">
-                          <img
-                            src={card.img}
-                            alt={card.title ?? card.tag}
-                            loading="lazy"
-                            decoding="async"
-                          />
-                        </div>
-                      )}
-
-                      {/* Exact Image 2 centered quote glyph + Newsreader serif typography */}
-                      {card.kind !== 'interpreters' && (
-                        <span className="vxms-rcard__marks" aria-hidden="true">“</span>
-                      )}
-
-                      {card.title && (
-                        <h3 className="vxms-rcard__brief-title">{card.title}</h3>
-                      )}
-
-                      {card.quote && (
-                        <p className={`vxms-rcard__quote${card.ar ? ' vxms-rcard__quote--ar' : ''}`}>
-                          {card.quote}
-                        </p>
-                      )}
-
-                      {/* Image 2 EXACT hairline footer */}
-                      <div className="vxms-rcard__foot">
-                        <span>{card.pair}</span>
-                        <em>{card.source}</em>
-                      </div>
-                    </article>
-
-                    {/* Image 1 expanding caption drawer on active lifted match */}
-                    <div className="vxms-rcard__caption">
-                      <span className="vxms-rcard__cap-dot" aria-hidden="true" />
-                      <span>{card.caption}</span>
-                    </div>
-                  </li>
-                );
-              })
-            )}
-          </ul>
         </div>
       </div>
     </section>
