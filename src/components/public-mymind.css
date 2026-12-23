@@ -91,6 +91,9 @@
     0 38px 82px -30px rgba(20, 20, 19, 0.24);
   --vx-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --vx-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+  --vx-spring-soft: cubic-bezier(0.3, 0.82, 0.4, 1);
+  --vx-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --vx-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* ---- 00. Motion Keyframes (GPU-composited only: transform, opacity, filter) ---- */
@@ -230,19 +233,23 @@ html[dir='rtl'] .vr-scroll-progress {
   background-color: var(--vx-ivory);
 }
 
-/* Upgraded smooth scroll reveals */
+/* Upgraded Cosmos scroll reveals: spring-weighted blur-rise with stagger.
+   Each revealed element climbs from a soft blur + lift, settling with a
+   gentle overshoot. --rv-i sets the per-element stagger delay. */
 #landing-redesign-root.vox-landing-redesign .rv {
   opacity: 0;
-  transform: translate3d(0, 22px, 0);
-  filter: blur(4px);
+  transform: translate3d(0, 26px, 0) scale(0.985);
+  filter: blur(6px);
   transition:
-    opacity 0.85s var(--vx-ease),
-    transform 0.85s var(--vx-ease),
-    filter 0.85s var(--vx-ease);
+    opacity 0.78s var(--vx-ease),
+    transform 0.82s var(--vx-spring),
+    filter 0.78s var(--vx-ease);
+  transition-delay: calc(var(--rv-i, 0) * 70ms);
+  will-change: transform, opacity, filter;
 }
 #landing-redesign-root.vox-landing-redesign .rv.on {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0) scale(1);
   filter: blur(0);
 }
 
@@ -651,13 +658,21 @@ html[data-vr-nav-tone='dark'] .public-shell .hdr-lang-btn:hover {
    monoline icon badges, RTL parity, and adaptive dark smoked-glass tone.
    ============================================================================ */
 @keyframes vr-mega-in {
-  0% { opacity: 0; transform: translate3d(0, -6px, 0) scale(0.985); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  0% { opacity: 0; transform: translate3d(0, -8px, 0) scale(0.97) blur(4px); }
+  60% { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
 }
 
-/* Grounded nav trigger hover & refined open pill state */
+/* Grounded nav trigger hover & refined open pill state — spring-weighted. */
+#landing-redesign-root.vox-landing-redesign .pill .nav-choice summary.l,
+.public-shell .pub-nav-trigger {
+  transition:
+    background 0.28s var(--vx-spring-soft),
+    color 0.22s var(--vx-ease),
+    transform 0.32s var(--vx-spring);
+}
 #landing-redesign-root.vox-landing-redesign .pill .nav-choice summary.l:hover {
-  transform: none;
+  transform: translateY(-1px);
   background: rgba(20, 20, 19, 0.045);
   color: #141413;
 }
@@ -1224,11 +1239,30 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   padding: clamp(98px, 8vw, 120px) 0 clamp(36px, 4vw, 56px);
   overflow: hidden;
 }
-/* Layer A: Precision architectural acoustic studio atmosphere (dot matrix · concentric arcs · orbital relay · dual waveform) */
+/* Cosmic aurora veil: soft multi-hue light ribbons that breathe behind the
+   studio geometry, giving the hero a fluid, atmospheric depth. */
 #landing-redesign-root.vox-landing-redesign .hero::before {
-  content: none;
-  display: none;
+  content: "";
+  position: absolute;
+  inset: -10% -10% auto -10%;
+  height: 130%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 42% at 18% 22%, rgba(224, 125, 93, 0.16) 0%, transparent 62%),
+    radial-gradient(40% 40% at 82% 18%, rgba(74, 142, 138, 0.14) 0%, transparent 62%),
+    radial-gradient(46% 40% at 50% 30%, rgba(232, 197, 48, 0.1) 0%, transparent 64%);
+  filter: blur(28px);
+  opacity: 0.85;
+  animation: vr-hero-aurora 16s ease-in-out infinite alternate;
+  will-change: transform, opacity;
 }
+@keyframes vr-hero-aurora {
+  0%   { transform: translate3d(-2%, 0, 0) scale(1.04); opacity: 0.72; }
+  50%  { transform: translate3d(2%, 1%, 0) scale(1.1); opacity: 0.9; }
+  100% { transform: translate3d(0, -1%, 0) scale(1.06); opacity: 0.78; }
+}
+/* Layer A: Precision architectural acoustic studio atmosphere (dot matrix · concentric arcs · orbital relay · dual waveform) */
 #landing-redesign-root.vox-landing-redesign .vr-hero-studio {
   position: absolute;
   inset: 0;
@@ -1264,7 +1298,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     calc(var(--ny, 0) * var(--d, 1) * 14px),
     0
   );
-  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.8s var(--vx-spring);
   will-change: transform;
 }
 #landing-redesign-root.vox-landing-redesign .vr-orb__float {
@@ -1287,6 +1321,13 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   height: 100%;
   object-fit: cover;
   filter: saturate(0.92) contrast(1.04);
+  transition: transform 1.2s var(--vx-ease), filter 0.6s var(--vx-ease);
+  animation: vr-orb-breathe 8s ease-in-out infinite alternate;
+}
+/* Cosmos ken-burns breath on the floating orb thumbnails. */
+@keyframes vr-orb-breathe {
+  0%   { transform: scale(1.0); }
+  100% { transform: scale(1.08); }
 }
 #landing-redesign-root.vox-landing-redesign .vr-orb--bg .vr-orb__float {
   border-radius: 14px;
@@ -1382,10 +1423,14 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
 }
 @keyframes vr-k-float-a {
   0%   { transform: translate3d(0, 2px, 0) rotate(var(--vr-tilt, -1.2deg)); }
+  35%  { transform: translate3d(0, -9px, 0) rotate(calc(var(--vr-tilt, -1.2deg) * 0.45)); }
+  70%  { transform: translate3d(0, -4px, 0) rotate(calc(var(--vr-tilt, -1.2deg) * 0.7)); }
   100% { transform: translate3d(0, -7px, 0) rotate(calc(var(--vr-tilt, -1.2deg) * 0.5)); }
 }
 @keyframes vr-k-float-b {
   0%   { transform: translate3d(0, -5px, 0) rotate(var(--vr-tilt, 1.2deg)); }
+  35%  { transform: translate3d(0, 8px, 0) rotate(calc(var(--vr-tilt, 1.2deg) * 0.4)); }
+  70%  { transform: translate3d(0, 3px, 0) rotate(calc(var(--vr-tilt, 1.2deg) * 0.65)); }
   100% { transform: translate3d(0, 4px, 0) rotate(calc(var(--vr-tilt, 1.2deg) * 0.45)); }
 }
 @keyframes vr-meter-breathe {
@@ -1887,22 +1932,70 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
 #landing-redesign-root.vox-landing-redesign .hero .k1 {
   --vr-tilt: -1.6deg;
   animation: vr-k-float-a 6.2s ease-in-out infinite alternate;
-  background: linear-gradient(180deg, #f3f5f8 0%, #ffffff 62%);
+  background-color: #f3f5f8;
 }
 #landing-redesign-root.vox-landing-redesign .hero .k2 {
   --vr-tilt: 0.9deg;
   animation: vr-k-float-b 6.8s ease-in-out -1.6s infinite alternate;
-  background: linear-gradient(180deg, #eff2f6 0%, #ffffff 62%);
+  background-color: #eff2f6;
 }
 #landing-redesign-root.vox-landing-redesign .hero .k3 {
   --vr-tilt: -0.9deg;
   animation: vr-k-float-a 7.1s ease-in-out -3.1s infinite alternate;
-  background: linear-gradient(180deg, #f4f5f8 0%, #ffffff 62%);
+  background-color: #f4f5f8;
 }
 #landing-redesign-root.vox-landing-redesign .hero .k4 {
   --vr-tilt: 1.5deg;
   animation: vr-k-float-b 6.4s ease-in-out -4.4s infinite alternate;
-  background: linear-gradient(180deg, #f1f4f8 0%, #ffffff 62%);
+  background-color: #f1f4f8;
+}
+/* Cosmos ken-burns: the photo gently breathes while the card floats.
+   Layered photo + gradient scrim so card text stays legible. */
+#landing-redesign-root.vox-landing-redesign .hero .k::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-size: cover;
+  background-position: center;
+  background-blend-mode: normal;
+  transform: scale(1.02);
+  transition: transform 0.7s var(--vx-ease);
+  pointer-events: none;
+  z-index: 0;
+}
+#landing-redesign-root.vox-landing-redesign .hero .k1::before {
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(20, 19, 17, 0.62) 100%),
+    url('/images/studio-bento/vr-bento-glossary-stack.jpg');
+}
+#landing-redesign-root.vox-landing-redesign .hero .k2::before {
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(20, 19, 17, 0.62) 100%),
+    url('/images/studio-bento/vr-bento-prep-desk.jpg');
+}
+#landing-redesign-root.vox-landing-redesign .hero .k3::before {
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(20, 19, 17, 0.62) 100%),
+    url('/images/studio-bento/vr-bento-headphones.jpg');
+}
+#landing-redesign-root.vox-landing-redesign .hero .k4::before {
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(20, 19, 17, 0.62) 100%),
+    url('/images/studio-bento/quiet-room-portrait.jpg');
+}
+/* Text color flips to light over the photory on touch-capable / hover states. */
+#landing-redesign-root.vox-landing-redesign .hero .k {
+  color: #f4f5f8;
+}
+#landing-redesign-root.vox-landing-redesign .hero .k b {
+  color: #ffffff;
+}
+#landing-redesign-root.vox-landing-redesign .hero .k p {
+  color: rgba(244, 245, 248, 0.82);
+}
+#landing-redesign-root.vox-landing-redesign .hero .k u {
+  background: rgba(255, 255, 255, 0.7);
 }
 #landing-redesign-root.vox-landing-redesign .hero .k:hover {
   animation-play-state: paused;
@@ -2815,10 +2908,15 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
 }
 #landing-redesign-root.vox-landing-redesign #faq .q button {
   padding: clamp(22px, 2.4vw, 30px) 0;
-  transition: padding-left 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.24s ease;
+  transition:
+    padding-inline-start 0.32s var(--vx-spring),
+    color 0.24s var(--vx-ease),
+    background-color 0.3s var(--vx-ease);
+  border-radius: 10px;
 }
 #landing-redesign-root.vox-landing-redesign #faq .q button:hover {
-  padding-left: 8px;
+  padding-inline-start: 8px;
+  background: rgba(20, 20, 19, 0.03);
 }
 #landing-redesign-root.vox-landing-redesign #faq .q .mono {
   font-family: var(--vx-mono);
@@ -3753,6 +3851,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   #landing-redesign-root.vox-landing-redesign .hero .tl,
   #landing-redesign-root.vox-landing-redesign .hero .stage,
   #landing-redesign-root.vox-landing-redesign .hero .k,
+  #landing-redesign-root.vox-landing-redesign .vr-orb__float img,
   #landing-redesign-root.vox-landing-redesign #showcase .tile,
   #landing-redesign-root.vox-landing-redesign #showcase .workspace-panel,
   #landing-redesign-root.vox-landing-redesign #faq::before,

@@ -11,3 +11,6 @@ coverage
 playwright-report
 test-results
 .vite-source-tags.js
+
+# Generated editor/tool cache — not source
+.cache/

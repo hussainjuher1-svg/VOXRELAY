@@ -254,13 +254,19 @@
 }
 
 @keyframes vxms-card-rise {
-  from {
+  0% {
     opacity: 0;
-    transform: translate3d(0, 18px, 0);
+    transform: translate3d(0, 22px, 0) scale(0.97);
+    filter: blur(5px);
   }
-  to {
+  60% {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
   }
 }
 
@@ -662,6 +668,44 @@
 
 .vxms-bcard:hover .vxms-c5__img {
   transform: scale(1.03);
+}
+
+/* Cosmos ken-burns: bento + showcase images gently breathe while in view.
+   GPU-composited transform/scale only; paused under reduced motion. */
+@keyframes vxms-kenburns-a {
+  0%   { transform: scale(1.02) translate3d(0, 0, 0); }
+  50%  { transform: scale(1.06) translate3d(-0.6%, -0.6%, 0); }
+  100% { transform: scale(1.02) translate3d(0, 0, 0); }
+}
+@keyframes vxms-kenburns-b {
+  0%   { transform: scale(1.02) translate3d(0, 0, 0); }
+  50%  { transform: scale(1.05) translate3d(0.5%, 0.5%, 0); }
+  100% { transform: scale(1.02) translate3d(0, 0, 0); }
+}
+
+/* Bento card stage images breathe. */
+.vxms-bento.is-inview .vxms-bcard__stage img {
+  animation: vxms-kenburns-a 9s var(--vxms-ease-expo) both;
+  will-change: transform;
+}
+.vxms-bento.is-inview .vxms-bcard:nth-child(even) .vxms-bcard__stage img {
+  animation-name: vxms-kenburns-b;
+  animation-delay: -3s;
+}
+/* Showcase photo card images breathe. */
+.vxms-rcard--photo .vxms-rcard__media img {
+  animation: vxms-kenburns-a 11s var(--vxms-ease-expo) both;
+}
+.vxms-rcard--photo:nth-child(even) .vxms-rcard__media img {
+  animation-name: vxms-kenburns-b;
+  animation-delay: -4s;
+}
+/* Respect reduced motion: freeze the ken-burns. */
+@media (prefers-reduced-motion: reduce) {
+  .vxms-bento.is-inview .vxms-bcard__stage img,
+  .vxms-rcard--photo .vxms-rcard__media img {
+    animation: none !important;
+  }
 }
 
 .vxms-c5__img--1 { grid-column: 1 / 2; grid-row: 1 / 2; }
@@ -1068,11 +1112,12 @@
   height: 100%;
   object-fit: cover;
   object-position: center center;
-  transition: transform 0.72s var(--vxms-ease-expo);
+  transition: transform 0.8s var(--vxms-ease-spring), filter 0.6s var(--vxms-ease-expo);
 }
 
 .vxms-rcard--photo:hover .vxms-rcard__media img {
-  transform: scale(1.04);
+  transform: scale(1.06);
+  filter: saturate(1.08) brightness(1.03);
 }
 
 /* Pure White Letterpress Quote & Desk Index Card (Image 3 rhythm — zero pill bloat!) */

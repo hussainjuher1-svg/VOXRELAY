@@ -383,13 +383,22 @@ function LandingRedesign() {
       cleanups.push(() => b.removeEventListener('click', onClick));
     });
 
-    // Scroll reveal
+    // Scroll reveal — staggered Cosmos blur-rise. Elements share a parent
+    // (or section) cascade in sequence so related content lifts in together.
     const reduce = reduceMotion && reduceMotion.matches;
     if (!reduce && typeof IntersectionObserver === 'function') {
       const io = new IntersectionObserver((es) => {
         es.forEach((e) => { if (e.isIntersecting) { (e.target as HTMLElement).classList.add('on'); io.unobserve(e.target); } });
       }, { threshold: 0.12 });
-      root.querySelectorAll('section h2,section .mono,.three>div,.fc,.pane,.q,.fg>div,.two>div').forEach((el) => {
+      const revealEls = Array.from(root.querySelectorAll('section h2,section .mono,.three>div,.fc,.pane,.q,.fg>div,.two>div'));
+      // Group by nearest section (falling back to parent) and assign a per-group
+      // stagger index so each cluster reveals in a graceful cascade.
+      const groups = new Map<Element, number>();
+      revealEls.forEach((el) => {
+        const host = (el.closest('section') ?? el.parentElement ?? el) as Element;
+        const next = (groups.get(host) ?? 0) + 1;
+        groups.set(host, next);
+        (el as HTMLElement).style.setProperty('--rv-i', String(next - 1));
         el.classList.add('rv');
         io.observe(el);
       });
