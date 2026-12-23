@@ -216,4 +216,38 @@ describe('Interactive landing storytelling stages', () => {
     rafSpy.mockRestore();
     finalBand.getBoundingClientRect = origRect;
   });
+
+  it('mounts MotionShowcaseSections (Bento, AI Scan, Live Recall Search) and handles interactive controls', () => {
+    const { container } = renderHome();
+
+    const motionRoot = container.querySelector('[data-vr-motion-showcase="true"]') as HTMLElement;
+    expect(motionRoot).not.toBeNull();
+
+    // 1. Bento 6-card carousel
+    expect(within(motionRoot).getByRole('heading', { name: /Build your session, your way/i })).toBeInTheDocument();
+    expect(motionRoot.querySelectorAll('.vxms-bcard').length).toBe(6);
+
+    const hideBtn = within(motionRoot).getByRole('button', { name: 'Hide' });
+    fireEvent.click(hideBtn);
+    expect(motionRoot.querySelector('.vxms-c3__sheet')?.getAttribute('data-mode')).toBe('hide');
+    fireEvent.click(within(motionRoot).getByRole('button', { name: 'Blur' }));
+    expect(motionRoot.querySelector('.vxms-c3__sheet')?.getAttribute('data-mode')).toBe('blur');
+
+    // 2. AI Scan brief + stepper + canvas
+    expect(within(motionRoot).getByText(/CARDIOLOGY CONSENT BRIEF · #408/i)).toBeInTheDocument();
+    expect(motionRoot.querySelector('canvas.vxms-scan__canvas')).not.toBeNull();
+    const stage3 = within(motionRoot).getByRole('tab', { name: /3\. Bilingual Cues Ready/i });
+    fireEvent.click(stage3);
+    expect(motionRoot.querySelector('.vxms-scan')?.classList.contains('is-tagged')).toBe(true);
+
+    // 3. Full-bleed Terracotta Live Recall Cinema mode switching
+    const interpretersTab = within(motionRoot).getByRole('tab', { name: /Certified Interpreters/i });
+    fireEvent.click(interpretersTab);
+    expect(interpretersTab).toHaveAttribute('aria-selected', 'true');
+    expect(motionRoot.querySelectorAll('.vxms-rcard').length).toBe(5);
+    const briefsTab = within(motionRoot).getByRole('tab', { name: /Clinical Briefs/i });
+    fireEvent.click(briefsTab);
+    expect(briefsTab).toHaveAttribute('aria-selected', 'true');
+    expect(within(motionRoot).getByRole('heading', { name: /Cardiology Consent Brief/i })).toBeInTheDocument();
+  });
 });

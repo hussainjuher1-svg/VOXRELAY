@@ -8,6 +8,7 @@ import { DeskShowcaseTabs } from '../components/DeskShowcaseTabs';
 import { GlossaryCaptureStage } from '../components/GlossaryCaptureStage';
 import { PromisePledgeStage } from '../components/PromisePledgeStage';
 import { EditorialStoriesShelf } from '../components/EditorialStoriesShelf';
+import { MotionShowcaseSections } from '../components/MotionShowcaseSections';
 import { LandingEditorialMotion } from '../components/LandingEditorialMotion';
 import privacyTypography from './PrivacyTypography.module.css';
 import { StatusSnapshotIllustration, StatusWritingIllustration } from '../components/StatusWritingIllustration';
@@ -406,6 +407,7 @@ function LandingRedesign() {
   const [captureSlot, setCaptureSlot] = useState<HTMLElement | null>(null);
   const [pledgeSlot, setPledgeSlot] = useState<HTMLElement | null>(null);
   const [storiesSlot, setStoriesSlot] = useState<HTMLElement | null>(null);
+  const [motionSlot, setMotionSlot] = useState<HTMLElement | null>(null);
   const [footerMarkSlot, setFooterMarkSlot] = useState<HTMLElement | null>(null);
 
   // Mount progressive, non-breaking editorial enhancements (CraftFolioChapters,
@@ -825,6 +827,18 @@ function LandingRedesign() {
         stSlot.remove();
         setStoriesSlot(null);
       });
+
+      const existingMotion = root.querySelector<HTMLElement>('[data-vr-motion-slot="true"]');
+      const mSlot = existingMotion ?? document.createElement('div');
+      mSlot.dataset.vrMotionSlot = 'true';
+      if (!existingMotion) {
+        stSlot.insertAdjacentElement('afterend', mSlot);
+      }
+      setMotionSlot(mSlot);
+      cleanups.push(() => {
+        mSlot.remove();
+        setMotionSlot(null);
+      });
     }
 
     // Inject quiet architectural studio atmosphere into #top.hero (zero edits to raw HTML).
@@ -998,6 +1012,7 @@ function LandingRedesign() {
       {captureSlot ? createPortal(<GlossaryCaptureStage />, captureSlot) : null}
       {pledgeSlot ? createPortal(<PromisePledgeStage />, pledgeSlot) : null}
       {storiesSlot ? createPortal(<EditorialStoriesShelf />, storiesSlot) : null}
+      {motionSlot ? createPortal(<MotionShowcaseSections />, motionSlot) : null}
       {footerMarkSlot
         ? createPortal(
             <>
