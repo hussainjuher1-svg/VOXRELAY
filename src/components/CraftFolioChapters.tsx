@@ -336,11 +336,11 @@ export function CraftFolioChapters() {
                 );
               })}
             </div>
-            <footer className="cf-card__foot">
+            <div className="cf-card__foot">
               <p className="cf-card__kicker">Session prep</p>
               <h3 id="cf-card-prep-title" className="cf-card__title">Frictionless session prep</h3>
               <p className="cf-card__desc">A calm pre-session tear sheet right beside your brief — tap any check to mark it settled.</p>
-            </footer>
+            </div>
           </article>
 
           {/* Card 2 — Soft Mist: four overlapping physical objects */}
@@ -421,11 +421,11 @@ export function CraftFolioChapters() {
                 ) : null}
               </div>
             </div>
-            <footer className="cf-card__foot">
+            <div className="cf-card__foot">
               <p className="cf-card__kicker">Glossaries</p>
               <h3 id="cf-card-scripts-title" className="cf-card__title">Eight scripts, settled locally</h3>
               <p className="cf-card__desc">Glossaries, booth audio checks, and hearing dossiers staged as tangible objects — click any layer to inspect.</p>
-            </footer>
+            </div>
           </article>
 
           {/* Card 3 — Soft Sage: manuscript with live script pairings */}
@@ -460,11 +460,11 @@ export function CraftFolioChapters() {
                 ))}
               </div>
             </div>
-            <footer className="cf-card__foot">
+            <div className="cf-card__foot">
               <p className="cf-card__kicker">Terminology</p>
               <h3 id="cf-card-terminology-title" className="cf-card__title">Terminology in plain sight</h3>
               <p className="cf-card__desc">Switch the script and the pairing follows — nothing leaves your device.</p>
-            </footer>
+            </div>
           </article>
 
           {/* Card 4 — Soft Blush: ring of photography prints */}
@@ -504,11 +504,11 @@ export function CraftFolioChapters() {
                 </button>
               ))}
             </div>
-            <footer className="cf-card__foot">
+            <div className="cf-card__foot">
               <p className="cf-card__kicker">Desk tools</p>
               <h3 id="cf-card-orbit-title" className="cf-card__title">Every desk tool, one orbit</h3>
               <p className="cf-card__desc">Move the cursor; tap a print to bring it forward.</p>
-            </footer>
+            </div>
           </article>
         </div>
         </div>

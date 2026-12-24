@@ -30,6 +30,165 @@ import { useEditorialReveals } from '../components/useEditorialReveals';
 
 
 
+// Hero desk-stage data (ported from the reference concept: 5 domains x ES/FR/AR).
+type HeroTerm = { src: string; dst: string; note: string; rtl?: boolean };
+type HeroDomain = {
+  tint: string;
+  copy: string;
+  pill: string;
+  heading: string;
+  checklist: { label: string; tag: string; done: boolean }[];
+  terms: Record<'ES' | 'FR' | 'AR', HeroTerm[]>;
+};
+
+const HERO_DOMAINS: Record<string, HeroDomain> = {
+  medical: {
+    tint: '#EAEFE8',
+    copy: 'Review case terminology, confirm assignment details and check your device before a clinical session. Accuracy and professional judgment remain yours.',
+    pill: 'Clinical Brief',
+    heading: 'Cardiology & Triage',
+    checklist: [
+      { label: 'Review informed consent', tag: 'Glossary', done: true },
+      { label: 'Confirm HIPAA rules', tag: 'Privacy', done: true },
+      { label: 'Run local mic check', tag: 'Audio', done: false },
+      { label: 'Verify clinic time offset', tag: 'UTC', done: false },
+    ],
+    terms: {
+      ES: [
+        { src: 'Informed consent', dst: 'Consentimiento informado', note: 'Formal register (usted) · Verified before patient intake.' },
+        { src: 'Outpatient referral', dst: 'Derivación ambulatoria', note: 'Clinic discharge phrasing · Confirmed with cardiology desk.' },
+        { src: 'Acute chest pain', dst: 'Dolor torácico agudo', note: "High-priority triage cue · Pair with plain 'dolor fuerte en el pecho'." },
+      ],
+      FR: [
+        { src: 'Informed consent', dst: 'Consentement éclairé', note: 'Formal register (vous) · Verified before patient intake.' },
+        { src: 'Outpatient referral', dst: 'Orientation ambulatoire', note: 'Clinic discharge phrasing · Confirmed with cardiology desk.' },
+        { src: 'Acute chest pain', dst: 'Douleur thoracique aiguë', note: 'High-priority triage cue · Direct clinical equivalent.' },
+      ],
+      AR: [
+        { src: 'Informed consent', dst: 'الموافقة المستنيرة', note: 'Formal clinical register · Verified before patient intake.', rtl: true },
+        { src: 'Outpatient referral', dst: 'إحالة للعيادة الخارجية', note: 'Clinic discharge phrasing · Confirmed with cardiology desk.', rtl: true },
+        { src: 'Acute chest pain', dst: 'ألم حاد في الصدر', note: 'High-priority triage cue · Clear patient-facing phrasing.', rtl: true },
+      ],
+    },
+  },
+  legal: {
+    tint: '#EFECE6',
+    copy: 'Stage sworn oaths, exhibit indices, and procedural objections offline before stepping into chambers. Every nuance stays anchored to the record.',
+    pill: 'Legal Brief',
+    heading: 'Arraignment & Objections',
+    checklist: [
+      { label: 'Stage Exhibit B-14 index', tag: 'Exhibits', done: true },
+      { label: 'Verify sworn oath phrasing', tag: 'Oath', done: true },
+      { label: 'Check courtroom headset', tag: 'Audio', done: false },
+      { label: 'Confirm consecutive mode', tag: 'Bench', done: false },
+    ],
+    terms: {
+      ES: [
+        { src: 'Hearsay objection', dst: 'Objeción por prueba de oídas', note: 'Courtroom standard · Deliver immediately on bench pause.' },
+        { src: 'Sworn testimony', dst: 'Testimonio bajo juramento', note: 'Formal register (usted) · Verified against court glossary.' },
+        { src: 'Motion for continuance', dst: 'Solicitud de aplazamiento', note: 'Procedural filing · Confirmed before calendar call.' },
+      ],
+      FR: [
+        { src: 'Hearsay objection', dst: 'Objection pour ouï-dire', note: 'Courtroom standard · Deliver immediately on bench pause.' },
+        { src: 'Sworn testimony', dst: 'Témoignage sous serment', note: 'Formal register (vous) · Verified against court glossary.' },
+        { src: 'Motion for continuance', dst: 'Demande de renvoi', note: 'Procedural filing · Confirmed before calendar call.' },
+      ],
+      AR: [
+        { src: 'Hearsay objection', dst: 'اعتراض شهادة سماعية', note: 'Courtroom standard · Verified against judicial glossary.', rtl: true },
+        { src: 'Sworn testimony', dst: 'شهادة تحت القسم', note: 'Formal legal register · Confirmed before hearing.', rtl: true },
+        { src: 'Motion for continuance', dst: 'طلب تأجيل الجلسة', note: 'Procedural filing · Staged for consecutive mode.', rtl: true },
+      ],
+    },
+  },
+  executive: {
+    tint: '#E8EDF4',
+    copy: 'Align quarterly terms, deal acronyms, and board speaker names privately on your desk before high-stakes negotiations begin.',
+    pill: 'Executive Brief',
+    heading: 'Board & M&A Review',
+    checklist: [
+      { label: 'Review Q4 financial acronyms', tag: 'Glossary', done: true },
+      { label: 'Confirm NDA local-only lock', tag: 'Privacy', done: true },
+      { label: 'Test direct-monitor gain', tag: 'Audio', done: false },
+      { label: 'Sync Zurich ↔ New York', tag: 'UTC', done: false },
+    ],
+    terms: {
+      ES: [
+        { src: 'Binding term sheet', dst: 'Acuerdo vinculante', note: 'Board register · Verified with deal counsel notes.' },
+        { src: 'Operating margin', dst: 'Margen operativo', note: 'Financial brief · Keep figures verbatim.' },
+        { src: 'Earn-out milestone', dst: 'Hito de pago contingente', note: 'M&A phrasing · Staged for Q&A session.' },
+      ],
+      FR: [
+        { src: 'Binding term sheet', dst: "Lettre d'intention ferme", note: 'Board register · Verified with deal counsel notes.' },
+        { src: 'Operating margin', dst: 'Marge opérationnelle', note: 'Financial brief · Keep figures verbatim.' },
+        { src: 'Earn-out milestone', dst: 'Clause de complément de prix', note: 'M&A phrasing · Staged for Q&A session.' },
+      ],
+      AR: [
+        { src: 'Binding term sheet', dst: 'اتفاقية شروط ملزمة', note: 'Board register · Verified with deal counsel notes.', rtl: true },
+        { src: 'Operating margin', dst: 'هامش التشغيل', note: 'Financial brief · Keep figures verbatim.', rtl: true },
+        { src: 'Earn-out milestone', dst: 'دفعة مشروطة بالأداء', note: 'M&A phrasing · Staged for Q&A session.', rtl: true },
+      ],
+    },
+  },
+  community: {
+    tint: '#F4ECE8',
+    copy: 'Keep school, housing, and public-service terms clear and human so families feel understood without bureaucratic friction.',
+    pill: 'Community Brief',
+    heading: 'Housing & Family Intake',
+    checklist: [
+      { label: 'Stage tenant rights terms', tag: 'Glossary', done: true },
+      { label: 'Verify plain-language cues', tag: 'Register', done: false },
+      { label: 'Check local desk notes', tag: 'Privacy', done: true },
+      { label: 'Confirm intake room slot', tag: 'Shift', done: false },
+    ],
+    terms: {
+      ES: [
+        { src: 'Lease renewal notice', dst: 'Aviso de renovación de contrato', note: 'Plain warm register · Keep phrasing accessible.' },
+        { src: 'Utility assistance', dst: 'Ayuda para servicios básicos', note: 'Municipal intake · Verified local agency phrasing.' },
+        { src: 'Guardian consent', dst: 'Autorización del tutor legal', note: 'School & family services · Confirmed before intake.' },
+      ],
+      FR: [
+        { src: 'Lease renewal notice', dst: 'Avis de renouvellement de bail', note: 'Plain warm register · Keep phrasing accessible.' },
+        { src: 'Utility assistance', dst: "Aide aux factures d'énergie", note: 'Municipal intake · Verified local agency phrasing.' },
+        { src: 'Guardian consent', dst: 'Accord du représentant légal', note: 'School & family services · Confirmed before intake.' },
+      ],
+      AR: [
+        { src: 'Lease renewal notice', dst: 'إشعار تجديد عقد الإيجار', note: 'Plain warm register · Keep phrasing accessible.', rtl: true },
+        { src: 'Utility assistance', dst: 'مساعدة فواتير الخدمات', note: 'Municipal intake · Verified local agency phrasing.', rtl: true },
+        { src: 'Guardian consent', dst: 'موافقة ولي الأمر', note: 'School & family services · Confirmed before intake.', rtl: true },
+      ],
+    },
+  },
+  conference: {
+    tint: '#ECEAF3',
+    copy: 'Prepare keynote terminology, panelist names, and relay handover cues cleanly inside your booth before the opening gavel.',
+    pill: 'Booth Brief',
+    heading: 'Climate Summit Keynote',
+    checklist: [
+      { label: 'Verify panelist pronunciations', tag: 'Names', done: true },
+      { label: 'Stage relay handover cue', tag: 'Booth', done: true },
+      { label: 'Confirm 48 kHz console feed', tag: 'Audio', done: false },
+      { label: 'Pin keynote deck terms', tag: 'Glossary', done: false },
+    ],
+    terms: {
+      ES: [
+        { src: 'Grid decarbonization', dst: 'Descarbonización de la red', note: 'Simultaneous booth · Concise phrasing for fast delivery.' },
+        { src: 'Carbon border tariff', dst: 'Arancel fronterizo al carbono', note: 'Policy keynote · Verified against EU summit glossary.' },
+        { src: 'Just energy transition', dst: 'Transición energética justa', note: 'Opening plenary · Standard multilateral phrasing.' },
+      ],
+      FR: [
+        { src: 'Grid decarbonization', dst: 'Décarbonation du réseau', note: 'Simultaneous booth · Concise phrasing for fast delivery.' },
+        { src: 'Carbon border tariff', dst: 'Taxe carbone aux frontières', note: 'Policy keynote · Verified against EU summit glossary.' },
+        { src: 'Just energy transition', dst: 'Transition énergétique juste', note: 'Opening plenary · Standard multilateral phrasing.' },
+      ],
+      AR: [
+        { src: 'Grid decarbonization', dst: 'إزالة الكربون من الشبكة', note: 'Simultaneous booth · Concise phrasing for fast delivery.', rtl: true },
+        { src: 'Carbon border tariff', dst: 'تعريفة الكربون الحدودية', note: 'Policy keynote · Verified against summit glossary.', rtl: true },
+        { src: 'Just energy transition', dst: 'التحول العادل للطاقة', note: 'Opening plenary · Standard multilateral phrasing.', rtl: true },
+      ],
+    },
+  },
+};
+
 export function HomePage() {
   return <LandingRedesign />;
 }
@@ -249,35 +408,165 @@ function LandingRedesign() {
       }
     });
 
-    // Rotating word in hero headline (spec: #w, .o class)
-    const w = root.querySelector<HTMLElement>('#w');
     const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-    if (w) {
-      const W = ['languages','langues','idiomas','Sprachen','言語','لغات'];
-      let wi = 0;
-      let timer: number | undefined;
-      let fade: number | undefined;
-      const stop = () => { if (timer) window.clearTimeout(timer); if (fade) window.clearTimeout(fade); w.classList.remove('o'); };
-      const run = () => {
-        stop();
-        if (reduceMotion && reduceMotion.matches) { w.textContent = 'languages'; return; }
-        timer = window.setTimeout(function tick() {
-          if (document.hidden) { timer = window.setTimeout(tick, 2600); return; }
-          w.classList.add('o');
-          fade = window.setTimeout(() => {
-            wi = (wi + 1) % W.length;
-            w.textContent = W[wi];
-            w.classList.remove('o');
-            timer = window.setTimeout(tick, 2600);
-          }, 350);
-        }, 2600);
+
+    // Hero desk-stage: 5-domain switcher, EN<->ES/FR/AR brief, tactile sheets.
+    const heroDesk = root.querySelector<HTMLElement>('#heroDeskStage');
+    const heroDomainBar = root.querySelector<HTMLElement>('#heroDomainBar');
+    const heroDomainPillBg = root.querySelector<HTMLElement>('#heroDomainPillBg');
+    const heroDomainCopy = root.querySelector<HTMLElement>('#heroDomainCopy');
+    const heroPrepSheet = root.querySelector<HTMLElement>('#heroPrepSheet');
+    const heroPrepList = root.querySelector<HTMLElement>('#heroPrepList');
+    const heroPrepProgress = root.querySelector<HTMLElement>('#heroPrepProgress');
+    const heroBriefCard = root.querySelector<HTMLElement>('#heroBriefCard');
+    const heroBriefPill = root.querySelector<HTMLElement>('#heroBriefPill');
+    const heroBriefHeading = root.querySelector<HTMLElement>('#heroBriefHeading');
+    const heroBriefTerms = root.querySelector<HTMLElement>('#heroBriefTerms');
+    const heroBriefNoteText = root.querySelector<HTMLElement>('#heroBriefNoteText');
+    const heroToastEl = root.querySelector<HTMLElement>('#heroToast');
+    if (heroDesk && heroDomainBar && heroDomainPillBg && heroDomainCopy && heroPrepSheet && heroPrepList && heroPrepProgress && heroBriefCard && heroBriefPill && heroBriefHeading && heroBriefTerms && heroBriefNoteText && heroToastEl) {
+      const domainBtns = Array.from(heroDomainBar.querySelectorAll<HTMLElement>('.hs-domain-btn'));
+      const langBtns = Array.from(root.querySelectorAll<HTMLElement>('#heroLangSwitch .hs-lang-btn'));
+      let activeDomain = 'medical';
+      let activeLang: 'ES' | 'FR' | 'AR' = 'ES';
+      let selectedTermIdx = 0;
+      let toastTimer: number | undefined;
+      // Mutable checklist copies so toggles persist per domain.
+      const checklists: Record<string, { label: string; tag: string; done: boolean }[]> = {};
+      for (const [key, domain] of Object.entries(HERO_DOMAINS)) {
+        checklists[key] = domain.checklist.map((item) => ({ ...item }));
+      }
+      const showHeroToast = (msg: string) => {
+        heroToastEl.textContent = msg;
+        heroToastEl.classList.add('is-shown');
+        if (toastTimer) window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => heroToastEl.classList.remove('is-shown'), 2200);
       };
-      const onVis = () => { if (!document.hidden) { /* keep running */ } };
-      const onMotion = () => run();
-      reduceMotion?.addEventListener?.('change', onMotion);
-      document.addEventListener('visibilitychange', onVis);
-      run();
-      cleanups.push(() => { stop(); reduceMotion?.removeEventListener?.('change', onMotion); document.removeEventListener('visibilitychange', onVis); });
+      const positionDomainPill = () => {
+        const activeBtn = domainBtns.find((b) => b.dataset.domain === activeDomain) ?? domainBtns[0];
+        if (!activeBtn) return;
+        const barRect = heroDomainBar.getBoundingClientRect();
+        const r = activeBtn.getBoundingClientRect();
+        heroDomainPillBg.style.width = `${r.width}px`;
+        heroDomainPillBg.style.transform = `translateX(${r.left - barRect.left - 4}px)`;
+      };
+      const focusSheet = (which: 'prep' | 'brief') => {
+        heroPrepSheet.classList.toggle('is-front', which === 'prep');
+        heroBriefCard.classList.toggle('is-front', which === 'brief');
+      };
+      const renderHero = () => {
+        const domain = HERO_DOMAINS[activeDomain];
+        heroDesk.style.setProperty('--stage-tint', domain.tint);
+        heroDomainCopy.textContent = domain.copy;
+        heroBriefPill.textContent = domain.pill;
+        heroBriefHeading.textContent = domain.heading;
+        const checklist = checklists[activeDomain];
+        heroPrepList.innerHTML = '';
+        let doneCount = 0;
+        checklist.forEach((item) => {
+          if (item.done) doneCount += 1;
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = `hs-prep-row${item.done ? ' is-done' : ''}`;
+          row.setAttribute('aria-pressed', String(item.done));
+          row.innerHTML = `
+            <span class="hs-prep-left">
+              <span class="hs-chk-box" aria-hidden="true"><svg viewBox="0 0 16 16"><polyline points="3.2 8.4 6.6 11.6 12.8 4.6"/></svg></span>
+              <span class="hs-prep-txt"></span>
+            </span>
+            <span class="hs-prep-tag"></span>`;
+          row.querySelector('.hs-prep-txt')!.textContent = item.label;
+          row.querySelector('.hs-prep-tag')!.textContent = item.tag;
+          row.addEventListener('click', (e) => {
+            e.stopPropagation();
+            item.done = !item.done;
+            focusSheet('prep');
+            renderHero();
+          });
+          heroPrepList.appendChild(row);
+        });
+        heroPrepProgress.textContent = `${doneCount} of ${checklist.length} settled`;
+        const list = domain.terms[activeLang] ?? domain.terms.ES;
+        if (selectedTermIdx >= list.length) selectedTermIdx = 0;
+        heroBriefTerms.innerHTML = '';
+        list.forEach((term, idx) => {
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = `hs-term-row${idx === selectedTermIdx ? ' is-selected' : ''}`;
+          row.setAttribute('aria-pressed', String(idx === selectedTermIdx));
+          const src = document.createElement('span');
+          src.className = 'hs-term-src';
+          src.textContent = term.src;
+          const dst = document.createElement('span');
+          dst.className = 'hs-term-dst';
+          if (term.rtl) dst.dir = 'rtl';
+          dst.textContent = term.dst;
+          row.append(src, dst);
+          row.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectedTermIdx = idx;
+            focusSheet('brief');
+            renderHero();
+          });
+          heroBriefTerms.appendChild(row);
+        });
+        heroBriefNoteText.textContent = list[selectedTermIdx].note;
+      };
+      const setDomain = (dom: string) => {
+        activeDomain = dom;
+        selectedTermIdx = 0;
+        domainBtns.forEach((b) => {
+          const on = b.dataset.domain === dom;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        positionDomainPill();
+        focusSheet('brief');
+        renderHero();
+      };
+      const onDomainClick = (e: Event) => setDomain((e.currentTarget as HTMLElement).dataset.domain ?? 'medical');
+      domainBtns.forEach((b) => b.addEventListener('click', onDomainClick));
+      const onLangClick = (e: Event) => {
+        const btn = e.currentTarget as HTMLElement;
+        e.stopPropagation();
+        activeLang = (btn.dataset.lang as 'ES' | 'FR' | 'AR') ?? 'ES';
+        langBtns.forEach((x) => x.classList.toggle('is-active', x === btn));
+        renderHero();
+      };
+      langBtns.forEach((b) => b.addEventListener('click', onLangClick));
+      heroPrepSheet.addEventListener('click', () => focusSheet('prep'));
+      heroBriefCard.addEventListener('click', () => focusSheet('brief'));
+      root.querySelectorAll<HTMLElement>('.hs-pillar').forEach((pillar) => {
+        pillar.addEventListener('click', () => {
+          focusSheet((pillar.dataset.focus as 'prep' | 'brief') ?? 'brief');
+          showHeroToast(`${pillar.textContent.trim()} · active on your local desk`);
+        });
+      });
+      const onDeskPointerMove = (e: PointerEvent) => {
+        if (reduceMotion?.matches) return;
+        const r = heroDesk.getBoundingClientRect();
+        const nx = (e.clientX - r.left) / r.width - 0.5;
+        const ny = (e.clientY - r.top) / r.height - 0.5;
+        heroPrepSheet.style.transform = `translate3d(${(nx * -8).toFixed(1)}px, ${(ny * -7).toFixed(1)}px, 0)`;
+        heroBriefCard.style.transform = `translate3d(${(nx * 10).toFixed(1)}px, ${(ny * 8).toFixed(1)}px, 0)`;
+      };
+      const onDeskPointerLeave = () => {
+        heroPrepSheet.style.transform = '';
+        heroBriefCard.style.transform = '';
+      };
+      heroDesk.addEventListener('pointermove', onDeskPointerMove);
+      heroDesk.addEventListener('pointerleave', onDeskPointerLeave);
+      window.addEventListener('resize', positionDomainPill);
+      renderHero();
+      requestAnimationFrame(positionDomainPill);
+      cleanups.push(() => {
+        domainBtns.forEach((b) => b.removeEventListener('click', onDomainClick));
+        langBtns.forEach((b) => b.removeEventListener('click', onLangClick));
+        heroDesk.removeEventListener('pointermove', onDeskPointerMove);
+        heroDesk.removeEventListener('pointerleave', onDeskPointerLeave);
+        window.removeEventListener('resize', positionDomainPill);
+        if (toastTimer) window.clearTimeout(toastTimer);
+      });
     }
 
     // Give the organization illustration the same subtle hand-drawn ink treatment.
@@ -400,7 +689,6 @@ function LandingRedesign() {
   }, []);
 
   const rootRef = useRef<HTMLDivElement>(null);
-  const [heroChipsSlot, setHeroChipsSlot] = useState<HTMLElement | null>(null);
   const [craftSlot, setCraftSlot] = useState<HTMLElement | null>(null);
   const [drumSlot, setDrumSlot] = useState<HTMLElement | null>(null);
   const [deskSlot, setDeskSlot] = useState<HTMLElement | null>(null);
@@ -426,14 +714,13 @@ function LandingRedesign() {
     const SECTION_MATERIAL = '#FAF9F6';
     root.querySelectorAll<HTMLElement>('#purpose, #interpreters, #showcase, #clear, #faq, .paper').forEach((el) => {
       el.style.background = SECTION_MATERIAL;
-      el.style.backgroundColor = '#fcfcfd';
+      el.style.backgroundColor = SECTION_MATERIAL;
     });
     root.querySelectorAll<HTMLElement>('#clear .bounds').forEach((el) => {
       el.style.background = SECTION_MATERIAL;
-      el.style.backgroundColor = '#fcfcfd';
+      el.style.backgroundColor = SECTION_MATERIAL;
     });
 
-    const hero = root.querySelector<HTMLElement>('#home > header#top');
     // CraftFolioChapters sits below #purpose (the belief statement) and above
     // 01 / Session preparation — the chapters demonstrate the thesis, they do
     // not precede it.
@@ -450,23 +737,6 @@ function LandingRedesign() {
         crSlot.remove();
         setCraftSlot(null);
       });
-    }
-
-    if (hero) {
-      const sub = hero.querySelector<HTMLElement>('.sub');
-      if (sub) {
-        const existingChips = root.querySelector<HTMLElement>('[data-vr-chips-slot="true"]');
-        const chipsSlot = existingChips ?? document.createElement('div');
-        chipsSlot.dataset.vrChipsSlot = 'true';
-        if (!existingChips) {
-          sub.insertAdjacentElement('afterend', chipsSlot);
-        }
-        setHeroChipsSlot(chipsSlot);
-        cleanups.push(() => {
-          chipsSlot.remove();
-          setHeroChipsSlot(null);
-        });
-      }
     }
 
     const showcase = root.querySelector<HTMLElement>('#showcase');
@@ -1075,14 +1345,6 @@ function LandingRedesign() {
     };
   }, []);
 
-  const jumpToShowcaseFeature = useCallback((feature: 'terms' | 'device' | 'assignments' | 'availability') => {
-    const root = rootRef.current;
-    if (!root) return;
-    const choice = root.querySelector<HTMLInputElement>(`#workspace-${feature}`);
-    if (choice) choice.checked = true;
-    root.querySelector<HTMLElement>('#showcase')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, []);
-
   return (
     <>
       <div
@@ -1093,25 +1355,6 @@ function LandingRedesign() {
       />
       <LandingEditorialMotion rootRef={rootRef} />
       {craftSlot ? createPortal(<CraftFolioChapters />, craftSlot) : null}
-      {heroChipsSlot
-        ? createPortal(
-            <div className="vr-chip-row" role="group" aria-label="Jump to workspace preview">
-              <button type="button" className="vr-inline-chip vr-inline-chip--rose" onClick={() => jumpToShowcaseFeature('terms')}>
-                <i aria-hidden="true" />terminology
-              </button>
-              <button type="button" className="vr-inline-chip vr-inline-chip--sky" onClick={() => jumpToShowcaseFeature('assignments')}>
-                <i aria-hidden="true" />briefings
-              </button>
-              <button type="button" className="vr-inline-chip vr-inline-chip--sage" onClick={() => jumpToShowcaseFeature('device')}>
-                <i aria-hidden="true" />device check
-              </button>
-              <button type="button" className="vr-inline-chip vr-inline-chip--gold" onClick={() => jumpToShowcaseFeature('availability')}>
-                <i aria-hidden="true" />availability
-              </button>
-            </div>,
-            heroChipsSlot,
-          )
-        : null}
       {drumSlot ? createPortal(<HeidiCapabilityDrum />, drumSlot) : null}
       {deskSlot ? createPortal(<DeskShowcaseTabs />, deskSlot) : null}
       {captureSlot ? createPortal(<GlossaryCaptureStage />, captureSlot) : null}

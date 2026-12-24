@@ -600,6 +600,69 @@
 .vox-landing-redesign #workspace-assignments:checked ~ .tile{--tc:#d3e3f0}
 .vox-landing-redesign #workspace-availability:checked ~ .tile{--tc:#f4e6bd}
 @container showcase (max-width:620px){.vox-landing-redesign .workspace-panel{grid-template-columns:minmax(0,1fr);gap:28px}}
+
+/* === Hero desk-stage (reference concept: left narrative + two-sheet desk) === */
+.vox-landing-redesign .hero{padding:clamp(138px,15vh,172px) 0 96px;text-align:left}
+.vox-landing-redesign .hero .in.hs-grid{max-width:1260px;display:grid;grid-template-columns:minmax(0,5.1fr) minmax(0,6.4fr);gap:clamp(28px,4vw,56px);align-items:center;padding:0 clamp(28px,4.5vw,56px)}
+.vox-landing-redesign .hs-left{display:flex;flex-direction:column;align-items:flex-start}
+.vox-landing-redesign .hs-title{font-family:'Source Serif 4',Georgia,serif;font-optical-sizing:auto;font-weight:400;font-size:clamp(38px,4.2vw,56px);line-height:1.05;letter-spacing:-0.03em;color:#141413}
+.vox-landing-redesign .hs-title>span{display:block;overflow:hidden}
+.vox-landing-redesign .hs-title>span em{display:block;font-style:normal;animation:hs-line-rise .95s cubic-bezier(0.16,1,0.3,1) both}
+.vox-landing-redesign .hs-accent em{display:inline-block;color:#C45635;padding-bottom:4px;border-bottom:1.5px solid rgba(196,86,53,.42);animation-delay:.1s}
+@keyframes hs-line-rise{from{transform:translateY(108%);opacity:0}to{transform:translateY(0);opacity:1}}
+.vox-landing-redesign .hs-domain-bar{position:relative;margin-top:26px;display:inline-flex;align-items:center;background:#F1EDE5;border:1px solid rgba(20,19,17,.085);border-radius:999px;padding:4px;max-width:100%;flex-wrap:wrap;animation:hs-fade-up .85s cubic-bezier(0.16,1,0.3,1) .18s both}
+.vox-landing-redesign .hs-domain-pill-bg{position:absolute;top:4px;left:4px;height:calc(100% - 8px);width:0;background:#fff;border-radius:999px;box-shadow:0 3px 10px -2px rgba(20,19,17,.1),0 1px 2px rgba(20,19,17,.04);z-index:1;transition:transform .45s cubic-bezier(0.16,1,0.3,1),width .45s cubic-bezier(0.16,1,0.3,1);pointer-events:none}
+.vox-landing-redesign .hs-domain-btn{position:relative;z-index:2;background:none;border:0;border-radius:999px;padding:8px 15px;font-family:'DM Sans',system-ui,sans-serif;font-size:13.5px;font-weight:500;color:#5E5A54;cursor:pointer;transition:color .25s;white-space:nowrap}
+.vox-landing-redesign .hs-domain-btn:hover{color:#141413}
+.vox-landing-redesign .hs-domain-btn.is-active{color:#C45635}
+.vox-landing-redesign .hs-domain-copy{margin-top:22px;font-family:'DM Sans',system-ui,sans-serif;font-size:15.5px;line-height:1.65;color:#5E5A54;max-width:44ch;min-height:76px;animation:hs-fade-up .9s cubic-bezier(0.16,1,0.3,1) .25s both}
+@keyframes hs-fade-up{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
+.vox-landing-redesign .hs-pillars{margin-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;width:100%;max-width:450px;animation:hs-fade-up .95s cubic-bezier(0.16,1,0.3,1) .32s both}
+.vox-landing-redesign .hs-pillar{display:flex;align-items:center;gap:12px;background:none;border:0;padding:4px 0;text-align:left;cursor:pointer;color:#141413;font-family:'DM Sans',system-ui,sans-serif;font-size:14.5px;font-weight:500;transition:transform .3s cubic-bezier(0.16,1,0.3,1),color .25s}
+.vox-landing-redesign .hs-pillar:hover{transform:translateX(3px);color:#C45635}
+.vox-landing-redesign .hs-pillar-icon{width:38px;height:38px;border-radius:12px;background:#fff;border:1px solid rgba(20,19,17,.085);box-shadow:0 4px 12px -4px rgba(20,19,17,.08),inset 0 1px 0 rgba(255,255,255,.9);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transition:border-color .25s,color .25s,transform .35s cubic-bezier(0.16,1,0.3,1)}
+.vox-landing-redesign .hs-pillar:hover .hs-pillar-icon{border-color:rgba(196,86,53,.24);color:#C45635;transform:scale(1.05)}
+.vox-landing-redesign .hs-pillar-icon svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.vox-landing-redesign .hs-desk{position:relative;width:100%;min-height:486px;border-radius:28px;background:var(--stage-tint,#EAEFE8);padding:24px;overflow:hidden;transition:background-color .85s cubic-bezier(0.22,1,0.36,1);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 1px rgba(20,19,17,.045);animation:hs-fade-up 1s cubic-bezier(0.16,1,0.3,1) .22s both}
+.vox-landing-redesign .hs-desk::before{content:"";position:absolute;inset:0;background:linear-gradient(128deg,rgba(255,255,255,.45) 0%,rgba(255,255,255,0) 56%);pointer-events:none;z-index:1}
+.vox-landing-redesign .hs-prep-sheet{position:absolute;top:22px;left:24px;width:min(74%,384px);background:#fff;border-radius:16px 16px 0 0;padding:18px 20px 22px;z-index:4;box-shadow:0 20px 44px -20px rgba(20,19,17,.16),0 2px 6px rgba(20,19,17,.04);transition:transform .6s cubic-bezier(0.16,1,0.3,1),box-shadow .6s cubic-bezier(0.16,1,0.3,1);will-change:transform;cursor:pointer}
+.vox-landing-redesign .hs-prep-sheet::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:9px;background-image:radial-gradient(circle at 7px 9px,transparent 5.2px,#fff 5.7px);background-size:14px 9px;background-repeat:repeat-x;filter:drop-shadow(0 6px 6px rgba(20,19,17,.07))}
+.vox-landing-redesign .hs-prep-sheet.is-front{z-index:14;box-shadow:0 34px 68px -22px rgba(20,19,17,.24),0 4px 12px rgba(20,19,17,.05)}
+.vox-landing-redesign .hs-prep-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;font-family:'DM Sans',system-ui,sans-serif;font-size:12px;color:#969087}
+.vox-landing-redesign .hs-prep-title{font-weight:500;color:#5E5A54}
+.vox-landing-redesign .hs-prep-list{display:flex;flex-direction:column;gap:10px}
+.vox-landing-redesign .hs-prep-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:5px 4px;border:0;border-radius:8px;background:none;font:inherit;text-align:left;cursor:pointer;transition:background-color .2s}
+.vox-landing-redesign .hs-prep-row:hover{background:rgba(20,19,17,.028)}
+.vox-landing-redesign .hs-prep-left{display:flex;align-items:center;gap:11px;font-family:'DM Sans',system-ui,sans-serif;font-size:14px;color:#141413}
+.vox-landing-redesign .hs-chk-box{width:19px;height:19px;border-radius:6px;border:1.5px solid #C8C4BD;background:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transition:background-color .32s cubic-bezier(0.16,1,0.3,1),border-color .32s cubic-bezier(0.16,1,0.3,1)}
+.vox-landing-redesign .hs-chk-box svg{width:11px;height:11px;stroke:#fff;stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round;transform:scale(0);transition:transform .32s cubic-bezier(0.16,1,0.3,1)}
+.vox-landing-redesign .hs-prep-row.is-done .hs-chk-box{background:#174436;border-color:#174436}
+.vox-landing-redesign .hs-prep-row.is-done .hs-chk-box svg{transform:scale(1)}
+.vox-landing-redesign .hs-prep-row.is-done .hs-prep-txt{color:#969087;text-decoration:line-through}
+.vox-landing-redesign .hs-prep-tag{font-family:'DM Sans',system-ui,sans-serif;font-size:11.5px;color:#5E5A54;padding:3px 9px;border-radius:999px;background:#F4F2ED;border:1px solid rgba(20,19,17,.05);flex-shrink:0}
+.vox-landing-redesign .hs-brief-card{position:absolute;right:24px;bottom:22px;width:min(82%,436px);background:#fff;border:1px solid rgba(20,19,17,.07);border-radius:20px;overflow:hidden;z-index:10;box-shadow:0 32px 66px -22px rgba(20,19,17,.22),0 4px 14px rgba(20,19,17,.05),inset 0 1px 0 rgba(255,255,255,.95);transition:transform .6s cubic-bezier(0.16,1,0.3,1),box-shadow .6s cubic-bezier(0.16,1,0.3,1);will-change:transform;cursor:pointer}
+.vox-landing-redesign .hs-brief-card.is-front{z-index:15}
+.vox-landing-redesign .hs-brief-chrome{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 20px;border-bottom:1px solid rgba(20,19,17,.085);background:rgba(249,247,242,.55)}
+.vox-landing-redesign .hs-brief-kicker{font-family:'DM Sans',system-ui,sans-serif;font-size:12px;font-weight:500;color:#141413;background:#EFECE5;padding:4px 11px;border-radius:999px}
+.vox-landing-redesign .hs-lang-switch{display:inline-flex;align-items:center;gap:3px;background:#EFECE5;padding:3px;border-radius:999px}
+.vox-landing-redesign .hs-lang-btn{background:none;border:0;border-radius:999px;padding:3px 9px;font-family:'DM Sans',system-ui,sans-serif;font-size:11.5px;font-weight:500;color:#5E5A54;cursor:pointer;transition:background-color .25s,color .25s,box-shadow .25s}
+.vox-landing-redesign .hs-lang-btn.is-active{background:#fff;color:#141413;box-shadow:0 1px 4px rgba(20,19,17,.08)}
+.vox-landing-redesign .hs-brief-inner{padding:20px 22px 18px}
+.vox-landing-redesign .hs-brief-heading{font-family:'Source Serif 4',Georgia,serif;font-optical-sizing:auto;font-size:clamp(23px,2.2vw,28px);font-weight:400;letter-spacing:-.025em;color:#141413;margin-bottom:14px}
+.vox-landing-redesign .hs-brief-terms{display:flex;flex-direction:column;gap:8px}
+.vox-landing-redesign .hs-term-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 15px;border-radius:12px;border:1px solid rgba(20,19,17,.085);background:#FCFBF9;font:inherit;text-align:left;cursor:pointer;transition:background-color .3s cubic-bezier(0.22,1,0.36,1),border-color .3s,transform .35s cubic-bezier(0.16,1,0.3,1)}
+.vox-landing-redesign .hs-term-row:hover{transform:translateX(3px);border-color:rgba(196,86,53,.24)}
+.vox-landing-redesign .hs-term-row.is-selected{background:#FBF1EC;border-color:rgba(196,86,53,.24)}
+.vox-landing-redesign .hs-term-src{font-family:'DM Sans',system-ui,sans-serif;font-size:14px;font-weight:500;color:#141413}
+.vox-landing-redesign .hs-term-dst{font-family:'DM Sans',system-ui,sans-serif;font-size:14px;font-weight:500;color:#C45635;text-align:right}
+.vox-landing-redesign .hs-term-dst[dir="rtl"]{font-family:'Noto Naskh Arabic',Georgia,serif;font-size:15.5px}
+.vox-landing-redesign .hs-brief-note{margin-top:14px;display:flex;align-items:center;gap:8px;font-family:'DM Sans',system-ui,sans-serif;font-size:12.5px;color:#5E5A54}
+.vox-landing-redesign .hs-brief-note-dot{width:6px;height:6px;border-radius:50%;background:#C45635;flex-shrink:0}
+.vox-landing-redesign .hs-toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(16px);background:#141413;color:#fff;padding:10px 18px;border-radius:999px;font-family:'DM Sans',system-ui,sans-serif;font-size:13px;opacity:0;pointer-events:none;z-index:95;transition:opacity .25s,transform .35s cubic-bezier(0.16,1,0.3,1);box-shadow:0 14px 32px -10px rgba(20,19,17,.32)}
+.vox-landing-redesign .hs-toast.is-shown{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:1020px){.vox-landing-redesign .hero .in.hs-grid{grid-template-columns:1fr;gap:32px}.vox-landing-redesign .hs-desk{min-height:500px}}
+@media (max-width:560px){.vox-landing-redesign .hs-pillars{grid-template-columns:1fr}.vox-landing-redesign .hs-desk{min-height:560px;padding:16px}.vox-landing-redesign .hs-prep-sheet{left:14px;top:14px;width:calc(100% - 28px)}.vox-landing-redesign .hs-brief-card{right:14px;bottom:14px;width:calc(100% - 28px)}}
+@media (prefers-reduced-motion:reduce){.vox-landing-redesign .hs-title>span em,.vox-landing-redesign .hs-domain-bar,.vox-landing-redesign .hs-domain-copy,.vox-landing-redesign .hs-pillars,.vox-landing-redesign .hs-desk{animation:none!important}}
 </style>
 <nav aria-label="Primary navigation"><div class="navw"><div class="pill">
  <a class="logo" href="/">“ Vox<b>Relay</b></a>
@@ -633,23 +696,63 @@
  </div></details>
 </div></div></nav>
 
-<div id="home"><header class="hero grain" id="top"><div class="in">
-  <span class="eyebrow">Human-led, never AI-replaced</span>
-  <h1>Infrastructure for the <em>humans</em><br>between <span id="w">languages</span>.</h1>
-  <p class="sub">Assignments, preparation, terminology and real human support for professional remote interpreters.</p>
-  <div class="cta"><a class="btn" href="/login?mode=signup&returnTo=/app">Create your workspace ↗</a><a class="btn alt" href="/contact?audience=organization">Request organization access</a></div>
-
-  <p class="mono tl">Free for interpreters · No calls · No recordings</p>
-  <div class="stage" role="region" aria-label="Illustrative workspace feature preview"><i class="pp l" aria-hidden="true"></i><i class="pp r" aria-hidden="true"></i>
-   <div class="win"><div class="wt"><i></i><i></i><i></i></div><div class="wb">
-    <div class="ws"><b>VoxRelay</b><span class="on">Overview</span><a href="#showcase" data-workspace-feature="assignments">Assignments</a><a href="#showcase" data-workspace-feature="availability">Availability</a><em>Prep and audio</em><a href="#showcase" data-workspace-feature="terms">Terminology</a><a href="#showcase" data-workspace-feature="device">Device check</a><span>AI note taker</span></div>
-    <div class="wc"><h4>Good morning</h4><div class="cards">
-     <a class="k k1" href="#showcase" data-workspace-feature="terms" aria-label="Preview Terminology"><b>Terminology</b><p>informed consent</p><p>referral</p><p>outpatient</p></a>
-     <a class="k k2" href="#showcase" data-workspace-feature="assignments" aria-label="Preview Assignments"><b>Assignments</b><p>Cardiology · Tue 09:30</p><p>Intake · Wed 14:00</p></a>
-     <a class="k k3" href="#showcase" data-workspace-feature="device" aria-label="Preview Device check"><b>Device check</b><u style="width:82%"></u><u style="width:64%"></u><p>Checked locally</p></a>
-     <a class="k k4" href="#showcase" data-workspace-feature="availability" aria-label="Preview Availability"><b>Availability</b><p>Mon 09–13</p><p>Tue 14–18</p><p>Fri 10–15</p></a>
-    </div></div></div></div></div>
-</div></header>
+<div id="home"><header class="hero grain" id="top"><div class="in hs-grid">
+  <section class="hs-left" aria-label="Interpreter specialties">
+    <h1 class="hs-title">
+      <span><em>Built for the person</em></span>
+      <span class="hs-accent"><em>carrying the room.</em></span>
+    </h1>
+    <div class="hs-domain-bar" id="heroDomainBar" role="tablist" aria-label="Interpretation domains">
+      <span class="hs-domain-pill-bg" id="heroDomainPillBg" aria-hidden="true"></span>
+      <button type="button" class="hs-domain-btn is-active" data-domain="medical" role="tab" aria-selected="true">Medical</button>
+      <button type="button" class="hs-domain-btn" data-domain="legal" role="tab" aria-selected="false">Legal</button>
+      <button type="button" class="hs-domain-btn" data-domain="executive" role="tab" aria-selected="false">Executive</button>
+      <button type="button" class="hs-domain-btn" data-domain="community" role="tab" aria-selected="false">Community</button>
+      <button type="button" class="hs-domain-btn" data-domain="conference" role="tab" aria-selected="false">Conference</button>
+    </div>
+    <p class="hs-domain-copy" id="heroDomainCopy">Review case terminology, confirm assignment details and check your device before a clinical session. Accuracy and professional judgment remain yours.</p>
+    <div class="hs-pillars" aria-label="Core desk capabilities">
+      <button type="button" class="hs-pillar" data-focus="brief">
+        <span class="hs-pillar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span>
+        <span>Private Glossaries</span>
+      </button>
+      <button type="button" class="hs-pillar" data-focus="prep">
+        <span class="hs-pillar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg></span>
+        <span>Local Mic Check</span>
+      </button>
+      <button type="button" class="hs-pillar" data-focus="brief">
+        <span class="hs-pillar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+        <span>Assignment Briefs</span>
+      </button>
+      <button type="button" class="hs-pillar" data-focus="prep">
+        <span class="hs-pillar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+        <span>Human Judgment</span>
+      </button>
+    </div>
+  </section>
+  <section class="hs-desk" id="heroDeskStage" aria-label="Interactive pre-session desk preview">
+    <div class="hs-prep-sheet" id="heroPrepSheet">
+      <div class="hs-prep-head"><span class="hs-prep-title">Pre-session desk check</span><span id="heroPrepProgress">2 of 4 settled</span></div>
+      <div class="hs-prep-list" id="heroPrepList"></div>
+    </div>
+    <div class="hs-brief-card is-front" id="heroBriefCard">
+      <div class="hs-brief-chrome">
+        <div class="hs-brief-chrome-left"><span class="hs-brief-kicker" id="heroBriefPill">Clinical Brief</span></div>
+        <div class="hs-lang-switch" id="heroLangSwitch" role="group" aria-label="Target language">
+          <button type="button" class="hs-lang-btn is-active" data-lang="ES">EN ↔ ES</button>
+          <button type="button" class="hs-lang-btn" data-lang="FR">EN ↔ FR</button>
+          <button type="button" class="hs-lang-btn" data-lang="AR">EN ↔ AR</button>
+        </div>
+      </div>
+      <div class="hs-brief-inner">
+        <h2 class="hs-brief-heading" id="heroBriefHeading">Cardiology &amp; Triage</h2>
+        <div class="hs-brief-terms" id="heroBriefTerms"></div>
+        <div class="hs-brief-note"><span class="hs-brief-note-dot" aria-hidden="true"></span><span id="heroBriefNoteText">Formal register (usted) · Verified before patient intake.</span></div>
+      </div>
+    </div>
+  </section>
+  <div class="hs-toast" id="heroToast" role="status" aria-live="polite"></div>
+ </div></header>
 
 <section class="paper grain" id="purpose"><span id="how"></span><div class="in">
   <div class="stg"><p class="lab">Our purpose</p>

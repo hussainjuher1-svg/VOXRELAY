@@ -460,3 +460,53 @@ describe('tactile 2x2 grid spec alignment', () => {
     expect(tsx).toContain('OBJECT_TOASTS');
   });
 });
+
+describe('hero desk-stage (Built for the person carrying the room)', () => {
+  it('renders the two-column hero with domain bar, desk stage, brief and pillars', () => {
+    renderHome();
+    const hero = document.getElementById('top')!;
+    expect(within(hero).getByRole('heading', { level: 1 })).toHaveAccessibleName('Built for the person carrying the room.');
+    expect(hero.querySelectorAll('.hs-domain-btn')).toHaveLength(5);
+    expect(document.getElementById('heroDeskStage')).not.toBeNull();
+    expect(document.getElementById('heroPrepSheet')).not.toBeNull();
+    expect(document.getElementById('heroBriefCard')).not.toBeNull();
+    expect(hero.querySelectorAll('.hs-lang-btn')).toHaveLength(3);
+    expect(hero.querySelectorAll('.hs-pillar')).toHaveLength(4);
+    // Initial render: Medical / ES.
+    expect(document.getElementById('heroBriefHeading')?.textContent).toBe('Cardiology & Triage');
+    expect(document.getElementById('heroPrepProgress')?.textContent).toBe('2 of 4 settled');
+    expect(within(hero).getByText('Consentimiento informado')).toBeInTheDocument();
+  });
+
+  it('switches domain copy, checklist and brief when a domain tab is chosen', () => {
+    renderHome();
+    const hero = document.getElementById('top')!;
+    fireEvent.click(hero.querySelectorAll('.hs-domain-btn')[1] as HTMLButtonElement); // Legal
+    expect(document.getElementById('heroBriefHeading')?.textContent).toBe('Arraignment & Objections');
+    expect(document.getElementById('heroBriefPill')?.textContent).toBe('Legal Brief');
+    expect(within(hero).getByText('Stage Exhibit B-14 index')).toBeInTheDocument();
+    expect(document.getElementById('heroPrepProgress')?.textContent).toBe('2 of 4 settled');
+  });
+
+  it('switches brief terms by language and toggles checklist rows', () => {
+    renderHome();
+    const hero = document.getElementById('top')!;
+    fireEvent.click(hero.querySelectorAll('.hs-lang-btn')[1] as HTMLButtonElement); // EN <-> FR
+    expect(within(hero).getByText('Consentement éclairé')).toBeInTheDocument();
+    fireEvent.click(hero.querySelectorAll('.hs-lang-btn')[2] as HTMLButtonElement); // EN <-> AR
+    const arDst = within(hero).getByText('الموافقة المستنيرة') as HTMLElement;
+    expect(arDst).toHaveAttribute('dir', 'rtl');
+    // First unchecked row settles the counter.
+    const rows = hero.querySelectorAll('.hs-prep-row');
+    const unchecked = Array.from(rows).find((r) => r.getAttribute('aria-pressed') === 'false') as HTMLButtonElement;
+    fireEvent.click(unchecked);
+    expect(document.getElementById('heroPrepProgress')?.textContent).toBe('3 of 4 settled');
+  });
+
+  it('shows a toast when a pillar is clicked', () => {
+    renderHome();
+    const hero = document.getElementById('top')!;
+    fireEvent.click(hero.querySelectorAll('.hs-pillar')[0] as HTMLButtonElement);
+    expect(document.getElementById('heroToast')?.textContent).toContain('Private Glossaries');
+  });
+});
