@@ -50,7 +50,7 @@ describe('Interactive landing storytelling stages', () => {
 
   it('keeps the home frame order: hero, purpose, craft chapters, 01, 02, 03, motion, demos, 04, pledge, stories, FAQ', () => {
     renderHome();
-    const order = ['#top', '#purpose', '[data-vr-craft-slot="true"]', '#organizations', '#showcase', '[data-vr-motion-slot="true"]', '[data-vr-drum-slot="true"]', '[data-vr-desk-slot="true"]', '[data-vr-capture-slot="true"]', '#clear', '[data-vr-pledge-slot="true"]', '[data-vr-stories-slot="true"]', '#faq'];
+    const order = ['[data-vr-hero-slot="true"]', '#purpose', '[data-vr-craft-slot="true"]', '#organizations', '#showcase', '[data-vr-motion-slot="true"]', '[data-vr-drum-slot="true"]', '[data-vr-desk-slot="true"]', '[data-vr-capture-slot="true"]', '#clear', '[data-vr-pledge-slot="true"]', '[data-vr-stories-slot="true"]', '#faq'];
     const els = order.map((sel) => document.querySelector(sel));
     els.forEach((el, i) => expect(el, `missing ${order[i]}`).not.toBeNull());
     // Each landmark must appear strictly after the previous one in document order.
@@ -398,7 +398,12 @@ describe('lucid glass material system (floating layers only)', () => {
     // overlapping sheet, not glass; the old prep-win windows are removed.)
     expect(html).toContain('background:var(--glass-light-bg)');
     expect(html).not.toContain('prep-win--front data-theme');
-    expect(html).toContain('chip-inline chip-rose');
+    // The twilight hero is a portal slot; its glass CTAs live in hero-dawn.css.
+    expect(html).toContain('data-vr-hero-slot="true"');
+    expect(html).not.toContain('chip-inline chip-rose');
+    const heroCss = readFileSync(join(process.cwd(), 'src/components/hero-dawn.css'), 'utf-8');
+    expect(heroCss).toContain('.hero2 .glass {');
+    expect(heroCss).toContain('backdrop-filter: blur(18px)');
     expect(html).toContain('rgba(244,181,141,.55)');
     const mymind = readFileSync(join(process.cwd(), 'src/components/public-mymind.css'), 'utf-8');
     expect(mymind).toContain('#landing-redesign-root.vox-landing-redesign .vr-inline-chip');
@@ -464,18 +469,59 @@ describe('tactile 2x2 grid spec alignment', () => {
   });
 });
 
-describe('centered gradient hero (Infrastructure for the humans)', () => {
-  it('renders the centered headline with rotating word slot and inline feature chips', () => {
+describe('twilight hero (HeroDawn)', () => {
+  it('renders the sunrise headline, rotating word, CTAs and free line', () => {
     renderHome();
-    const hero = document.getElementById('top')!;
-    expect(within(hero).getByRole('heading', { level: 1, name: /infrastructure for the humans\s*between languages\.?/i })).toBeInTheDocument();
-    expect(hero.querySelector('#w')?.textContent).toBe('languages');
-    const chips = hero.querySelectorAll('.chip-inline');
-    expect(chips).toHaveLength(4);
-    expect([...chips].map((chip) => chip.dataset.workspaceFeature)).toEqual(['terms', 'assignments', 'device', 'availability']);
-    expect(within(hero).getByRole('link', { name: 'Create your workspace ↗' })).toBeInTheDocument();
-    expect(within(hero).getByRole('link', { name: 'Request organization access' })).toBeInTheDocument();
-    expect(hero.querySelector('.stage .win')).not.toBeNull();
+    const hero = document.querySelector<HTMLElement>('.hero2')!;
+    expect(hero).not.toBeNull();
+    expect(within(hero).getByRole('heading', { level: 1, name: /be ready before ?the first word/i })).toBeInTheDocument();
+    expect(hero.querySelector('.sub .word')?.textContent).toBe('languages');
+    expect(within(hero).getByText('Human-led. Never AI-replaced.')).toBeInTheDocument();
+    expect(within(hero).getByText(/infrastructure for the humans between/i)).toBeInTheDocument();
+    const primary = within(hero).getByRole('link', { name: /^create your workspace/i });
+    expect(primary).toHaveAttribute('href', '/login?mode=signup&returnTo=/app');
+    const secondary = within(hero).getByRole('link', { name: /^request organization access/i });
+    expect(secondary).toHaveAttribute('href', '/contact?audience=organization');
+    expect(within(hero).getByText('Free for interpreters. No calls. No recordings.')).toBeInTheDocument();
+  });
+
+  it('renders the dawn scene layers and the four-check readiness bar', () => {
+    renderHome();
+    const hero = document.querySelector<HTMLElement>('.hero2')!;
+    expect(hero.querySelectorAll('.l.day, .l.stars, .l.sun, .l.lake, .l.glit')).toHaveLength(5);
+    expect(hero.querySelectorAll('img.rg')).toHaveLength(3);
+    expect([...hero.querySelectorAll('img.rg')].map((img) => img.getAttribute('src'))).toEqual([
+      '/images/hero-dawn/ridge-back.webp',
+      '/images/hero-dawn/ridge-mid.webp',
+      '/images/hero-dawn/ridge-front.webp',
+    ]);
+    expect(hero.querySelector('img.mist')?.getAttribute('src')).toBe('/images/hero-dawn/mist.webp');
+    expect(hero.querySelector('svg.girl')).not.toBeNull();
+    expect(hero.querySelector('svg.flock')).not.toBeNull();
+    expect(hero.querySelector('svg.bird')).not.toBeNull();
+
+    const bar = hero.querySelector<HTMLElement>('.bar')!;
+    const items = [...bar.querySelectorAll<HTMLButtonElement>('.it')];
+    expect(items.map((btn) => btn.textContent?.trim())).toEqual(['✓Terms', '✓Brief', '✓Microphone', '✓Hours']);
+    expect(bar.querySelector('.st small')?.textContent).toBe('Example: cardiology intake, 2:00');
+    // The test environment stubs prefers-reduced-motion, so the bar starts
+    // settled at 4/4 (the reference's reduced-motion behaviour).
+    expect(items.every((btn) => btn.getAttribute('aria-pressed') === 'true')).toBe(true);
+    expect(hero.style.getPropertyValue('--k')).toBe('1');
+    expect(hero.classList.contains('ready')).toBe(true);
+    expect(bar.querySelector('.st b')?.textContent).toBe("You're ready.");
+
+    // Toggling a check drives --k and the readiness label back down.
+    fireEvent.click(items[0]);
+    expect(items[0].getAttribute('aria-pressed')).toBe('false');
+    expect(hero.style.getPropertyValue('--k')).toBe('0.75');
+    expect(hero.classList.contains('ready')).toBe(false);
+    expect(bar.querySelector('.st b')?.textContent).toBe('1 thing to go');
+
+    fireEvent.click(items[0]);
+    expect(hero.style.getPropertyValue('--k')).toBe('1');
+    expect(hero.classList.contains('ready')).toBe(true);
+    expect(bar.querySelector('.st b')?.textContent).toBe("You're ready.");
   });
 
   it('has no desk-stage hero: the old two-sheet layout is gone', () => {
@@ -483,13 +529,14 @@ describe('centered gradient hero (Infrastructure for the humans)', () => {
     expect(document.querySelector('#heroDeskStage')).toBeNull();
     expect(document.querySelectorAll('.hs-brief-card')).toHaveLength(0);
     expect(document.querySelectorAll('.hs-domain-btn')).toHaveLength(0);
+    expect(document.querySelector('.stage .win')).toBeNull();
   });
 });
 
 describe('section 01 removed', () => {
-  it('renders no #interpreters section and exactly one desk-stage (the hero)', () => {
+  it('renders no #interpreters section and exactly one twilight hero', () => {
     renderHome();
     expect(document.getElementById('interpreters')).toBeNull();
-    expect(document.querySelectorAll('.hero .stage .win')).toHaveLength(1);
+    expect(document.querySelectorAll('.hero2')).toHaveLength(1);
   });
 });

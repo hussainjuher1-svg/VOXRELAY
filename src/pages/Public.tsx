@@ -10,6 +10,7 @@ import { PromisePledgeStage } from '../components/PromisePledgeStage';
 import { EditorialStoriesShelf } from '../components/EditorialStoriesShelf';
 import { MotionShowcaseSections } from '../components/MotionShowcaseSections';
 import { LandingEditorialMotion } from '../components/LandingEditorialMotion';
+import HeroDawn from '../components/HeroDawn';
 import privacyTypography from './PrivacyTypography.module.css';
 import { StatusSnapshotIllustration, StatusWritingIllustration } from '../components/StatusWritingIllustration';
 import { useLocale } from '../context/hooks';
@@ -249,36 +250,7 @@ function LandingRedesign() {
       }
     });
 
-    // Rotating word in hero headline (spec: #w, .o class)
-    const w = root.querySelector<HTMLElement>('#w');
     const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-    if (w) {
-      const W = ['languages','langues','idiomas','Sprachen','言語','لغات'];
-      let wi = 0;
-      let timer: number | undefined;
-      let fade: number | undefined;
-      const stop = () => { if (timer) window.clearTimeout(timer); if (fade) window.clearTimeout(fade); w.classList.remove('o'); };
-      const run = () => {
-        stop();
-        if (reduceMotion && reduceMotion.matches) { w.textContent = 'languages'; return; }
-        timer = window.setTimeout(function tick() {
-          if (document.hidden) { timer = window.setTimeout(tick, 2600); return; }
-          w.classList.add('o');
-          fade = window.setTimeout(() => {
-            wi = (wi + 1) % W.length;
-            w.textContent = W[wi];
-            w.classList.remove('o');
-            timer = window.setTimeout(tick, 2600);
-          }, 350);
-        }, 2600);
-      };
-      const onVis = () => { if (!document.hidden) { /* keep running */ } };
-      const onMotion = () => run();
-      reduceMotion?.addEventListener?.('change', onMotion);
-      document.addEventListener('visibilitychange', onVis);
-      run();
-      cleanups.push(() => { stop(); reduceMotion?.removeEventListener?.('change', onMotion); document.removeEventListener('visibilitychange', onVis); });
-    }
 
     // Give the organization illustration the same subtle hand-drawn ink treatment.
     const orgArt = root.querySelector<SVGSVGElement>('#organizations .dd2');
@@ -407,6 +379,7 @@ function LandingRedesign() {
   const [pledgeSlot, setPledgeSlot] = useState<HTMLElement | null>(null);
   const [storiesSlot, setStoriesSlot] = useState<HTMLElement | null>(null);
   const [motionSlot, setMotionSlot] = useState<HTMLElement | null>(null);
+  const [heroSlot, setHeroSlot] = useState<HTMLElement | null>(null);
   const [footerMarkSlot, setFooterMarkSlot] = useState<HTMLElement | null>(null);
 
   // Mount progressive, non-breaking editorial enhancements (CraftFolioChapters,
@@ -422,6 +395,10 @@ function LandingRedesign() {
     // Painted inline so the section backgrounds match even if a stylesheet
     // copy is stale — inline style outranks every cascade rule. Cards keep
     // their own colours; only section wrappers get this treatment.
+    // Twilight hero (HeroDawn) replaces the static hero markup.
+    const heroSlotEl = root.querySelector<HTMLElement>('[data-vr-hero-slot="true"]');
+    if (heroSlotEl) setHeroSlot(heroSlotEl);
+
     const SECTION_MATERIAL = '#FAF9F6';
     root.querySelectorAll<HTMLElement>('#purpose, #showcase, #clear, #faq, .paper').forEach((el) => {
       el.style.background = SECTION_MATERIAL;
@@ -984,6 +961,7 @@ function LandingRedesign() {
         dangerouslySetInnerHTML={{ __html: landingRedesignHtml }}
       />
       <LandingEditorialMotion rootRef={rootRef} />
+      {heroSlot ? createPortal(<HeroDawn />, heroSlot) : null}
       {craftSlot ? createPortal(<CraftFolioChapters />, craftSlot) : null}
       {drumSlot ? createPortal(<HeidiCapabilityDrum />, drumSlot) : null}
       {deskSlot ? createPortal(<DeskShowcaseTabs />, deskSlot) : null}
