@@ -394,9 +394,11 @@ describe('lucid glass material system (floating layers only)', () => {
 
   it('applies glass only to floating / overlapping layers', () => {
     const html = readFileSync(join(process.cwd(), 'src/pages/landing-redesign-body.html'), 'utf-8');
-    // Nav pill + Clinical Brief front window are glass; paper stays solid.
+    // Nav pill is glass; paper stays solid. (The hero brief card is a plain
+    // overlapping sheet, not glass; the old prep-win windows are removed.)
     expect(html).toContain('background:var(--glass-light-bg)');
-    expect(html).toContain('.prep-win--front[data-theme="conference"]{background:rgba(255,255,255,.78);backdrop-filter:blur(24px) saturate(175%)');
+    expect(html).not.toContain('prep-win--front data-theme');
+    expect(html).toContain('.hs-brief-card{position:absolute');
     const mymind = readFileSync(join(process.cwd(), 'src/components/public-mymind.css'), 'utf-8');
     expect(mymind).toContain('#landing-redesign-root.vox-landing-redesign .vr-inline-chip');
     expect(mymind).toContain('#landing-redesign-root.vox-landing-redesign .final .btn.lt:hover');
@@ -508,5 +510,19 @@ describe('hero desk-stage (Built for the person carrying the room)', () => {
     const hero = document.getElementById('top')!;
     fireEvent.click(hero.querySelectorAll('.hs-pillar')[0] as HTMLButtonElement);
     expect(document.getElementById('heroToast')?.textContent).toContain('Private Glossaries');
+  });
+});
+
+describe('no duplicated prep panel below the hero', () => {
+  it('keeps #interpreters lean: no prep-win windows, no duplicate headline', () => {
+    renderHome();
+    const interpreters = document.getElementById('interpreters')!;
+    expect(interpreters.querySelector('.prep-panel')).toBeNull();
+    expect(interpreters.querySelector('.prep-win--front')).toBeNull();
+    expect(interpreters.querySelector('.prep-checkset')).toBeNull();
+    expect(within(interpreters).getByRole('heading', { level: 2, name: /everything settled before the first word/i })).toBeInTheDocument();
+    // Exactly one desk-stage on the page: the hero.
+    expect(document.querySelectorAll('#heroDeskStage')).toHaveLength(1);
+    expect(document.querySelectorAll('.hs-brief-card')).toHaveLength(1);
   });
 });
