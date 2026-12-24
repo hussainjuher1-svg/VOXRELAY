@@ -19,16 +19,19 @@ try{for(const width of [390,1440]){
  console.log(`Viewport ${width}: real app signup`);
  await page.goto(origin+'/login?mode=signup');
  const email=`browser-${randomUUID()}@example.com`,password=`Audit-${randomUUID()}-aA9!`;
- await page.getByLabel('Full name',{exact:true}).fill('Readiness Interpreter');await page.getByLabel('Work email',{exact:true}).fill(email);await page.getByLabel('Password',{exact:true}).fill(password);
- await page.locator('form').getByRole('button',{name:'Create account',exact:true}).click();
- await page.getByRole('status').filter({hasText:/check your inbox/i}).waitFor({timeout:15000});
+ // The auth form renders inside the welcome-login iframe.
+ const signupFrame=page.frameLocator('[data-voxrelay-login-frame]');
+ await signupFrame.getByLabel('Full name',{exact:true}).fill('Readiness Interpreter');await signupFrame.getByLabel('Work email',{exact:true}).fill(email);await signupFrame.getByLabel('First language',{exact:true}).fill('English');await signupFrame.getByLabel('Second language',{exact:true}).fill('Spanish');await signupFrame.getByLabel('Create password',{exact:true}).fill(password);
+ await signupFrame.locator('form').getByRole('button',{name:'Create workspace',exact:true}).click();
+ await signupFrame.getByRole('status').filter({hasText:/check your inbox/i}).waitFor({timeout:15000});
  const link=await confirmationLink(email,origin+'/login');
  // The product instructs confirmed users to sign in; do not assume auto-login from email.
  await page.goto(link);await page.waitForURL(/\/login(?:[?#]|$)/);
  assert.ok(!new URL(page.url()).hash.includes('error='),'Provider rejected confirmation');
  await page.goto(origin+'/login');
- await page.getByLabel('Work email',{exact:true}).fill(email);await page.getByLabel('Password',{exact:true}).fill(password);
- await page.locator('form').getByRole('button',{name:'Sign in',exact:true}).click();await page.waitForURL(/\/app(?:\/|$)/,{timeout:30000});
+ const signinFrame=page.frameLocator('[data-voxrelay-login-frame]');
+ await signinFrame.getByLabel('Work email',{exact:true}).fill(email);await signinFrame.getByLabel('Password',{exact:true}).fill(password);
+ await signinFrame.locator('form').getByRole('button',{name:'Sign in',exact:true}).click();await page.waitForURL(/\/app(?:\/|$)/,{timeout:30000});
  await page.reload();await page.waitForURL(/\/app(?:\/|$)/);
  // Live browser CRUD uses genuine GoTrue credentials, never fabricated tokens.
  const crud=await page.evaluate(async({base,key,email,password})=>{

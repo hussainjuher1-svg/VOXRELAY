@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { EditorialMotionArtwork } from './EditorialMotion';
+import courtroomDesk from '../assets/desk-workflows/courtroom-legal-prep.jpg';
+import medicalTerminology from '../assets/desk-workflows/medical-terminology.jpg';
+import audioChecks from '../assets/desk-workflows/pre-session-audio-checks.jpg';
+import shiftBlocks from '../assets/desk-workflows/availability-shift-blocks.jpg';
+import icsTiming from '../assets/desk-workflows/calendar-ics-timing.jpg';
+import localNotes from '../assets/desk-workflows/private-local-notes.jpg';
 import './craft-folio.css';
 
 type PillarId = 'glossaries' | 'briefings' | 'audio' | 'availability' | 'notes';
@@ -23,30 +29,67 @@ interface Pillar {
   target: 'folio-linen' | 'folio-sage' | 'folio-fjord';
 }
 
+const PREP_ITEMS = [
+  { id: 'audio', label: 'Confirm audio channel' },
+  { id: 'meds', label: 'Review medication names' },
+  { id: 'tz', label: 'Verify time zone offset' },
+  { id: 'consent', label: 'Stage cardiology consent clauses' },
+  { id: 'notes', label: 'Lock local-only desk notes' },
+] as const;
+
+const SCRIPT_PILLS = [
+  { code: 'ES', glyph: 'Ñ', rtl: false },
+  { code: 'FR', glyph: 'É', rtl: false },
+  { code: 'AR', glyph: 'ع', rtl: true },
+  { code: 'JA', glyph: 'あ', rtl: false },
+] as const;
+
+const SCRIPT_PAIRINGS: Record<'ES' | 'FR' | 'AR' | 'JA', ReadonlyArray<{ en: string; tr: string }>> = {
+  ES: [
+    { en: 'informed consent', tr: 'consentimiento informado' },
+    { en: 'blood pressure', tr: 'presión arterial' },
+    { en: 'outpatient referral', tr: 'remisión ambulatoria' },
+    { en: 'vital signs', tr: 'signos vitales' },
+  ],
+  FR: [
+    { en: 'informed consent', tr: 'consentement éclairé' },
+    { en: 'blood pressure', tr: 'tension artérielle' },
+    { en: 'outpatient referral', tr: 'référence ambulatoire' },
+    { en: 'vital signs', tr: 'signes vitaux' },
+  ],
+  AR: [
+    { en: 'informed consent', tr: 'الموافقة المستنيرة' },
+    { en: 'blood pressure', tr: 'ضغط الدم' },
+    { en: 'outpatient referral', tr: 'الإحالة الخارجية' },
+    { en: 'vital signs', tr: 'العلامات الحيوية' },
+  ],
+  JA: [
+    { en: 'informed consent', tr: 'インフォームド・コンセント' },
+    { en: 'blood pressure', tr: '血圧' },
+    { en: 'outpatient referral', tr: '外来紹介' },
+    { en: 'vital signs', tr: 'バイタルサイン' },
+  ],
+};
+
+const ORBIT_PRINTS = [
+  { label: 'Shift blocks', src: shiftBlocks, depth: 14 },
+  { label: '.ics timing', src: icsTiming, depth: 22 },
+  { label: 'Local notes', src: localNotes, depth: 30 },
+] as const;
+
+const OBJECT_TOASTS: Record<string, string> = {
+  quote: 'ES · INTAKE — consentimiento informado',
+  book: 'Booth monograph — VOX',
+  sleeve: 'Studio sleeve — acoustic disc peeking out',
+  film: '35mm frame — courtroom interpreter desk',
+};
+
 const PILLARS: readonly Pillar[] = [
   { id: 'glossaries', label: 'Glossaries', target: 'folio-sage' },
   { id: 'briefings', label: 'Briefings', target: 'folio-linen' },
-  { id: 'audio', label: 'Audio check', target: 'folio-sage' },
-  { id: 'availability', label: 'Availability', target: 'folio-linen' },
-  { id: 'notes', label: 'Daily notes', target: 'folio-fjord' },
-];
-
-const SCRIPT_BADGES = [
-  { glyph: 'Ñ', code: 'ES', bg: 'rgba(255, 255, 255, 0.88)', fg: '#1b1f27', label: 'Spanish' },
-  { glyph: 'Ä', code: 'DE', bg: 'rgba(235, 240, 250, 0.88)', fg: '#23304a', label: 'German' },
-  { glyph: 'ع', code: 'AR', bg: 'rgba(252, 232, 224, 0.88)', fg: '#8f341b', label: 'Arabic' },
-  { glyph: 'あ', code: 'JA', bg: 'rgba(225, 239, 246, 0.88)', fg: '#1e4f6b', label: 'Japanese' },
-  { glyph: 'É', code: 'FR', bg: 'rgba(241, 237, 248, 0.88)', fg: '#3b2d54', label: 'French' },
-  { glyph: '字', code: 'ZH', bg: 'rgba(248, 237, 224, 0.88)', fg: '#6b3e1f', label: 'Mandarin' },
-  { glyph: 'Ã', code: 'PT', bg: 'rgba(228, 243, 236, 0.88)', fg: '#1f4f3c', label: 'Portuguese' },
-  { glyph: 'À', code: 'IT', bg: 'rgba(246, 234, 239, 0.88)', fg: '#622e42', label: 'Italian' },
-];
-
-const QUICK_DECKS = [
-  'Cardiology Intake',
-  'Legal Deposition',
-  'Hospital Triage',
-  'Conference Keynote',
+  { id: 'audio', label: 'Mic check', target: 'folio-sage' },
+  { id: 'availability', label: 'Quiet schedule', target: 'folio-linen' },
+  { id: 'notes', label: 'Local notes', target: 'folio-fjord' },
 ];
 
 function PillarIcon({ id }: { id: PillarId }) {
@@ -103,13 +146,39 @@ function PillarIcon({ id }: { id: PillarId }) {
 }
 
 export function CraftFolioChapters() {
+  const cardsSectionRef = useRef<HTMLElement>(null);
+  const [cardsInView, setCardsInView] = useState(false);
+
+  useEffect(() => {
+    const node = cardsSectionRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setCardsInView(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setCardsInView(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.15 },
+    );
+    io.observe(node);
+    return () => io.disconnect();
+  }, []);
   const sectionRef = useRef<HTMLElement>(null);
   const [activePillar, setActivePillar] = useState<PillarId | null>(null);
-  const [activeDeck, setActiveDeck] = useState<string | null>(null);
+  const [prepChecks, setPrepChecks] = useState<Record<string, boolean>>({ audio: true, tz: true });
+  const [activeScript, setActiveScript] = useState<'ES' | 'FR' | 'AR' | 'JA'>('ES');
+  const [frontPrint, setFrontPrint] = useState(2);
+  const [liftedObj, setLiftedObj] = useState<string | null>(null);
+  const [hoveredObj, setHoveredObj] = useState<string | null>(null);
   const [wordIdx, setWordIdx] = useState(0);
   const [prevWordIdx, setPrevWordIdx] = useState<number | null>(null);
   const [activeMicro, setActiveMicro] = useState(0);
   const [microPaused, setMicroPaused] = useState(false);
+  const orbitSceneRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
   const [reduced, setReduced] = useState<boolean>(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return false;
@@ -222,6 +291,230 @@ export function CraftFolioChapters() {
         </div>
       </div>
 
+      {/* Tactile 2x2 feature cards — physical objects on curated pastel paper */}
+      <section ref={cardsSectionRef} id="folio-sage" className="cf-cards-section" aria-labelledby="cf-cards-title">
+        <div className="cf-cards-inner">
+        <div className={`cf-cards-head${cardsInView ? ' is-inview' : ''}`}>
+          <h2 id="cf-cards-title" className="cf-cards-title">
+            <span className="cf-cards-line">
+              <span className="cf-cards-line__inner">Every script, settled</span>
+            </span>
+            <span className="cf-cards-line">
+              <span className="cf-cards-line__inner cf-cards-line__inner--muted">before you speak.</span>
+            </span>
+          </h2>
+          <p className="cf-cards-sub">
+            Organize bilingual terminology, pre-session checks, and private desk notes in
+            plain sight — ready locally, without cloud transcripts.
+          </p>
+        </div>
+
+        <div className="cf-cards-grid">
+          {/* Card 1 — Warm Cream: tear-sheet readiness checklist */}
+          <article className="cf-card cf-card--cream" aria-labelledby="cf-card-prep-title">
+            <div className="cf-tear-sheet" role="group" aria-label="Readiness checklist">
+              <p className="cf-tear-sheet__heading">before entering the room:</p>
+              {PREP_ITEMS.map((item) => {
+                const done = Boolean(prepChecks[item.id]);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`cf-prep-row${done ? ' is-done' : ''}`}
+                    aria-pressed={done}
+                    onClick={() =>
+                      setPrepChecks((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
+                    }
+                  >
+                    <span className="cf-prep-box" aria-hidden="true">
+                      <svg viewBox="0 0 12 12" focusable="false">
+                        <path d="M2 6.5 4.8 9 10 3.2" />
+                      </svg>
+                    </span>
+                    <span className="cf-prep-text">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="cf-card__foot">
+              <p className="cf-card__kicker">Session prep</p>
+              <h3 id="cf-card-prep-title" className="cf-card__title">Frictionless session prep</h3>
+              <p className="cf-card__desc">A calm pre-session tear sheet right beside your brief — tap any check to mark it settled.</p>
+            </div>
+          </article>
+
+          {/* Card 2 — Soft Mist: four overlapping physical objects */}
+          <article className="cf-card cf-card--mist" aria-labelledby="cf-card-scripts-title">
+            <div className="cf-scene" aria-label="Physical glossary objects">
+              <div className="cf-artifacts-stage">
+                <button
+                  type="button"
+                  className={`cf-obj cf-obj--quote${liftedObj === 'quote' ? ' is-lifted' : ''}`}
+                  aria-label="Clinical Spanish quote card: consentimiento informado"
+                  aria-pressed={liftedObj === 'quote'}
+                  onClick={() => setLiftedObj((prev) => (prev === 'quote' ? null : 'quote'))}
+                    onMouseEnter={() => setHoveredObj('quote')}
+                    onMouseLeave={() => setHoveredObj(null)}
+                    onFocus={() => setHoveredObj('quote')}
+                    onBlur={() => setHoveredObj(null)}
+                >
+                  <span className="cf-obj-quote-top">
+                    <span className="cf-obj-quote-tag">ES · INTAKE</span>
+                    <span className="cf-obj-quote-text">consentimiento informado</span>
+                  </span>
+                  <span className="cf-obj-quote-img" aria-hidden="true">
+                    <img src={medicalTerminology} alt="" loading="lazy" />
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  className={`cf-obj cf-obj--book${liftedObj === 'book' ? ' is-lifted' : ''}`}
+                  aria-label="Interpreter booth monograph"
+                  aria-pressed={liftedObj === 'book'}
+                  onClick={() => setLiftedObj((prev) => (prev === 'book' ? null : 'book'))}
+                    onMouseEnter={() => setHoveredObj('book')}
+                    onMouseLeave={() => setHoveredObj(null)}
+                    onFocus={() => setHoveredObj('book')}
+                    onBlur={() => setHoveredObj(null)}
+                >
+                  <img src={medicalTerminology} alt="" loading="lazy" />
+                  <span className="cf-book-masthead" aria-hidden="true">VOX</span>
+                </button>
+
+                <button
+                  type="button"
+                  className={`cf-obj cf-obj--sleeve${liftedObj === 'sleeve' ? ' is-lifted' : ''}`}
+                  aria-label="Studio audio sleeve with acoustic disc"
+                  aria-pressed={liftedObj === 'sleeve'}
+                  onClick={() => setLiftedObj((prev) => (prev === 'sleeve' ? null : 'sleeve'))}
+                    onMouseEnter={() => setHoveredObj('sleeve')}
+                    onMouseLeave={() => setHoveredObj(null)}
+                    onFocus={() => setHoveredObj('sleeve')}
+                    onBlur={() => setHoveredObj(null)}
+                >
+                  <span className="cf-peeking-disc" aria-hidden="true" />
+                  <span className="cf-sleeve-cover">
+                    <img src={audioChecks} alt="" loading="lazy" />
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  className={`cf-obj cf-obj--film${liftedObj === 'film' ? ' is-lifted' : ''}`}
+                  aria-label="Filmstrip frame of the courtroom desk"
+                  aria-pressed={liftedObj === 'film'}
+                  onClick={() => setLiftedObj((prev) => (prev === 'film' ? null : 'film'))}
+                    onMouseEnter={() => setHoveredObj('film')}
+                    onMouseLeave={() => setHoveredObj(null)}
+                    onFocus={() => setHoveredObj('film')}
+                    onBlur={() => setHoveredObj(null)}
+                >
+                  <img src={courtroomDesk} alt="" loading="lazy" />
+                  <span className="cf-film-sprockets cf-film-sprockets--left" aria-hidden="true" />
+                  <span className="cf-film-sprockets cf-film-sprockets--right" aria-hidden="true" />
+                </button>
+                {(hoveredObj ?? liftedObj) ? (
+                  <p className="cf-obj-toast" role="status">
+                    {OBJECT_TOASTS[hoveredObj ?? liftedObj ?? ''] ?? ''}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+            <div className="cf-card__foot">
+              <p className="cf-card__kicker">Glossaries</p>
+              <h3 id="cf-card-scripts-title" className="cf-card__title">Eight scripts, settled locally</h3>
+              <p className="cf-card__desc">Glossaries, booth audio checks, and hearing dossiers staged as tangible objects — click any layer to inspect.</p>
+            </div>
+          </article>
+
+          {/* Card 3 — Soft Sage: manuscript with live script pairings */}
+          <article className="cf-card cf-card--sage" aria-labelledby="cf-card-terminology-title">
+            <div className="cf-manuscript-wrap">
+              <div className="cf-manuscript">
+                <p className="cf-manuscript__kicker">voxrelay · cardiology</p>
+                <h4 className="cf-manuscript__title">Cardiology Intake: Consent &amp; Vitals</h4>
+                <dl className="cf-pair-list">
+                  {SCRIPT_PAIRINGS[activeScript].map((pair) => (
+                    <div className="cf-pair" key={pair.en}>
+                      <dt>{pair.en}</dt>
+                      <dd dir={activeScript === 'AR' ? 'rtl' : undefined}>{pair.tr}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="cf-manuscript__foot">Kept strictly on your device — never synced.</p>
+              </div>
+              <div className="cf-pillbar" role="group" aria-label="Switch script pairing">
+                {SCRIPT_PILLS.map((pill) => (
+                  <button
+                    key={pill.code}
+                    type="button"
+                    className={`cf-pill${activeScript === pill.code ? ' is-active' : ''}`}
+                    aria-pressed={activeScript === pill.code}
+                    dir={pill.rtl ? 'rtl' : undefined}
+                    onClick={() => setActiveScript(pill.code)}
+                  >
+                    <span className="cf-pill__glyph" aria-hidden="true">{pill.glyph}</span>
+                    <span className="cf-pill__code">{pill.code}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="cf-card__foot">
+              <p className="cf-card__kicker">Terminology</p>
+              <h3 id="cf-card-terminology-title" className="cf-card__title">Terminology in plain sight</h3>
+              <p className="cf-card__desc">Switch the script and the pairing follows — nothing leaves your device.</p>
+            </div>
+          </article>
+
+          {/* Card 4 — Soft Blush: ring of photography prints */}
+          <article className="cf-card cf-card--blush" aria-labelledby="cf-card-orbit-title">
+            <div
+              ref={orbitSceneRef}
+              className="cf-orbit"
+              onMouseMove={(event) => {
+                const el = orbitSceneRef.current;
+                if (!el) return;
+                const rect = el.getBoundingClientRect();
+                const x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+                const y = ((event.clientY - rect.top) / rect.height) * 2 - 1;
+                el.style.setProperty('--cf-par-x', x.toFixed(3));
+                el.style.setProperty('--cf-par-y', y.toFixed(3));
+              }}
+              onMouseLeave={() => {
+                const el = orbitSceneRef.current;
+                if (!el) return;
+                el.style.setProperty('--cf-par-x', '0');
+                el.style.setProperty('--cf-par-y', '0');
+              }}
+            >
+              <span className="cf-orbit__ring" aria-hidden="true" />
+              {ORBIT_PRINTS.map((print, idx) => (
+                <button
+                  key={print.label}
+                  type="button"
+                  className={`cf-print cf-print--${idx}${frontPrint === idx ? ' is-front' : ''}`}
+                  style={{ ['--cf-depth' as string]: print.depth }}
+                  aria-pressed={frontPrint === idx}
+                  aria-label={`${print.label} print — bring to front`}
+                  onClick={() => setFrontPrint(idx)}
+                >
+                  <img src={print.src} alt="" loading="lazy" />
+                  <span className="cf-print__caption">{print.label}</span>
+                </button>
+              ))}
+            </div>
+            <div className="cf-card__foot">
+              <p className="cf-card__kicker">Desk tools</p>
+              <h3 id="cf-card-orbit-title" className="cf-card__title">Every desk tool, one orbit</h3>
+              <p className="cf-card__desc">Move the cursor; tap a print to bring it forward.</p>
+            </div>
+          </article>
+        </div>
+        </div>
+      </section>
+
+
       {/* Craft 175412 — Warm Champagne Linen Tactile Paper Folio */}
       <article id="folio-linen" className="cf-folio cf-folio--linen">
         <div className="cf-folio__paper" aria-hidden="true" />
@@ -235,7 +528,7 @@ export function CraftFolioChapters() {
               Keep timings, checklists, and session terms together where they belong — calm, private, and settled before anyone joins the call.
             </p>
             <a className="cf-folio__cta" href="/how-it-works">
-              Explore workflow
+              Walk a session, end to end
             </a>
           </div>
 
@@ -303,131 +596,10 @@ export function CraftFolioChapters() {
         </div>
       </article>
 
-      {/* Craft 175404 — Botanical Sage Cotton-Rag Paper Folio */}
-      <article id="folio-sage" className="cf-folio cf-folio--sage">
-        <div className="cf-folio__paper" aria-hidden="true" />
-        <div className="cf-folio__grid">
-          <div className="cf-folio__copy">
-            <p className="cf-folio__kicker">Languages</p>
-            <h3 className="cf-folio__h3">
-              Every script, settled before you speak
-            </h3>
-            <p className="cf-folio__p">
-              Organize bilingual terminology in plain sight across English, French, Spanish, Arabic, and Japanese — ready locally without cloud transcripts.
-            </p>
-            <a className="cf-folio__cta" href="/interpreters">
-              For interpreters
-            </a>
-          </div>
-
-          <div className="cf-sage-stack">
-            <div className="cf-sage-row">
-              <div className="cf-tile cf-tile--wide">
-                <div className="cf-tile__head">
-                  <span className="cf-mini-icon"><PillarIcon id="glossaries" /></span>
-                  <strong>Script pairs</strong>
-                </div>
-                <div className="cf-badge-grid" aria-label="Supported language scripts">
-                  {SCRIPT_BADGES.map((b) => (
-                    <span
-                      key={b.code}
-                      data-code={b.code}
-                      className="cf-script-badge"
-                      style={{ backgroundColor: b.bg, color: b.fg }}
-                      title={b.label}
-                    >
-                      <b className="cf-script-badge__glyph">{b.glyph}</b>
-                      <small className="cf-script-badge__code">{b.code}</small>
-                    </span>
-                  ))}
-                </div>
-                <p className="cf-badge-note">8 scripts ready locally · zero cloud lookup</p>
-              </div>
-
-              <div className="cf-tile">
-                <div className="cf-tile__head">
-                  <span className="cf-mini-icon"><PillarIcon id="audio" /></span>
-                  <strong>Desk tools</strong>
-                </div>
-                <div className="cf-tool-grid">
-                  <span className="cf-tool-key">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
-                    Mic check
-                  </span>
-                  <span className="cf-tool-key">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 8v4l2.8 1.8" /></svg>
-                    .ics timing
-                  </span>
-                  <span className="cf-tool-key">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
-                    Glossary
-                  </span>
-                  <span className="cf-tool-key">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6M8 14h8" /></svg>
-                    Notes
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="cf-tile cf-tile--decks">
-              <div className="cf-tile__head">
-                <span className="cf-mini-icon"><PillarIcon id="notes" /></span>
-                <strong>Start Preparing</strong>
-              </div>
-              <div className="cf-deck-grid">
-                {QUICK_DECKS.map((deck) => (
-                  <button
-                    key={deck}
-                    type="button"
-                    className={`cf-deck-btn${activeDeck === deck ? ' is-active' : ''}`}
-                    aria-pressed={activeDeck === deck}
-                    onClick={() => setActiveDeck((prev) => (prev === deck ? null : deck))}
-                  >
-                    {deck}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </article>
-
       {/* Craft 175358 — Glacial Fjord Cotton-Rag Paper Folio + Overlapping macOS Windows */}
       <article id="folio-fjord" className="cf-folio cf-folio--fjord">
         <div className="cf-folio__paper" aria-hidden="true" />
         <div className="cf-folio__grid cf-folio__grid--reverse">
-          <div className="cf-windows" aria-label="Overlapping preparation document preview">
-            <div className="cf-win cf-win--back">
-              <div className="cf-win__bar" aria-hidden="true">
-                <i /><i /><i />
-                <span className="cf-win__pill">Session</span>
-              </div>
-              <div className="cf-win__body">
-                <p className="cf-win__item"><span className="cf-win__sq" />Confirm audio channel <span className="cf-tag">Audio</span></p>
-                <p className="cf-win__item"><span className="cf-win__sq" />Review medication names <span className="cf-tag">Clinic</span></p>
-                <p className="cf-win__item"><span className="cf-win__sq" />Verify time zone offset <span className="cf-tag">UTC</span></p>
-              </div>
-            </div>
-
-            <div className="cf-win cf-win--front">
-              <div className="cf-win__bar" aria-hidden="true">
-                <i /><i /><i />
-                <span className="cf-win__pill cf-win__pill--warm">Cardiology Consent Brief</span>
-              </div>
-              <div className="cf-win__body">
-                <h4>Cardiology Intake</h4>
-                <p className="cf-win__row"><span className="cf-win__sq" />informed consent — consentimiento informado</p>
-                <p className="cf-win__row"><span className="cf-win__sq" />blood pressure — tension artérielle</p>
-                <p className="cf-win__row"><span className="cf-win__sq" />outpatient referral — remisión ambulatoria</p>
-                <p className="cf-win__row"><span className="cf-win__sq" />dosage schedule — جدول الجرعات</p>
-                <p className="cf-win__foot">
-                  Private local briefing. Kept strictly on your desk before you unmute.
-                </p>
-              </div>
-            </div>
-          </div>
-
           <div className="cf-folio__copy">
             <div className="cf-briefings-head">
               <div className="cf-briefings-head__text">

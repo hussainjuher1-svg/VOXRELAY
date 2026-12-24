@@ -515,6 +515,16 @@ export function AssistantDock({
     if (messages.length > 0) messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, streaming]);
 
+  // Grow the public helper textarea with its content (capped by CSS
+  // max-height) — replaces the non-standard `field-sizing: content`, whose
+  // UA sizing paint could clip into stray shapes at the field's edges.
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 96)}px`;
+  }, [input, open]);
+
   useEffect(() => {
     if (open) {
       wasOpen.current = true;

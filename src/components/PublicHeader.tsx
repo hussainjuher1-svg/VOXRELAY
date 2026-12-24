@@ -63,8 +63,8 @@ export function PublicHeader() {
     ] },
     { key: 'interpreters', label: 'For interpreters', links: [
       { to: '/login?returnTo=/app', title: 'Try a device check', description: 'Check your microphone and speakers.' },
-      { to: '/login?returnTo=/app', title: 'Prep & sample glossary', description: 'Explore preparation tools and terminology.' },
-      { to: '/interpreters', title: 'Your interpreting workspace', description: 'Discover tools for professional interpreters.' },
+      { to: '/login?returnTo=/app', title: 'Prep & sample glossary', description: 'Read-only checklists and bilingual examples.' },
+      { to: '/interpreters', title: 'Your interpreting workspace', description: 'Glossaries, briefings, and device checks in one calm desk.' },
       { to: '/login?mode=signup&returnTo=/app', title: 'Create your workspace', description: 'Create an account for your preparation workspace.' },
     ] },
     { key: 'organizations', label: 'For organizations', links: [

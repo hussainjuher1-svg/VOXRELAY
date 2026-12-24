@@ -81,127 +81,425 @@ function useScrollParallax(
    prep desk, cotton briefs, consultation room), and real motion/react
    damped spring physics across every card transition.
    -------------------------------------------------------------------------- */
-const BENTO_SPRING = {
-  type: 'spring' as const,
-  stiffness: 270,
-  damping: 24,
-  mass: 0.9,
+/* --------------------------------------------------------------------------
+   Section 1: VOXRELAY Session Motion Studio (#motion-bento)
+   Six square #F6F5F2 scenes on a pure #FFFFFF canvas, driven by per-card
+   master clocks (1,300–4,200ms cycles) that pause while off-screen and
+   freeze into a composed frame under prefers-reduced-motion. The rail
+   keeps the 01–06 counter, arrows, keyboard and mouse drag.
+   -------------------------------------------------------------------------- */
+import medicalImg from '../assets/desk-workflows/medical-terminology.jpg';
+import audioImg from '../assets/desk-workflows/pre-session-audio-checks.jpg';
+import glossaryImg from '../assets/desk-workflows/multilingual-glossaries.jpg';
+import courtroomImg from '../assets/desk-workflows/courtroom-legal-prep.jpg';
+import availabilityImg from '../assets/desk-workflows/availability-shift-blocks.jpg';
+import calendarImg from '../assets/desk-workflows/calendar-ics-timing.jpg';
+import notesImg from '../assets/desk-workflows/private-local-notes.jpg';
+
+/* easing + clamp, matching the reference study */
+const cl = (x: number) => Math.max(0, Math.min(1, x));
+const out = (x: number) => 1 - (1 - cl(x)) ** 4;
+const back = (x: number) => {
+  const c = cl(x) - 1;
+  return 1 + 2.6 * c ** 3 + 1.6 * c * c;
 };
 
-const BENTO_SNAP_SPRING = {
-  type: 'spring' as const,
-  stiffness: 380,
-  damping: 29,
-  mass: 0.78,
-};
-
-const BENTO_BLOOM_SPRING = {
-  type: 'spring' as const,
-  stiffness: 260,
-  damping: 22,
-  mass: 0.84,
-};
-
-const CARD1_BURSTS = [
-  { pill: 'CARDIOLOGY · ES', dot: '#d9381e' },
-  { pill: 'LEGAL · ES', dot: '#c4431d' },
-  { pill: 'INTAKE · FR', dot: '#141311' },
+/* 9 distinct originals: the 7 desk-workflow photographs + 2 studio-bento stills */
+const SCENE_PHOTOS = [
+  medicalImg,
+  audioImg,
+  glossaryImg,
+  courtroomImg,
+  availabilityImg,
+  calendarImg,
+  notesImg,
+  '/images/studio-bento/vr-bento-headphones.jpg',
+  '/images/studio-bento/vr-bento-prep-desk.jpg',
 ] as const;
+/* focal points keep each subject framed: [x%, y%, zoom] */
+const FOCAL: readonly (readonly [number, number, number])[] = [
+  [35, 65, 1], [45, 70, 1], [55, 60, 1], [40, 60, 1], [60, 50, 1],
+  [40, 55, 1], [50, 30, 1], [45, 60, 1], [55, 30, 1],
+];
 
-const CARD1_PRINTS = [
-  { src: '/images/studio-bento/vr-bento-headphones.jpg', alt: 'Matte charcoal interpreter headphones beside blank glossary cards and fountain pen', slot: 'p1' },
-  { src: '/images/studio-bento/vr-bento-glossary-stack.jpg', alt: 'Deckle-edge archival cotton index cards bound with terracotta ribbon', slot: 'p2' },
-  { src: '/images/studio-bento/vr-bento-prep-desk.jpg', alt: 'Quiet sunlit interpreter preparation desk with linen notebook and earpiece', slot: 'p3' },
-  { src: '/images/studio-bento/vr-bento-privacy-glass.jpg', alt: 'Fluted frosted privacy glass softening a clinical paper folio', slot: 'p4' },
-  { src: '/images/studio-bento/clinical-brief-macro.jpg', alt: 'Cotton briefing folder tied with narrow terracotta linen ribbon', slot: 'p5' },
-  { src: '/images/studio-bento/quiet-room-portrait.jpg', alt: 'Quiet consultation doorway prepared before a live session', slot: 'p6' },
-] as const;
+interface Scene {
+  label: string;
+  title: string;
+  color: string;
+  code: string;
+  lang: string;
+}
+const SCENES: readonly Scene[] = [
+  { label: 'Courtroom · FR', title: 'Courtroom Hearing B-14', color: '#8a2038', code: 'B-14', lang: 'FR' },
+  { label: 'Cardiology · ES', title: 'Cardiology Intake #408', color: '#c4452d', code: '408', lang: 'ES' },
+  { label: 'Remote booth · JA', title: 'Booth Interpreting #12', color: '#23704e', code: '№12', lang: 'JA' },
+];
+/* [x, y, w, h] in % of the card centre — three shuffle layouts */
+const LAYOUTS: readonly (readonly (readonly [number, number, number, number])[])[] = [
+  [[-6, -3, 32, 40], [-27, -20, 22, 22], [19, -23, 24, 30], [28, 9, 20, 20], [11, 27, 24, 20], [-17, 26, 20, 26], [-31, 7, 18, 24], [2, -31, 16, 13]],
+  [[11, 4, 32, 40], [-19, -16, 28, 34], [5, -28, 20, 17], [30, -18, 16, 24], [-28, 17, 22, 18], [-8, 26, 22, 26], [19, 31, 20, 15], [-32, -3, 14, 14]],
+  [[-12, 8, 34, 36], [15, -14, 30, 36], [-23, -23, 20, 24], [-32, 4, 16, 22], [3, -31, 18, 15], [22, 21, 22, 28], [0, 31, 18, 14], [33, 3, 14, 18]],
+];
+const HOLD_SLOTS = [0, 6, 4, 9, 5, 2, 11, 10] as const;
 
-const CARD2_THUMBS = [
-  { src: '/images/studio-bento/vr-bento-headphones.jpg', alt: '' },
-  { src: '/images/studio-bento/vr-bento-glossary-stack.jpg', alt: '' },
-  { src: '/images/studio-bento/vr-bento-prep-desk.jpg', alt: '' },
-  { src: '/images/studio-bento/vr-bento-privacy-glass.jpg', alt: '' },
-  { src: '/images/studio-bento/clinical-brief-macro.jpg', alt: '' },
-] as const;
+function mixHex(from: string, to: string, q: number): string {
+  const p = (c: string, j: number) => parseInt(c.substr(j, 2), 16);
+  const a = [1, 3, 5].map((j) => Math.round(p(from, j) + (p(to, j) - p(from, j)) * q));
+  return `rgb(${a[0]}, ${a[1]}, ${a[2]})`;
+}
 
+/* Master clock: advances only while the card is on-screen; static frame when reduced. */
+function useSceneClock(reduced: boolean, staticT: number) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(true);
+  const [t, setT] = useState(staticT);
+  const accRef = useRef(0);
+  const lastRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([entry]) => setVisible(Boolean(entry?.isIntersecting)), { threshold: 0.15 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (reduced || !visible) {
+      lastRef.current = null;
+      return;
+    }
+    let raf = 0;
+    const loop = (now: number) => {
+      if (lastRef.current === null) lastRef.current = now;
+      accRef.current += Math.min(50, now - lastRef.current);
+      lastRef.current = now;
+      setT(accRef.current);
+      raf = window.requestAnimationFrame(loop);
+    };
+    raf = window.requestAnimationFrame(loop);
+    return () => window.cancelAnimationFrame(raf);
+  }, [reduced, visible]);
+
+  return { hostRef, t };
+}
+
+/* ---- Card 1: shuffle → hold → collapse into the scene tag (3,200ms) ---- */
+function SceneCard({ reduced }: { reduced: boolean }) {
+  const { hostRef, t } = useSceneClock(reduced, 1600);
+  const n = Math.floor(t / 3200);
+  const m = t % 3200;
+  const s = SCENES[n % 3];
+  const nx = SCENES[(n + 1) % 3];
+  const hold = m > 1450;
+  const layout = LAYOUTS[(hold ? 0 : Math.floor(m / 140)) % 3];
+  const k = (.22 + .68 * out(m / 430) + .16 * cl((m - 430) / 1370)) * (1 - .96 * cl((m - 1800) / 130) ** 2);
+  const q = cl((m - 2650) / 500);
+
+  return (
+    <div ref={hostRef} className="vxms-bcard__stage vxms-scene" aria-hidden="true">
+      {layout.map(([x, y, w, h], i) => {
+        const z = .5 + .5 * cl(k);
+        const v = hold ? HOLD_SLOTS[i] : ((Math.floor(m / 70) * 5 + i * 4 + n * 3) % 14);
+        const zoom = !hold && i % 3 === 2 ? 1.7 : 1;
+        return (
+          <div
+            key={i}
+            className="vxms-scene__tile"
+            style={{
+              display: m < 1930 ? undefined : 'none',
+              width: `${w * z}%`,
+              height: `${h * z}%`,
+              left: `${50 + x * k}%`,
+              top: `${50 + y * k}%`,
+              zIndex: 9 - i,
+              background: s.color,
+            }}
+          >
+            {v < 9 && (
+              <img
+                className="vxms-scene__img"
+                src={SCENE_PHOTOS[v]}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                style={{
+                  objectPosition: `${FOCAL[v][0]}% ${FOCAL[v][1]}%`,
+                  transform: `scale(${zoom})`,
+                  filter: i && v % 3 ? 'grayscale(1) contrast(1.15) brightness(1.2)' : undefined,
+                  mixBlendMode: i && v % 3 ? 'multiply' : undefined,
+                }}
+              />
+            )}
+            {v === 9 && <span className="vxms-scene__swatch" style={{ background: s.color }}>{s.code}</span>}
+            {v === 10 && <span className="vxms-scene__wave" />}
+            {v === 11 && <span className="vxms-scene__paper" />}
+            {v === 12 && <span className="vxms-scene__big">{s.lang}</span>}
+            {v >= 13 && (
+              <img
+                className="vxms-scene__img"
+                src={SCENE_PHOTOS[(i + n) % 9]}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                style={{
+                  objectPosition: `${FOCAL[(i + n) % 9][0]}% ${FOCAL[(i + n) % 9][1]}%`,
+                  transform: 'scale(2)',
+                }}
+              />
+            )}
+          </div>
+        );
+      })}
+      <span
+        className="vxms-scene__pill"
+        style={{
+          display: m < 1930 ? 'none' : undefined,
+          transform: `translate(-50%, -50%) scale(${.7 + .3 * back((m - 1930) / 220)})`,
+        }}
+      >
+        <span className="vxms-scene__dot" style={{ background: mixHex(s.color, nx.color, q) }} />
+        {q > .5 ? nx.label : s.label}
+      </span>
+    </div>
+  );
+}
+
+/* ---- Card 2: tokens stage one by one (3,200ms) ---- */
+const STAGE_AT = [0, 0, 160, 330, 420, 510, 600, 710, 840] as const;
+function StageCard({ reduced }: { reduced: boolean }) {
+  const { hostRef, t } = useSceneClock(reduced, 1000);
+  const u = t % 3200;
+  const p = Math.floor(t / 3200);
+  const tok = (i: number) => {
+    const at = STAGE_AT[i];
+    return {
+      opacity: u > at ? 1 : 0,
+      transform: `scale(${.6 + .4 * back((u - at) / 180)})`,
+    };
+  };
+  return (
+    <div ref={hostRef} className="vxms-bcard__stage vxms-stage">
+      <div className="vxms-stage__col">
+        <div className="vxms-stage__row">
+          <span className="vxms-stage__chip" style={tok(0)}>
+            <span className="vxms-stage__avatar">
+              <img src={SCENE_PHOTOS[1]} alt="" loading="lazy" decoding="async" />
+            </span>
+            @dr.patel
+          </span>
+          <span className="vxms-stage__word" style={tok(1)}>saved</span>
+        </div>
+        <div className="vxms-stage__row">
+          {[0, 1, 2, 3].map((i) => {
+            const v = (i + p * 3) % 9;
+            return (
+              <span key={i} className="vxms-stage__thumb" style={tok(2 + i)}>
+                <img src={SCENE_PHOTOS[v]} alt="" loading="lazy" decoding="async" />
+              </span>
+            );
+          })}
+          <span className="vxms-stage__word" style={tok(6)}>to</span>
+        </div>
+        <div className="vxms-stage__row">
+          <span className="vxms-stage__chip vxms-stage__chip--dest" style={tok(8)}>
+            Cardiology Intake #408
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---- Card 3: Show / Blur / Hide segmented control (1,300ms auto-cycle) ---- */
 type PhiMode = 'show' | 'blur' | 'hide';
 const PHI_CYCLE: readonly PhiMode[] = ['show', 'blur', 'hide'];
-
-const CARD6_PLATFORMS = [
-  {
-    id: 'brief',
-    label: 'Brief',
-    bg: '#141311',
-    color: '#fffdf9',
-    svg: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <rect x="6" y="4" width="12" height="16" rx="2" />
-        <path d="M9 9h6M9 13h6M9 17h3" />
-      </svg>
-    ),
-  },
-  {
-    id: 'glossary',
-    label: 'Glossary',
-    bg: '#d8431a',
-    color: '#fff8f5',
-    svg: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v18H6.5A2.5 2.5 0 0 1 4 18.5Z" />
-        <path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v18h5.5a2.5 2.5 0 0 0 2.5-2.5Z" />
-      </svg>
-    ),
-  },
-  {
-    id: 'video',
-    label: 'Video',
-    bg: '#2b5ea8',
-    color: '#ffffff',
-    svg: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <rect x="3" y="6.5" width="13" height="11" rx="2.5" />
-        <path d="m16 10 5-2.8v9.6L16 14Z" />
-      </svg>
-    ),
-  },
-  {
-    id: 'team',
-    label: 'Team',
-    bg: '#1f2328',
-    color: '#ffffff',
-    svg: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <circle cx="9.5" cy="8.5" r="3" />
-        <path d="M4 18.5a5.5 5.5 0 0 1 11 0M16 10.5a2.5 2.5 0 1 0 0-4.5M17.5 14a4.5 4.5 0 0 1 2.8 4.2" />
-      </svg>
-    ),
-  },
-  {
-    id: 'globe',
-    label: 'Languages',
-    bg: '#6d5742',
-    color: '#fffaf4',
-    svg: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="8.5" />
-        <path d="M3.5 12h17M12 3.5a13 13 0 0 1 0 17M12 3.5a13 13 0 0 0 0 17" />
-      </svg>
-    ),
-  },
-  {
-    id: 'check',
-    label: 'Mic check',
-    bg: '#2f5d4d',
-    color: '#ffffff',
-    svg: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <rect x="9" y="3.5" width="6" height="11" rx="3" />
-        <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5" />
-      </svg>
-    ),
-  },
+const PHI_PHOTOS = [
+  { src: '/images/studio-bento/vr-bento-privacy-glass.jpg', alt: 'Fluted frosted privacy glass softening a clinical folio', phi: true },
+  { src: '/images/studio-bento/vr-bento-glossary-stack.jpg', alt: 'Archival glossary note cards tied with terracotta ribbon', phi: false },
+  { src: '/images/studio-bento/vr-bento-prep-desk.jpg', alt: 'Quiet sunlit interpreter preparation desk', phi: false },
+  { src: '/images/studio-bento/quiet-room-portrait.jpg', alt: 'Private consultation doorway preview', phi: true },
 ] as const;
+function ControlsCard({ active }: { active: boolean }) {
+  const [phiMode, setPhiMode] = useState<PhiMode>('blur');
+  const phiManualRef = useRef(false);
+  useEffect(() => {
+    if (!active) return;
+    const id = window.setInterval(() => {
+      if (phiManualRef.current) return;
+      setPhiMode((m) => PHI_CYCLE[(PHI_CYCLE.indexOf(m) + 1) % PHI_CYCLE.length]);
+    }, 1300);
+    return () => window.clearInterval(id);
+  }, [active]);
+  const st = PHI_CYCLE.indexOf(phiMode);
+  return (
+    <div className="vxms-bcard__stage vxms-c3">
+      <div className="vxms-c3__sheet" data-mode={phiMode}>
+        <div className="vxms-c3__seg" data-mode={phiMode} role="group" aria-label="PHI visibility preview">
+          <span className="vxms-c3__seg-thumb" style={{ transform: st === 0 ? 'translateX(0)' : `translateX(calc(${st} * (100% + 3px)))` }} aria-hidden="true" />
+          {PHI_CYCLE.map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              className={`vxms-c3__seg-btn${phiMode === mode ? ' is-active' : ''}`}
+              onClick={() => {
+                phiManualRef.current = true;
+                setPhiMode(mode);
+              }}
+            >
+              <span className="vxms-c3__seg-label">{mode.charAt(0).toUpperCase() + mode.slice(1)}</span>
+            </button>
+          ))}
+        </div>
+        <div className="vxms-c3__grid">
+          {PHI_PHOTOS.map((photo, i) => (
+            <div
+              key={photo.src}
+              className={`vxms-c3__tile${photo.phi ? ' vxms-c3__tile--phi' : ''}`}
+              style={{ transitionDelay: `${i * 50}ms` }}
+            >
+              <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" />
+              {photo.phi && <span className="vxms-c3__phi-badge" aria-hidden="true">PHI</span>}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---- Card 4: similar moments fan out (2,600ms) ---- */
+function FanCard({ reduced }: { reduced: boolean }) {
+  const { hostRef, t } = useSceneClock(reduced, 1300);
+  const n = Math.floor(t / 2600);
+  const m = t % 2600;
+  const k = out((m - 180) / 520) * (1 - cl((m - 2300) / 260) ** 2);
+  return (
+    <div ref={hostRef} className="vxms-bcard__stage vxms-fan" aria-hidden="true">
+      {[0, 1, 2].map((i) => {
+        const v = (n * 3 + i) % 9;
+        return (
+          <div
+            key={i}
+            className="vxms-fan__tile"
+            style={{
+              left: `${50 + (i - 1) * 29 * k}%`,
+              top: '50%',
+              width: `${i === 1 ? 22 + 10 * k : 26 * k + 1}%`,
+              height: `${i === 1 ? 28 + 14 * k : 32 * k + 1}%`,
+              zIndex: i === 1 ? 3 : 1,
+            }}
+          >
+            <img
+              className="vxms-fan__img"
+              src={SCENE_PHOTOS[v]}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              style={{ objectPosition: `${FOCAL[v][0]}% ${FOCAL[v][1]}%` }}
+            />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---- Card 5: 3×3 grid + collaborator faces (4,200ms) ---- */
+const TOGETHER_STAGGER = [0, 3, 6, 1, 8, 4, 7, 2, 5] as const;
+const TOGETHER_FACES = [
+  { x: 35, photo: 6, handle: '@elena.es' },
+  { x: 65, photo: 5, handle: '@dr.patel' },
+] as const;
+function TogetherCard({ reduced }: { reduced: boolean }) {
+  const { hostRef, t } = useSceneClock(reduced, 2000);
+  const n = Math.floor(t / 4200);
+  const m = t % 4200;
+  const bye = cl((m - 3850) / 300);
+  return (
+    <div ref={hostRef} className="vxms-bcard__stage vxms-together" aria-hidden="true">
+      <div className="vxms-together__grid">
+        {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => {
+          const v = (i + n * 4) % 9;
+          const k = out((m - 520 - TOGETHER_STAGGER[i] * 55) / 320);
+          return (
+            <div
+              key={i}
+              className="vxms-together__cell"
+              style={{ opacity: k * (1 - bye), transform: `scale(${.86 + .14 * k})` }}
+            >
+              <img
+                src={SCENE_PHOTOS[v]}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                style={{ objectPosition: `${FOCAL[v][0]}% ${FOCAL[v][1]}%`, transform: `scale(${i % 2 ? 1.35 : 1})` }}
+              />
+            </div>
+          );
+        })}
+      </div>
+      {TOGETHER_FACES.map((face, i) => {
+        const k = back((m - i * 130) / 360);
+        return (
+          <span key={face.handle} className="vxms-together__face-wrap" style={{ left: `${face.x}%` }}>
+            <span
+              className="vxms-together__face"
+              style={{
+                opacity: cl((m - i * 130) / 100),
+                transform: `translate(-50%, -50%) scale(${.4 + .6 * k})`,
+              }}
+            >
+              <img src={SCENE_PHOTOS[face.photo]} alt="" loading="lazy" decoding="async" />
+            </span>
+            <span className="vxms-together__tag" style={{ opacity: cl((m - 300 - i * 130) / 150) }}>
+              {face.handle}
+            </span>
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---- Card 6: platform orbs orbit (3,600ms) ---- */
+const ORBS: readonly (readonly [string, string])[] = [
+  ['#161616', 'M5 4h14v16H7a2 2 0 010-4h12'],
+  ['#b9533f', 'M3 12a9 9 0 1018 0a9 9 0 10-18 0M12 7v5l3 2'],
+  ['#2f5f8a', 'M3 7h12v10H3zM15 11l6-4v10l-6-4'],
+  ['#262626', 'M7 8a3 3 0 106 0a3 3 0 10-6 0M4 20c0-7 12-7 12 0M19 8v6M16 11h6'],
+  ['#7a4e39', 'M3 12a9 9 0 1018 0a9 9 0 10-18 0M3 12h18M12 3c4 4 4 14 0 18c-4-4-4-14 0-18'],
+  ['#337255', 'M9 6a3 3 0 016 0v5a3 3 0 01-6 0zM5 11a7 7 0 0014 0M12 18v3'],
+];
+function BringCard({ reduced }: { reduced: boolean }) {
+  const { hostRef, t } = useSceneClock(reduced, 1800);
+  const n = Math.floor(t / 3600);
+  const m = t % 3600;
+  const k = back((m - 250) / 650) * (1 - cl((m - 3100) / 300) ** 3);
+  return (
+    <div ref={hostRef} className="vxms-bcard__stage vxms-bring" aria-hidden="true">
+      {ORBS.map(([bg, d], i) => {
+        const a = ((i * 60 - 90 - 70 * (1 - k) + m * .008) * Math.PI) / 180;
+        const top = i === n % 6;
+        return (
+          <span
+            key={d}
+            className="vxms-bring__orb"
+            style={{
+              background: bg,
+              left: `${50 + Math.cos(a) * 27 * k}%`,
+              top: `${50 + Math.sin(a) * 27 * k}%`,
+              zIndex: top ? 2 : 1,
+              opacity: top ? 1 : cl(k * 4),
+            }}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>
+          </span>
+        );
+      })}
+    </div>
+  );
+}
 
 function BentoStudioSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -215,22 +513,44 @@ function BentoStudioSection() {
   const [scrollPct, setScrollPct] = useState(0);
   const [activeCardIdx, setActiveCardIdx] = useState(0);
 
-  // Card 1: Minimal specialty pill ↔ 6-print VOXRELAY spring burst (starts expanded so never sparse on load)
-  const [c1Idx, setC1Idx] = useState(0);
-  const [c1Expanded, setC1Expanded] = useState(true);
+  const goRafRef = useRef(0);
+  const dragRef = useRef<{ x: number; start: number; px: number; v: number } | null>(null);
 
-  // Card 2: Always-visible 3-line sentence stack with gentle active-line spring pulse (never blank!)
-  const [c2ActiveRow, setC2ActiveRow] = useState(0);
+  const stepSize = useCallback(() => {
+    const el = trackRef.current;
+    const first = el?.firstElementChild as HTMLElement | null;
+    return first ? first.offsetWidth + 14 : 386;
+  }, []);
 
-  // Card 3: Floating pure-white bezel Show | Blur | Hide w/ spring layoutId thumb
-  const [phiMode, setPhiMode] = useState<PhiMode>('blur');
-  const phiManualRef = useRef(false);
+  const goTo = useCallback((to: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    window.cancelAnimationFrame(goRafRef.current);
+    const max = Math.max(0, el.scrollWidth - el.clientWidth);
+    const target = Math.max(0, Math.min(max, to));
+    const from = el.scrollLeft;
+    if (reduced || from === target) {
+      el.style.scrollSnapType = '';
+      el.scrollLeft = target;
+      return;
+    }
+    const t0 = performance.now();
+    el.style.scrollSnapType = 'none';
+    const frame = (now: number) => {
+      const x = cl((now - t0) / 720);
+      const e = x < .5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2;
+      el.scrollLeft = from + (target - from) * e;
+      if (x < 1) goRafRef.current = window.requestAnimationFrame(frame);
+      else el.style.scrollSnapType = '';
+    };
+    goRafRef.current = window.requestAnimationFrame(frame);
+  }, [reduced]);
 
-  // Card 4: Single centered prep desk ↔ balanced 2-print bilingual pairing diptic
-  const [c4Split, setC4Split] = useState(true);
-
-  // Card 6: Single studio acoustic orb ↔ 6 circular VOXRELAY platform discs
-  const [c6Spread, setC6Spread] = useState(true);
+  const scrollTrack = useCallback((dir: -1 | 1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    goTo((Math.round(el.scrollLeft / stepSize()) + dir) * stepSize());
+  }, [goTo, stepSize]);
 
   const syncScrollButtons = useCallback(() => {
     const el = trackRef.current;
@@ -239,8 +559,8 @@ function BentoStudioSection() {
     setCanPrev(el.scrollLeft > 8);
     setCanNext(el.scrollLeft < maxScroll - 8);
     setScrollPct(maxScroll > 0 ? Math.min(1, Math.max(0, el.scrollLeft / maxScroll)) : 0);
-    setActiveCardIdx(Math.min(5, Math.max(0, Math.round(el.scrollLeft / 386))));
-  }, []);
+    setActiveCardIdx(Math.min(5, Math.max(0, Math.round(el.scrollLeft / stepSize()))));
+  }, [stepSize]);
 
   useEffect(() => {
     syncScrollButtons();
@@ -248,77 +568,38 @@ function BentoStudioSection() {
     return () => window.removeEventListener('resize', syncScrollButtons);
   }, [syncScrollButtons]);
 
-  const scrollTrack = (dir: -1 | 1) => {
-    const el = trackRef.current;
-    if (!el) return;
-    const stride = el.clientWidth < 520 ? el.clientWidth * 0.88 : 386;
-    if (typeof el.scrollBy === 'function') {
-      el.scrollBy({ left: dir * stride, behavior: reduced ? 'auto' : 'smooth' });
-    } else {
-      el.scrollLeft = Math.max(0, el.scrollLeft + dir * stride);
-    }
+  useEffect(() => () => window.cancelAnimationFrame(goRafRef.current), []);
+
+  const onTrackKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); scrollTrack(-1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); scrollTrack(1); }
   };
 
-  // Card 1: smooth alternating specialty pill & 6-print gallery burst
-  useEffect(() => {
-    if (!active) return;
-    let alive = true;
-    const timers: number[] = [];
-
-    const cycle = () => {
-      if (!alive) return;
-      setC1Expanded(false);
-      timers.push(
-        window.setTimeout(() => {
-          if (!alive) return;
-          setC1Idx((i) => (i + 1) % CARD1_BURSTS.length);
-          timers.push(window.setTimeout(() => alive && setC1Expanded(true), 1100));
-        }, 520),
-      );
-      timers.push(window.setTimeout(cycle, 5400));
-    };
-
-    timers.push(window.setTimeout(cycle, 3200));
-    return () => {
-      alive = false;
-      timers.forEach(clearTimeout);
-    };
-  }, [active]);
-
-  // Card 2: gentle wave highlighting row 0 → row 1 → row 2 (all 3 always readable!)
-  useEffect(() => {
-    if (!active) return;
-    const id = window.setInterval(() => {
-      setC2ActiveRow((r) => (r + 1) % 3);
-    }, 1700);
-    return () => window.clearInterval(id);
-  }, [active]);
-
-  // Card 3: auto cycle Show → Blur → Hide until user interacts
-  useEffect(() => {
-    if (!active) return;
-    const id = window.setInterval(() => {
-      if (phiManualRef.current) return;
-      setPhiMode((m) => PHI_CYCLE[(PHI_CYCLE.indexOf(m) + 1) % PHI_CYCLE.length]);
-    }, 3200);
-    return () => window.clearInterval(id);
-  }, [active]);
-
-  // Card 4: quiet diptic expansion rhythm
-  useEffect(() => {
-    if (!active) return;
-    const id = window.setInterval(() => setC4Split((s) => !s), 3600);
-    return () => window.clearInterval(id);
-  }, [active]);
-
-  // Card 6: single orb ↔ 6 circular discs bloom
-  useEffect(() => {
-    if (!active) return;
-    const id = window.setInterval(() => setC6Spread((s) => !s), 3600);
-    return () => window.clearInterval(id);
-  }, [active]);
-
-  const c1 = CARD1_BURSTS[c1Idx];
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    window.cancelAnimationFrame(goRafRef.current);
+    dragRef.current = { x: e.clientX, start: trackRef.current?.scrollLeft ?? 0, px: e.clientX, v: 0 };
+    const el = trackRef.current;
+    if (el) {
+      el.style.scrollSnapType = 'none';
+      el.setPointerCapture(e.pointerId);
+    }
+  };
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    const el = trackRef.current;
+    if (!drag || !el) return;
+    drag.v = drag.px - e.clientX;
+    drag.px = e.clientX;
+    el.scrollLeft = drag.start + drag.x - e.clientX;
+  };
+  const endDrag = () => {
+    const drag = dragRef.current;
+    const el = trackRef.current;
+    if (!drag || !el) return;
+    dragRef.current = null;
+    goTo(Math.round((el.scrollLeft + drag.v * 12) / stepSize()) * stepSize());
+  };
 
   return (
     <section
@@ -372,324 +653,63 @@ function BentoStudioSection() {
         </div>
 
         <div className="vxms-bento__rail-wrap">
+          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- focusable rail: arrows + pointer drag, per reference */}
           <div
             ref={trackRef}
             className="vxms-bento__track"
             onScroll={syncScrollButtons}
+            onKeyDown={onTrackKeyDown}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
             role="list"
+            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+            tabIndex={0}
             aria-label="VOXRELAY session capabilities"
           >
-            {/* Card 1: Specialty Pill ↔ 6-Print VOXRELAY Spring Burst */}
             <article className="vxms-bcard" role="listitem" style={{ '--i': 0 } as React.CSSProperties}>
-              <button
-                type="button"
-                aria-label="Toggle specialty gallery burst"
-                className={`vxms-bcard__stage vxms-c1${c1Expanded ? ' is-burst' : ''}`}
-                onClick={() => !reduced && setC1Expanded((v) => !v)}
-              >
-                <motion.div
-                  className="vxms-c1__pill"
-                  aria-live="off"
-                  animate={
-                    c1Expanded && !reduced
-                      ? { opacity: 0, scale: 0.8 }
-                      : { opacity: 1, scale: 1 }
-                  }
-                  transition={BENTO_SNAP_SPRING}
-                >
-                  <span className="vxms-c1__dot" style={{ background: c1.dot }} aria-hidden="true" />
-                  <span>{c1.pill}</span>
-                </motion.div>
-
-                <div className="vxms-c1__collage" aria-hidden={!c1Expanded}>
-                  {CARD1_PRINTS.map((print, idx) => (
-                    <motion.figure
-                      key={print.slot}
-                      className={`vxms-c1__print vxms-c1__print--${print.slot}`}
-                      initial={false}
-                      animate={
-                        c1Expanded || reduced
-                          ? { opacity: 1, scale: 1, y: 0 }
-                          : { opacity: 0, scale: 0.54, y: 18 }
-                      }
-                      whileHover={reduced ? undefined : { scale: 1.055, y: -3 }}
-                      transition={{
-                        ...BENTO_BLOOM_SPRING,
-                        delay: c1Expanded ? idx * 0.042 : (CARD1_PRINTS.length - 1 - idx) * 0.025,
-                      }}
-                    >
-                      <img src={print.src} alt={print.alt} loading="lazy" decoding="async" />
-                    </motion.figure>
-                  ))}
-                </div>
-              </button>
+              <SceneCard reduced={reduced} />
               <div className="vxms-bcard__meta">
                 <h3 className="vxms-bcard__name">Search by specialty</h3>
                 <p className="vxms-bcard__desc">Recall bilingual cues and briefs with zero clutter.</p>
               </div>
             </article>
 
-            {/* Card 2: Always-Visible 3-Line Pill Sentence Stack w/ Gentle Spring Wave */}
             <article className="vxms-bcard" role="listitem" style={{ '--i': 1 } as React.CSSProperties}>
-              <div className="vxms-bcard__stage vxms-c2">
-                <div className="vxms-c2__stack">
-                  <motion.div
-                    className="vxms-c2__row"
-                    initial={false}
-                    animate={
-                      reduced
-                        ? { opacity: 1, y: 0, scale: 1 }
-                        : {
-                            opacity: c2ActiveRow === 0 ? 1 : 0.62,
-                            y: c2ActiveRow === 0 ? -2 : 0,
-                            scale: c2ActiveRow === 0 ? 1.03 : 0.99,
-                          }
-                    }
-                    transition={BENTO_SPRING}
-                  >
-                    <span className="vxms-c2__pill vxms-c2__pill--handle">
-                      <span className="vxms-monogram vxms-monogram--xs" aria-hidden="true">DP</span>
-                      <span>@dr.patel</span>
-                    </span>
-                    <span className="vxms-c2__word">saved</span>
-                  </motion.div>
-
-                  <motion.div
-                    className="vxms-c2__row"
-                    initial={false}
-                    animate={
-                      reduced
-                        ? { opacity: 1, y: 0, scale: 1 }
-                        : {
-                            opacity: c2ActiveRow === 1 ? 1 : 0.62,
-                            y: c2ActiveRow === 1 ? -2 : 0,
-                            scale: c2ActiveRow === 1 ? 1.03 : 0.99,
-                          }
-                    }
-                    transition={BENTO_SPRING}
-                  >
-                    <span className="vxms-c2__pill vxms-c2__pill--thumbs">
-                      {CARD2_THUMBS.map((t, i) => (
-                        <img key={i} src={t.src} alt={t.alt} loading="lazy" decoding="async" />
-                      ))}
-                    </span>
-                    <span className="vxms-c2__word">to</span>
-                  </motion.div>
-
-                  <motion.div
-                    className="vxms-c2__row"
-                    initial={false}
-                    animate={
-                      reduced
-                        ? { opacity: 1, y: 0, scale: 1 }
-                        : {
-                            opacity: c2ActiveRow === 2 ? 1 : 0.62,
-                            y: c2ActiveRow === 2 ? -2 : 0,
-                            scale: c2ActiveRow === 2 ? 1.03 : 0.99,
-                          }
-                    }
-                    transition={BENTO_SPRING}
-                  >
-                    <span className="vxms-c2__pill vxms-c2__pill--dest">
-                      Cardiology Intake #408
-                    </span>
-                  </motion.div>
-                </div>
-              </div>
+              <StageCard reduced={reduced} />
               <div className="vxms-bcard__meta">
                 <h3 className="vxms-bcard__name">Organize your briefs</h3>
                 <p className="vxms-bcard__desc">Group handouts and pairs into one calm collection.</p>
               </div>
             </article>
 
-            {/* Card 3: Rising Pure-White Sheet w/ Spring layoutId Segmented Control */}
             <article className="vxms-bcard" role="listitem" style={{ '--i': 2 } as React.CSSProperties}>
-              <div className="vxms-bcard__stage vxms-c3">
-                <div className="vxms-c3__sheet" data-mode={phiMode}>
-                  <div className="vxms-c3__seg" data-mode={phiMode} role="group" aria-label="PHI visibility preview">
-                    {PHI_CYCLE.map((mode) => {
-                      const isActive = phiMode === mode;
-                      return (
-                        <button
-                          key={mode}
-                          type="button"
-                          className={`vxms-c3__seg-btn${isActive ? ' is-active' : ''}`}
-                          onClick={() => {
-                            phiManualRef.current = true;
-                            setPhiMode(mode);
-                          }}
-                        >
-                          {isActive && (
-                            <motion.span
-                              layoutId="vxms-phi-thumb"
-                              className="vxms-c3__seg-thumb"
-                              transition={BENTO_SNAP_SPRING}
-                              aria-hidden="true"
-                            />
-                          )}
-                          <span className="vxms-c3__seg-label">
-                            {mode.charAt(0).toUpperCase() + mode.slice(1)}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="vxms-c3__grid">
-                    <motion.div layout transition={BENTO_SPRING} className="vxms-c3__tile vxms-c3__tile--phi">
-                      <img src="/images/studio-bento/vr-bento-privacy-glass.jpg" alt="Fluted frosted privacy glass softening a clinical folio" loading="lazy" decoding="async" />
-                      <span className="vxms-c3__phi-badge" aria-hidden="true">PHI</span>
-                    </motion.div>
-                    <motion.div layout transition={BENTO_SPRING} className="vxms-c3__tile">
-                      <img src="/images/studio-bento/vr-bento-glossary-stack.jpg" alt="Archival glossary note cards tied with terracotta ribbon" loading="lazy" decoding="async" />
-                    </motion.div>
-                    <motion.div layout transition={BENTO_SPRING} className="vxms-c3__tile">
-                      <img src="/images/studio-bento/vr-bento-prep-desk.jpg" alt="Quiet sunlit interpreter preparation booth desk" loading="lazy" decoding="async" />
-                    </motion.div>
-                    <motion.div layout transition={BENTO_SPRING} className="vxms-c3__tile vxms-c3__tile--phi">
-                      <img src="/images/studio-bento/quiet-room-portrait.jpg" alt="Private consultation doorway preview" loading="lazy" decoding="async" />
-                      <span className="vxms-c3__phi-badge" aria-hidden="true">PHI</span>
-                    </motion.div>
-                  </div>
-                </div>
-              </div>
+              <ControlsCard active={active} />
               <div className="vxms-bcard__meta">
                 <h3 className="vxms-bcard__name">Hide PHI</h3>
                 <p className="vxms-bcard__desc">Blur or remove private frames with smooth reflow.</p>
               </div>
             </article>
 
-            {/* Card 4: Single Prep Desk ↔ Balanced 2-Print Bilingual Spring Diptic */}
             <article className="vxms-bcard" role="listitem" style={{ '--i': 3 } as React.CSSProperties}>
-              <button
-                type="button"
-                aria-label="Toggle related print pairing"
-                className={`vxms-bcard__stage vxms-c4${c4Split || reduced ? ' is-split' : ''}`}
-                onClick={() => !reduced && setC4Split((s) => !s)}
-              >
-                <div className="vxms-c4__diptic">
-                  <motion.figure
-                    className="vxms-c4__frame vxms-c4__frame--left"
-                    initial={false}
-                    animate={
-                      c4Split || reduced
-                        ? { x: -74, y: 8, scale: 1, opacity: 1 }
-                        : { x: -10, y: 0, scale: 0.88, opacity: 0 }
-                    }
-                    transition={BENTO_SPRING}
-                  >
-                    <img src="/images/studio-bento/vr-bento-headphones.jpg" alt="Matte charcoal interpreter headphones beside glossary cards" loading="lazy" decoding="async" />
-                  </motion.figure>
-                  <motion.figure
-                    className="vxms-c4__frame vxms-c4__frame--right"
-                    initial={false}
-                    animate={
-                      c4Split || reduced
-                        ? { x: 74, y: -10, scale: 1, opacity: 1 }
-                        : { x: 0, y: 0, scale: 1.08, opacity: 1 }
-                    }
-                    transition={BENTO_SPRING}
-                  >
-                    <img src="/images/studio-bento/vr-bento-glossary-stack.jpg" alt="Archival cotton briefing cards and brass clip" loading="lazy" decoding="async" />
-                  </motion.figure>
-                </div>
-              </button>
+              <FanCard reduced={reduced} />
               <div className="vxms-bcard__meta">
                 <h3 className="vxms-bcard__name">Link related terms</h3>
                 <p className="vxms-bcard__desc">Pair bilingual equivalents side by side effortlessly.</p>
               </div>
             </article>
 
-            {/* Card 5: Full-Bleed VOXRELAY Collage + Overlapping Collaborator Badges */}
             <article className="vxms-bcard" role="listitem" style={{ '--i': 4 } as React.CSSProperties}>
-              <div className="vxms-bcard__stage vxms-c5">
-                <div className="vxms-c5__collage">
-                  <img className="vxms-c5__img vxms-c5__img--1" src="/images/studio-bento/vr-bento-headphones.jpg" alt="" loading="lazy" decoding="async" />
-                  <img className="vxms-c5__img vxms-c5__img--2" src="/images/studio-bento/vr-bento-prep-desk.jpg" alt="" loading="lazy" decoding="async" />
-                  <img className="vxms-c5__img vxms-c5__img--3" src="/images/studio-bento/vr-bento-privacy-glass.jpg" alt="" loading="lazy" decoding="async" />
-                  <img className="vxms-c5__img vxms-c5__img--4" src="/images/studio-bento/interpreter-desk-hero.jpg" alt="" loading="lazy" decoding="async" />
-                  <img className="vxms-c5__img vxms-c5__img--5" src="/images/studio-bento/vr-bento-glossary-stack.jpg" alt="" loading="lazy" decoding="async" />
-                  <img className="vxms-c5__img vxms-c5__img--6" src="/images/studio-bento/clinical-brief-macro.jpg" alt="" loading="lazy" decoding="async" />
-                  <img className="vxms-c5__img vxms-c5__img--7" src="/images/editorial-pages/workflow-folio.webp" alt="" loading="lazy" decoding="async" />
-                  <img className="vxms-c5__img vxms-c5__img--8" src="/images/studio-bento/quiet-room-portrait.jpg" alt="" loading="lazy" decoding="async" />
-                </div>
-
-                <div className="vxms-c5__people">
-                  <motion.div
-                    className="vxms-c5__person"
-                    whileHover={reduced ? undefined : { y: -4, scale: 1.05 }}
-                    transition={BENTO_SNAP_SPRING}
-                  >
-                    <span className="vxms-c5__avatar vxms-c5__avatar--ink" aria-label="Dr. Patel">DP</span>
-                    <span className="vxms-c5__handle">@dr.patel</span>
-                  </motion.div>
-                  <motion.div
-                    className="vxms-c5__person"
-                    whileHover={reduced ? undefined : { y: -4, scale: 1.05 }}
-                    transition={BENTO_SNAP_SPRING}
-                  >
-                    <span className="vxms-c5__avatar vxms-c5__avatar--terra" aria-label="Rafi">RA</span>
-                    <span className="vxms-c5__handle">@rafi</span>
-                  </motion.div>
-                </div>
-              </div>
+              <TogetherCard reduced={reduced} />
               <div className="vxms-bcard__meta">
                 <h3 className="vxms-bcard__name">Collaborate together</h3>
                 <p className="vxms-bcard__desc">Keep clinicians and interpreters aligned quietly.</p>
               </div>
             </article>
 
-            {/* Card 6: Single Acoustic Puck ↔ 6 Hexagonal Platform Discs (Spring Bloom) */}
             <article className="vxms-bcard" role="listitem" style={{ '--i': 5 } as React.CSSProperties}>
-              <button
-                type="button"
-                aria-label="Toggle workspace platform ring"
-                className={`vxms-bcard__stage vxms-c6${c6Spread || reduced ? ' is-spread' : ''}`}
-                onClick={() => !reduced && setC6Spread((s) => !s)}
-              >
-                <motion.div
-                  className="vxms-c6__core"
-                  aria-hidden="true"
-                  initial={false}
-                  animate={
-                    c6Spread && !reduced
-                      ? { opacity: 0, scale: 0.48 }
-                      : { opacity: 1, scale: 1 }
-                  }
-                  transition={BENTO_SPRING}
-                >
-                  <img src="/images/studio-bento/studio-acoustic-orb.jpg" alt="" loading="lazy" decoding="async" />
-                </motion.div>
-                <div className="vxms-c6__ring-wrap" aria-hidden="true">
-                  {CARD6_PLATFORMS.map((p, idx) => {
-                    const rad = ((idx * 60 - 90) * Math.PI) / 180;
-                    const dist = 84;
-                    const tx = Math.cos(rad) * dist;
-                    const ty = Math.sin(rad) * dist;
-                    return (
-                      <motion.span
-                        key={p.id}
-                        className="vxms-c6__disc"
-                        style={{ background: p.bg, color: p.color }}
-                        title={p.label}
-                        initial={false}
-                        animate={
-                          c6Spread || reduced
-                            ? { opacity: 1, x: tx, y: ty, scale: 1 }
-                            : { opacity: 0, x: 0, y: 0, scale: 0.36 }
-                        }
-                        whileHover={reduced ? undefined : { scale: 1.12 }}
-                        transition={{
-                          ...BENTO_BLOOM_SPRING,
-                          delay: idx * 0.036,
-                        }}
-                      >
-                        {p.svg}
-                      </motion.span>
-                    );
-                  })}
-                </div>
-              </button>
+              <BringCard reduced={reduced} />
               <div className="vxms-bcard__meta">
                 <h3 className="vxms-bcard__name">Join from anywhere</h3>
                 <p className="vxms-bcard__desc">Sit calmly beside Zoom, Meet, Teams, or EHR.</p>

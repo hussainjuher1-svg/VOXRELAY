@@ -42,17 +42,15 @@ describe('Public homepage layout, accessibility, Radix primitives, and routing',
 
     // The landing redesign owns its typography and navigation (landing body HTML).
     expect(
-      screen.getByRole('heading', { level: 1, name: /infrastructure for the humans\s*between languages\.?/i })
+      screen.getByRole('heading', { level: 1, name: /be ready before ?the first word/i })
     ).toBeInTheDocument();
     expect(container.querySelector('.vox-landing-redesign')).not.toBeNull();
     expect(container.querySelector('.pub-header')).toBeNull();
-    expect(screen.getByText(/human-led, never ai-replaced/i)).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toHaveTextContent('How it works');
 
     // Editorial sections rendered by the landing body.
     expect(screen.getByRole('heading', { level: 2, name: /we believe preparation gives interpreters back/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: /built for the person\s*carrying the room/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: /for teams that coordinate interpreters/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: /everything before the call/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: /a few things,\s*made clear/i })).toBeInTheDocument();

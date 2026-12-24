@@ -1,6 +1,6 @@
 /* Approved hero reference, isolated from the application's existing theme/UI CSS. */
 .hero {
-  --cream:#F7F3EA; --ink:#1B3A33; --ink-2:#3D5A52;
+  --cream:#fcfcfd; --ink:#1B3A33; --ink-2:#3D5A52;
   --clay:#C4421A; --gold:#F2B732; --white:#FFFFFF;
   --ease:cubic-bezier(.2,.7,.2,1);
   min-height:720px;height:100vh;max-height:900px;display:flex;flex-direction:column;

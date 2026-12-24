@@ -21,8 +21,8 @@ describe('Landing workspace showcase', () => {
     expect(page.querySelector('.workspace-panel--availability')?.textContent).toContain('Your time, clearly shared.');
   });
 
-  it('lets each feature be selected with native controls, including from the hero cards', () => {
-    const { container } = render(<StrictMode><HomePage /></StrictMode>);
+  it('lets each feature be selected with native controls', () => {
+    render(<StrictMode><HomePage /></StrictMode>);
     const group = screen.getByRole('radiogroup', { name: 'Workspace feature' });
     const terms = within(group).getByRole('radio', { name: 'Terminology' });
     const device = within(group).getByRole('radio', { name: 'Device check' });
@@ -33,9 +33,5 @@ describe('Landing workspace showcase', () => {
     fireEvent.click(assignments); expect(assignments).toBeChecked();
     fireEvent.click(availability); expect(availability).toBeChecked();
     fireEvent.click(terms); expect(terms).toBeChecked();
-    const heroDevice = container.querySelector<HTMLAnchorElement>('.stage a.k3')!;
-    expect(heroDevice).toHaveAttribute('href', '#showcase');
-    fireEvent.click(heroDevice);
-    expect(device).toBeChecked();
   });
 });

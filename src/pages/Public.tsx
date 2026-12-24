@@ -10,6 +10,7 @@ import { PromisePledgeStage } from '../components/PromisePledgeStage';
 import { EditorialStoriesShelf } from '../components/EditorialStoriesShelf';
 import { MotionShowcaseSections } from '../components/MotionShowcaseSections';
 import { LandingEditorialMotion } from '../components/LandingEditorialMotion';
+import HeroDawn from '../components/HeroDawn';
 import privacyTypography from './PrivacyTypography.module.css';
 import { StatusSnapshotIllustration, StatusWritingIllustration } from '../components/StatusWritingIllustration';
 import { useLocale } from '../context/hooks';
@@ -249,36 +250,7 @@ function LandingRedesign() {
       }
     });
 
-    // Rotating word in hero headline (spec: #w, .o class)
-    const w = root.querySelector<HTMLElement>('#w');
     const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-    if (w) {
-      const W = ['languages','langues','idiomas','Sprachen','言語','لغات'];
-      let wi = 0;
-      let timer: number | undefined;
-      let fade: number | undefined;
-      const stop = () => { if (timer) window.clearTimeout(timer); if (fade) window.clearTimeout(fade); w.classList.remove('o'); };
-      const run = () => {
-        stop();
-        if (reduceMotion && reduceMotion.matches) { w.textContent = 'languages'; return; }
-        timer = window.setTimeout(function tick() {
-          if (document.hidden) { timer = window.setTimeout(tick, 2600); return; }
-          w.classList.add('o');
-          fade = window.setTimeout(() => {
-            wi = (wi + 1) % W.length;
-            w.textContent = W[wi];
-            w.classList.remove('o');
-            timer = window.setTimeout(tick, 2600);
-          }, 350);
-        }, 2600);
-      };
-      const onVis = () => { if (!document.hidden) { /* keep running */ } };
-      const onMotion = () => run();
-      reduceMotion?.addEventListener?.('change', onMotion);
-      document.addEventListener('visibilitychange', onVis);
-      run();
-      cleanups.push(() => { stop(); reduceMotion?.removeEventListener?.('change', onMotion); document.removeEventListener('visibilitychange', onVis); });
-    }
 
     // Give the organization illustration the same subtle hand-drawn ink treatment.
     const orgArt = root.querySelector<SVGSVGElement>('#organizations .dd2');
@@ -400,7 +372,6 @@ function LandingRedesign() {
   }, []);
 
   const rootRef = useRef<HTMLDivElement>(null);
-  const [heroChipsSlot, setHeroChipsSlot] = useState<HTMLElement | null>(null);
   const [craftSlot, setCraftSlot] = useState<HTMLElement | null>(null);
   const [drumSlot, setDrumSlot] = useState<HTMLElement | null>(null);
   const [deskSlot, setDeskSlot] = useState<HTMLElement | null>(null);
@@ -408,6 +379,7 @@ function LandingRedesign() {
   const [pledgeSlot, setPledgeSlot] = useState<HTMLElement | null>(null);
   const [storiesSlot, setStoriesSlot] = useState<HTMLElement | null>(null);
   const [motionSlot, setMotionSlot] = useState<HTMLElement | null>(null);
+  const [heroSlot, setHeroSlot] = useState<HTMLElement | null>(null);
   const [footerMarkSlot, setFooterMarkSlot] = useState<HTMLElement | null>(null);
 
   // Mount progressive, non-breaking editorial enhancements (CraftFolioChapters,
@@ -419,43 +391,63 @@ function LandingRedesign() {
     if (!root) return;
     const cleanups: Array<() => void> = [];
 
-    const hero = root.querySelector<HTMLElement>('#home > header#top');
-    if (hero) {
+    // Reference material (03 / Inside the workspace): white wash over #fcfcfd.
+    // Painted inline so the section backgrounds match even if a stylesheet
+    // copy is stale — inline style outranks every cascade rule. Cards keep
+    // their own colours; only section wrappers get this treatment.
+    // Twilight hero (HeroDawn) replaces the static hero markup.
+    const heroSlotEl = root.querySelector<HTMLElement>('[data-vr-hero-slot="true"]');
+    if (heroSlotEl) setHeroSlot(heroSlotEl);
+
+    const SECTION_MATERIAL = '#FAF9F6';
+    root.querySelectorAll<HTMLElement>('#purpose, #showcase, #clear, #faq, .paper').forEach((el) => {
+      el.style.background = SECTION_MATERIAL;
+      el.style.backgroundColor = SECTION_MATERIAL;
+    });
+    root.querySelectorAll<HTMLElement>('#clear .bounds').forEach((el) => {
+      el.style.background = SECTION_MATERIAL;
+      el.style.backgroundColor = SECTION_MATERIAL;
+    });
+
+    // CraftFolioChapters sits below #purpose (the belief statement) and above
+    // 01 / Session preparation — the chapters demonstrate the thesis, they do
+    // not precede it.
+    const purpose = root.querySelector<HTMLElement>('#purpose');
+    if (purpose) {
       const existingCraft = root.querySelector<HTMLElement>('[data-vr-craft-slot="true"]');
       const crSlot = existingCraft ?? document.createElement('div');
       crSlot.dataset.vrCraftSlot = 'true';
       if (!existingCraft) {
-        hero.insertAdjacentElement('afterend', crSlot);
+        purpose.insertAdjacentElement('afterend', crSlot);
       }
       setCraftSlot(crSlot);
       cleanups.push(() => {
         crSlot.remove();
         setCraftSlot(null);
       });
-
-      const sub = hero.querySelector<HTMLElement>('.sub');
-      if (sub) {
-        const existingChips = root.querySelector<HTMLElement>('[data-vr-chips-slot="true"]');
-        const chipsSlot = existingChips ?? document.createElement('div');
-        chipsSlot.dataset.vrChipsSlot = 'true';
-        if (!existingChips) {
-          sub.insertAdjacentElement('afterend', chipsSlot);
-        }
-        setHeroChipsSlot(chipsSlot);
-        cleanups.push(() => {
-          chipsSlot.remove();
-          setHeroChipsSlot(null);
-        });
-      }
     }
 
     const showcase = root.querySelector<HTMLElement>('#showcase');
     if (showcase) {
+      // Prep Brief Studio + Live Recall sit mid-page, right after #showcase,
+      // so visitors meet them without scrolling to the foot of the page.
+      const existingMotion = root.querySelector<HTMLElement>('[data-vr-motion-slot="true"]');
+      const mSlot = existingMotion ?? document.createElement('div');
+      mSlot.dataset.vrMotionSlot = 'true';
+      if (!existingMotion) {
+        showcase.insertAdjacentElement('afterend', mSlot);
+      }
+      setMotionSlot(mSlot);
+      cleanups.push(() => {
+        mSlot.remove();
+        setMotionSlot(null);
+      });
+
       const existingDrum = root.querySelector<HTMLElement>('[data-vr-drum-slot="true"]');
       const dSlot = existingDrum ?? document.createElement('div');
       dSlot.dataset.vrDrumSlot = 'true';
       if (!existingDrum) {
-        showcase.insertAdjacentElement('afterend', dSlot);
+        mSlot.insertAdjacentElement('afterend', dSlot);
       }
       setDrumSlot(dSlot);
       cleanups.push(() => {
@@ -910,99 +902,6 @@ function LandingRedesign() {
         stSlot.remove();
         setStoriesSlot(null);
       });
-
-      const existingMotion = root.querySelector<HTMLElement>('[data-vr-motion-slot="true"]');
-      const mSlot = existingMotion ?? document.createElement('div');
-      mSlot.dataset.vrMotionSlot = 'true';
-      if (!existingMotion) {
-        stSlot.insertAdjacentElement('afterend', mSlot);
-      }
-      setMotionSlot(mSlot);
-      cleanups.push(() => {
-        mSlot.remove();
-        setMotionSlot(null);
-      });
-    }
-
-    // Inject quiet architectural studio atmosphere into #top.hero (zero edits to raw HTML).
-    const heroEl = root.querySelector<HTMLElement>('#top.hero');
-    if (heroEl && !heroEl.querySelector('.vr-hero-studio')) {
-      const studio = document.createElement('div');
-      studio.className = 'vr-hero-studio';
-      studio.setAttribute('aria-hidden', 'true');
-      studio.innerHTML = [
-        '<div class="vr-hero-studio__dots"></div>',
-        '<div class="vr-hero-studio__spot"></div>',
-        '<svg class="vr-hero-studio__geo" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" fill="none" focusable="false">',
-        '  <g stroke="rgba(15,23,42,0.05)" stroke-width="1">',
-        '    <circle cx="720" cy="300" r="240" />',
-        '    <circle cx="720" cy="300" r="360" stroke-dasharray="3 9" />',
-        '    <circle cx="720" cy="300" r="490" />',
-        '    <circle cx="720" cy="300" r="640" stroke="rgba(15,23,42,0.032)" />',
-        '    <line x1="160" y1="300" x2="1280" y2="300" stroke="rgba(15,23,42,0.036)" />',
-        '    <line x1="720" y1="40" x2="720" y2="560" stroke="rgba(15,23,42,0.036)" />',
-        '  </g>',
-        '  <g class="vr-hero-studio__ticks" stroke="rgba(15,23,42,0.16)" stroke-width="1">',
-        '    <line x1="355" y1="300" x2="365" y2="300" />',
-        '    <line x1="1075" y1="300" x2="1085" y2="300" />',
-        '    <line x1="720" y1="55" x2="720" y2="65" />',
-        '    <line x1="720" y1="535" x2="720" y2="545" />',
-        '  </g>',
-        '  <g class="vr-hero-studio__orbit">',
-        '    <circle cx="1080" cy="300" r="3.2" fill="#c44d2d" />',
-        '    <circle cx="1080" cy="300" r="9" fill="none" stroke="rgba(196,77,45,0.28)" stroke-width="1" />',
-        '  </g>',
-        '  <g class="vr-hero-studio__waves" stroke-linecap="round">',
-        '    <path class="vr-hero-wave vr-hero-wave--a" d="M-40 538 C200 500, 420 572, 720 538 C1020 504, 1240 568, 1480 538" stroke="rgba(15,23,42,0.068)" stroke-width="1.1" />',
-        '    <path class="vr-hero-wave vr-hero-wave--b" d="M-40 546 C220 582, 460 510, 720 546 C980 582, 1220 512, 1480 546" stroke="rgba(196,77,45,0.18)" stroke-width="1.1" />',
-        '  </g>',
-        '</svg>',
-        '<div class="vr-cosmos-orbit">',
-        '  <span class="vr-orb vr-orb--fg vr-orb--1"><span class="vr-orb__float"><img src="/images/opening-prep-room.jpg" alt="" decoding="async" /></span></span>',
-        '  <span class="vr-orb vr-orb--fg vr-orb--2"><span class="vr-orb__float"><img src="/images/editorial-ink/listen.webp" alt="" decoding="async" /></span></span>',
-        '  <span class="vr-orb vr-orb--fg vr-orb--3"><span class="vr-orb__float"><img src="/images/horizon-hills.jpg" alt="" decoding="async" /></span></span>',
-        '  <span class="vr-orb vr-orb--fg vr-orb--4"><span class="vr-orb__float"><img src="/images/editorial-pages/interpreter-desk.webp" alt="" decoding="async" /></span></span>',
-        '  <span class="vr-orb vr-orb--fg vr-orb--5"><span class="vr-orb__float"><img src="/images/editorial-ink/prepare.webp" alt="" decoding="async" /></span></span>',
-        '  <span class="vr-orb vr-orb--fg vr-orb--6"><span class="vr-orb__float"><img src="/images/editorial-pages/chapter-prepare.webp" alt="" decoding="async" /></span></span>',
-        '  <span class="vr-orb vr-orb--bg vr-orb--7"><span class="vr-orb__float"><img src="/images/session-preparation/legal-editorial.webp" alt="" decoding="async" /></span></span>',
-        '  <span class="vr-orb vr-orb--bg vr-orb--8"><span class="vr-orb__float"><img src="/images/session-preparation/medical-editorial.webp" alt="" decoding="async" /></span></span>',
-        '  <span class="vr-orb vr-orb--bg vr-orb--9"><span class="vr-orb__float"><img src="/images/editorial-ink/two-perspectives.webp" alt="" decoding="async" /></span></span>',
-        '  <span class="vr-orb vr-orb--bg vr-orb--10"><span class="vr-orb__float"><img src="/images/editorial-ink/working-together.webp" alt="" decoding="async" /></span></span>',
-        '</div>',
-      ].join('');
-      heroEl.prepend(studio);
-
-      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      let raf = 0;
-      const onMove = (e: PointerEvent) => {
-        if (reduced || e.pointerType !== 'mouse' || raf) return;
-        const { clientX, clientY } = e;
-        raf = window.requestAnimationFrame(() => {
-          raf = 0;
-          const r = heroEl.getBoundingClientRect();
-          if (!r.width || !r.height) return;
-          const rx = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
-          const ry = Math.max(0, Math.min(1, (clientY - r.top) / r.height));
-          studio.style.setProperty('--hx', `${(rx * 100).toFixed(1)}%`);
-          studio.style.setProperty('--hy', `${(ry * 100).toFixed(1)}%`);
-          studio.style.setProperty('--nx', ((rx - 0.5) * 2).toFixed(3));
-          studio.style.setProperty('--ny', ((ry - 0.5) * 2).toFixed(3));
-        });
-      };
-      const onLeave = () => {
-        studio.style.setProperty('--hx', '50%');
-        studio.style.setProperty('--hy', '36%');
-        studio.style.setProperty('--nx', '0');
-        studio.style.setProperty('--ny', '0');
-      };
-      heroEl.addEventListener('pointermove', onMove, { passive: true });
-      heroEl.addEventListener('pointerleave', onLeave);
-      cleanups.push(() => {
-        if (raf) window.cancelAnimationFrame(raf);
-        heroEl.removeEventListener('pointermove', onMove);
-        heroEl.removeEventListener('pointerleave', onLeave);
-        studio.remove();
-      });
     }
 
     // Wrap the core human-led promise in #purpose with a smooth, non-sticking marker sweep.
@@ -1053,14 +952,6 @@ function LandingRedesign() {
     };
   }, []);
 
-  const jumpToShowcaseFeature = useCallback((feature: 'terms' | 'device' | 'assignments' | 'availability') => {
-    const root = rootRef.current;
-    if (!root) return;
-    const choice = root.querySelector<HTMLInputElement>(`#workspace-${feature}`);
-    if (choice) choice.checked = true;
-    root.querySelector<HTMLElement>('#showcase')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, []);
-
   return (
     <>
       <div
@@ -1070,26 +961,8 @@ function LandingRedesign() {
         dangerouslySetInnerHTML={{ __html: landingRedesignHtml }}
       />
       <LandingEditorialMotion rootRef={rootRef} />
+      {heroSlot ? createPortal(<HeroDawn />, heroSlot) : null}
       {craftSlot ? createPortal(<CraftFolioChapters />, craftSlot) : null}
-      {heroChipsSlot
-        ? createPortal(
-            <div className="vr-chip-row" role="group" aria-label="Jump to workspace preview">
-              <button type="button" className="vr-inline-chip vr-inline-chip--rose" onClick={() => jumpToShowcaseFeature('terms')}>
-                <i aria-hidden="true" />terminology
-              </button>
-              <button type="button" className="vr-inline-chip vr-inline-chip--sky" onClick={() => jumpToShowcaseFeature('assignments')}>
-                <i aria-hidden="true" />briefings
-              </button>
-              <button type="button" className="vr-inline-chip vr-inline-chip--sage" onClick={() => jumpToShowcaseFeature('device')}>
-                <i aria-hidden="true" />device check
-              </button>
-              <button type="button" className="vr-inline-chip vr-inline-chip--gold" onClick={() => jumpToShowcaseFeature('availability')}>
-                <i aria-hidden="true" />availability
-              </button>
-            </div>,
-            heroChipsSlot,
-          )
-        : null}
       {drumSlot ? createPortal(<HeidiCapabilityDrum />, drumSlot) : null}
       {deskSlot ? createPortal(<DeskShowcaseTabs />, deskSlot) : null}
       {captureSlot ? createPortal(<GlossaryCaptureStage />, captureSlot) : null}
