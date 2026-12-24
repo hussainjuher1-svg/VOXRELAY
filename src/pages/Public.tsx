@@ -712,7 +712,7 @@ function LandingRedesign() {
     // copy is stale — inline style outranks every cascade rule. Cards keep
     // their own colours; only section wrappers get this treatment.
     const SECTION_MATERIAL = '#FAF9F6';
-    root.querySelectorAll<HTMLElement>('#purpose, #interpreters, #showcase, #clear, #faq, .paper').forEach((el) => {
+    root.querySelectorAll<HTMLElement>('#purpose, #showcase, #clear, #faq, .paper').forEach((el) => {
       el.style.background = SECTION_MATERIAL;
       el.style.backgroundColor = SECTION_MATERIAL;
     });

@@ -50,7 +50,7 @@ describe('Interactive landing storytelling stages', () => {
 
   it('keeps the home frame order: hero, purpose, craft chapters, 01, 02, 03, motion, demos, 04, pledge, stories, FAQ', () => {
     renderHome();
-    const order = ['#top', '#purpose', '[data-vr-craft-slot="true"]', '#interpreters', '#organizations', '#showcase', '[data-vr-motion-slot="true"]', '[data-vr-drum-slot="true"]', '[data-vr-desk-slot="true"]', '[data-vr-capture-slot="true"]', '#clear', '[data-vr-pledge-slot="true"]', '[data-vr-stories-slot="true"]', '#faq'];
+    const order = ['#top', '#purpose', '[data-vr-craft-slot="true"]', '#organizations', '#showcase', '[data-vr-motion-slot="true"]', '[data-vr-drum-slot="true"]', '[data-vr-desk-slot="true"]', '[data-vr-capture-slot="true"]', '#clear', '[data-vr-pledge-slot="true"]', '[data-vr-stories-slot="true"]', '#faq'];
     const els = order.map((sel) => document.querySelector(sel));
     els.forEach((el, i) => expect(el, `missing ${order[i]}`).not.toBeNull());
     // Each landmark must appear strictly after the previous one in document order.
@@ -364,9 +364,9 @@ describe('unified section background material (03 / Inside the workspace)', () =
 });
 
 describe('static landing sections share the reference material', () => {
-  it('paints #clear, #purpose, #faq, #interpreters and .bounds with solid paper', () => {
+  it('paints #clear, #purpose and #faq with solid paper', () => {
     const css = readFileSync(join(process.cwd(), 'src/components/public-mymind.css'), 'utf-8');
-    for (const selector of ['#clear {', '#purpose {', '#faq {', '#interpreters {', '#clear .bounds {']) {
+    for (const selector of ['#clear {', '#purpose {', '#faq {', '#clear .bounds {']) {
       const block = css.slice(css.indexOf(`#landing-redesign-root.vox-landing-redesign ${selector}`));
       expect(block.slice(0, block.indexOf('}') + 1), selector).toContain('background: #FAF9F6;');
     }
@@ -513,15 +513,10 @@ describe('hero desk-stage (Built for the person carrying the room)', () => {
   });
 });
 
-describe('no duplicated prep panel below the hero', () => {
-  it('keeps #interpreters lean: no prep-win windows, no duplicate headline', () => {
+describe('section 01 removed', () => {
+  it('renders no #interpreters section and exactly one desk-stage (the hero)', () => {
     renderHome();
-    const interpreters = document.getElementById('interpreters')!;
-    expect(interpreters.querySelector('.prep-panel')).toBeNull();
-    expect(interpreters.querySelector('.prep-win--front')).toBeNull();
-    expect(interpreters.querySelector('.prep-checkset')).toBeNull();
-    expect(within(interpreters).getByRole('heading', { level: 2, name: /everything settled before the first word/i })).toBeInTheDocument();
-    // Exactly one desk-stage on the page: the hero.
+    expect(document.getElementById('interpreters')).toBeNull();
     expect(document.querySelectorAll('#heroDeskStage')).toHaveLength(1);
     expect(document.querySelectorAll('.hs-brief-card')).toHaveLength(1);
   });

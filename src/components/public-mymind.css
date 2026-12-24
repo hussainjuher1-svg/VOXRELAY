@@ -2926,9 +2926,6 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
 #landing-redesign-root.vox-landing-redesign #showcase .wk i.x { background: #eaedf2; color: #6b7280; }
 
 /* ---- 09. Boundaries (#clear) — Warm Ivory → Oat Linen Wash ---- */
-#landing-redesign-root.vox-landing-redesign #interpreters {
-  background: #FAF9F6;
-}
 #landing-redesign-root.vox-landing-redesign #clear {
   background: #FAF9F6;
   color: var(--vx-ink);
