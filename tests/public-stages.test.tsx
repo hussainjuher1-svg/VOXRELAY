@@ -402,7 +402,7 @@ describe('lucid glass material system (floating layers only)', () => {
     expect(html).toContain('data-vr-hero-slot="true"');
     expect(html).not.toContain('chip-inline chip-rose');
     const heroCss = readFileSync(join(process.cwd(), 'src/components/hero-dawn.css'), 'utf-8');
-    expect(heroCss).toContain('.hero2 .glass {');
+    expect(heroCss).toContain('.vx .btn {');
     expect(heroCss).toContain('backdrop-filter: blur(18px)');
     expect(html).toContain('rgba(244,181,141,.55)');
     const mymind = readFileSync(join(process.cwd(), 'src/components/public-mymind.css'), 'utf-8');
@@ -472,7 +472,7 @@ describe('tactile 2x2 grid spec alignment', () => {
 describe('twilight hero (HeroDawn)', () => {
   it('renders the sunrise headline, rotating word, CTAs and free line', () => {
     renderHome();
-    const hero = document.querySelector<HTMLElement>('.hero2')!;
+    const hero = document.querySelector<HTMLElement>('.vx')!;
     expect(hero).not.toBeNull();
     expect(within(hero).getByRole('heading', { level: 1, name: /be ready before ?the first word/i })).toBeInTheDocument();
     expect(hero.querySelector('.sub .word')?.textContent).toBe('languages');
@@ -487,8 +487,8 @@ describe('twilight hero (HeroDawn)', () => {
 
   it('renders the dawn scene layers and the four-check readiness bar', () => {
     renderHome();
-    const hero = document.querySelector<HTMLElement>('.hero2')!;
-    expect(hero.querySelectorAll('.l.day, .l.stars, .l.sun, .l.lake, .l.glit')).toHaveLength(5);
+    const hero = document.querySelector<HTMLElement>('.vx')!;
+    expect(hero.querySelectorAll('.l.day, .l.stars, .l.sun')).toHaveLength(3);
     expect(hero.querySelectorAll('img.rg')).toHaveLength(3);
     expect([...hero.querySelectorAll('img.rg')].map((img) => img.getAttribute('src'))).toEqual([
       '/images/hero-dawn/ridge-back.webp',
@@ -496,8 +496,7 @@ describe('twilight hero (HeroDawn)', () => {
       '/images/hero-dawn/ridge-front.webp',
     ]);
     expect(hero.querySelector('img.mist')?.getAttribute('src')).toBe('/images/hero-dawn/mist.webp');
-    expect(hero.querySelector('svg.girl')).not.toBeNull();
-    expect(hero.querySelector('svg.flock')).not.toBeNull();
+    expect(hero.querySelector('img.rg[alt="An interpreter in headphones standing on a hill at first light"]')).not.toBeNull();
 
     const bar = hero.querySelector<HTMLElement>('.bar')!;
     const items = [...bar.querySelectorAll<HTMLButtonElement>('.it')];
@@ -536,6 +535,6 @@ describe('section 01 removed', () => {
   it('renders no #interpreters section and exactly one twilight hero', () => {
     renderHome();
     expect(document.getElementById('interpreters')).toBeNull();
-    expect(document.querySelectorAll('.hero2')).toHaveLength(1);
+    expect(document.querySelectorAll('.vx')).toHaveLength(1);
   });
 });
