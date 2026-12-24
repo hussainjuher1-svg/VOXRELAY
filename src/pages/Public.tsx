@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CraftFolioChapters } from '../components/CraftFolioChapters';
 import { HeidiCapabilityDrum } from '../components/HeidiCapabilityDrum';
-import { DeskShowcaseTabs } from '../components/DeskShowcaseTabs';
+import { MotionShowcase } from '../components/MotionShowcase';
 import { GlossaryCaptureStage } from '../components/GlossaryCaptureStage';
 import { PromisePledgeStage } from '../components/PromisePledgeStage';
 import { EditorialStoriesShelf } from '../components/EditorialStoriesShelf';
@@ -964,7 +964,7 @@ function LandingRedesign() {
       {heroSlot ? createPortal(<HeroDawn />, heroSlot) : null}
       {craftSlot ? createPortal(<CraftFolioChapters />, craftSlot) : null}
       {drumSlot ? createPortal(<HeidiCapabilityDrum />, drumSlot) : null}
-      {deskSlot ? createPortal(<DeskShowcaseTabs />, deskSlot) : null}
+      {deskSlot ? createPortal(<MotionShowcase />, deskSlot) : null}
       {captureSlot ? createPortal(<GlossaryCaptureStage />, captureSlot) : null}
       {pledgeSlot ? createPortal(<PromisePledgeStage />, pledgeSlot) : null}
       {storiesSlot ? createPortal(<EditorialStoriesShelf />, storiesSlot) : null}

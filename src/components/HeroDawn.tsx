@@ -6,18 +6,20 @@ const WORDS = ['languages', 'idiomas', 'langues', '言語'];
 
 export default function HeroDawn() {
   const rootRef = useRef<HTMLElement | null>(null);
-  const [state, setState] = useState<boolean[]>(() => new Array<boolean>(CHECKS.length).fill(false));
-  const autoRef = useRef(true);
+  const reducedMotion =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [state, setState] = useState<boolean[]>(() =>
+    new Array<boolean>(CHECKS.length).fill(reducedMotion),
+  );
+  const autoRef = useRef(!reducedMotion);
   const tickRef = useRef(0);
 
   // Auto-check one item every 1.5s (stopping after Hours) and rotate the
   // word. Clicking any check stops the auto-check permanently.
   useEffect(() => {
-    if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      autoRef.current = false;
-      setState(new Array<boolean>(CHECKS.length).fill(true));
-      return;
-    }
+    if (reducedMotion) return;
     const timer = window.setInterval(() => {
       setState((prev) => {
         if (!autoRef.current) return prev;
@@ -40,7 +42,7 @@ export default function HeroDawn() {
       }
     }, 1500);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [reducedMotion]);
 
   // Reflect the checks in --k, the .ready state, and the status label.
   useEffect(() => {

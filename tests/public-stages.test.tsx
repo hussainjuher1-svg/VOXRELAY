@@ -155,37 +155,38 @@ describe('Interactive landing storytelling stages', () => {
     expect(sage.querySelector('.cf-card__head')).toBeNull();
   });
 
-  it('mounts DeskShowcaseTabs with 4 interactive tabs and moved Desk Index cards inside Live Recall Cinema', () => {
-    renderHome();
-    const desk = document.getElementById('desk-index')!;
-    expect(desk).not.toBeNull();
-    expect(within(desk).queryByRole('searchbox')).toBeNull();
-
-    fireEvent.click(within(desk).getByRole('tab', { name: 'Glossary Links' }));
-    expect(within(desk).getByRole('tab', { name: 'Glossary Links' })).toHaveAttribute('aria-selected', 'true');
-    fireEvent.click(within(desk).getByRole('button', { name: 'without prejudice' }));
-    expect(within(desk).getByText('sin perjuicio')).toBeInTheDocument();
-
-    fireEvent.click(within(desk).getByRole('tab', { name: 'Saving Highlights' }));
-    expect(within(desk).getByRole('button', { name: 'Save Highlight' })).toBeInTheDocument();
-    expect(within(desk).getByText('Before you unmute:')).toBeInTheDocument();
-
-    fireEvent.click(within(desk).getByRole('tab', { name: 'Script Recognition' }));
-    expect(within(desk).getByText(/matched locally · 3 scripts/i)).toBeInTheDocument();
-
-    // Verify all Image 2 Desk Index cards, filters & search live inside Image 1 (#motion-live-search)
-    const cinema = document.getElementById('motion-live-search')!;
-    expect(cinema).not.toBeNull();
-    const cards = within(cinema).getByRole('list', { name: /filtered desk note cards/i });
-    expect(within(cards).getAllByRole('listitem')).toHaveLength(5);
-
-    fireEvent.click(within(cinema).getByRole('button', { name: 'Legal' }));
-    expect(within(cards).getAllByRole('listitem')).toHaveLength(1);
-    expect(within(cards).getByText(/without prejudice/i)).toBeInTheDocument();
-
-    fireEvent.click(within(cinema).getByRole('button', { name: 'All' }));
-    fireEvent.change(within(cinema).getByRole('searchbox'), { target: { value: 'blood pressure' } });
-    expect(within(cards).getAllByRole('listitem')).toHaveLength(1);
+  it('mounts MotionShowcase with 3 bokeh stages and interactive terms/highlight controls inside #desk-index', () => {
+    // This file stubs matchMedia to reduced-motion globally; run this one in
+    // motion mode so the interactive (non-resting) states are exercised.
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    try {
+      renderHome();
+      const desk = document.getElementById('desk-index')!;
+      expect(desk).not.toBeNull();
+      expect(within(desk).queryByRole('searchbox')).toBeNull();
+      expect(within(desk).queryByRole('tablist')).toBeNull();
+      // No legacy 4-card bento surfaces remain.
+      expect(within(desk).queryByText('Pinned, not buried')).toBeNull();
+      expect(within(desk).queryByText('Clean paper, no chrome')).not.toBeNull();
+      // Three stages, each with its own Play/Pause control.
+      expect(within(desk).getAllByRole('button', { name: /pause stage [123]/i })).toHaveLength(3);
+      // Stage 2: linked terms reveal the glossary card docked below the brief.
+      fireEvent.click(within(desk).getByRole('button', { name: 'informed consent' }));
+      expect(within(desk).getByText('consentimiento informado')).toBeInTheDocument();
+      fireEvent.click(within(desk).getByRole('button', { name: '+ Pin term' }));
+      expect(within(desk).getByRole('button', { name: '✓ Pinned' })).toBeInTheDocument();
+      fireEvent.click(within(desk).getByRole('button', { name: 'without prejudice' }));
+      expect(within(desk).getByText('sous toutes réserves')).toBeInTheDocument();
+      // Stage 3: Save cue reveals the saved state in the footer bar.
+      fireEvent.click(within(desk).getByRole('button', { name: '+ Save cue' }));
+      expect(within(desk).getByText('✓ Saved to desk cues')).toBeInTheDocument();
+      // Stage 1: the checklist ticks off.
+      const checklist = within(desk).getByRole('button', { name: /Confirm headset microphone level/ });
+      fireEvent.click(checklist);
+      expect(checklist).toHaveClass('ms-task-row--done');
+    } finally {
+      vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    }
   });
 
   it('enhances #organizations and #showcase with synchronized beats, accessible titles, and SVG motion layer', () => {
@@ -220,12 +221,13 @@ describe('Interactive landing storytelling stages', () => {
     fireEvent.click(within(utils).getByRole('button', { name: /mic check/i }));
     expect(within(utils).getByRole('button', { name: /mic check/i })).toHaveAttribute('aria-pressed', 'true');
 
-    // Interactive Script Recognition prints & phrase switcher (image-216)
+    // Motion showcase replaces the legacy desk tabs in #desk-index
     const desk = document.getElementById('desk-index')!;
-    fireEvent.click(within(desk).getByRole('tab', { name: 'Script Recognition' }));
-    fireEvent.click(within(desk).getByRole('button', { name: /inspect blood pressure/i }));
-    expect(within(desk).getByText('blood pressure')).toBeInTheDocument();
-    expect(within(desk).getByText(/matched locally · 3 scripts/i)).toBeInTheDocument();
+    expect(desk).not.toBeNull();
+    expect(within(desk).queryByRole('tablist')).toBeNull();
+    for (const title of ['Notes that keep up with the brief', 'Terms that point back', 'Clean paper, no chrome']) {
+      expect(within(desk).getByRole('heading', { name: title })).toBeInTheDocument();
+    }
 
     const showcase = document.getElementById('showcase')!;
     expect(within(showcase).getByRole('heading', { level: 2, name: /everything before the call,\s*in one calm place\./i })).toBeInTheDocument();
@@ -340,7 +342,7 @@ describe('unified section background material (03 / Inside the workspace)', () =
   it('paints every section wrapper with the #showcase reference material', () => {
     const files: Record<string, string> = {
       'heidi-drum.css': '.hd-stage',
-      'desk-showcase-tabs.css': '.di-wrap',
+      'motion-showcase.css': '.ms-root',
       'public-stages.css': '.vr-capture',
       'motion-showcase-sections.css': '.vxms-root',
       'editorial-stories.css': '.es-section',
