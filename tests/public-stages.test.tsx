@@ -84,8 +84,13 @@ describe('Interactive landing storytelling stages', () => {
 
     const list = within(purpose).getByRole('list', { name: /what voxrelay promises not to do/i });
     expect(within(list).getAllByRole('listitem')).toHaveLength(5);
-    for (const label of ['recordings', 'transcripts', 'call hosting', 'job handouts', 'AI replacing you']) {
+    for (const label of ['NO recordings', 'NO transcripts', 'NO call hosting', 'NO job handouts', 'NO AI replacing you']) {
       expect(within(list).getByText(label)).toBeInTheDocument();
+    }
+    // Each row is set on an upward arc (textPath), like the reference pledge rows.
+    expect(list.querySelectorAll('.purpose-no__row')).toHaveLength(5);
+    for (const arc of list.querySelectorAll('.purpose-no__row path')) {
+      expect(arc).toHaveAttribute('d', 'M 20 48 Q 280 3 540 48');
     }
     // The NO list sits directly below the purpose paragraph.
     const prose = purpose.querySelector('.sp')!;
