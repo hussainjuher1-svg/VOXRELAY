@@ -62,9 +62,9 @@ describe('Interactive landing storytelling stages', () => {
     expect(within(captureSection).getByText('25')).toBeInTheDocument();
   });
 
-  it('keeps the home frame order: hero, purpose, planning, briefings, 02, 03, motion, demos, 04, stories, FAQ', () => {
+  it('keeps the home frame order: hero, purpose, planning, briefings, 02, 03, motion, demos, 04, FAQ', () => {
     renderHome();
-    const order = ['[data-vr-hero-slot="true"]', '#purpose', '#planning', '#briefings', '#showcase', '[data-vr-motion-slot="true"]', '[data-vr-drum-slot="true"]', '[data-vr-desk-slot="true"]', '[data-vr-capture-slot="true"]', '#clear', '[data-vr-stories-slot="true"]', '#faq'];
+    const order = ['[data-vr-hero-slot="true"]', '#purpose', '#planning', '#briefings', '#showcase', '[data-vr-motion-slot="true"]', '[data-vr-drum-slot="true"]', '[data-vr-desk-slot="true"]', '[data-vr-capture-slot="true"]', '#clear', '#faq'];
     const els = order.map((sel) => document.querySelector(sel));
     els.forEach((el, i) => expect(el, `missing ${order[i]}`).not.toBeNull());
     // Each landmark must appear strictly after the previous one in document order.
@@ -87,10 +87,11 @@ describe('Interactive landing storytelling stages', () => {
     for (const label of ['NO recordings', 'NO transcripts', 'NO call hosting', 'NO job handouts', 'NO AI replacing you']) {
       expect(within(list).getByText(label)).toBeInTheDocument();
     }
-    // Each row is set on an upward arc (textPath), like the reference pledge rows.
+    // Each row is set on a pronounced upward arc (textPath), like the reference pledge rows.
     expect(list.querySelectorAll('.purpose-no__row')).toHaveLength(5);
     for (const arc of list.querySelectorAll('.purpose-no__row path')) {
-      expect(arc).toHaveAttribute('d', 'M 20 48 Q 280 3 540 48');
+      expect(arc).toHaveAttribute('d', 'M 16 108 Q 280 -34 544 108');
+      expect(arc).toHaveClass('purpose-no__row-path');
     }
     // The NO list sits directly below the purpose paragraph.
     const prose = purpose.querySelector('.sp')!;
@@ -151,14 +152,13 @@ describe('Interactive landing storytelling stages', () => {
     expect(document.querySelector('[data-vr-footer-mark="true"] .vr-horizon-mark__word')?.textContent).toBe('VoxRelay');
   });
 
-  it('mounts EditorialStoriesShelf as a 6-item typographic practice index', () => {
+  it('does not mount the practice-notes shelf on the landing page', () => {
     renderHome();
-    const shelf = document.getElementById('field-notes')!;
-    expect(shelf).not.toBeNull();
-    expect(within(shelf).getByRole('heading', { level: 2, name: /notes from the practice/i })).toBeInTheDocument();
-    const list = within(shelf).getByRole('list', { name: /voxrelay practice essays/i });
-    expect(within(list).getAllByRole('listitem')).toHaveLength(6);
-    expect(within(shelf).queryByRole('button', { name: 'Scroll right' })).toBeNull();
+    // The essays now live on the dedicated /notes route; the landing flows
+    // from the capture stage straight through to the footer.
+    expect(document.getElementById('field-notes')).toBeNull();
+    expect(document.querySelector('.notes-grid')).toBeNull();
+    expect(document.querySelectorAll('.purpose-no__row')).toHaveLength(5);
   });
 
   it('mounts BriefingsStage with a mode dock, glossary pins, notes cues, VU check, and schedule', () => {
@@ -361,7 +361,6 @@ describe('unified section background material (03 / Inside the workspace)', () =
       'heidi-drum.css': '.hd-stage',
       'motion-showcase.css': '.ms-root',
       'motion-showcase-sections.css': '.vxms-root',
-      'editorial-stories.css': '.es-section',
     };
     for (const [file, selector] of Object.entries(files)) {
       const css = readFileSync(join(process.cwd(), `src/components/${file}`), 'utf-8');

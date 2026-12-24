@@ -72,7 +72,7 @@ export function PublicShell({
             <h3 className={`pub-footer-heading ${footerStyles.colTitle}`}>{isAr ? 'استكشف' : 'Explore'}</h3>
             <Link to="/how-it-works">{isAr ? 'كيف يعمل' : 'How it works'}</Link>
             <Link to="/interpreters">{isAr ? 'للمترجمين' : 'For interpreters'}</Link>
-            <Link to="/organizations">{isAr ? 'للمؤسسات' : 'For organizations'}</Link>
+            <Link to="/notes">{isAr ? 'ملاحظات الممارسة' : 'Field notes'}</Link>
             <Link to="/faq">{isAr ? 'الأسئلة الشائعة' : 'FAQ'}</Link>
             <Link to="/contact">{isAr ? 'تواصل معنا' : 'Contact'}</Link>
           </nav>

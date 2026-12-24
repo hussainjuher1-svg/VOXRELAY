@@ -1,0 +1,456 @@
+/* /notes — Archival Press Grid.
+   Strict palette: paper #FAF8F3, white cards, ink #141311, body #4B4741,
+   muted numerals #847E74. No italics, no card tints, no dark surfaces.
+   Terracotta appears only on "Relay" in the shell wordmark — never here. */
+
+.notes-page {
+  --notes-paper: #faf8f3;
+  --notes-ink: #141311;
+  --notes-body: #4b4741;
+  --notes-muted: #847e74;
+  --notes-line: rgba(20, 19, 17, 0.095);
+  --notes-line-strong: rgba(20, 19, 17, 0.22);
+  --notes-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  min-height: 100vh;
+  background: #FAF8F3;
+  color: var(--notes-ink);
+  font-family: var(--sans, 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif);
+  font-style: normal;
+}
+
+.notes-page em,
+.notes-page i {
+  font-style: normal;
+}
+
+/* Archival paper grain — fixed, 2.6% fractal noise over the whole page. */
+.notes-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  pointer-events: none;
+  opacity: 0.026;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+.notes-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 132px 28px 96px;
+  position: relative;
+  z-index: 1;
+}
+
+.notes-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 36px;
+  flex-wrap: wrap;
+  padding-bottom: 34px;
+  margin-bottom: 48px;
+  border-bottom: 1px solid var(--notes-line);
+}
+
+.notes-headline {
+  font-family: var(--serif, 'Newsreader', Georgia, serif);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 4.4vw, 3.6rem);
+  line-height: 1.03;
+  letter-spacing: -0.038em;
+  color: var(--notes-ink);
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.notes-subhead {
+  font-size: 1.04rem;
+  line-height: 1.56;
+  letter-spacing: -0.008em;
+  color: var(--notes-body);
+  margin: 0;
+  flex: 0 1 34ch;
+}
+
+@media (max-width: 900px) {
+  .notes-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .notes-subhead {
+    flex: none;
+    max-width: 44ch;
+  }
+}
+
+/* Press grid — 3 columns desktop, 2 tablet, 1 mobile. */
+.notes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.notes-card {
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  width: 100%;
+  min-height: 264px;
+  padding: 28px 26px 24px;
+  border-radius: 10px;
+  border: 1px solid var(--notes-line);
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  overflow: hidden;
+  outline: none;
+  transition:
+    border-color 0.28s var(--notes-ease),
+    box-shadow 0.3s var(--notes-ease);
+}
+
+.notes-card:hover,
+.notes-card:focus-visible {
+  border-color: var(--notes-line-strong);
+  box-shadow: 0 22px 46px -30px rgba(20, 19, 17, 0.2);
+}
+
+.notes-card:focus-visible {
+  outline: 2px solid rgba(20, 19, 17, 0.28);
+  outline-offset: 2px;
+}
+
+/* Cursor-tracked sheen, revealed on hover. */
+.notes-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(360px circle at var(--mx) var(--my), rgba(243, 239, 230, 0.9), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.32s var(--notes-ease);
+  pointer-events: none;
+}
+
+.notes-card:hover::before,
+.notes-card:focus-visible::before {
+  opacity: 1;
+}
+
+/* 1.5px ink top hairline drawing left-to-right on hover. */
+.notes-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: var(--notes-ink);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.38s var(--notes-ease);
+  pointer-events: none;
+}
+
+.notes-card:hover::after,
+.notes-card:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.notes-card-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.notes-card-index {
+  font-family: var(--serif, 'Newsreader', Georgia, serif);
+  font-size: 0.96rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  color: var(--notes-muted);
+  transition: color 0.24s var(--notes-ease);
+}
+
+.notes-card:hover .notes-card-index,
+.notes-card:focus-visible .notes-card-index {
+  color: var(--notes-ink);
+}
+
+.notes-card-arrow {
+  width: 15px;
+  height: 15px;
+  color: var(--notes-muted);
+  transform: translateX(0);
+  transition: transform 0.28s var(--notes-ease), color 0.24s var(--notes-ease);
+}
+
+.notes-card-arrow svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.notes-card:hover .notes-card-arrow,
+.notes-card:focus-visible .notes-card-arrow {
+  color: var(--notes-ink);
+  transform: translateX(3px);
+}
+
+/* Bottom-anchored body: title + two-line description, pinned to the foot. */
+.notes-card-body {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+}
+
+.notes-card-title {
+  font-family: var(--serif, 'Newsreader', Georgia, serif);
+  font-weight: 400;
+  font-size: 1.52rem;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--notes-ink);
+  margin: 0 0 10px;
+}
+
+.notes-card-desc {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--notes-body);
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Reader drawer — right slide-over on #FFFEFA. */
+.notes-reader-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 380;
+  background: rgba(20, 19, 17, 0.28);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: notes-fade-in 0.26s var(--notes-ease);
+}
+
+.notes-reader-sheet {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  bottom: 14px;
+  z-index: 400;
+  width: min(610px, calc(100vw - 28px));
+  background: #fffefa;
+  border: 1px solid var(--notes-line-strong);
+  border-radius: 12px;
+  box-shadow: -24px 0 64px -26px rgba(20, 19, 17, 0.24);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: notes-slide-in 0.36s var(--notes-ease);
+}
+
+.notes-reader-progress {
+  height: 2px;
+  background: var(--notes-ink);
+  width: 0%;
+  flex: 0 0 auto;
+}
+
+.notes-reader-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 28px;
+  border-bottom: 1px solid var(--notes-line);
+  flex: 0 0 auto;
+}
+
+.notes-reader-num {
+  font-family: var(--serif, 'Newsreader', Georgia, serif);
+  font-size: 0.96rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--notes-muted);
+}
+
+.notes-reader-close {
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--notes-body);
+  cursor: pointer;
+  padding: 8px 13px;
+  border-radius: 999px;
+  transition: color 0.2s var(--notes-ease), background 0.2s var(--notes-ease);
+}
+
+.notes-reader-close:hover {
+  color: var(--notes-ink);
+  background: rgba(20, 19, 17, 0.05);
+}
+
+.notes-reader-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 38px 38px 46px;
+  font-style: normal;
+}
+
+.notes-reader-title {
+  font-family: var(--serif, 'Newsreader', Georgia, serif);
+  font-weight: 400;
+  font-size: clamp(2rem, 3.2vw, 2.45rem);
+  line-height: 1.09;
+  letter-spacing: -0.035em;
+  color: var(--notes-ink);
+  margin: 0 0 22px;
+}
+
+.notes-reader-lead {
+  font-family: var(--serif, 'Newsreader', Georgia, serif);
+  font-weight: 400;
+  font-size: 1.18rem;
+  line-height: 1.56;
+  color: var(--notes-ink);
+  margin: 0 0 28px;
+}
+
+.notes-reader-callout {
+  padding: 18px 22px;
+  border-left: 2px solid var(--notes-ink);
+  background: #f3efe6;
+  font-family: var(--serif, 'Newsreader', Georgia, serif);
+  font-weight: 400;
+  font-size: 1.04rem;
+  line-height: 1.54;
+  color: var(--notes-ink);
+  margin: 0 0 30px;
+}
+
+.notes-reader-body h3 {
+  font-family: var(--serif, 'Newsreader', Georgia, serif);
+  font-weight: 500;
+  font-size: 1.24rem;
+  letter-spacing: -0.02em;
+  color: var(--notes-ink);
+  margin: 28px 0 8px;
+}
+
+.notes-reader-body p {
+  font-size: 0.96rem;
+  line-height: 1.72;
+  color: var(--notes-body);
+  margin: 0 0 16px;
+}
+
+.notes-reader-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 28px;
+  border-top: 1px solid var(--notes-line);
+  background: var(--notes-paper);
+  flex: 0 0 auto;
+}
+
+.notes-reader-prev,
+.notes-reader-next {
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 10px 20px;
+  border-radius: 999px;
+  transition: background 0.22s var(--notes-ease), color 0.2s var(--notes-ease), box-shadow 0.22s var(--notes-ease);
+}
+
+.notes-reader-prev {
+  background: none;
+  border: none;
+  color: var(--notes-body);
+}
+
+.notes-reader-prev:hover {
+  color: var(--notes-ink);
+  background: rgba(20, 19, 17, 0.05);
+}
+
+.notes-reader-next {
+  background: var(--notes-ink);
+  border: none;
+  color: var(--notes-paper);
+}
+
+.notes-reader-next:hover {
+  background: #2a2825;
+  box-shadow: 0 8px 20px -12px rgba(20, 19, 17, 0.36);
+}
+
+@keyframes notes-slide-in {
+  from {
+    transform: translateX(112%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes notes-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 960px) {
+  .notes-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .notes-inner {
+    padding: 112px 18px 72px;
+  }
+
+  .notes-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .notes-reader-body {
+    padding: 26px 22px 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notes-reader-sheet,
+  .notes-reader-bg {
+    animation: none;
+  }
+
+  .notes-card,
+  .notes-card::before,
+  .notes-card::after,
+  .notes-card-arrow,
+  .notes-card-index {
+    transition: none;
+  }
+}
