@@ -989,9 +989,9 @@ html[dir='rtl'] .public-shell .pub-nav-panel-foot a:hover {
 #landing-redesign-root.vox-landing-redesign .nav-choice .ol a b {
   display: block;
   font-family: var(--vx-sans);
-  font-size: 14.5px;
-  font-weight: 550;
-  letter-spacing: -0.012em;
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.014em;
   line-height: 1.3;
   color: #141413;
 }
@@ -1257,6 +1257,54 @@ html[dir='rtl'] .public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav
 }
 .public-shell .pub-nav-panel[data-menu='how'] .pub-nav-panel-grid a:nth-child(4)::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b698c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E");
+}
+
+/* ---- Open panels float centered over a dim scrim instead of covering the hero ----
+   The old absolute dropdown anchored under the pill dropped straight onto
+   the headline. An open panel is now a viewport-centered card; the page
+   behind dims so the overlay reads as deliberate, and the hero is never
+   hidden under a white box. */
+@keyframes vr-mega-modal-in {
+  0% { opacity: 0; transform: translate(-50%, calc(-50% - 8px)) scale(0.985); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+/* The pill's backdrop-filter would trap position:fixed descendants inside
+   the pill's box. Drop the blur only while a panel is open so the panel
+   centers on the viewport; the 58% white glass still reads the same. */
+#landing-redesign-root.vox-landing-redesign:has(.nav-choice[open], .nav-mobile[open]) .pill {
+  /* Instant, not the base 0.35s backdrop-filter transition: while any blur
+     value remains, the pill still traps fixed descendants and the panel
+     renders misplaced until the transition settles. */
+  transition: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+/* Dim scrim: nav::before sits above the page but below the pill, so the
+   nav bar stays bright while the hero behind the panel dims. */
+#landing-redesign-root.vox-landing-redesign > nav:has(.nav-choice[open], .nav-mobile[open])::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgba(8, 12, 18, 0.48);
+  backdrop-filter: blur(3px) saturate(80%);
+  -webkit-backdrop-filter: blur(3px) saturate(80%);
+  pointer-events: none;
+}
+#landing-redesign-root.vox-landing-redesign .nav-choice[open] .mega,
+#landing-redesign-root.vox-landing-redesign .nav-mobile[open] .mega {
+  position: fixed;
+  top: 50%;
+  left: auto;
+  right: auto;
+  inset-inline-start: 50%;
+  inset-inline-end: auto;
+  width: min(840px, calc(100vw - 32px));
+  margin: 0;
+  transform-origin: center;
+  max-height: calc(100dvh - 96px);
+  z-index: 30;
+  animation: vr-mega-modal-in 0.24s var(--vx-ease) both;
 }
 
 /* Visible focus rings inside dropdowns */
