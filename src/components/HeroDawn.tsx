@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './hero-dawn.css';
 
 const CHECKS = ['Terms', 'Brief', 'Microphone', 'Hours'] as const;
@@ -6,68 +6,59 @@ const WORDS = ['languages', 'idiomas', 'langues', '言語'];
 
 export default function HeroDawn() {
   const rootRef = useRef<HTMLElement | null>(null);
+  const [state, setState] = useState<boolean[]>(() => new Array<boolean>(CHECKS.length).fill(false));
+  const autoRef = useRef(true);
+  const tickRef = useRef(0);
 
+  // Auto-check one item every 1.5s (stopping after Hours) and rotate the
+  // word. Clicking any check stops the auto-check permanently.
+  useEffect(() => {
+    if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      autoRef.current = false;
+      setState(new Array<boolean>(CHECKS.length).fill(true));
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setState((prev) => {
+        if (!autoRef.current) return prev;
+        const i = prev.indexOf(false);
+        if (i < 0 || tickRef.current === 0) return prev;
+        const next = [...prev];
+        next[i] = true;
+        if (i === CHECKS.length - 1) autoRef.current = false;
+        return next;
+      });
+      tickRef.current++;
+      if (tickRef.current % 2 === 0) {
+        const wordEl = rootRef.current?.querySelector('.word');
+        if (wordEl) wordEl.textContent = WORDS[(tickRef.current / 2) % WORDS.length];
+      }
+    }, 1500);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // Reflect the checks in --k, the .ready state, and the status label.
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    const reduced =
-      typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const state = new Array<boolean>(CHECKS.length).fill(false);
-    const bar = root.querySelector('.bar');
-    const wordEl = root.querySelector('.word');
-    const items = Array.from(root.querySelectorAll<HTMLButtonElement>('.it'));
-    let auto = true;
-    let t = 0;
-
-    const draw = () => {
-      const n = state.filter(Boolean).length;
-      root.style.setProperty('--k', String(n / CHECKS.length));
-      root.classList.toggle('ready', n === CHECKS.length);
-      items.forEach((btn, i) => btn.setAttribute('aria-pressed', String(state[i])));
-      const label = bar?.querySelector('.st b');
-      if (label) {
-        label.textContent =
-          n === CHECKS.length ? "You're ready." : `${CHECKS.length - n}${n === 3 ? ' thing to go' : ' things to go'}`;
-      }
-    };
-
-    const onClick = (e: Event) => {
-      const btn = e.currentTarget as HTMLButtonElement;
-      const idx = items.indexOf(btn);
-      if (idx >= 0) {
-        auto = false;
-        state[idx] = !state[idx];
-        draw();
-      }
-    };
-    items.forEach((btn) => btn.addEventListener('click', onClick));
-
-    let timer: number | undefined;
-    if (reduced) {
-      state.fill(true);
-      auto = false;
-    } else {
-      timer = window.setInterval(() => {
-        const i = state.indexOf(false);
-        if (auto && t > 0 && i >= 0) {
-          state[i] = true;
-          if (i === 3) auto = false;
-          draw();
-        }
-        t++;
-        if (t % 2 === 0 && wordEl) {
-          wordEl.textContent = WORDS[(t / 2) % WORDS.length];
-        }
-      }, 1500);
+    const n = state.filter(Boolean).length;
+    root.style.setProperty('--k', String(n / CHECKS.length));
+    root.classList.toggle('ready', n === CHECKS.length);
+    const label = root.querySelector('.st b');
+    if (label) {
+      label.textContent =
+        n === CHECKS.length ? "You're ready." : `${CHECKS.length - n}${n === 3 ? ' thing to go' : ' things to go'}`;
     }
+  }, [state]);
 
-    draw();
-
-    return () => {
-      items.forEach((btn) => btn.removeEventListener('click', onClick));
-      if (timer !== undefined) window.clearInterval(timer);
-    };
-  }, []);
+  const toggle = (idx: number) => {
+    autoRef.current = false;
+    setState((prev) => {
+      const next = [...prev];
+      next[idx] = !next[idx];
+      return next;
+    });
+  };
 
   return (
     <section className="vx" ref={rootRef} aria-label="VoxRelay">
@@ -108,8 +99,8 @@ export default function HeroDawn() {
           <small>Example: cardiology intake, 2:00</small>
           <b aria-live="polite" />
         </div>
-        {CHECKS.map((label) => (
-          <button key={label} className="it" type="button" aria-pressed="false">
+        {CHECKS.map((label, idx) => (
+          <button key={label} className="it" type="button" aria-pressed={state[idx]} onClick={() => toggle(idx)}>
             <i aria-hidden="true">✓</i>
             {label}
           </button>
