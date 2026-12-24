@@ -27,9 +27,7 @@
   scroll-margin-top: 96px;
   width: 100%;
   min-height: 100dvh;
-  background:
-    radial-gradient(64% 48% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(252, 252, 253, 0) 72%),
-    #fcfcfd;
+  background: #FAF9F6;
   color: var(--hd-ink);
   font-family: var(--hd-sans);
   padding: clamp(96px, 10vw, 140px) clamp(24px, 5vw, 64px) clamp(88px, 9vw, 128px);

@@ -44,9 +44,7 @@
   position: relative;
   isolation: isolate;
   scroll-margin-top: 96px;
-  background:
-    radial-gradient(64% 48% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(252, 252, 253, 0) 72%),
-    #fcfcfd;
+  background: #FAF9F6;
   color: #16181d;
   padding: clamp(92px, 9vw, 132px) 24px clamp(88px, 9vw, 128px);
   overflow: hidden;
@@ -638,15 +636,11 @@
   scroll-margin-top: 96px;
   width: 100%;
   padding: clamp(96px, 10vw, 140px) 24px clamp(88px, 9vw, 128px);
-  background:
-    radial-gradient(64% 48% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(252, 252, 253, 0) 72%),
-    #fcfcfd;
+  background: #FAF9F6;
   color: #22252c;
 }
 .vr-pledge[data-mood='clay'] {
-  background:
-    radial-gradient(64% 48% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(252, 252, 253, 0) 72%),
-    #fcfcfd;
+  background: #FAF9F6;
 }
 
 .vr-pledge__inner {

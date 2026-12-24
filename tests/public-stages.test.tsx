@@ -337,7 +337,6 @@ describe('card footers never inherit the horizon site-footer treatment', () => {
 });
 
 describe('unified section background material (03 / Inside the workspace)', () => {
-  const REFERENCE_WASH = 'radial-gradient(64% 48% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(252, 252, 253, 0) 72%)';
   it('paints every section wrapper with the #showcase reference material', () => {
     const files: Record<string, string> = {
       'heidi-drum.css': '.hd-stage',
@@ -350,12 +349,11 @@ describe('unified section background material (03 / Inside the workspace)', () =
     for (const [file, selector] of Object.entries(files)) {
       const css = readFileSync(join(process.cwd(), `src/components/${file}`), 'utf-8');
       const block = css.slice(css.indexOf(`${selector} {`));
-      expect(block.slice(0, block.indexOf('}') + 1), `${selector} in ${file}`).toContain(REFERENCE_WASH);
-      expect(block.slice(0, block.indexOf('}') + 1), `${selector} in ${file}`).toContain('#fcfcfd');
+      expect(block.slice(0, block.indexOf('}') + 1), `${selector} in ${file}`).toContain('background: #FAF9F6;');
     }
     const stages = readFileSync(join(process.cwd(), 'src/components/public-stages.css'), 'utf-8');
     const pledge = stages.slice(stages.indexOf('.vr-pledge {'));
-    expect(pledge.slice(0, pledge.indexOf('}') + 1)).toContain(REFERENCE_WASH);
+    expect(pledge.slice(0, pledge.indexOf('}') + 1)).toContain('background: #FAF9F6;');
     // Card colours stay as designed — only section backgrounds unify.
     const folio = readFileSync(join(process.cwd(), 'src/components/craft-folio.css'), 'utf-8');
     expect(folio).toContain('.cf-card--cream { background-color: #F5F2EA; }');
@@ -366,18 +364,46 @@ describe('unified section background material (03 / Inside the workspace)', () =
 });
 
 describe('static landing sections share the reference material', () => {
-  const REFERENCE_WASH = 'radial-gradient(64% 48% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(252, 252, 253, 0) 72%)';
-  it('paints #clear, #purpose and #faq with the #showcase material', () => {
+  it('paints #clear, #purpose, #faq, #interpreters and .bounds with solid paper', () => {
     const css = readFileSync(join(process.cwd(), 'src/components/public-mymind.css'), 'utf-8');
     for (const selector of ['#clear {', '#purpose {', '#faq {', '#interpreters {', '#clear .bounds {']) {
       const block = css.slice(css.indexOf(`#landing-redesign-root.vox-landing-redesign ${selector}`));
-      expect(block.slice(0, block.indexOf('}') + 1), selector).toContain(REFERENCE_WASH);
+      expect(block.slice(0, block.indexOf('}') + 1), selector).toContain('background: #FAF9F6;');
     }
     expect(css).not.toContain('rgba(242, 238, 230, 0.72)');
   });
-  it('paints .paper sections with the reference material, not #f4f1ea tan', () => {
+  it('paints .paper sections with solid #FAF9F6 paper, not #f4f1ea tan', () => {
     const html = readFileSync(join(process.cwd(), 'src/pages/landing-redesign-body.html'), 'utf-8');
     expect(html).not.toContain('.vox-landing-redesign .paper{background:#f4f1ea}');
-    expect(html).toContain('.vox-landing-redesign .paper{background:radial-gradient(64% 48% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(252, 252, 253, 0) 72%),#fcfcfd}');
+    expect(html).toContain('--paper:#FAF9F6;');
+  });
+});
+
+describe('lucid glass material system (floating layers only)', () => {
+  it('defines light and tinted glass tokens', () => {
+    const css = readFileSync(join(process.cwd(), 'src/components/lucid-glass.css'), 'utf-8');
+    expect(css).toContain('--glass-light-bg: rgba(255, 255, 255, 0.58);');
+    expect(css).toContain('--glass-light-blur: blur(22px) saturate(185%);');
+    expect(css).toContain('--glass-light-border: 1px solid rgba(255, 255, 255, 0.72);');
+    expect(css).toContain('--glass-tint-bg: rgba(255, 255, 255, 0.16);');
+    expect(css).toContain('--glass-tint-blur: blur(20px) saturate(170%);');
+    expect(css).toContain('--glass-tint-border: 1px solid rgba(255, 255, 255, 0.34);');
+    const main = readFileSync(join(process.cwd(), 'src/main.tsx'), 'utf-8');
+    expect(main).toContain("import './components/lucid-glass.css';");
+  });
+
+  it('applies glass only to floating / overlapping layers', () => {
+    const html = readFileSync(join(process.cwd(), 'src/pages/landing-redesign-body.html'), 'utf-8');
+    // Nav pill + Clinical Brief front window are glass; paper stays solid.
+    expect(html).toContain('background:var(--glass-light-bg)');
+    expect(html).toContain('.prep-win--front[data-theme="conference"]{background:rgba(255,255,255,.78);backdrop-filter:blur(24px) saturate(175%)');
+    const mymind = readFileSync(join(process.cwd(), 'src/components/public-mymind.css'), 'utf-8');
+    expect(mymind).toContain('#landing-redesign-root.vox-landing-redesign .vr-inline-chip');
+    expect(mymind).toContain('#landing-redesign-root.vox-landing-redesign .final .btn.lt:hover');
+    const motion = readFileSync(join(process.cwd(), 'src/components/motion-showcase-sections.css'), 'utf-8');
+    expect(motion).toContain('.vxms-search__input-wrap');
+    // Active filter pill stays crisp white.
+    expect(motion).toContain('.vxms-search__ftag.is-active');
+    expect(motion.slice(motion.indexOf('.vxms-search__ftag.is-active'))).toContain('background: #ffffff;');
   });
 });

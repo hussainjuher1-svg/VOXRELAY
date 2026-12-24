@@ -7,9 +7,7 @@
   position: relative;
   width: 100%;
   scroll-margin-top: 96px;
-  background:
-    radial-gradient(64% 48% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(252, 252, 253, 0) 72%),
-    #fcfcfd;
+  background: #FAF9F6;
   color: #1c1a17;
   border-top: 1px solid rgba(28, 26, 23, 0.07);
   padding: clamp(88px, 9vw, 132px) clamp(24px, 4.5vw, 56px) clamp(84px, 8.5vw, 124px);

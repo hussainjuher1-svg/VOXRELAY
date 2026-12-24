@@ -423,8 +423,7 @@ function LandingRedesign() {
     // Painted inline so the section backgrounds match even if a stylesheet
     // copy is stale — inline style outranks every cascade rule. Cards keep
     // their own colours; only section wrappers get this treatment.
-    const SECTION_MATERIAL =
-      'radial-gradient(64% 48% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(252, 252, 253, 0) 72%), #fcfcfd';
+    const SECTION_MATERIAL = '#FAF9F6';
     root.querySelectorAll<HTMLElement>('#purpose, #interpreters, #showcase, #clear, #faq, .paper').forEach((el) => {
       el.style.background = SECTION_MATERIAL;
       el.style.backgroundColor = '#fcfcfd';

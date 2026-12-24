@@ -1,0 +1,40 @@
+/* ============================================================================
+   LUCID GLASS — Apple/mymind-style floating material system.
+   Floating & overlapping layers ONLY. Primary reading paper stays solid
+   #FAF9F6 (no glass, no wash) so the page never looks generic or muddy.
+   ============================================================================ */
+
+:root {
+  /* Light lucid glass — floating nav, overlapping sheets, floating pills. */
+  --glass-light-bg: rgba(255, 255, 255, 0.58);
+  --glass-light-blur: blur(22px) saturate(185%);
+  --glass-light-border: 1px solid rgba(255, 255, 255, 0.72);
+  --glass-light-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 16px 38px -14px rgba(20, 19, 17, 0.11);
+
+  /* Tinted lucid glass — controls over terracotta or dark mountain imagery. */
+  --glass-tint-bg: rgba(255, 255, 255, 0.16);
+  --glass-tint-blur: blur(20px) saturate(170%);
+  --glass-tint-border: 1px solid rgba(255, 255, 255, 0.34);
+  --glass-tint-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 14px 32px -12px rgba(0, 0, 0, 0.18);
+}
+
+/* Reusable utility forms (markup may also use these classes directly). */
+.glass-light {
+  background: var(--glass-light-bg);
+  backdrop-filter: var(--glass-light-blur);
+  -webkit-backdrop-filter: var(--glass-light-blur);
+  border: var(--glass-light-border);
+  box-shadow: var(--glass-light-shadow);
+}
+
+.glass-tinted {
+  background: var(--glass-tint-bg);
+  backdrop-filter: var(--glass-tint-blur);
+  -webkit-backdrop-filter: var(--glass-tint-blur);
+  border: var(--glass-tint-border);
+  box-shadow: var(--glass-tint-shadow);
+}

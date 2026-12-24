@@ -413,8 +413,11 @@ html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-m
 html[data-vr-nav-tone='dark'] .public-shell .mobile-menu-btn,
 html[data-vr-nav-tone='dark'] .public-shell .hdr-lang-btn {
   color: rgba(241, 245, 249, 0.9);
-  border-color: rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.08);
+  border: var(--glass-tint-border);
+  background: var(--glass-tint-bg);
+  backdrop-filter: var(--glass-tint-blur);
+  -webkit-backdrop-filter: var(--glass-tint-blur);
+  box-shadow: var(--glass-tint-shadow);
 }
 html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-mobile > summary:hover,
 html[data-vr-nav-tone='dark'] .public-shell .mobile-menu-btn:hover,
@@ -628,15 +631,18 @@ html[data-vr-nav-tone='dark'] .public-shell .hdr-lang-btn:hover {
 }
 
 .public-shell .hdr-lang-btn {
-  background: transparent;
-  border: 1px solid rgba(15, 23, 42, 0.14);
+  background: var(--glass-light-bg);
+  backdrop-filter: var(--glass-light-blur);
+  -webkit-backdrop-filter: var(--glass-light-blur);
+  border: var(--glass-light-border);
+  box-shadow: var(--glass-light-shadow);
   color: #2b313c;
   border-radius: 999px;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 .public-shell .hdr-lang-btn:hover {
-  background: rgba(255, 255, 255, 0.72);
-  border-color: rgba(15, 23, 42, 0.22);
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(255, 255, 255, 0.85);
   color: #16181d;
 }
 
@@ -1832,14 +1838,11 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   border-radius: 999px;
   font: 500 12.75px/1.25 var(--vx-sans);
   color: #363c48;
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  border: 1px solid rgba(32, 42, 68, 0.07);
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 8px 20px -12px rgba(32, 42, 68, 0.18),
-    0 1px 2px rgba(32, 42, 68, 0.04);
+  background: var(--glass-light-bg);
+  backdrop-filter: var(--glass-light-blur);
+  -webkit-backdrop-filter: var(--glass-light-blur);
+  border: var(--glass-light-border);
+  box-shadow: var(--glass-light-shadow);
   cursor: pointer;
   transition: transform 0.22s var(--vx-ease), color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -1853,7 +1856,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
 #landing-redesign-root.vox-landing-redesign .vr-inline-chip--sky,
 #landing-redesign-root.vox-landing-redesign .vr-inline-chip--sage,
 #landing-redesign-root.vox-landing-redesign .vr-inline-chip--gold {
-  border-color: rgba(32, 42, 68, 0.07);
+  border-color: rgba(255, 255, 255, 0.72);
   color: #363c48;
 }
 #landing-redesign-root.vox-landing-redesign .vr-inline-chip--rose i,
@@ -2173,9 +2176,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
 /* ---- 05. Purpose Manifesto (Museum Ivory, Light 400-weight Serif, Brass Accent) ---- */
 #landing-redesign-root.vox-landing-redesign #purpose {
   position: relative;
-  background:
-    radial-gradient(64% 48% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(252, 252, 253, 0) 72%),
-    #fcfcfd;
+  background: #FAF9F6;
   padding: clamp(92px, 9.5vw, 140px) 0 clamp(96px, 10vw, 144px);
   border-bottom: 0;
 }
@@ -2634,9 +2635,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   margin-top: 0;
   border-radius: 0;
   border-top: 0;
-  background:
-    radial-gradient(64% 48% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(252, 252, 253, 0) 72%),
-    #fcfcfd;
+  background: #FAF9F6;
   color: #16181d;
   padding: clamp(72px, 8vw, 112px) 0 clamp(92px, 9.5vw, 130px);
 }
@@ -2928,23 +2927,17 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
 
 /* ---- 09. Boundaries (#clear) — Warm Ivory → Oat Linen Wash ---- */
 #landing-redesign-root.vox-landing-redesign #interpreters {
-  background:
-    radial-gradient(64% 48% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(252, 252, 253, 0) 72%),
-    #fcfcfd;
+  background: #FAF9F6;
 }
 #landing-redesign-root.vox-landing-redesign #clear {
-  background:
-    radial-gradient(64% 48% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(252, 252, 253, 0) 72%),
-    #fcfcfd;
+  background: #FAF9F6;
   color: var(--vx-ink);
   margin-top: 0;
   border-radius: 0;
   padding: clamp(92px, 9.5vw, 132px) 0 clamp(96px, 9.5vw, 136px);
 }
 #landing-redesign-root.vox-landing-redesign #clear .bounds {
-  background:
-    radial-gradient(64% 48% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(252, 252, 253, 0) 72%),
-    #fcfcfd;
+  background: #FAF9F6;
   border: 0;
   border-radius: 34px;
   box-shadow: var(--vx-shadow);
@@ -3020,9 +3013,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
 /* ---- 10. Breathing Compass Horizon Arc + Crisp FAQ ---- */
 #landing-redesign-root.vox-landing-redesign #faq {
   position: relative;
-  background:
-    radial-gradient(64% 48% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(252, 252, 253, 0) 72%),
-    #fcfcfd;
+  background: #FAF9F6;
   color: var(--vx-ink);
   margin-top: 0;
   border-radius: 0;
@@ -3410,21 +3401,25 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
 }
 /* Luminous pearl pill CTA with warm ambient halo */
 #landing-redesign-root.vox-landing-redesign .final .btn.lt {
-  background: linear-gradient(180deg, #ffffff 0%, #f5f1e8 100%);
-  color: var(--vx-ink);
-  border: 1px solid rgba(255, 255, 255, 0.96);
+  background: var(--glass-tint-bg);
+  color: #ffffff;
+  border: var(--glass-tint-border);
   border-radius: 999px;
   font-weight: 500;
   font-size: 14px;
   letter-spacing: -0.01em;
   padding: 13px 32px;
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -2px 4px rgba(180, 158, 120, 0.16),
-    0 22px 50px -12px rgba(4, 9, 15, 0.76),
-    0 0 36px -6px rgba(243, 224, 178, 0.34),
-    0 0 0 4px rgba(255, 255, 255, 0.08);
+  backdrop-filter: var(--glass-tint-blur);
+  -webkit-backdrop-filter: var(--glass-tint-blur);
+  box-shadow: var(--glass-tint-shadow);
   transition: background 0.24s ease, color 0.24s ease, transform 0.26s var(--vx-spring), box-shadow 0.3s ease;
+}
+#landing-redesign-root.vox-landing-redesign .final .btn.lt:hover {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 14px 32px -12px rgba(0, 0, 0, 0.18);
 }
 #landing-redesign-root.vox-landing-redesign .final .btn.lt::after {
   background: linear-gradient(110deg, transparent 22%, rgba(20, 20, 19, 0.08) 50%, transparent 78%);

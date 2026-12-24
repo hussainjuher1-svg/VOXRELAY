@@ -12,9 +12,7 @@
 
 .cf-wrap {
   width: 100%;
-  background:
-    radial-gradient(64% 48% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(252, 252, 253, 0) 72%),
-    #fcfcfd;
+  background: #FAF9F6;
   padding: clamp(42px, 5vw, 72px) clamp(16px, 3vw, 32px) clamp(40px, 4.5vw, 68px);
   display: flex;
   flex-direction: column;
@@ -757,9 +755,7 @@
 .cf-cards-section {
   position: relative;
   width: 100%;
-  background:
-    radial-gradient(64% 48% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(252, 252, 253, 0) 72%),
-    #fcfcfd;
+  background: #FAF9F6;
   padding: clamp(72px, 8vw, 110px) clamp(20px, 4vw, 48px);
   text-align: left;
 }
