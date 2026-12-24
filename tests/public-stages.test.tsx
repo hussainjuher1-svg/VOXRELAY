@@ -498,7 +498,6 @@ describe('twilight hero (HeroDawn)', () => {
     expect(hero.querySelector('img.mist')?.getAttribute('src')).toBe('/images/hero-dawn/mist.webp');
     expect(hero.querySelector('svg.girl')).not.toBeNull();
     expect(hero.querySelector('svg.flock')).not.toBeNull();
-    expect(hero.querySelector('svg.bird')).not.toBeNull();
 
     const bar = hero.querySelector<HTMLElement>('.bar')!;
     const items = [...bar.querySelectorAll<HTMLButtonElement>('.it')];

@@ -30,8 +30,6 @@
 .hero2 .sun { left: calc(50% - var(--sun)/2); width: var(--sun); height: var(--sun); border-radius: 50%; background: linear-gradient(#fffaf0, #ffd174); box-shadow: 0 0 60px 20px #ffdf9a55, 0 0 160px 80px #ffc25c33; bottom: calc(15.2vw + var(--drop) - var(--sun)*(1.6 - 1.05*var(--k))); }
 .hero2 .rg { left: -2%; width: 104%; bottom: var(--drop); --n: .45; filter: brightness(calc(var(--n) + (1 - var(--n))*var(--k))); transform: translateX(calc(var(--mx)*var(--d))); }
 .hero2 .mist { left: -10%; width: 120%; bottom: calc(6vw + var(--drop)); opacity: .6; animation: hero2-drift 26s ease-in-out infinite alternate; }
-.hero2 .bird { right: 9%; top: 52%; opacity: 0; animation: hero2-fly 12s linear infinite; }
-.hero2.ready .bird { opacity: 1; }
 
 .hero2 nav { position: relative; display: flex; align-items: center; gap: 32px; width: min(1180px, 100% - 40px); margin: 20px auto 0; padding: 8px 8px 8px 28px; border-radius: 40px; background: #ffffff0f; box-shadow: inset 0 0 0 1px #ffffff22; backdrop-filter: blur(18px); font-size: 15px; font-weight: 500; white-space: nowrap; }
 .hero2 .logo { font: 27px var(--serif); margin-right: auto; }
