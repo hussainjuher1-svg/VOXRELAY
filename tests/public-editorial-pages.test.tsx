@@ -35,12 +35,12 @@ describe('Public footer and organization illustration', () => {
     expect(within(footer).getAllByRole('link', { name: 'FAQ' })).toHaveLength(1);
     expect(within(footer).getAllByRole('link', { name: 'Contact' })).toHaveLength(1);
   });
-  it('keeps the landing organization link and adds a local ink filter', () => {
+  it('keeps the landing footer free of the retired organization section', () => {
     const { container } = renderAt('/');
-    const org = container.querySelector('#organizations')!;
-    expect(org.querySelector('a')).toHaveAttribute('href', '/contact?audience=organization');
-    expect(org.querySelector('#landing-org-sketch feTurbulence')).toHaveAttribute('seed', '1');
-    expect(org.querySelector('.dd2-ink')).toBeInTheDocument();
+    expect(container.querySelector('#organizations')).toBeNull();
+    expect(container.querySelector('.dd2-ink')).toBeNull();
+    // The organization request path still exists on the contact page.
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument();
   });
 });
 

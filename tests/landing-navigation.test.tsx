@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import landingHtml from '../src/pages/landing-redesign-body.html?raw';
@@ -9,83 +9,45 @@ import { HomePage } from '../src/pages/Public';
 afterEach(cleanup);
 
 describe('Landing navigation', () => {
-  it('contains closed native menus and retains the existing destinations before enhancement', () => {
+  it('links straight to Planning and Briefings and keeps the create-workspace path', () => {
     const page = new DOMParser().parseFromString(landingHtml, 'text/html');
-    const menus = [...page.querySelectorAll<HTMLDetailsElement>('.nav-choice, .nav-mobile')];
-    expect(menus).toHaveLength(4);
-    expect(menus.every((menu) => !menu.open)).toBe(true);
-    expect(menus[1].querySelector('a[href="/interpreters"]')).not.toBeNull();
-    expect(menus[2].querySelector('a[href="/contact?audience=organization"]')).not.toBeNull();
-    expect(menus[3].querySelector('a[href="/how-it-works"]')).not.toBeNull();
-    expect(menus[3].querySelectorAll('.nav-mobile__group')).toHaveLength(3);
+    const pill = page.querySelector('.pill')!;
+    expect(pill.querySelector('a[href="#planning"]')).not.toBeNull();
+    expect(pill.querySelector('a[href="#briefings"]')).not.toBeNull();
+    expect(pill.querySelector('#motionToggle')).not.toBeNull();
+    expect(pill.querySelector('a[href="/login"]')).not.toBeNull();
+    expect(pill.querySelector('a[href="/login?mode=signup&returnTo=/app"]')).not.toBeNull();
+    expect(page.querySelectorAll('.nav-choice')).toHaveLength(0);
+    expect(page.querySelectorAll('.nav-mobile__submenu')).toHaveLength(0);
   });
 
-  it('makes every numbered how-it-works step a real link on desktop and mobile', () => {
+  it('keeps the mobile menu closed by default with the same destinations', () => {
     const page = new DOMParser().parseFromString(landingHtml, 'text/html');
-    const desktop = page.querySelector('.nav-choice .mega')!;
-    const mobile = page.querySelector('.nav-mobile__group .nav-mobile__submenu')!;
-    const expected = [
-      '/login?mode=signup&returnTo=/app', '/login?returnTo=/app/terminology',
-      '/login?returnTo=/app/device-check', '/login?returnTo=/app/assignments',
-      '/contact?audience=organization', '/privacy', '/organizations', '/privacy',
-    ];
-    for (const panel of [desktop, mobile]) {
-      const rows = [...panel.querySelectorAll('.ol li')];
-      expect(rows).toHaveLength(8);
-      expect(rows.map(row => row.querySelector('a')?.getAttribute('href'))).toEqual(expected);
-      rows.forEach(row => {
-        expect(row.querySelector('a b')).not.toBeNull();
-        expect(row.querySelector('a span')).not.toBeNull();
-      });
+    const menu = page.querySelector<HTMLDetailsElement>('.nav-mobile')!;
+    expect(menu).not.toBeNull();
+    expect(menu.open).toBe(false);
+    expect(menu.querySelector('a[href="#planning"]')).not.toBeNull();
+    expect(menu.querySelector('a[href="#briefings"]')).not.toBeNull();
+    expect(menu.querySelector('#motionToggleMobile')).not.toBeNull();
+  });
+
+  it('pauses choreographed motion when the navbar Pause motion button is used', async () => {
+    const { container } = render(<StrictMode><HomePage /></StrictMode>);
+    const toggle = container.querySelector<HTMLButtonElement>('#motionToggle')!;
+    expect(toggle).not.toBeNull();
+    expect(toggle).toHaveTextContent('Pause motion');
+    const seen: Array<{ paused: boolean }> = [];
+    const listener = (event: Event) => seen.push((event as CustomEvent<{ paused: boolean }>).detail);
+    window.addEventListener('voxrelay:motion-pause', listener);
+    try {
+      fireEvent.click(toggle);
+      expect(toggle).toHaveTextContent('Resume motion');
+      expect(seen).toEqual([{ paused: true }]);
+      fireEvent.click(toggle);
+      expect(toggle).toHaveTextContent('Pause motion');
+      expect(seen).toEqual([{ paused: true }, { paused: false }]);
+    } finally {
+      window.removeEventListener('voxrelay:motion-pause', listener);
     }
-  });
-
-  it('opens on mouse hover and keeps the panel open on the first click', async () => {
-    const { container } = render(<StrictMode><HomePage /></StrictMode>);
-    const choices = [...container.querySelectorAll<HTMLDetailsElement>('.nav-choice')];
-    const enter = (choice: HTMLDetailsElement) => {
-      const event = new Event('pointerenter');
-      Object.defineProperty(event, 'pointerType', { value: 'mouse' });
-      fireEvent(choice, event);
-    };
-    enter(choices[0]);
-    expect(choices[0].open).toBe(true);
-    enter(choices[1]);
-    expect(choices[0].open).toBe(false);
-    expect(choices[1].open).toBe(true);
-    const summary = choices[1].querySelector('summary')!;
-    fireEvent.click(summary, { detail: 1 });
-    expect(choices[1].open).toBe(true);
-    fireEvent.click(summary, { detail: 1 });
-    await waitFor(() => expect(choices[1].open).toBe(false));
-  });
-
-  it('keeps touch dismissal independent from the desktop hover fallback', () => {
-    const { container } = render(<StrictMode><HomePage /></StrictMode>);
-    const nav = container.querySelector<HTMLElement>('.vox-landing-redesign > nav')!;
-    const summary = nav.querySelector<HTMLElement>('.nav-choice summary')!;
-    const event = new Event('pointerdown', { bubbles: true });
-    Object.defineProperty(event, 'pointerType', { value: 'touch' });
-    fireEvent(summary, event);
-    expect(nav.dataset.pointerMode).toBe('touch');
-    fireEvent.click(summary);
-    expect(summary.parentElement).toHaveAttribute('open');
-    fireEvent.click(summary);
-    expect(summary.parentElement).not.toHaveAttribute('open');
-  });
-
-  it('opens on click and closes on Escape or outside pointer', async () => {
-    const { container } = render(<StrictMode><HomePage /></StrictMode>);
-    const menu = container.querySelector<HTMLDetailsElement>('.nav-choice')!;
-    const trigger = menu.querySelector<HTMLElement>('summary')!;
-    fireEvent.click(trigger);
-    await waitFor(() => expect(menu.open).toBe(true));
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(menu.open).toBe(false);
-    expect(trigger).toHaveFocus();
-    fireEvent.click(trigger);
-    await waitFor(() => expect(menu.open).toBe(true));
-    fireEvent.pointerDown(screen.getByRole('heading', { level: 1, name: /be ready before ?the first word/i }));
-    expect(menu.open).toBe(false);
   });
 });

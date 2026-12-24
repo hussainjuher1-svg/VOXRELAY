@@ -2,7 +2,8 @@ import '@fontsource/kalam/700.css';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
-import { CraftFolioChapters } from '../components/CraftFolioChapters';
+import { PlanningBento } from '../components/PlanningBento';
+import { BriefingsStage } from '../components/BriefingsStage';
 import { HeidiCapabilityDrum } from '../components/HeidiCapabilityDrum';
 import { MotionShowcase } from '../components/MotionShowcase';
 import { GlossaryCaptureStage } from '../components/GlossaryCaptureStage';
@@ -153,80 +154,22 @@ function LandingRedesign() {
     return () => root.removeEventListener('click', onClick);
   }, []);
 
-  // Keep native tap/keyboard behavior, and add desktop hover and dismissal.
+  // Navbar "Pause motion" toggles the Planning bento's choreographed cursor.
   useEffect(() => {
-    const nav = document.querySelector<HTMLElement>('.vox-landing-redesign > nav');
-    if (!nav) return;
-    const details = Array.from(nav.querySelectorAll<HTMLDetailsElement>('.nav-choice, .nav-mobile'));
-    const choices = Array.from(nav.querySelectorAll<HTMLDetailsElement>('.nav-choice'));
-    const navWrap = nav.querySelector<HTMLElement>('.navw');
-    let hoverOpened: HTMLDetailsElement | null = null;
-    let closeTimer: number | undefined;
-    const cancelClose = () => { if (closeTimer !== undefined) window.clearTimeout(closeTimer); closeTimer = undefined; };
-    const onChoiceEnter = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return;
-      delete nav.dataset.pointerMode;
-      cancelClose();
-      const choice = event.currentTarget as HTMLDetailsElement;
-      if (!choice.open) {
-        details.forEach((item) => { if (item !== choice) item.open = false; });
-        choice.open = true;
-        hoverOpened = choice;
-      }
+    const btns = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('#motionToggle, #motionToggleMobile'),
+    );
+    if (btns.length === 0) return;
+    let paused = false;
+    const onClick = () => {
+      paused = !paused;
+      btns.forEach((b) => {
+        b.textContent = paused ? 'Resume motion' : 'Pause motion';
+      });
+      window.dispatchEvent(new CustomEvent('voxrelay:motion-pause', { detail: { paused } }));
     };
-    const onNavLeave = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return;
-      cancelClose();
-      closeTimer = window.setTimeout(() => {
-        if (hoverOpened) hoverOpened.open = false;
-        hoverOpened = null;
-      }, 220);
-    };
-    const onNavEnter = (event: PointerEvent) => { if (event.pointerType === 'mouse') cancelClose(); };
-    const onSummaryClick = (event: MouseEvent) => {
-      if (event.detail === 0 || !(event.target instanceof Element)) return;
-      const summary = event.target.closest('summary');
-      const choice = summary?.parentElement;
-      // A click following hover pins the panel instead of immediately closing it.
-      if (choice && choice === hoverOpened) { event.preventDefault(); hoverOpened = null; }
-    };
-    choices.forEach((choice) => choice.addEventListener('pointerenter', onChoiceEnter));
-    navWrap?.addEventListener('pointerenter', onNavEnter);
-    navWrap?.addEventListener('pointerleave', onNavLeave);
-    nav.addEventListener('click', onSummaryClick);
-    const onToggle = (event: Event) => {
-      const opened = event.target;
-      if (!(opened instanceof HTMLDetailsElement) || !opened.open || !details.includes(opened)) return;
-      details.forEach((item) => { if (item !== opened) item.open = false; });
-    };
-    const onPointerDown = (event: PointerEvent) => {
-      if (event.target instanceof Node && nav.contains(event.target)) {
-        if (event.pointerType === 'touch' || event.pointerType === 'pen') nav.dataset.pointerMode = 'touch';
-        else if (event.pointerType === 'mouse') delete nav.dataset.pointerMode;
-      }
-      if (event.target instanceof Node && !nav.contains(event.target)) {
-        details.forEach((item) => { item.open = false; });
-        hoverOpened = null;
-      }
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      const open = details.find((item) => item.open);
-      if (open) { open.open = false; hoverOpened = null; open.querySelector<HTMLElement>('summary')?.focus(); }
-    };
-    nav.addEventListener('toggle', onToggle, true);
-    document.addEventListener('pointerdown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      cancelClose();
-      choices.forEach((choice) => choice.removeEventListener('pointerenter', onChoiceEnter));
-      navWrap?.removeEventListener('pointerenter', onNavEnter);
-      navWrap?.removeEventListener('pointerleave', onNavLeave);
-      nav.removeEventListener('click', onSummaryClick);
-      nav.removeEventListener('toggle', onToggle, true);
-      document.removeEventListener('pointerdown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
-    };
+    btns.forEach((b) => b.addEventListener('click', onClick));
+    return () => btns.forEach((b) => b.removeEventListener('click', onClick));
   }, []);
 
   useEffect(() => {
@@ -382,7 +325,7 @@ function LandingRedesign() {
   const [heroSlot, setHeroSlot] = useState<HTMLElement | null>(null);
   const [footerMarkSlot, setFooterMarkSlot] = useState<HTMLElement | null>(null);
 
-  // Mount progressive, non-breaking editorial enhancements (CraftFolioChapters,
+  // Mount progressive, non-breaking editorial enhancements (PlanningBento, BriefingsStage,
   // HeidiCapabilityDrum, hero inline category chips, reading spotlight,
   // GlossaryCaptureStage, PromisePledgeStage, and monumental horizon footer
   // wordmark) without mutating landing-redesign-body.html.
@@ -409,7 +352,7 @@ function LandingRedesign() {
       el.style.backgroundColor = SECTION_MATERIAL;
     });
 
-    // CraftFolioChapters sits below #purpose (the belief statement) and above
+    // PlanningBento + BriefingsStage sit below #purpose (the belief statement) and above
     // 01 / Session preparation — the chapters demonstrate the thesis, they do
     // not precede it.
     const purpose = root.querySelector<HTMLElement>('#purpose');
@@ -962,7 +905,15 @@ function LandingRedesign() {
       />
       <LandingEditorialMotion rootRef={rootRef} />
       {heroSlot ? createPortal(<HeroDawn />, heroSlot) : null}
-      {craftSlot ? createPortal(<CraftFolioChapters />, craftSlot) : null}
+      {craftSlot ? (
+        createPortal(
+          <>
+            <PlanningBento />
+            <BriefingsStage />
+          </>,
+          craftSlot,
+        )
+      ) : null}
       {drumSlot ? createPortal(<HeidiCapabilityDrum />, drumSlot) : null}
       {deskSlot ? createPortal(<MotionShowcase />, deskSlot) : null}
       {captureSlot ? createPortal(<GlossaryCaptureStage />, captureSlot) : null}

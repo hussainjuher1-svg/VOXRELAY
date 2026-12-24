@@ -48,9 +48,9 @@ describe('Interactive landing storytelling stages', () => {
     expect(within(captureSection).getByText('18')).toBeInTheDocument();
   });
 
-  it('keeps the home frame order: hero, purpose, craft chapters, 01, 02, 03, motion, demos, 04, pledge, stories, FAQ', () => {
+  it('keeps the home frame order: hero, purpose, planning, briefings, 02, 03, motion, demos, 04, pledge, stories, FAQ', () => {
     renderHome();
-    const order = ['[data-vr-hero-slot="true"]', '#purpose', '[data-vr-craft-slot="true"]', '#organizations', '#showcase', '[data-vr-motion-slot="true"]', '[data-vr-drum-slot="true"]', '[data-vr-desk-slot="true"]', '[data-vr-capture-slot="true"]', '#clear', '[data-vr-pledge-slot="true"]', '[data-vr-stories-slot="true"]', '#faq'];
+    const order = ['[data-vr-hero-slot="true"]', '#purpose', '#planning', '#briefings', '#showcase', '[data-vr-motion-slot="true"]', '[data-vr-drum-slot="true"]', '[data-vr-desk-slot="true"]', '[data-vr-capture-slot="true"]', '#clear', '[data-vr-pledge-slot="true"]', '[data-vr-stories-slot="true"]', '#faq'];
     const els = order.map((sel) => document.querySelector(sel));
     els.forEach((el, i) => expect(el, `missing ${order[i]}`).not.toBeNull());
     // Each landmark must appear strictly after the previous one in document order.
@@ -74,44 +74,44 @@ describe('Interactive landing storytelling stages', () => {
     expect(within(pledgeSection).queryByRole('button', { name: 'Fjord' })).toBeNull();
   });
 
-  it('mounts CraftFolioChapters with 5 pillars, 3 paper folios, interactive checklist, and deck switcher', () => {
+  it('mounts PlanningBento with a honey calendar, clay checklist, lavender glossary, and sage vault toggle', async () => {
     renderHome();
-    const craft = document.querySelector('.cf-wrap') as HTMLElement;
-    expect(craft).not.toBeNull();
-    expect(document.getElementById('folio-linen')).not.toBeNull();
-    expect(document.getElementById('folio-sage')).not.toBeNull();
-    expect(document.getElementById('folio-fjord')).not.toBeNull();
+    const planning = document.getElementById('planning')!;
+    expect(planning).not.toBeNull();
+    expect(within(planning).getByRole('heading', { level: 2, name: /preparation that doesn.t\s*feel like work/i })).toBeInTheDocument();
 
-    const pillars = within(within(craft).getByRole('group', { name: /explore voxrelay chapters/i })).getAllByRole('button');
-    expect(pillars).toHaveLength(5);
-    pillars.forEach((btn) => expect(btn).toHaveAttribute('aria-pressed', 'false'));
+    // Honey calendar: five day tabs, Tuesday pre-selected with its session.
+    const week = within(planning).getByRole('tablist', { name: 'Select day' });
+    expect(within(week).getAllByRole('tab')).toHaveLength(5);
+    expect(within(week).getByRole('tab', { name: /Tue\s*24/ })).toHaveAttribute('aria-selected', 'true');
+    expect(within(planning).getByText('St. Jude Cardiology intake')).toBeInTheDocument();
+    fireEvent.click(within(week).getByRole('tab', { name: /Wed\s*25/ }));
+    // Day preview crossfades over 150ms before the new session lands.
+    expect(await within(planning).findByText('Oncology follow-up consult')).toBeInTheDocument();
 
-    // The duplicated stacks and macOS-dot windows are gone; the 2x2 tactile
-    // cards carry the content instead.
-    expect(craft.querySelector('.cf-windows')).toBeNull();
-    expect(craft.querySelector('.cf-sage-stack')).toBeNull();
-    expect(craft.querySelector('.cf-deck-grid')).toBeNull();
-    expect(craft.querySelector('.cf-badge-grid')).toBeNull();
+    // Clay checklist: first two rows start settled; toggling works.
+    const first = within(planning).getByRole('button', { name: /Headset microphone level/ });
+    expect(first).toHaveAttribute('aria-pressed', 'true');
+    expect(first.className).toContain('ep-check-row--done');
+    fireEvent.click(first);
+    expect(first).toHaveAttribute('aria-pressed', 'false');
+    expect(within(planning).getByText(/1 of 4 ready/)).toBeInTheDocument();
+    const third = within(planning).getByRole('button', { name: /Local-only room confirmed/ });
+    fireEvent.click(third);
+    expect(third).toHaveAttribute('aria-pressed', 'true');
 
-    const prepBtn = within(craft).getByRole('button', { name: /Confirm audio channel/i });
-    // Reference initial state: first and third checks start settled.
-    expect(prepBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(prepBtn.className).toContain('is-done');
-    fireEvent.click(prepBtn);
-    expect(prepBtn).toHaveAttribute('aria-pressed', 'false');
-    expect(prepBtn.className).not.toContain('is-done');
+    // Lavender glossary: ES default, FR toggle shows its terms.
+    expect(within(planning).getByText('consentimiento informado')).toBeInTheDocument();
+    fireEvent.click(within(planning).getByRole('tab', { name: 'FR' }));
+    expect(within(planning).getByText('consentement éclairé')).toBeInTheDocument();
+    expect(within(planning).getByText('sous toutes réserves')).toBeInTheDocument();
 
-    const frPill = craft.querySelectorAll('.cf-pillbar .cf-pill')[1] as HTMLButtonElement;
-    fireEvent.click(frPill);
-    expect(frPill).toHaveAttribute('aria-pressed', 'true');
-    expect(within(craft).getByText('tension artérielle')).toBeInTheDocument();
-
-    expect(within(craft).getByRole('button', { name: /\.ics timing print/i })).toBeInTheDocument();
-    expect(craft.querySelector('.cf-orbit__ring')).not.toBeNull();
-
-    const checklistItem = within(craft).getByRole('button', { name: /load cardiology set/i });
-    fireEvent.click(checklistItem);
-    expect(checklistItem.className).toContain('is-done');
+    // Sage reminders vault toggle.
+    const vault = within(planning).getByRole('button', { name: /Local vault only/ });
+    expect(vault).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(vault);
+    expect(vault).toHaveAttribute('aria-pressed', 'false');
+    expect(within(planning).getByRole('button', { name: /Reminders paused/ })).toBeInTheDocument();
   });
 
   it('mounts HeidiCapabilityDrum and monumental horizon footer wordmark', () => {
@@ -137,22 +137,49 @@ describe('Interactive landing storytelling stages', () => {
     expect(within(shelf).queryByRole('button', { name: 'Scroll right' })).toBeNull();
   });
 
-  it('mounts the "Every script, settled" section as a 2x2 tactile grid with footers at the bottom', () => {
+  it('mounts BriefingsStage with a mode dock, glossary pins, notes cues, VU check, and schedule', () => {
     renderHome();
-    const sage = document.getElementById('folio-sage')!;
-    expect(sage).not.toBeNull();
-    const heading = within(sage).getByRole('heading', { level: 2, name: /every script, settled\s*before you speak/i });
-    expect(heading).toBeInTheDocument();
-    // Two masked headline lines, first ink, second muted.
-    expect(sage.querySelectorAll('.cf-cards-line')).toHaveLength(2);
-    expect(sage.querySelector('.cf-cards-line__inner--muted')?.textContent).toBe('before you speak.');
-    // Four tactile cards, each with a footer title at the bottom.
-    for (const title of ['Frictionless session prep', 'Eight scripts, settled locally', 'Terminology in plain sight', 'Every desk tool, one orbit']) {
-      expect(within(sage).getByRole('heading', { level: 3, name: title })).toBeInTheDocument();
+    const briefings = document.getElementById('briefings')!;
+    expect(briefings).not.toBeNull();
+    expect(within(briefings).getByRole('heading', { level: 2, name: /from first thought\s*to quiet close/i })).toBeInTheDocument();
+
+    const dock = within(briefings).getByRole('tablist', { name: 'Briefing workspace views' });
+    for (const name of ['Glossaries', 'Quick notes', 'Mic check', 'Quiet schedule']) {
+      expect(within(dock).getByRole('tab', { name })).toBeInTheDocument();
     }
-    expect(sage.querySelectorAll('.cf-card__foot')).toHaveLength(4);
-    // No legacy top-of-card heads remain.
-    expect(sage.querySelector('.cf-card__head')).toBeNull();
+    expect(within(dock).getByRole('tab', { name: 'Glossaries' })).toHaveAttribute('aria-selected', 'true');
+    expect(briefings.querySelector('img.eb-art-figure')).toHaveAttribute('src', '/images/briefings-ink.jpg');
+
+    // Glossaries: filter + pin toggle.
+    fireEvent.change(within(briefings).getByLabelText('Filter glossary'), { target: { value: 'consent' } });
+    expect(within(briefings).getByText('consentimiento informado')).toBeInTheDocument();
+    fireEvent.change(within(briefings).getByLabelText('Filter glossary'), { target: { value: '' } });
+    const pin = within(briefings).getAllByRole('button', { name: 'Pin' })[0];
+    fireEvent.click(pin);
+    expect(within(briefings).getAllByRole('button', { name: 'Pinned' }).length).toBeGreaterThanOrEqual(1);
+
+    // Quick notes: cue chip appends and the live word count grows.
+    fireEvent.click(within(dock).getByRole('tab', { name: 'Quick notes' }));
+    fireEvent.click(within(briefings).getByRole('button', { name: '+ Dosage pause' }));
+    const pad = within(briefings).getByLabelText('Local scratchpad') as HTMLTextAreaElement;
+    expect(pad.value).toContain('Pause 2s before medication dosage.');
+    expect(within(briefings).getByText(/words · 0 bytes uploaded/)).toBeInTheDocument();
+
+    // Mic check: analog VU needle gauge only — no equalizer bars.
+    fireEvent.click(within(dock).getByRole('tab', { name: 'Mic check' }));
+    expect(within(briefings).getByRole('button', { name: 'Run 2s check' })).toBeInTheDocument();
+    expect(briefings.querySelector('.eb-vu-needle')).not.toBeNull();
+    expect(briefings.querySelectorAll('.eb-eq-bar')).toHaveLength(0);
+    fireEvent.click(within(briefings).getByRole('button', { name: 'Run 2s check' }));
+    expect(within(briefings).getByText(/Calibrated · -16 dB optimal/)).toBeInTheDocument();
+
+    // Quiet schedule: expandable rows and UTC/local switch.
+    fireEvent.click(within(dock).getByRole('tab', { name: 'Quiet schedule' }));
+    const row = within(briefings).getByText('St. Jude Cardiology intake').closest('.eb-sched-row')!;
+    fireEvent.click(row);
+    expect(row).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(within(briefings).getByRole('button', { name: /Switch to local time/ }));
+    expect(within(briefings).getByText(/20:00/)).toBeInTheDocument();
   });
 
   it('mounts MotionShowcase with 3 bokeh stages and interactive terms/highlight controls inside #desk-index', () => {
@@ -189,38 +216,8 @@ describe('Interactive landing storytelling stages', () => {
     }
   });
 
-  it('enhances #organizations and #showcase with synchronized beats, accessible titles, and SVG motion layer', () => {
+  it('enhances #showcase with accessible titles and the SVG motion layer', () => {
     renderHome();
-    const org = document.getElementById('organizations')!;
-    expect(within(org).getByRole('heading', { level: 2, name: /for teams that coordinate interpreters\./i })).toBeInTheDocument();
-    expect(org).toHaveAttribute('data-org-beat', '0');
-
-    const group = within(org).getByRole('group', { name: /organization highlights/i });
-    const ticks = within(group).getAllByRole('button');
-    expect(ticks).toHaveLength(4);
-    fireEvent.click(ticks[2]);
-    expect(org).toHaveAttribute('data-org-beat', '2');
-    expect(ticks[2]).toHaveAttribute('aria-pressed', 'true');
-    expect(org.querySelector('[data-org-phrase="2"]')).toHaveClass('is-active');
-
-    const dot = org.querySelector('.dd2-dot')!;
-    const ambient = org.querySelector('.dd2-ink .vr-org-ambient')!;
-    const motion = org.querySelector('.dd2-ink .vr-org-motion')!;
-    expect(ambient).not.toBeNull();
-    expect(ambient.querySelector('.vr-org-orbit')).not.toBeNull();
-    expect(ambient.querySelectorAll('.vr-org-ambient-trace')).toHaveLength(2);
-    expect(ambient.querySelectorAll('.vr-org-halo')).toHaveLength(2);
-    expect(motion).not.toBeNull();
-    expect(Boolean(ambient.compareDocumentPosition(dot) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
-    expect(Boolean(motion.compareDocumentPosition(dot) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
-
-    // Interactive workspace utilities (image-215)
-    const utils = within(document.querySelector('.cf-wrap') as HTMLElement).getByRole('group', { name: /workspace utilities/i });
-    const utilBtns = within(utils).getAllByRole('button');
-    expect(utilBtns).toHaveLength(4);
-    fireEvent.click(within(utils).getByRole('button', { name: /mic check/i }));
-    expect(within(utils).getByRole('button', { name: /mic check/i })).toHaveAttribute('aria-pressed', 'true');
-
     // Motion showcase replaces the legacy desk tabs in #desk-index
     const desk = document.getElementById('desk-index')!;
     expect(desk).not.toBeNull();
@@ -309,18 +306,21 @@ describe('Interactive landing storytelling stages', () => {
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-describe('craft-folio pastel card backgrounds', () => {
-  it('pins solid pastel backgrounds for all four tactile cards', () => {
-    const css = readFileSync(join(process.cwd(), 'src/components/craft-folio.css'), 'utf-8');
-    expect(css).toContain('.cf-card--cream { background-color: #F5F2EA; }');
-    expect(css).toContain('.cf-card--mist { background-color: #E9EEF6; }');
-    expect(css).toContain('.cf-card--sage { background-color: #E0ECD9; }');
-    expect(css).toContain('.cf-card--blush { background-color: #F5ECEF; }');
-    // The horizon photograph belongs only to the final CTA, never to a card.
+describe('planning bento pastel tile surfaces', () => {
+  it('pins a distinct pastel gradient for each of the four tiles', () => {
+    const css = readFileSync(join(process.cwd(), 'src/components/planning-bento.css'), 'utf-8');
+    expect(css).toContain('.ep-tile--honey {');
+    expect(css).toContain('linear-gradient(155deg, #fcf3d9 0%, #f5e2a8 54%, #eed386 100%)');
+    expect(css).toContain('linear-gradient(145deg, #f7e5d8 0%, #f0d2bf 100%)');
+    expect(css).toContain('linear-gradient(150deg, #eeeffa 0%, #e1e3f6 100%)');
+    expect(css).toContain('linear-gradient(135deg, #e2efe5 0%, #cfe3d5 100%)');
+    // No dark coffee, brown, or obsidian card backgrounds anywhere.
     expect(css).not.toContain('horizon-hills');
+    const tsx = readFileSync(join(process.cwd(), 'src/components/PlanningBento.tsx'), 'utf-8');
+    expect(tsx).toContain('id="planning"');
+    expect(tsx).not.toContain('background: #1');
   });
 });
-
 describe('card footers never inherit the horizon site-footer treatment', () => {
   it('keeps the horizon background on footer.paperx only, never a bare footer', () => {
     const css = readFileSync(join(process.cwd(), 'src/components/public-mymind.css'), 'utf-8');
@@ -330,14 +330,7 @@ describe('card footers never inherit the horizon site-footer treatment', () => {
     // The horizon photograph still belongs to the site footer itself.
     expect(css).toContain("url('/images/horizon-hills.jpg')");
   });
-
-  it('resets card-footer backgrounds with higher specificity', () => {
-    const css = readFileSync(join(process.cwd(), 'src/components/craft-folio.css'), 'utf-8');
-    expect(css).toContain('#landing-redesign-root.vox-landing-redesign .cf-card__foot');
-    expect(css).toContain('background-image: none;');
-  });
 });
-
 describe('unified section background material (03 / Inside the workspace)', () => {
   it('paints every section wrapper with the #showcase reference material', () => {
     const files: Record<string, string> = {
@@ -346,22 +339,29 @@ describe('unified section background material (03 / Inside the workspace)', () =
       'public-stages.css': '.vr-capture',
       'motion-showcase-sections.css': '.vxms-root',
       'editorial-stories.css': '.es-section',
-      'craft-folio.css': '.cf-wrap',
     };
     for (const [file, selector] of Object.entries(files)) {
       const css = readFileSync(join(process.cwd(), `src/components/${file}`), 'utf-8');
       const block = css.slice(css.indexOf(`${selector} {`));
       expect(block.slice(0, block.indexOf('}') + 1), `${selector} in ${file}`).toContain('background: #FAF9F6;');
     }
+    // The quiet editorial stages paint their own alabaster paper (#FAF8F3).
+    for (const [file, selector] of Object.entries({ 'planning-bento.css': '.ep-planning', 'briefings-stage.css': '.eb-briefings' })) {
+      const css = readFileSync(join(process.cwd(), `src/components/${file}`), 'utf-8');
+      const block = css.slice(css.indexOf(`${selector} {`));
+      expect(block.slice(0, block.indexOf('}') + 1), `${selector} in ${file}`).toContain('background: #FAF8F3;');
+    }
     const stages = readFileSync(join(process.cwd(), 'src/components/public-stages.css'), 'utf-8');
     const pledge = stages.slice(stages.indexOf('.vr-pledge {'));
     expect(pledge.slice(0, pledge.indexOf('}') + 1)).toContain('background: #FAF9F6;');
-    // Card colours stay as designed — only section backgrounds unify.
-    const folio = readFileSync(join(process.cwd(), 'src/components/craft-folio.css'), 'utf-8');
-    expect(folio).toContain('.cf-card--cream { background-color: #F5F2EA; }');
-    expect(folio).toContain('.cf-card--mist { background-color: #E9EEF6; }');
-    expect(folio).toContain('.cf-card--sage { background-color: #E0ECD9; }');
-    expect(folio).toContain('.cf-card--blush { background-color: #F5ECEF; }');
+    // Tile colours stay as designed — only section backgrounds unify.
+    const planning = readFileSync(join(process.cwd(), 'src/components/planning-bento.css'), 'utf-8');
+    expect(planning).toContain('linear-gradient(155deg, #fcf3d9 0%, #f5e2a8 54%, #eed386 100%)');
+    expect(planning).toContain('linear-gradient(145deg, #f7e5d8 0%, #f0d2bf 100%)');
+    expect(planning).toContain('linear-gradient(150deg, #eeeffa 0%, #e1e3f6 100%)');
+    expect(planning).toContain('linear-gradient(135deg, #e2efe5 0%, #cfe3d5 100%)');
+    const briefings = readFileSync(join(process.cwd(), 'src/components/briefings-stage.css'), 'utf-8');
+    expect(briefings).toContain('linear-gradient(145deg, #eef2fa 0%, #f5f1e9 100%)');
   });
 });
 
@@ -418,56 +418,50 @@ describe('lucid glass material system (floating layers only)', () => {
   });
 });
 
-describe('tactile 2x2 grid spec alignment', () => {
-  it('positions the "Every script" grid directly under the intro, above the linen folio', () => {
+describe('quiet editorial workspace spec alignment', () => {
+  it('keeps Planning and Briefings after #purpose and before #showcase', () => {
     renderHome();
-    const sage = document.getElementById('folio-sage')!;
-    const linen = document.getElementById('folio-linen')!;
-    expect(sage).not.toBeNull();
-    expect(linen).not.toBeNull();
-    expect(Boolean(sage.compareDocumentPosition(linen) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+    const purpose = document.getElementById('purpose')!;
+    const planning = document.getElementById('planning')!;
+    const briefings = document.getElementById('briefings')!;
+    const showcase = document.getElementById('showcase')!;
+    expect(planning).not.toBeNull();
+    expect(briefings).not.toBeNull();
+    expect(Boolean(purpose.compareDocumentPosition(planning) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+    expect(Boolean(planning.compareDocumentPosition(briefings) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+    expect(Boolean(briefings.compareDocumentPosition(showcase) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
   });
 
-  it('renders four bilingual pairings per script, with RTL for Arabic', () => {
+  it('switches the lavender glossary across ES, FR, and AR with RTL for Arabic', () => {
     renderHome();
-    const craft = document.querySelector('[data-vr-craft-slot="true"]')!;
-    const pills = craft.querySelectorAll('.cf-pillbar .cf-pill');
-    fireEvent.click(pills[3] as HTMLButtonElement); // JA
-    expect(within(craft).getByText('バイタルサイン')).toBeInTheDocument();
-    fireEvent.click(pills[2] as HTMLButtonElement); // AR
-    expect(within(craft).getByText('العلامات الحيوية')).toBeInTheDocument();
-    const dd = within(craft).getByText('العلامات الحيوية') as HTMLElement;
-    expect(dd).toHaveAttribute('dir', 'rtl');
+    const planning = document.getElementById('planning')!;
+    expect(within(planning).getByText('consentimiento informado')).toBeInTheDocument();
+    fireEvent.click(within(planning).getByRole('tab', { name: 'FR' }));
+    expect(within(planning).getByText('consentement éclairé')).toBeInTheDocument();
+    fireEvent.click(within(planning).getByRole('tab', { name: 'AR' }));
+    const ar = within(planning).getByText('الموافقة المستنيرة') as HTMLElement;
+    expect(ar).toBeInTheDocument();
+    expect(ar).toHaveAttribute('dir', 'rtl');
   });
 
-  it('shows a bottom toast when a Card 2 object is hovered or clicked', () => {
-    renderHome();
-    const craft = document.querySelector('[data-vr-craft-slot="true"]')!;
-    expect(craft.querySelector('.cf-obj-toast')).toBeNull();
-    const book = within(craft).getByRole('button', { name: /Interpreter booth monograph/i });
-    fireEvent.mouseEnter(book);
-    expect(within(craft).getByText('Booth monograph — VOX')).toBeInTheDocument();
-    fireEvent.mouseLeave(book);
-    expect(craft.querySelector('.cf-obj-toast')).toBeNull();
-    fireEvent.click(book);
-    expect(within(craft).getByText('Booth monograph — VOX')).toBeInTheDocument();
-  });
-
-  it('pins 350px tear sheet, -3px card lift, 2.2% grain, frosted print labels', () => {
-    const css = readFileSync(join(process.cwd(), 'src/components/craft-folio.css'), 'utf-8');
-    expect(css).toContain('width: min(100%, 350px);');
-    expect(css).toContain('.cf-card:hover');
-    expect(css).toContain('transform: translateY(-3px);');
-    expect(css).toContain('.cf-cards-section::before');
-    expect(css).toContain('opacity: 0.022;');
-    expect(css).toContain("baseFrequency='0.88'");
-    expect(css).toContain('.cf-print:hover .cf-print__caption');
-    expect(css).toContain('backdrop-filter: blur(10px) saturate(160%);');
-    expect(css).toContain('@import \'@fontsource/noto-naskh-arabic/400.css\';');
-    expect(css).toContain('@import \'@fontsource/noto-serif-jp/500.css\';');
-    const tsx = readFileSync(join(process.cwd(), 'src/components/CraftFolioChapters.tsx'), 'utf-8');
-    expect(tsx).toContain('cf-obj-toast');
-    expect(tsx).toContain('OBJECT_TOASTS');
+  it('paints the planning bento and briefings stage on alabaster paper', () => {
+    const planning = readFileSync(join(process.cwd(), 'src/components/planning-bento.css'), 'utf-8');
+    expect(planning.slice(planning.indexOf('.ep-planning {'))).toContain('background: #FAF8F3;');
+    // Newsreader headings, DM Sans body, sentence-case labels only.
+    expect(planning).toContain("--ep-serif: 'Newsreader', Georgia, serif;");
+    expect(planning).toContain("--ep-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;");
+    expect(planning).not.toContain('text-transform: uppercase');
+    const briefings = readFileSync(join(process.cwd(), 'src/components/briefings-stage.css'), 'utf-8');
+    expect(briefings.slice(briefings.indexOf('.eb-briefings {'))).toContain('background: #FAF8F3;');
+    expect(briefings).toContain("--eb-serif: 'Newsreader', Georgia, serif;");
+    expect(briefings).toContain("--eb-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;");
+    expect(briefings).not.toContain('text-transform: uppercase');
+    // Mic check is a precision analog VU needle gauge — no equalizer bars.
+    expect(briefings).toContain('.eb-vu-needle');
+    expect(briefings).not.toContain('.eb-eq-bar');
+    const stageTsx = readFileSync(join(process.cwd(), 'src/components/BriefingsStage.tsx'), 'utf-8');
+    expect(stageTsx).toContain('eb-vu-needle');
+    expect(stageTsx).not.toContain('eb-eq-bar');
   });
 });
 
