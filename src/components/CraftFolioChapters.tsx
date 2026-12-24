@@ -49,21 +49,25 @@ const SCRIPT_PAIRINGS: Record<'ES' | 'FR' | 'AR' | 'JA', ReadonlyArray<{ en: str
     { en: 'informed consent', tr: 'consentimiento informado' },
     { en: 'blood pressure', tr: 'presión arterial' },
     { en: 'outpatient referral', tr: 'remisión ambulatoria' },
+    { en: 'vital signs', tr: 'signos vitales' },
   ],
   FR: [
     { en: 'informed consent', tr: 'consentement éclairé' },
     { en: 'blood pressure', tr: 'tension artérielle' },
     { en: 'outpatient referral', tr: 'référence ambulatoire' },
+    { en: 'vital signs', tr: 'signes vitaux' },
   ],
   AR: [
     { en: 'informed consent', tr: 'الموافقة المستنيرة' },
     { en: 'blood pressure', tr: 'ضغط الدم' },
     { en: 'outpatient referral', tr: 'الإحالة الخارجية' },
+    { en: 'vital signs', tr: 'العلامات الحيوية' },
   ],
   JA: [
     { en: 'informed consent', tr: 'インフォームド・コンセント' },
     { en: 'blood pressure', tr: '血圧' },
     { en: 'outpatient referral', tr: '外来紹介' },
+    { en: 'vital signs', tr: 'バイタルサイン' },
   ],
 };
 
@@ -72,6 +76,13 @@ const ORBIT_PRINTS = [
   { label: '.ics timing', src: icsTiming, depth: 22 },
   { label: 'Local notes', src: localNotes, depth: 30 },
 ] as const;
+
+const OBJECT_TOASTS: Record<string, string> = {
+  quote: 'ES · INTAKE — consentimiento informado',
+  book: 'Booth monograph — VOX',
+  sleeve: 'Studio sleeve — acoustic disc peeking out',
+  film: '35mm frame — courtroom interpreter desk',
+};
 
 const PILLARS: readonly Pillar[] = [
   { id: 'glossaries', label: 'Glossaries', target: 'folio-sage' },
@@ -162,6 +173,7 @@ export function CraftFolioChapters() {
   const [activeScript, setActiveScript] = useState<'ES' | 'FR' | 'AR' | 'JA'>('ES');
   const [frontPrint, setFrontPrint] = useState(2);
   const [liftedObj, setLiftedObj] = useState<string | null>(null);
+  const [hoveredObj, setHoveredObj] = useState<string | null>(null);
   const [wordIdx, setWordIdx] = useState(0);
   const [prevWordIdx, setPrevWordIdx] = useState<number | null>(null);
   const [activeMicro, setActiveMicro] = useState(0);
@@ -279,87 +291,6 @@ export function CraftFolioChapters() {
         </div>
       </div>
 
-      {/* Craft 175412 — Warm Champagne Linen Tactile Paper Folio */}
-      <article id="folio-linen" className="cf-folio cf-folio--linen">
-        <div className="cf-folio__paper" aria-hidden="true" />
-        <div className="cf-folio__grid">
-          <div className="cf-folio__copy">
-            <p className="cf-folio__kicker">Planning</p>
-            <h3 className="cf-folio__h3">
-              Preparation that doesn’t feel like work
-            </h3>
-            <p className="cf-folio__p">
-              Keep timings, checklists, and session terms together where they belong — calm, private, and settled before anyone joins the call.
-            </p>
-            <a className="cf-folio__cta" href="/how-it-works">
-              Walk a session, end to end
-            </a>
-          </div>
-
-          <div className="cf-bento">
-            <div className="cf-tile">
-              <div className="cf-tile__head">
-                <span className="cf-mini-icon"><PillarIcon id="availability" /></span>
-                <strong>Calendar</strong>
-              </div>
-              <div className="cf-date-card">
-                <span className="cf-date-card__num">22 Dec</span>
-                <span className="cf-date-card__today">Today</span>
-                <span className="cf-date-card__day">Tuesday</span>
-              </div>
-            </div>
-
-            <div className="cf-tile">
-              <div className="cf-tile__head">
-                <span className="cf-mini-icon"><PillarIcon id="briefings" /></span>
-                <strong>Checklist</strong>
-              </div>
-              <ul className="cf-checks">
-                {[
-                  { key: 'mic', text: 'Check headset mic', tag: 'Local' },
-                  { key: 'terms', text: 'Load Cardiology set', tag: 'ES' },
-                  { key: 'room', text: 'Silence notifications', tag: 'Today' },
-                ].map((row) => (
-                  <li key={row.key}>
-                    <button
-                      type="button"
-                      className={`cf-check-btn${checked[row.key] ? ' is-done' : ''}`}
-                      onClick={() => toggleCheck(row.key)}
-                    >
-                      <span className="cf-box" aria-hidden="true">{checked[row.key] ? '✓' : ''}</span>
-                      <span className="cf-check-text">{row.text}</span>
-                      <span className={`cf-tag${row.key === 'room' ? ' cf-tag--sky' : ''}`}>{row.tag}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="cf-tile">
-              <div className="cf-tile__head">
-                <span className="cf-mini-icon"><PillarIcon id="glossaries" /></span>
-                <strong>Glossary</strong>
-              </div>
-              <div className="cf-note-peek">
-                <span className="cf-note-peek__k">EN ↔ ES</span>
-                <strong>consentimiento informado</strong>
-              </div>
-            </div>
-
-            <div className="cf-tile">
-              <div className="cf-tile__head">
-                <span className="cf-mini-icon"><PillarIcon id="audio" /></span>
-                <strong>Reminders</strong>
-              </div>
-              <div className="cf-note-peek">
-                <span className="cf-note-peek__k">09:00 · Local only</span>
-                <strong>Outpatient clinic brief</strong>
-              </div>
-            </div>
-          </div>
-        </div>
-      </article>
-
       {/* Tactile 2x2 feature cards — physical objects on curated pastel paper */}
       <section ref={cardsSectionRef} id="folio-sage" className="cf-cards-section" aria-labelledby="cf-cards-title">
         <div className="cf-cards-inner">
@@ -422,6 +353,10 @@ export function CraftFolioChapters() {
                   aria-label="Clinical Spanish quote card: consentimiento informado"
                   aria-pressed={liftedObj === 'quote'}
                   onClick={() => setLiftedObj((prev) => (prev === 'quote' ? null : 'quote'))}
+                    onMouseEnter={() => setHoveredObj('quote')}
+                    onMouseLeave={() => setHoveredObj(null)}
+                    onFocus={() => setHoveredObj('quote')}
+                    onBlur={() => setHoveredObj(null)}
                 >
                   <span className="cf-obj-quote-top">
                     <span className="cf-obj-quote-tag">ES · INTAKE</span>
@@ -438,6 +373,10 @@ export function CraftFolioChapters() {
                   aria-label="Interpreter booth monograph"
                   aria-pressed={liftedObj === 'book'}
                   onClick={() => setLiftedObj((prev) => (prev === 'book' ? null : 'book'))}
+                    onMouseEnter={() => setHoveredObj('book')}
+                    onMouseLeave={() => setHoveredObj(null)}
+                    onFocus={() => setHoveredObj('book')}
+                    onBlur={() => setHoveredObj(null)}
                 >
                   <img src={medicalTerminology} alt="" loading="lazy" />
                   <span className="cf-book-masthead" aria-hidden="true">VOX</span>
@@ -449,6 +388,10 @@ export function CraftFolioChapters() {
                   aria-label="Studio audio sleeve with acoustic disc"
                   aria-pressed={liftedObj === 'sleeve'}
                   onClick={() => setLiftedObj((prev) => (prev === 'sleeve' ? null : 'sleeve'))}
+                    onMouseEnter={() => setHoveredObj('sleeve')}
+                    onMouseLeave={() => setHoveredObj(null)}
+                    onFocus={() => setHoveredObj('sleeve')}
+                    onBlur={() => setHoveredObj(null)}
                 >
                   <span className="cf-peeking-disc" aria-hidden="true" />
                   <span className="cf-sleeve-cover">
@@ -462,11 +405,20 @@ export function CraftFolioChapters() {
                   aria-label="Filmstrip frame of the courtroom desk"
                   aria-pressed={liftedObj === 'film'}
                   onClick={() => setLiftedObj((prev) => (prev === 'film' ? null : 'film'))}
+                    onMouseEnter={() => setHoveredObj('film')}
+                    onMouseLeave={() => setHoveredObj(null)}
+                    onFocus={() => setHoveredObj('film')}
+                    onBlur={() => setHoveredObj(null)}
                 >
                   <img src={courtroomDesk} alt="" loading="lazy" />
                   <span className="cf-film-sprockets cf-film-sprockets--left" aria-hidden="true" />
                   <span className="cf-film-sprockets cf-film-sprockets--right" aria-hidden="true" />
                 </button>
+                {(hoveredObj ?? liftedObj) ? (
+                  <p className="cf-obj-toast" role="status">
+                    {OBJECT_TOASTS[hoveredObj ?? liftedObj ?? ''] ?? ''}
+                  </p>
+                ) : null}
               </div>
             </div>
             <footer className="cf-card__foot">
@@ -561,6 +513,88 @@ export function CraftFolioChapters() {
         </div>
         </div>
       </section>
+
+
+      {/* Craft 175412 — Warm Champagne Linen Tactile Paper Folio */}
+      <article id="folio-linen" className="cf-folio cf-folio--linen">
+        <div className="cf-folio__paper" aria-hidden="true" />
+        <div className="cf-folio__grid">
+          <div className="cf-folio__copy">
+            <p className="cf-folio__kicker">Planning</p>
+            <h3 className="cf-folio__h3">
+              Preparation that doesn’t feel like work
+            </h3>
+            <p className="cf-folio__p">
+              Keep timings, checklists, and session terms together where they belong — calm, private, and settled before anyone joins the call.
+            </p>
+            <a className="cf-folio__cta" href="/how-it-works">
+              Walk a session, end to end
+            </a>
+          </div>
+
+          <div className="cf-bento">
+            <div className="cf-tile">
+              <div className="cf-tile__head">
+                <span className="cf-mini-icon"><PillarIcon id="availability" /></span>
+                <strong>Calendar</strong>
+              </div>
+              <div className="cf-date-card">
+                <span className="cf-date-card__num">22 Dec</span>
+                <span className="cf-date-card__today">Today</span>
+                <span className="cf-date-card__day">Tuesday</span>
+              </div>
+            </div>
+
+            <div className="cf-tile">
+              <div className="cf-tile__head">
+                <span className="cf-mini-icon"><PillarIcon id="briefings" /></span>
+                <strong>Checklist</strong>
+              </div>
+              <ul className="cf-checks">
+                {[
+                  { key: 'mic', text: 'Check headset mic', tag: 'Local' },
+                  { key: 'terms', text: 'Load Cardiology set', tag: 'ES' },
+                  { key: 'room', text: 'Silence notifications', tag: 'Today' },
+                ].map((row) => (
+                  <li key={row.key}>
+                    <button
+                      type="button"
+                      className={`cf-check-btn${checked[row.key] ? ' is-done' : ''}`}
+                      onClick={() => toggleCheck(row.key)}
+                    >
+                      <span className="cf-box" aria-hidden="true">{checked[row.key] ? '✓' : ''}</span>
+                      <span className="cf-check-text">{row.text}</span>
+                      <span className={`cf-tag${row.key === 'room' ? ' cf-tag--sky' : ''}`}>{row.tag}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="cf-tile">
+              <div className="cf-tile__head">
+                <span className="cf-mini-icon"><PillarIcon id="glossaries" /></span>
+                <strong>Glossary</strong>
+              </div>
+              <div className="cf-note-peek">
+                <span className="cf-note-peek__k">EN ↔ ES</span>
+                <strong>consentimiento informado</strong>
+              </div>
+            </div>
+
+            <div className="cf-tile">
+              <div className="cf-tile__head">
+                <span className="cf-mini-icon"><PillarIcon id="audio" /></span>
+                <strong>Reminders</strong>
+              </div>
+              <div className="cf-note-peek">
+                <span className="cf-note-peek__k">09:00 · Local only</span>
+                <strong>Outpatient clinic brief</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
 
       {/* Craft 175358 — Glacial Fjord Cotton-Rag Paper Folio + Overlapping macOS Windows */}
       <article id="folio-fjord" className="cf-folio cf-folio--fjord">

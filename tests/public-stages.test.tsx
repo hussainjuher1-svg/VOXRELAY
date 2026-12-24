@@ -407,3 +407,56 @@ describe('lucid glass material system (floating layers only)', () => {
     expect(motion.slice(motion.indexOf('.vxms-search__ftag.is-active'))).toContain('background: #ffffff;');
   });
 });
+
+describe('tactile 2x2 grid spec alignment', () => {
+  it('positions the "Every script" grid directly under the intro, above the linen folio', () => {
+    renderHome();
+    const sage = document.getElementById('folio-sage')!;
+    const linen = document.getElementById('folio-linen')!;
+    expect(sage).not.toBeNull();
+    expect(linen).not.toBeNull();
+    expect(Boolean(sage.compareDocumentPosition(linen) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+  });
+
+  it('renders four bilingual pairings per script, with RTL for Arabic', () => {
+    renderHome();
+    const craft = document.querySelector('[data-vr-craft-slot="true"]')!;
+    const pills = craft.querySelectorAll('.cf-pillbar .cf-pill');
+    fireEvent.click(pills[3] as HTMLButtonElement); // JA
+    expect(within(craft).getByText('バイタルサイン')).toBeInTheDocument();
+    fireEvent.click(pills[2] as HTMLButtonElement); // AR
+    expect(within(craft).getByText('العلامات الحيوية')).toBeInTheDocument();
+    const dd = within(craft).getByText('العلامات الحيوية') as HTMLElement;
+    expect(dd).toHaveAttribute('dir', 'rtl');
+  });
+
+  it('shows a bottom toast when a Card 2 object is hovered or clicked', () => {
+    renderHome();
+    const craft = document.querySelector('[data-vr-craft-slot="true"]')!;
+    expect(craft.querySelector('.cf-obj-toast')).toBeNull();
+    const book = within(craft).getByRole('button', { name: /Interpreter booth monograph/i });
+    fireEvent.mouseEnter(book);
+    expect(within(craft).getByText('Booth monograph — VOX')).toBeInTheDocument();
+    fireEvent.mouseLeave(book);
+    expect(craft.querySelector('.cf-obj-toast')).toBeNull();
+    fireEvent.click(book);
+    expect(within(craft).getByText('Booth monograph — VOX')).toBeInTheDocument();
+  });
+
+  it('pins 350px tear sheet, -3px card lift, 2.2% grain, frosted print labels', () => {
+    const css = readFileSync(join(process.cwd(), 'src/components/craft-folio.css'), 'utf-8');
+    expect(css).toContain('width: min(100%, 350px);');
+    expect(css).toContain('.cf-card:hover');
+    expect(css).toContain('transform: translateY(-3px);');
+    expect(css).toContain('.cf-cards-section::before');
+    expect(css).toContain('opacity: 0.022;');
+    expect(css).toContain("baseFrequency='0.88'");
+    expect(css).toContain('.cf-print:hover .cf-print__caption');
+    expect(css).toContain('backdrop-filter: blur(10px) saturate(160%);');
+    expect(css).toContain('@import \'@fontsource/noto-naskh-arabic/400.css\';');
+    expect(css).toContain('@import \'@fontsource/noto-serif-jp/500.css\';');
+    const tsx = readFileSync(join(process.cwd(), 'src/components/CraftFolioChapters.tsx'), 'utf-8');
+    expect(tsx).toContain('cf-obj-toast');
+    expect(tsx).toContain('OBJECT_TOASTS');
+  });
+});
