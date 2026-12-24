@@ -471,11 +471,25 @@ function LandingRedesign() {
 
     const showcase = root.querySelector<HTMLElement>('#showcase');
     if (showcase) {
+      // Prep Brief Studio + Live Recall sit mid-page, right after #showcase,
+      // so visitors meet them without scrolling to the foot of the page.
+      const existingMotion = root.querySelector<HTMLElement>('[data-vr-motion-slot="true"]');
+      const mSlot = existingMotion ?? document.createElement('div');
+      mSlot.dataset.vrMotionSlot = 'true';
+      if (!existingMotion) {
+        showcase.insertAdjacentElement('afterend', mSlot);
+      }
+      setMotionSlot(mSlot);
+      cleanups.push(() => {
+        mSlot.remove();
+        setMotionSlot(null);
+      });
+
       const existingDrum = root.querySelector<HTMLElement>('[data-vr-drum-slot="true"]');
       const dSlot = existingDrum ?? document.createElement('div');
       dSlot.dataset.vrDrumSlot = 'true';
       if (!existingDrum) {
-        showcase.insertAdjacentElement('afterend', dSlot);
+        mSlot.insertAdjacentElement('afterend', dSlot);
       }
       setDrumSlot(dSlot);
       cleanups.push(() => {
@@ -929,18 +943,6 @@ function LandingRedesign() {
       cleanups.push(() => {
         stSlot.remove();
         setStoriesSlot(null);
-      });
-
-      const existingMotion = root.querySelector<HTMLElement>('[data-vr-motion-slot="true"]');
-      const mSlot = existingMotion ?? document.createElement('div');
-      mSlot.dataset.vrMotionSlot = 'true';
-      if (!existingMotion) {
-        stSlot.insertAdjacentElement('afterend', mSlot);
-      }
-      setMotionSlot(mSlot);
-      cleanups.push(() => {
-        mSlot.remove();
-        setMotionSlot(null);
       });
     }
 

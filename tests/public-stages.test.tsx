@@ -48,9 +48,9 @@ describe('Interactive landing storytelling stages', () => {
     expect(within(captureSection).getByText('18')).toBeInTheDocument();
   });
 
-  it('keeps the home frame order: hero, purpose, craft chapters, 01, 02, 03, demos, 04, pledge, stories, motion, FAQ', () => {
+  it('keeps the home frame order: hero, purpose, craft chapters, 01, 02, 03, motion, demos, 04, pledge, stories, FAQ', () => {
     renderHome();
-    const order = ['#top', '#purpose', '[data-vr-craft-slot="true"]', '#interpreters', '#organizations', '#showcase', '[data-vr-drum-slot="true"]', '[data-vr-desk-slot="true"]', '[data-vr-capture-slot="true"]', '#clear', '[data-vr-pledge-slot="true"]', '[data-vr-stories-slot="true"]', '[data-vr-motion-slot="true"]', '#faq'];
+    const order = ['#top', '#purpose', '[data-vr-craft-slot="true"]', '#interpreters', '#organizations', '#showcase', '[data-vr-motion-slot="true"]', '[data-vr-drum-slot="true"]', '[data-vr-desk-slot="true"]', '[data-vr-capture-slot="true"]', '#clear', '[data-vr-pledge-slot="true"]', '[data-vr-stories-slot="true"]', '#faq'];
     const els = order.map((sel) => document.querySelector(sel));
     els.forEach((el, i) => expect(el, `missing ${order[i]}`).not.toBeNull());
     // Each landmark must appear strictly after the previous one in document order.
