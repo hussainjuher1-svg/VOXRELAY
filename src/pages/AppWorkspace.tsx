@@ -20,6 +20,7 @@ import {
   Wifi,
   XCircle,
 } from 'lucide-react';
+import { formatDateTimeLocal } from '../lib/localDateTime';
 import { PreparationSuggestions } from '../components/PreparationSuggestions';
 import { AppShell } from '../components/AppShell';
 import { purposeForPath, useCottonLoading, useCottonPending } from '../components/cottonLoadingModel';
@@ -302,7 +303,7 @@ export function AssignmentsPage() {
   const [pair, setPair] = useState('EN-AR');
   const [modality, setModality] = useState('video_remote');
   const [duration, setDuration] = useState(45);
-  const [startLocal, setStartLocal] = useState(() => new Date(Date.now() + 3_600_000).toISOString().slice(0, 16));
+  const [startLocal, setStartLocal] = useState(() => formatDateTimeLocal(new Date(Date.now() + 3_600_000)));
   const [feedback, setFeedback] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [checklistSaving, setChecklistSaving] = useState(false);
