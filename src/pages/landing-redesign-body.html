@@ -1,6 +1,6 @@
 <style>
 
-.vox-landing-redesign{--ink:#173a32;--muted:#4e5d50;--paper:#f1efe8;--card:#fdfcf5;--line:#d9d5c6;--red:#a23624;--red2:#8f2c1b;--blue:#d2e4ea;--green:#1d4a37;--night:#14170f;--gold:#e3ac2f;
+.vox-landing-redesign{--ink:#173a32;--muted:#4e5d50;--paper:#fcfcfd;--card:#fdfcf5;--line:#d9d5c6;--red:#a23624;--red2:#8f2c1b;--blue:#d2e4ea;--green:#1d4a37;--night:#14170f;--gold:#e3ac2f;
  --serif:"Instrument Serif",Georgia,serif;--sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
  color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 .vox-landing-redesign{scroll-behavior:smooth;scroll-padding-top:96px}
@@ -23,7 +23,7 @@
 .vox-landing-redesign .pill a.l{font-size:15px;color:var(--muted);text-decoration:none;padding:8px 14px;border-radius:999px}.vox-landing-redesign .pill a.l:hover{color:var(--ink);background:rgba(23,58,50,.06)}
 .vox-landing-redesign .pill .si{font-size:15px;font-weight:500;text-decoration:none;padding:10px 20px;border-radius:999px;background:var(--card);box-shadow:0 4px 10px -6px rgba(23,58,50,.5)}
 /* hero */
-.vox-landing-redesign .hero{padding:150px 0 90px;text-align:center;background:linear-gradient(180deg,var(--blue) 0%,#e6ebe6 55%,var(--paper) 100%)}
+.vox-landing-redesign .hero{padding:150px 0 90px;text-align:center;background:var(--paper)}
 .vox-landing-redesign .eyebrow{display:inline-block;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-bottom:22px}
 .vox-landing-redesign .hero h1 em{color:var(--red);background:linear-gradient(transparent 86%,var(--gold) 86% 92%,transparent 92%);padding:0 .04em}
 .vox-landing-redesign #w{display:inline-block;min-width:3.2ch;transition:opacity .35s,transform .35s}.vox-landing-redesign #w.o{opacity:0;transform:translateY(8px)}
@@ -157,7 +157,7 @@
 .vox-landing-redesign .tabs2 button{display:inline-flex;align-items:center;gap:9px;font:inherit;font-size:15px;padding:11px 20px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:none;color:#cfcac0;cursor:pointer;transition:all .25s}
 .vox-landing-redesign .tabs2 button:hover{border-color:rgba(255,255,255,.5);color:#fff}.vox-landing-redesign .tabs2 button[aria-selected="true"]{background:#f1efe8;color:#171614;border-color:#f1efe8}
 .vox-landing-redesign .tile{display:grid;grid-template-columns:1fr 1.15fr;gap:40px;align-items:center;border-radius:40px;padding:52px;background:var(--tc,#e3d7f3);color:#171614;transition:background .5s ease;min-height:420px}
-.vox-landing-redesign #showcase{container:showcase / inline-size;background-color:#0b0a09}
+.vox-landing-redesign #showcase{container:showcase / inline-size}
 /* Mottled, fine dark grain sits beneath the showcase controls. */
 .vox-landing-redesign #showcase::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.8;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.25' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2' intercept='-.8'/%3E%3CfeFuncG type='linear' slope='2' intercept='-.8'/%3E%3CfeFuncB type='linear' slope='2' intercept='-.8'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23grain)'/%3E%3C/svg%3E");background-size:512px 512px}
 /* A finer version of the same grain keeps the closing background crisp. */
@@ -247,7 +247,7 @@
 }
 @container hero-workspace (max-width:330px){.vox-landing-redesign .cards{grid-template-columns:minmax(0,1fr)}}
 .vox-landing-redesign .k1{background:#ece3f7}.vox-landing-redesign .k2{background:#fff}.vox-landing-redesign .k3{background:#f9e3d3}.vox-landing-redesign .k4{background:#f6eac2}.vox-landing-redesign .k u{display:block;height:7px;border-radius:9px;background:#a23624;margin:8px 0}
-.vox-landing-redesign .paper{background:#f4f1ea}.vox-landing-redesign #purpose{padding:110px 0 90px}
+.vox-landing-redesign .paper{background:radial-gradient(64% 48% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(252, 252, 253, 0) 72%),#fcfcfd}.vox-landing-redesign #purpose{padding:110px 0 90px}
 .vox-landing-redesign .stg{display:grid;grid-template-columns:190px 1fr 240px;gap:32px;align-items:start;padding-top:28px;border-top:1px solid rgba(20,19,19,.7)}
 .vox-landing-redesign .lab{font-family:var(--sans);font-weight:600;font-size:18px;margin:0;letter-spacing:-.01em}
 .vox-landing-redesign .big{font-family:var(--sans);font-weight:600;font-size:clamp(30px,4.2vw,52px);line-height:1.1;letter-spacing:-.03em;margin:0;color:var(--ink2)}.vox-landing-redesign .u{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;text-decoration-color:var(--clay)}
@@ -603,9 +603,9 @@
  </div>
 </div></details>
  <details class="nav-choice" name="landing-navigation"><summary class="l">For interpreters</summary><div class="mega"> <div class="mp">
-  <a href="/login?returnTo=/app"><b>Try a device check</b><span>Local microphone and speaker checks. No login.</span></a>
+  <a href="/login?returnTo=/app"><b>Try a device check</b><span>Check your microphone and speakers before the call.</span></a>
   <a href="/login?returnTo=/app"><b>Prep &amp; sample glossary</b><span>Read-only checklists and bilingual examples.</span></a>
-  <a href="/interpreters"><b>Your interpreting workspace</b><span>Discover tools for professional interpreters.</span></a>
+  <a href="/interpreters"><b>Your interpreting workspace</b><span>Glossaries, briefings, and device checks in one calm desk.</span></a>
   <a href="/login?mode=signup&returnTo=/app"><b>Create your workspace</b><span>Create an account for your preparation workspace.</span></a>
  </div>
 </div></details>

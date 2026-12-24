@@ -27,7 +27,7 @@ it('preserves approved copy and accessible stable heading', () => {
   mount();
   expect(screen.getByText('HUMAN-LED · NEVER AI-REPLACED')).toBeInTheDocument();
   expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleName('Infrastructure for the humans between languages.');
-  expect(screen.getByText('Assignments, preparation, terminology and real human support for professional remote interpreters.')).toBeInTheDocument();
+  expect(screen.getByText('Assignments, briefings, and terminology — prepared on your device, for the room you are about to enter.')).toBeInTheDocument();
   expect(screen.getAllByText('languages.').filter((node) => !node.closest('[aria-hidden]'))).toHaveLength(1);
 });
 

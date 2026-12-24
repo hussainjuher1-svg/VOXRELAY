@@ -48,6 +48,18 @@ describe('Interactive landing storytelling stages', () => {
     expect(within(captureSection).getByText('18')).toBeInTheDocument();
   });
 
+  it('keeps the home frame order: hero, purpose, craft chapters, 01, 02, 03, demos, 04, pledge, stories, motion, FAQ', () => {
+    renderHome();
+    const order = ['#top', '#purpose', '[data-vr-craft-slot="true"]', '#interpreters', '#organizations', '#showcase', '[data-vr-drum-slot="true"]', '[data-vr-desk-slot="true"]', '[data-vr-capture-slot="true"]', '#clear', '[data-vr-pledge-slot="true"]', '[data-vr-stories-slot="true"]', '[data-vr-motion-slot="true"]', '#faq'];
+    const els = order.map((sel) => document.querySelector(sel));
+    els.forEach((el, i) => expect(el, `missing ${order[i]}`).not.toBeNull());
+    // Each landmark must appear strictly after the previous one in document order.
+    for (let i = 1; i < els.length; i += 1) {
+      const rel = els[i]!.compareDocumentPosition(els[i - 1]!);
+      expect(rel & Node.DOCUMENT_POSITION_PRECEDING, `${order[i - 1]} -> ${order[i]} (rel=${rel})`).toBeTruthy();
+    }
+  });
+
   it('mounts PromisePledgeStage locked to clay-amber mood with five NO lines and no bottom dock', () => {
     renderHome();
     const pledgeSection = document.getElementById('promise')!;
@@ -74,9 +86,28 @@ describe('Interactive landing storytelling stages', () => {
     expect(pillars).toHaveLength(5);
     pillars.forEach((btn) => expect(btn).toHaveAttribute('aria-pressed', 'false'));
 
-    const deckBtn = within(craft).getByRole('button', { name: 'Legal Deposition' });
-    fireEvent.click(deckBtn);
-    expect(deckBtn).toHaveAttribute('aria-pressed', 'true');
+    // The duplicated stacks and macOS-dot windows are gone; the 2x2 tactile
+    // cards carry the content instead.
+    expect(craft.querySelector('.cf-windows')).toBeNull();
+    expect(craft.querySelector('.cf-sage-stack')).toBeNull();
+    expect(craft.querySelector('.cf-deck-grid')).toBeNull();
+    expect(craft.querySelector('.cf-badge-grid')).toBeNull();
+
+    const prepBtn = within(craft).getByRole('button', { name: /Confirm audio channel/i });
+    // Reference initial state: first and third checks start settled.
+    expect(prepBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(prepBtn.className).toContain('is-done');
+    fireEvent.click(prepBtn);
+    expect(prepBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(prepBtn.className).not.toContain('is-done');
+
+    const frPill = craft.querySelectorAll('.cf-pillbar .cf-pill')[1] as HTMLButtonElement;
+    fireEvent.click(frPill);
+    expect(frPill).toHaveAttribute('aria-pressed', 'true');
+    expect(within(craft).getByText('tension artérielle')).toBeInTheDocument();
+
+    expect(within(craft).getByRole('button', { name: /\.ics timing print/i })).toBeInTheDocument();
+    expect(craft.querySelector('.cf-orbit__ring')).not.toBeNull();
 
     const checklistItem = within(craft).getByRole('button', { name: /load cardiology set/i });
     fireEvent.click(checklistItem);
@@ -104,6 +135,24 @@ describe('Interactive landing storytelling stages', () => {
     const list = within(shelf).getByRole('list', { name: /voxrelay practice essays/i });
     expect(within(list).getAllByRole('listitem')).toHaveLength(6);
     expect(within(shelf).queryByRole('button', { name: 'Scroll right' })).toBeNull();
+  });
+
+  it('mounts the "Every script, settled" section as a 2x2 tactile grid with footers at the bottom', () => {
+    renderHome();
+    const sage = document.getElementById('folio-sage')!;
+    expect(sage).not.toBeNull();
+    const heading = within(sage).getByRole('heading', { level: 2, name: /every script, settled\s*before you speak/i });
+    expect(heading).toBeInTheDocument();
+    // Two masked headline lines, first ink, second muted.
+    expect(sage.querySelectorAll('.cf-cards-line')).toHaveLength(2);
+    expect(sage.querySelector('.cf-cards-line__inner--muted')?.textContent).toBe('before you speak.');
+    // Four tactile cards, each with a footer title at the bottom.
+    for (const title of ['Frictionless session prep', 'Eight scripts, settled locally', 'Terminology in plain sight', 'Every desk tool, one orbit']) {
+      expect(within(sage).getByRole('heading', { level: 3, name: title })).toBeInTheDocument();
+    }
+    expect(sage.querySelectorAll('.cf-card__foot')).toHaveLength(4);
+    // No legacy top-of-card heads remain.
+    expect(sage.querySelector('.cf-card__head')).toBeNull();
   });
 
   it('mounts DeskShowcaseTabs with 4 interactive tabs and moved Desk Index cards inside Live Recall Cinema', () => {
@@ -252,5 +301,83 @@ describe('Interactive landing storytelling stages', () => {
     fireEvent.click(briefsTab);
     expect(briefsTab).toHaveAttribute('aria-selected', 'true');
     expect(within(motionRoot).getByRole('heading', { name: /Cardiology Consent Brief/i })).toBeInTheDocument();
+  });
+});
+
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+describe('craft-folio pastel card backgrounds', () => {
+  it('pins solid pastel backgrounds for all four tactile cards', () => {
+    const css = readFileSync(join(process.cwd(), 'src/components/craft-folio.css'), 'utf-8');
+    expect(css).toContain('.cf-card--cream { background-color: #F5F2EA; }');
+    expect(css).toContain('.cf-card--mist { background-color: #E9EEF6; }');
+    expect(css).toContain('.cf-card--sage { background-color: #E0ECD9; }');
+    expect(css).toContain('.cf-card--blush { background-color: #F5ECEF; }');
+    // The horizon photograph belongs only to the final CTA, never to a card.
+    expect(css).not.toContain('horizon-hills');
+  });
+});
+
+describe('card footers never inherit the horizon site-footer treatment', () => {
+  it('keeps the horizon background on footer.paperx only, never a bare footer', () => {
+    const css = readFileSync(join(process.cwd(), 'src/components/public-mymind.css'), 'utf-8');
+    // The midnight horizon rule must be scoped to the site footer element only.
+    expect(css).not.toMatch(/#landing-redesign-root\.vox-landing-redesign footer\s*\{/);
+    expect(css).toMatch(/#landing-redesign-root\.vox-landing-redesign footer\.paperx\s*\{/);
+    // The horizon photograph still belongs to the site footer itself.
+    expect(css).toContain("url('/images/horizon-hills.jpg')");
+  });
+
+  it('resets card-footer backgrounds with higher specificity', () => {
+    const css = readFileSync(join(process.cwd(), 'src/components/craft-folio.css'), 'utf-8');
+    expect(css).toContain('#landing-redesign-root.vox-landing-redesign .cf-card__foot');
+    expect(css).toContain('background-image: none;');
+  });
+});
+
+describe('unified section background material (03 / Inside the workspace)', () => {
+  const REFERENCE_WASH = 'radial-gradient(64% 48% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(252, 252, 253, 0) 72%)';
+  it('paints every section wrapper with the #showcase reference material', () => {
+    const files: Record<string, string> = {
+      'heidi-drum.css': '.hd-stage',
+      'desk-showcase-tabs.css': '.di-wrap',
+      'public-stages.css': '.vr-capture',
+      'motion-showcase-sections.css': '.vxms-root',
+      'editorial-stories.css': '.es-section',
+      'craft-folio.css': '.cf-wrap',
+    };
+    for (const [file, selector] of Object.entries(files)) {
+      const css = readFileSync(join(process.cwd(), `src/components/${file}`), 'utf-8');
+      const block = css.slice(css.indexOf(`${selector} {`));
+      expect(block.slice(0, block.indexOf('}') + 1), `${selector} in ${file}`).toContain(REFERENCE_WASH);
+      expect(block.slice(0, block.indexOf('}') + 1), `${selector} in ${file}`).toContain('#fcfcfd');
+    }
+    const stages = readFileSync(join(process.cwd(), 'src/components/public-stages.css'), 'utf-8');
+    const pledge = stages.slice(stages.indexOf('.vr-pledge {'));
+    expect(pledge.slice(0, pledge.indexOf('}') + 1)).toContain(REFERENCE_WASH);
+    // Card colours stay as designed — only section backgrounds unify.
+    const folio = readFileSync(join(process.cwd(), 'src/components/craft-folio.css'), 'utf-8');
+    expect(folio).toContain('.cf-card--cream { background-color: #F5F2EA; }');
+    expect(folio).toContain('.cf-card--mist { background-color: #E9EEF6; }');
+    expect(folio).toContain('.cf-card--sage { background-color: #E0ECD9; }');
+    expect(folio).toContain('.cf-card--blush { background-color: #F5ECEF; }');
+  });
+});
+
+describe('static landing sections share the reference material', () => {
+  const REFERENCE_WASH = 'radial-gradient(64% 48% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(252, 252, 253, 0) 72%)';
+  it('paints #clear, #purpose and #faq with the #showcase material', () => {
+    const css = readFileSync(join(process.cwd(), 'src/components/public-mymind.css'), 'utf-8');
+    for (const selector of ['#clear {', '#purpose {', '#faq {', '#interpreters {', '#clear .bounds {']) {
+      const block = css.slice(css.indexOf(`#landing-redesign-root.vox-landing-redesign ${selector}`));
+      expect(block.slice(0, block.indexOf('}') + 1), selector).toContain(REFERENCE_WASH);
+    }
+    expect(css).not.toContain('rgba(242, 238, 230, 0.72)');
+  });
+  it('paints .paper sections with the reference material, not #f4f1ea tan', () => {
+    const html = readFileSync(join(process.cwd(), 'src/pages/landing-redesign-body.html'), 'utf-8');
+    expect(html).not.toContain('.vox-landing-redesign .paper{background:#f4f1ea}');
+    expect(html).toContain('.vox-landing-redesign .paper{background:radial-gradient(64% 48% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(252, 252, 253, 0) 72%),#fcfcfd}');
   });
 });

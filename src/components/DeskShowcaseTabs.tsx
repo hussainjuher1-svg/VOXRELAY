@@ -280,12 +280,12 @@ export function DeskShowcaseTabs() {
             </div>
           </div>
           <div className="di-tile__caption">
-            <h3 className="di-tile__title">Frictionless prep notes</h3>
-            <p className="di-tile__desc">Quiet checklists tucked beside each brief before the call starts.</p>
+            <h3 className="di-tile__title">Notes that keep up with the brief</h3>
+            <p className="di-tile__desc">Checklists live beside each brief, so nothing waits until the call starts.</p>
           </div>
         </article>
 
-        {/* Tile 2: Bidirectional Linking Sheet with Soft Vanishing Bottom Mask */}
+        {/* Tile 2: Terms that point back — bidirectional sheet with soft vanishing bottom mask */}
         <article className="di-tile di-tile--mist">
           <div className="di-tile__stage">
             <div className="di-fade-sheet">
@@ -302,8 +302,8 @@ export function DeskShowcaseTabs() {
             </div>
           </div>
           <div className="di-tile__caption">
-            <h3 className="di-tile__title">Bidirectional linking</h3>
-            <p className="di-tile__desc">Add links between briefings and glossary entries on your terms.</p>
+            <h3 className="di-tile__title">Terms that point back</h3>
+            <p className="di-tile__desc">Link a briefing to its glossary entries — and back again, in either direction.</p>
           </div>
         </article>
 
@@ -319,8 +319,8 @@ export function DeskShowcaseTabs() {
             </div>
           </div>
           <div className="di-tile__caption">
-            <h3 className="di-tile__title">Read without distractions</h3>
-            <p className="di-tile__desc">Strip away chrome and review dense briefs calmly on clean paper.</p>
+            <h3 className="di-tile__title">Clean paper, no chrome</h3>
+            <p className="di-tile__desc">Dense briefs on calm paper. No chrome, no feeds, no noise.</p>
           </div>
         </article>
 
@@ -351,8 +351,8 @@ export function DeskShowcaseTabs() {
             </div>
           </div>
           <div className="di-tile__caption">
-            <h3 className="di-tile__title">Top of mind</h3>
-            <p className="di-tile__desc">Pin high-stakes scripts and decks together without sorting folders.</p>
+            <h3 className="di-tile__title">Pinned, not buried</h3>
+            <p className="di-tile__desc">High-stakes scripts and decks pinned together — no folder archaeology.</p>
           </div>
         </article>
       </div>

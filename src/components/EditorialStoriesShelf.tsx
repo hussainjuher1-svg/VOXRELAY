@@ -32,7 +32,7 @@ const NOTES: readonly PracticeNote[] = [
     id: 'boundaries',
     mark: 'bounds',
     title: 'Built for prep, never call hosting',
-    meta: 'Charter · Privacy',
+    meta: 'Charter · 3 min read',
     summary: 'Where VoxRelay stops by design — clear boundaries separating preparation from the live call itself.',
     href: '/privacy',
   },
@@ -56,7 +56,7 @@ const NOTES: readonly PracticeNote[] = [
     id: 'human',
     mark: 'judgment',
     title: 'Human judgment, quiet assistance',
-    meta: 'FAQ · Philosophy',
+    meta: 'FAQ · 2 min read',
     summary: 'Technology should support recall and readiness while leaving nuance, tone, and ethics firmly human.',
     href: '/faq',
   },
@@ -142,6 +142,10 @@ export function EditorialStoriesShelf() {
   return (
     <section id="field-notes" className="es-section" aria-labelledby="es-heading">
       <div className="es-inner">
+        <div className="es-eyebrow-row">
+          <span>Field notes</span>
+          <span>06 essays</span>
+        </div>
         <div className="es-head">
           <h2 id="es-heading" className="es-title">
             <strong className="es-title__lead">Notes from the practice.</strong>{' '}
@@ -152,17 +156,19 @@ export function EditorialStoriesShelf() {
         </div>
 
         <ul className="es-grid" aria-label="VoxRelay practice essays">
-          {NOTES.map((note) => (
+          {NOTES.map((note, idx) => (
             <li key={note.id} className="es-cell">
               <a className="es-entry" href={note.href}>
                 <span className="es-mark">
                   <PracticeMark id={note.mark} />
                 </span>
+                <p className="es-entry__meta">
+                  <b>{String(idx + 1).padStart(2, '0')}</b> · {note.meta}
+                </p>
                 <div className="es-entry__head">
                   <h3 className="es-entry__title">{note.title}</h3>
                   <span className="es-entry__arrow" aria-hidden="true">→</span>
                 </div>
-                <p className="es-entry__meta">{note.meta}</p>
                 <p className="es-entry__summary">{note.summary}</p>
               </a>
             </li>

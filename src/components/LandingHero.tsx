@@ -59,7 +59,7 @@ export function LandingHero() {
           <span className={`${styles.line} ${styles.r2}`}>Infrastructure for the <span className={styles.humans}>humans<svg viewBox="0 0 250 16" preserveAspectRatio="none" aria-hidden="true"><path className={styles.underline} d="M4 11 C 70 4, 160 3, 246 8" stroke="#F2B732" strokeWidth="4" fill="none" strokeLinecap="round" /></svg></span></span>{' '}
           <span className={`${styles.line} ${styles.r3}`}>between <span className={styles.srOnly}>languages.</span><span ref={cycleRef} className={styles.cycle} aria-hidden="true">{WORDS.map((word, i) => <span key={word} className={i === 0 ? styles.isOn : undefined}>{word}</span>)}</span></span>
         </h1>
-        <p className={`${styles.sub} ${styles.r4}`}>Assignments, preparation, terminology and real human support for professional remote interpreters.</p>
+        <p className={`${styles.sub} ${styles.r4}`}>Assignments, briefings, and terminology — prepared on your device, for the room you are about to enter.</p>
         <div className={`${styles.ctas} ${styles.r5}`}>
           <Link to="/login?mode=signup" className={`${styles.btn} ${styles.btnPrimary}`}>Create your workspace <span className={styles.arr} aria-hidden="true">↗</span></Link>
           <Link to="/contact?audience=organization" className={`${styles.btn} ${styles.btnSecondary}`}>Request organization access</Link>

@@ -45,8 +45,7 @@
   isolation: isolate;
   scroll-margin-top: 96px;
   background:
-    radial-gradient(56% 42% at 50% 10%, rgba(226, 231, 240, 0.36) 0%, transparent 68%),
-    radial-gradient(48% 44% at 50% 78%, rgba(232, 236, 242, 0.28) 0%, transparent 70%),
+    radial-gradient(64% 48% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(252, 252, 253, 0) 72%),
     #fcfcfd;
   color: #16181d;
   padding: clamp(92px, 9vw, 132px) 24px clamp(88px, 9vw, 128px);
@@ -628,53 +627,28 @@
 }
 
 /* ============================================================================
-   STAGE 2: "Our promise to the room." (Pure mymind.com × Anthropic Sky)
-   Zero boxes, zero table rules, zero slicing curves — pure poetry over light.
-   Default mood: Fjord (deep midnight ocean + luminous ascending sapphire glow)
+   STAGE 2: "Our promise to the room." — curved SVG pledge rows (reference study)
+   Newsreader 56px arched words, NO in IBM Plex Sans 700 at 47px #a63416,
+   headline 70px, eyebrow 18px Plex Mono. Three curve treatments, switchable.
    ============================================================================ */
 .vr-pledge {
-  --pl-bg: #fdfaf6;
-  --pl-glow: rgba(244, 152, 102, 0.44);
-  --pl-glow-2: rgba(248, 206, 174, 0.34);
-  --pl-no: #a83615;
-  --pl-ink: #1e2229;
-  --pl-muted: #524d47;
-
   position: relative;
   isolation: isolate;
   overflow: hidden;
   scroll-margin-top: 96px;
   width: 100%;
-  padding: clamp(132px, 13.5vw, 190px) 24px clamp(136px, 13.5vw, 184px);
+  padding: clamp(96px, 10vw, 140px) 24px clamp(88px, 9vw, 128px);
   background:
-    radial-gradient(62% 54% at 88% 92%, rgba(248, 168, 118, 0.38) 0%, transparent 66%),
-    radial-gradient(58% 52% at 12% 88%, rgba(246, 202, 172, 0.42) 0%, transparent 68%),
-    var(--pl-bg);
-  color: var(--pl-ink);
+    radial-gradient(64% 48% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(252, 252, 253, 0) 72%),
+    #fcfcfd;
+  color: #22252c;
 }
 .vr-pledge[data-mood='clay'] {
-  --pl-bg: #fdfaf6;
-  --pl-glow: rgba(244, 152, 102, 0.44);
-  --pl-glow-2: rgba(248, 206, 174, 0.34);
-  --pl-no: #a83615;
+  background:
+    radial-gradient(64% 48% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(252, 252, 253, 0) 72%),
+    #fcfcfd;
 }
 
-.vr-pledge__aurora {
-  position: absolute;
-  bottom: -26%;
-  left: 50%;
-  width: min(1600px, 164vw);
-  height: 82%;
-  border-radius: 50%;
-  background: radial-gradient(64% 64% at 50% 78%, var(--pl-glow) 0%, var(--pl-glow-2) 48%, transparent 76%);
-  transform: translateX(-50%);
-  filter: blur(52px);
-  z-index: 0;
-  pointer-events: none;
-  animation: vr-pledge-breathe 11s ease-in-out infinite alternate;
-}
-
-/* Strictly centered vertical single-spine stack */
 .vr-pledge__inner {
   position: relative;
   z-index: 1;
@@ -688,28 +662,29 @@
 .vr-pledge__eyebrow {
   margin: 0 0 18px;
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 12px;
+  font-size: 18px;
   font-weight: 500;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--pl-no);
+  color: #22252c;
   opacity: 0;
   transform: translateY(10px);
   transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .vr-pledge.is-inview .vr-pledge__eyebrow {
-  opacity: 0.94;
+  opacity: 1;
   transform: translateY(0);
 }
 .vr-pledge__title,
 #landing-redesign-root.vox-landing-redesign .vr-pledge h2.vr-pledge__title {
   margin: 0 0 14px;
-  font-family: 'Newsreader', 'Instrument Serif', Georgia, serif;
+  font-family: 'Newsreader', Georgia, serif;
+  font-optical-sizing: auto;
   font-weight: 400;
-  font-size: clamp(2.55rem, 5.2vw, 4.25rem);
+  font-size: clamp(2.6rem, 5.2vw, 4.375rem);
   line-height: 1.05;
-  letter-spacing: -0.032em;
-  color: var(--pl-ink);
+  letter-spacing: -0.015em;
+  color: #22252c;
   opacity: 0;
   transform: translateY(18px);
   filter: blur(5px);
@@ -720,8 +695,44 @@
 }
 .vr-pledge__title em {
   font-style: normal;
-  color: var(--pl-no);
+  color: #a63416;
   font-weight: 400;
+}
+
+/* Single-word roll in the headline */
+@keyframes vr-pledge-slot-in {
+  from { opacity: 0; transform: translate3d(0, 74%, 0); filter: blur(2px); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+}
+@keyframes vr-pledge-slot-out {
+  from { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+  to   { opacity: 0; transform: translate3d(0, -74%, 0); filter: blur(2px); }
+}
+.vr-pledge__slot { display: inline-block; vertical-align: baseline; }
+.vr-pledge__slot-track {
+  display: inline-grid;
+  align-items: baseline;
+  justify-items: start;
+  overflow: hidden;
+  padding-block: 0.12em;
+  margin-block: -0.12em;
+  vertical-align: baseline;
+}
+.vr-pledge__slot-item {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate3d(0, 74%, 0);
+  pointer-events: none;
+}
+.vr-pledge__slot-item.is-current {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  animation: vr-pledge-slot-in 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.vr-pledge__slot-item.is-exit {
+  opacity: 0;
+  animation: vr-pledge-slot-out 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .vr-pledge.is-inview .vr-pledge__title,
 #landing-redesign-root.vox-landing-redesign .vr-pledge.is-inview h2.vr-pledge__title {
@@ -730,35 +741,36 @@
   filter: blur(0);
 }
 .vr-pledge__lead {
-  max-width: 46ch;
   margin: 0 0 clamp(44px, 5.2vw, 66px);
-  font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
-  font-size: 16.5px;
-  line-height: 1.56;
-  color: var(--pl-muted);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #55504b;
   opacity: 0;
   transform: translateY(12px);
-  transition:
-    opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.14s,
-    transform 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.14s;
+  transition: opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.14s, transform 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.14s;
 }
 .vr-pledge.is-inview .vr-pledge__lead {
   opacity: 1;
   transform: translateY(0);
 }
 
-/* Pure borderless poetry list — zero boxes, zero dividers, sibling focus-dimming on hover */
-.vr-pledge__list {
-  list-style: none;
+.vr-pledge__stage {
+  position: relative;
   width: fit-content;
   max-width: 100%;
-  margin: 0 auto;
+}
+/* Pledge rows: curved SVG words, sibling focus-dimming on hover */
+.vr-pledge__list {
+  list-style: none;
+  margin: 0;
   padding: 0;
   border: 0;
   background: none;
   display: flex;
   flex-direction: column;
-  gap: clamp(16px, 2.2vw, 24px);
+  gap: clamp(6px, 1vw, 12px);
   text-align: left;
 }
 .vr-pledge__list:hover .vr-pledge__item {
@@ -766,12 +778,6 @@
 }
 .vr-pledge__item {
   position: relative;
-  display: grid;
-  grid-template-columns: clamp(62px, 6.8vw, 88px) minmax(0, 1fr);
-  align-items: baseline;
-  column-gap: clamp(16px, 2vw, 26px);
-  row-gap: 3px;
-  padding: 2px 0;
   margin: 0;
   border: 0;
   background: transparent;
@@ -789,47 +795,51 @@
   transform: translateY(0);
   filter: blur(0);
 }
-.vr-pledge__list .vr-pledge__item:hover {
+.vr-pledge__list .vr-pledge__item:hover,
+.vr-pledge__list .vr-pledge__item:focus-within {
   opacity: 1;
-  transform: translateX(6px);
+  transform: translateX(9px);
   transition-delay: 0s;
 }
-.vr-pledge__no {
-  justify-self: end;
-  text-align: right;
-  font-family: 'IBM Plex Sans', 'Inter Tight', system-ui, sans-serif;
-  font-size: clamp(1.9rem, 3.6vw, 3rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.025em;
-  color: var(--pl-no);
+.vr-pledge__row {
+  display: block;
+  width: min(560px, 100%);
+  height: auto;
+  overflow: visible;
+  transition: transform 0.35s ease;
 }
-.vr-pledge__text {
-  font-family: 'Newsreader', 'Instrument Serif', Georgia, serif;
+.vr-pledge__row-text {
+  fill: #22252c;
+  font-family: 'Newsreader', Georgia, serif;
   font-optical-sizing: auto;
-  font-size: clamp(2.15rem, 4.3vw, 3.55rem);
+  font-size: 56px;
   font-weight: 400;
-  line-height: 1.08;
-  letter-spacing: -0.026em;
-  color: #22262e;
+  letter-spacing: -0.015em;
+}
+.vr-pledge__row-text .vr-pledge__no {
+  fill: #a63416;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 47px;
+  font-weight: 700;
+  letter-spacing: 0;
 }
 .vr-pledge__note {
-  grid-column: 2;
-  font-family: 'Inter Tight', 'Instrument Sans', system-ui, sans-serif;
-  font-size: 13px;
+  display: block;
+  margin: -18px 0 0 120px;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 19px;
+  font-weight: 400;
   line-height: 1.4;
-  color: var(--pl-muted);
-  max-height: 0;
+  color: #55504b;
   opacity: 0;
-  overflow: hidden;
-  transform: translateY(-3px);
-  transition: max-height 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
 }
-.vr-pledge__item:hover .vr-pledge__note {
-  max-height: 28px;
+.vr-pledge__item:hover .vr-pledge__note,
+.vr-pledge__item:focus-within .vr-pledge__note {
   opacity: 1;
-  transform: translateY(0);
 }
+
 
 @media (max-width: 560px) {
   .vr-capture__dock {
@@ -855,11 +865,11 @@
   .vr-capture__bead,
   .vr-capture__counter,
   .vr-capture__count-num,
-  .vr-pledge__aurora,
   .vr-pledge__eyebrow,
   .vr-pledge__title,
   .vr-pledge__lead,
-  .vr-pledge__item {
+  .vr-pledge__item,
+  .vr-pledge__slot-item.is-current {
     animation: none !important;
     transition: none !important;
     opacity: 1 !important;
@@ -868,5 +878,8 @@
   }
   .vr-capture__term .vr-capture__highlight {
     transform: scaleX(1) !important;
+  }
+  .vr-pledge__slot-item:not(.is-current) {
+    display: none !important;
   }
 }

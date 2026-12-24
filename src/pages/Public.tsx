@@ -420,19 +420,25 @@ function LandingRedesign() {
     const cleanups: Array<() => void> = [];
 
     const hero = root.querySelector<HTMLElement>('#home > header#top');
-    if (hero) {
+    // CraftFolioChapters sits below #purpose (the belief statement) and above
+    // 01 / Session preparation — the chapters demonstrate the thesis, they do
+    // not precede it.
+    const purpose = root.querySelector<HTMLElement>('#purpose');
+    if (purpose) {
       const existingCraft = root.querySelector<HTMLElement>('[data-vr-craft-slot="true"]');
       const crSlot = existingCraft ?? document.createElement('div');
       crSlot.dataset.vrCraftSlot = 'true';
       if (!existingCraft) {
-        hero.insertAdjacentElement('afterend', crSlot);
+        purpose.insertAdjacentElement('afterend', crSlot);
       }
       setCraftSlot(crSlot);
       cleanups.push(() => {
         crSlot.remove();
         setCraftSlot(null);
       });
+    }
 
+    if (hero) {
       const sub = hero.querySelector<HTMLElement>('.sub');
       if (sub) {
         const existingChips = root.querySelector<HTMLElement>('[data-vr-chips-slot="true"]');
