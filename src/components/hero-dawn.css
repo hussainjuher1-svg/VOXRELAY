@@ -92,18 +92,9 @@
 .hero2 .glit { left: calc(50% - var(--sun)); width: calc(var(--sun)*2); bottom: var(--drop); height: 11.4vw; background: repeating-linear-gradient(#fff6e6 0 2px, #0000 2px 8px); -webkit-mask: radial-gradient(50% 100% at 50% 0, #000, #0000); mask: radial-gradient(50% 100% at 50% 0, #000, #0000); opacity: var(--k); animation: hero2-shim 2.4s linear infinite; }
 @keyframes hero2-shim { to { background-position: 0 16px; } }
 
-.hero2 .girl { position: absolute; right: 0; bottom: -2px; width: min(32vw, 50vh); overflow: visible; pointer-events: none; filter: drop-shadow(-2.5px -1.5px 0 rgba(255, 224, 190, calc(.12 + .8*var(--k)))) drop-shadow(-8px 0 18px rgba(255, 190, 140, calc(.35*var(--k)))); }
-.hero2 .breathe { transform-origin: 360px 400px; animation: hero2-breathe 5s ease-in-out infinite; }
-@keyframes hero2-breathe { 50% { transform: scale(1.008, 1.016); } }
-.hero2 .grass { transform-origin: 500px 390px; animation: hero2-sway 4s ease-in-out infinite alternate; }
-@keyframes hero2-sway { to { transform: skewX(2deg); } }
-.hero2 .steam path { stroke-dasharray: 22 40; animation: hero2-steam 3.2s linear infinite; opacity: .6; }
-.hero2 .steam path + path { animation-delay: -1.4s; }
-@keyframes hero2-steam { to { stroke-dashoffset: 124; } }
-.hero2 .neck, .hero2 .ears { transition: opacity .9s, transform 1.3s cubic-bezier(.3, 1.4, .4, 1); }
-.hero2 .ears { opacity: 0; transform: translate(8px, 46px); }
-.hero2.ready .ears { opacity: 1; transform: none; }
-.hero2.ready .neck { opacity: 0; }
+/* Watercolor illustration of the interpreter, feathered at the left edge so
+   the cream paper dissolves into the twilight scene. Static by design. */
+.hero2 .girl-illustration { position: absolute; right: 0; bottom: -2px; width: min(40vw, 62vh); pointer-events: none; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24%, #000 100%), linear-gradient(to bottom, transparent 0, #000 20%, #000 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent 0, #000 24%, #000 100%), linear-gradient(to bottom, transparent 0, #000 20%, #000 100%); mask-composite: intersect; }
 .hero2 .flock { position: absolute; left: 73%; top: 52%; width: 220px; opacity: 0; overflow: visible; }
 .hero2.ready .flock { animation: hero2-fly 13s ease-out .8s forwards; }
 @keyframes hero2-fly { 8% { opacity: .9; } 75% { opacity: .8; } to { opacity: 0; transform: translate(11vw, -30vh) scale(.6); } }
@@ -126,5 +117,9 @@
 .hero2 .word { color: #bfe3ee; }
 
 @media (max-width: 900px) {
-  .hero2 .girl { width: 52vw; }
+  .hero2 .girl-illustration { width: 64vw; }
+}
+@media (max-width: 640px) {
+  /* Keep the character above the tall stacked readiness bar. */
+  .hero2 .girl-illustration { width: 86vw; bottom: 170px; }
 }

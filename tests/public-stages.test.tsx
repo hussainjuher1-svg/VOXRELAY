@@ -496,7 +496,9 @@ describe('twilight hero (HeroDawn)', () => {
       '/images/hero-dawn/ridge-front.webp',
     ]);
     expect(hero.querySelector('img.mist')?.getAttribute('src')).toBe('/images/hero-dawn/mist.webp');
-    expect(hero.querySelector('svg.girl')).not.toBeNull();
+    const girl = hero.querySelector<HTMLImageElement>('img.girl-illustration');
+    expect(girl).not.toBeNull();
+    expect(girl?.getAttribute('src')).toBe('/images/hero-dawn/girl-illustration.png');
     expect(hero.querySelector('svg.flock')).not.toBeNull();
 
     const bar = hero.querySelector<HTMLElement>('.bar')!;
