@@ -1,0 +1,43 @@
+.prep-suggestions {
+  margin: 12px 0;
+  border: 1px solid var(--border, #cbd8d2);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.prep-suggestions-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  background: rgba(80, 140, 115, .12);
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.prep-suggestions-toggle span:first-of-type { flex: 1; }
+.prep-suggestions-content { padding: 4px 12px 10px; }
+.prep-suggestions-content p { font-size: .875rem; }
+.prep-suggestions-content ul { list-style: none; margin: 0; padding: 0; }
+.prep-suggestions-content li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--border, #cbd8d2);
+}
+.prep-suggestions-content small { display: block; opacity: .8; margin-top: 3px; }
+.prep-suggestions-content li button {
+  color: inherit;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  padding: 5px 10px;
+  background: transparent;
+  cursor: pointer;
+}
+.prep-suggestions button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.prep-suggestions button:disabled { opacity: .55; cursor: wait; }

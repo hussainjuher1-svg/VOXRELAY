@@ -20,6 +20,8 @@ import {
   Wifi,
   XCircle,
 } from 'lucide-react';
+import { formatDateTimeLocal } from '../lib/localDateTime';
+import { PreparationSuggestions } from '../components/PreparationSuggestions';
 import { AppShell } from '../components/AppShell';
 import { purposeForPath, useCottonLoading, useCottonPending } from '../components/cottonLoadingModel';
 import { EmptyAssignmentsIllustration, EmptyTerminologyIllustration } from '../components/EditorialIllustrations';
@@ -256,6 +258,8 @@ function PreparationChecklist({ assignment, saving, onSave }: {
   return (
     <section aria-label={`Preparation checklist for ${assignment.ref}`} style={{ marginTop: 14 }}>
       <strong>Preparation checklist</strong>
+      {editable && <PreparationSuggestions context={{ languagePair: assignment.language_pair, modality: assignment.modality, durationMinutes: assignment.duration_minutes, checklist: items }}
+        saving={saving} onAdd={(label) => onSave([...items, { label, done: false }])} />}
       {items.length === 0 && <p>No checklist items yet.</p>}
       {items.map((item, index) => (
         <div key={`${index}-${item.label}`} style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
@@ -299,7 +303,7 @@ export function AssignmentsPage() {
   const [pair, setPair] = useState('EN-AR');
   const [modality, setModality] = useState('video_remote');
   const [duration, setDuration] = useState(45);
-  const [startLocal, setStartLocal] = useState(() => new Date(Date.now() + 3_600_000).toISOString().slice(0, 16));
+  const [startLocal, setStartLocal] = useState(() => formatDateTimeLocal(new Date(Date.now() + 3_600_000)));
   const [feedback, setFeedback] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [checklistSaving, setChecklistSaving] = useState(false);
@@ -3491,7 +3495,7 @@ export function OpsDashboardPage() {
 
 export function AvailabilityPage() {
   const { session, user } = useAuth();
-  const [date, setDate] = useState(() => new Date(Date.now() + 86_400_000).toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => formatDateTimeLocal(new Date(Date.now() + 86_400_000)).slice(0, 10));
   const [kind, setKind] = useState<'unavailable' | 'custom'>('unavailable');
   const [windowLabel, setWindowLabel] = useState('09:00–13:00');
   const [overrides, setOverrides] = useState<Array<{ id: string; date: string; kind: string; window_label: string }>>([]);
