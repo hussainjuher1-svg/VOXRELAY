@@ -7,7 +7,7 @@ import { BriefingsStage } from '../components/BriefingsStage';
 import { HeidiCapabilityDrum } from '../components/HeidiCapabilityDrum';
 import { MotionShowcase } from '../components/MotionShowcase';
 import { CatchANameStage } from '../components/CatchANameStage';
-import { EditorialStoriesShelf } from '../components/EditorialStoriesShelf';
+
 import { MotionShowcaseSections } from '../components/MotionShowcaseSections';
 import { LandingEditorialMotion } from '../components/LandingEditorialMotion';
 import HeroDawn from '../components/HeroDawn';
@@ -171,6 +171,32 @@ function LandingRedesign() {
     return () => btns.forEach((b) => b.removeEventListener('click', onClick));
   }, []);
 
+  // #purpose NO-row arcs: arm the staggered draw-in only when the list is
+  // offscreen; rows already in view (or reduced motion) stay visible.
+  useEffect(() => {
+    const root = document.querySelector<HTMLElement>('.vox-landing-redesign');
+    const list = root?.querySelector<HTMLElement>('.purpose-no');
+    if (!list || typeof IntersectionObserver === 'undefined') return;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+    // Arm pending and let the observer reveal (it fires at once if onscreen).
+    list.classList.add('purpose-no--pending');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            list.classList.remove('purpose-no--pending');
+            list.classList.add('purpose-no--in');
+            observer.disconnect();
+          }
+        }
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     const root = document.querySelector<HTMLElement>('.vox-landing-redesign');
     if (!root) return;
@@ -318,7 +344,7 @@ function LandingRedesign() {
   const [drumSlot, setDrumSlot] = useState<HTMLElement | null>(null);
   const [deskSlot, setDeskSlot] = useState<HTMLElement | null>(null);
   const [captureSlot, setCaptureSlot] = useState<HTMLElement | null>(null);
-  const [storiesSlot, setStoriesSlot] = useState<HTMLElement | null>(null);
+
   const [motionSlot, setMotionSlot] = useState<HTMLElement | null>(null);
   const [heroSlot, setHeroSlot] = useState<HTMLElement | null>(null);
   const [footerMarkSlot, setFooterMarkSlot] = useState<HTMLElement | null>(null);
@@ -818,21 +844,6 @@ function LandingRedesign() {
       });
     }
 
-    const clearSection = root.querySelector<HTMLElement>('#clear');
-    if (clearSection) {
-      const existingStories = root.querySelector<HTMLElement>('[data-vr-stories-slot="true"]');
-      const stSlot = existingStories ?? document.createElement('div');
-      stSlot.dataset.vrStoriesSlot = 'true';
-      if (!existingStories) {
-        clearSection.insertAdjacentElement('afterend', stSlot);
-      }
-      setStoriesSlot(stSlot);
-      cleanups.push(() => {
-        stSlot.remove();
-        setStoriesSlot(null);
-      });
-    }
-
     // Wrap the core human-led promise in #purpose with a smooth, non-sticking marker sweep.
     const purposeProse = root.querySelector<HTMLElement>('#purpose .stg .sp');
     if (purposeProse && !purposeProse.dataset.vrSpotlightReady) {
@@ -903,7 +914,7 @@ function LandingRedesign() {
       {drumSlot ? createPortal(<HeidiCapabilityDrum />, drumSlot) : null}
       {deskSlot ? createPortal(<MotionShowcase />, deskSlot) : null}
       {captureSlot ? createPortal(<CatchANameStage />, captureSlot) : null}
-      {storiesSlot ? createPortal(<EditorialStoriesShelf />, storiesSlot) : null}
+
       {motionSlot ? createPortal(<MotionShowcaseSections />, motionSlot) : null}
       {footerMarkSlot
         ? createPortal(

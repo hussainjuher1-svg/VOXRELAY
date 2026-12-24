@@ -17,6 +17,5 @@ createRoot(rootEl).render(
 );
 
 import './components/editorial-layout.css';
-import './components/editorial-stories.css';
 import './components/public-mymind.css';
 import './components/lucid-glass.css';

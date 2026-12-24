@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   Menu,
   Mic,
+  NotebookText,
   Settings,
   ShieldCheck,
   X,
@@ -82,6 +83,7 @@ export function AppShell({
           heading: 'التحضير والصوت',
           items: [
             { to: '/app/terminology', label: 'المصطلحات', icon: BookOpen },
+            { to: '/notes', label: 'ملاحظات الممارسة', icon: NotebookText },
             { to: '/app/device-check', label: 'فحص الصوت', icon: Mic },
           ],
         },
@@ -112,6 +114,7 @@ export function AppShell({
             heading: 'প্রস্তুতি ও অডিও',
             items: [
               { to: '/app/terminology', label: 'পরিভাষা', icon: BookOpen },
+              { to: '/notes', label: 'অনুশীলনের নোট', icon: NotebookText },
               { to: '/app/device-check', label: 'ডিভাইস পরীক্ষা', icon: Mic },
             ],
           },
@@ -141,6 +144,7 @@ export function AppShell({
             heading: 'Prep & Audio',
             items: [
               { to: '/app/terminology', label: 'Terminology', icon: BookOpen },
+              { to: '/notes', label: 'Field notes', icon: NotebookText },
               { to: '/app/device-check', label: 'Device check', icon: Mic },
             ],
           },

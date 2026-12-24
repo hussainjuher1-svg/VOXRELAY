@@ -23,6 +23,7 @@ import {
 } from './pages/Public';
 
 const CharacterLab = lazy(() => import('./pages/CharacterLab').then((m) => ({ default: m.CharacterLab })));
+const NotesPage = lazy(() => import('./pages/Notes').then((m) => ({ default: m.Notes })));
 const DesignSystemPage = lazy(() => import('./pages/DesignSystem').then((m) => ({ default: m.DesignSystemPage })));
 const LoginPage = lazy(() => import('./pages/Auth').then((m) => ({ default: m.LoginPage })));
 const ResetPasswordPage = lazy(() => import('./pages/Auth').then((m) => ({ default: m.ResetPasswordPage })));
@@ -111,6 +112,7 @@ export function AppRoutes() {
         <Routes>
           <Route path="/" element={wrapPublic(<HomePage />)} />
           <Route path="/character-lab" element={<CharacterLab />} />
+          <Route path="/notes" element={wrapPublic(<NotesPage />)} />
           <Route path="/how-it-works" element={wrapPublic(<HowItWorksPage />)} />
           <Route path="/interpreters" element={wrapPublic(<InterpretersPage />)} />
           <Route path="/organizations" element={wrapPublic(<OrganizationsPage />)} />
