@@ -30,8 +30,13 @@ export default function HeroDawn() {
       });
       tickRef.current++;
       if (tickRef.current % 2 === 0) {
-        const wordEl = rootRef.current?.querySelector('.word');
-        if (wordEl) wordEl.textContent = WORDS[(tickRef.current / 2) % WORDS.length];
+        const wordEl = rootRef.current?.querySelector<HTMLElement>('.word');
+        if (wordEl) {
+          wordEl.textContent = WORDS[(tickRef.current / 2) % WORDS.length];
+          wordEl.style.animation = 'none';
+          void wordEl.offsetWidth;
+          wordEl.style.animation = '';
+        }
       }
     }, 1500);
     return () => window.clearInterval(timer);
