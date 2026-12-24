@@ -398,7 +398,8 @@ describe('lucid glass material system (floating layers only)', () => {
     // overlapping sheet, not glass; the old prep-win windows are removed.)
     expect(html).toContain('background:var(--glass-light-bg)');
     expect(html).not.toContain('prep-win--front data-theme');
-    expect(html).toContain('.hs-brief-card{position:absolute');
+    expect(html).toContain('chip-inline chip-rose');
+    expect(html).toContain('rgba(244,181,141,.55)');
     const mymind = readFileSync(join(process.cwd(), 'src/components/public-mymind.css'), 'utf-8');
     expect(mymind).toContain('#landing-redesign-root.vox-landing-redesign .vr-inline-chip');
     expect(mymind).toContain('#landing-redesign-root.vox-landing-redesign .final .btn.lt:hover');
@@ -463,53 +464,26 @@ describe('tactile 2x2 grid spec alignment', () => {
   });
 });
 
-describe('hero desk-stage (Built for the person carrying the room)', () => {
-  it('renders the two-column hero with domain bar, desk stage, brief and pillars', () => {
+describe('centered gradient hero (Infrastructure for the humans)', () => {
+  it('renders the centered headline with rotating word slot and inline feature chips', () => {
     renderHome();
     const hero = document.getElementById('top')!;
-    expect(within(hero).getByRole('heading', { level: 1 })).toHaveAccessibleName('Built for the person carrying the room.');
-    expect(hero.querySelectorAll('.hs-domain-btn')).toHaveLength(5);
-    expect(document.getElementById('heroDeskStage')).not.toBeNull();
-    expect(document.getElementById('heroPrepSheet')).not.toBeNull();
-    expect(document.getElementById('heroBriefCard')).not.toBeNull();
-    expect(hero.querySelectorAll('.hs-lang-btn')).toHaveLength(3);
-    expect(hero.querySelectorAll('.hs-pillar')).toHaveLength(4);
-    // Initial render: Medical / ES.
-    expect(document.getElementById('heroBriefHeading')?.textContent).toBe('Cardiology & Triage');
-    expect(document.getElementById('heroPrepProgress')?.textContent).toBe('2 of 4 settled');
-    expect(within(hero).getByText('Consentimiento informado')).toBeInTheDocument();
+    expect(within(hero).getByRole('heading', { level: 1, name: /infrastructure for the humans\s*between languages\.?/i })).toBeInTheDocument();
+    expect(hero.querySelector('#w')?.textContent).toBe('languages');
+    const chips = hero.querySelectorAll('.chip-inline');
+    expect(chips).toHaveLength(4);
+    expect([...chips].map((chip) => chip.dataset.workspaceFeature)).toEqual(['terms', 'assignments', 'device', 'availability']);
+    expect(within(hero).getByRole('link', { name: 'Create your workspace ↗' })).toBeInTheDocument();
+    expect(within(hero).getByRole('link', { name: 'Request organization access' })).toBeInTheDocument();
+    expect(hero.querySelector('.stage .win')).not.toBeNull();
+    expect(within(hero).getByRole('heading', { level: 2, name: 'Cardiology, English to Spanish' })).toBeInTheDocument();
   });
 
-  it('switches domain copy, checklist and brief when a domain tab is chosen', () => {
+  it('has no desk-stage hero: the old two-sheet layout is gone', () => {
     renderHome();
-    const hero = document.getElementById('top')!;
-    fireEvent.click(hero.querySelectorAll('.hs-domain-btn')[1] as HTMLButtonElement); // Legal
-    expect(document.getElementById('heroBriefHeading')?.textContent).toBe('Arraignment & Objections');
-    expect(document.getElementById('heroBriefPill')?.textContent).toBe('Legal Brief');
-    expect(within(hero).getByText('Stage Exhibit B-14 index')).toBeInTheDocument();
-    expect(document.getElementById('heroPrepProgress')?.textContent).toBe('2 of 4 settled');
-  });
-
-  it('switches brief terms by language and toggles checklist rows', () => {
-    renderHome();
-    const hero = document.getElementById('top')!;
-    fireEvent.click(hero.querySelectorAll('.hs-lang-btn')[1] as HTMLButtonElement); // EN <-> FR
-    expect(within(hero).getByText('Consentement éclairé')).toBeInTheDocument();
-    fireEvent.click(hero.querySelectorAll('.hs-lang-btn')[2] as HTMLButtonElement); // EN <-> AR
-    const arDst = within(hero).getByText('الموافقة المستنيرة') as HTMLElement;
-    expect(arDst).toHaveAttribute('dir', 'rtl');
-    // First unchecked row settles the counter.
-    const rows = hero.querySelectorAll('.hs-prep-row');
-    const unchecked = Array.from(rows).find((r) => r.getAttribute('aria-pressed') === 'false') as HTMLButtonElement;
-    fireEvent.click(unchecked);
-    expect(document.getElementById('heroPrepProgress')?.textContent).toBe('3 of 4 settled');
-  });
-
-  it('shows a toast when a pillar is clicked', () => {
-    renderHome();
-    const hero = document.getElementById('top')!;
-    fireEvent.click(hero.querySelectorAll('.hs-pillar')[0] as HTMLButtonElement);
-    expect(document.getElementById('heroToast')?.textContent).toContain('Private Glossaries');
+    expect(document.querySelector('#heroDeskStage')).toBeNull();
+    expect(document.querySelectorAll('.hs-brief-card')).toHaveLength(0);
+    expect(document.querySelectorAll('.hs-domain-btn')).toHaveLength(0);
   });
 });
 
@@ -517,7 +491,6 @@ describe('section 01 removed', () => {
   it('renders no #interpreters section and exactly one desk-stage (the hero)', () => {
     renderHome();
     expect(document.getElementById('interpreters')).toBeNull();
-    expect(document.querySelectorAll('#heroDeskStage')).toHaveLength(1);
-    expect(document.querySelectorAll('.hs-brief-card')).toHaveLength(1);
+    expect(document.querySelectorAll('.hero .stage .win')).toHaveLength(1);
   });
 });

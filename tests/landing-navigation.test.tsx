@@ -85,7 +85,7 @@ describe('Landing navigation', () => {
     expect(trigger).toHaveFocus();
     fireEvent.click(trigger);
     await waitFor(() => expect(menu.open).toBe(true));
-    fireEvent.pointerDown(screen.getByRole('heading', { level: 1, name: /built for the person\s*carrying the room\.?/i }));
+    fireEvent.pointerDown(screen.getByRole('heading', { level: 1, name: /infrastructure for the humans\s*between languages\.?/i }));
     expect(menu.open).toBe(false);
   });
 });
