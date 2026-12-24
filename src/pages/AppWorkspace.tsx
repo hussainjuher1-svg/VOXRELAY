@@ -20,6 +20,7 @@ import {
   Wifi,
   XCircle,
 } from 'lucide-react';
+import { PreparationSuggestions } from '../components/PreparationSuggestions';
 import { AppShell } from '../components/AppShell';
 import { purposeForPath, useCottonLoading, useCottonPending } from '../components/cottonLoadingModel';
 import { EmptyAssignmentsIllustration, EmptyTerminologyIllustration } from '../components/EditorialIllustrations';
@@ -256,6 +257,8 @@ function PreparationChecklist({ assignment, saving, onSave }: {
   return (
     <section aria-label={`Preparation checklist for ${assignment.ref}`} style={{ marginTop: 14 }}>
       <strong>Preparation checklist</strong>
+      {editable && <PreparationSuggestions context={{ languagePair: assignment.language_pair, modality: assignment.modality, durationMinutes: assignment.duration_minutes, checklist: items }}
+        saving={saving} onAdd={(label) => onSave([...items, { label, done: false }])} />}
       {items.length === 0 && <p>No checklist items yet.</p>}
       {items.map((item, index) => (
         <div key={`${index}-${item.label}`} style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
