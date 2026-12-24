@@ -6,7 +6,7 @@
 
 .vx {
   --k: 0;
-  --drop: min(-6px, calc(100vh - 56vw));
+  --drop: clamp(-120px, calc(100vh - 56vw), -6px);
   --sun: min(9vw, 16vh);
   --serif: 'Libre Caslon Display', 'Noto Serif JP', Georgia, serif;
   position: relative;
@@ -57,7 +57,7 @@
 .vx .tag { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; letter-spacing: .02em; color: #ffe0a6; }
 .vx .tag:before, .vx .tag:after { content: ""; width: 28px; height: 1px; background: #f0c47088; }
 .vx h1 { font: 400 min(112px, 7.6vw, 11.8vh)/.98 var(--serif) !important; letter-spacing: -.022em !important; margin: 16px 0 0 !important; padding: 0 !important; color: inherit !important; text-shadow: 0 2px 40px #04102655; font-kerning: normal; }
-.vx p { font-size: clamp(17px, 1.5vw, 21px) !important; line-height: 1.5 !important; margin: clamp(14px, 2.4vh, 22px) 0 0 !important; padding: 0 !important; color: #e9edf0 !important; }
+.vx p { font-size: clamp(17px, 1.5vw, 21px) !important; line-height: 1.5 !important; margin: clamp(14px, 2.4vh, 22px) 0 0 !important; padding: 0 !important; color: #e9edf0 !important; max-width: none !important; }
 .vx .word { display: inline-block; color: #bfe3ee; font: 1.35em var(--serif); animation: vxword .9s both; }
 @keyframes vxword { from { opacity: 0; transform: translateY(8px); filter: blur(6px); } }
 .vx button { border: 0 !important; margin: 0; font-family: inherit; color: inherit; cursor: pointer; outline: 0; }
