@@ -1493,8 +1493,8 @@ function LiveRecallSearchSection() {
 export function MotionShowcaseSections() {
   return (
     <div className="vxms-root" data-vr-motion-showcase="true">
-      <BentoStudioSection />
       <LiveRecallSearchSection />
+      <BentoStudioSection />
     </div>
   );
 }

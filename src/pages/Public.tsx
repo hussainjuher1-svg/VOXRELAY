@@ -376,16 +376,29 @@ function LandingRedesign() {
       el.style.backgroundColor = SECTION_MATERIAL;
     });
 
-    // PlanningBento + BriefingsStage sit below #purpose (the belief statement) and above
-    // 01 / Session preparation — the chapters demonstrate the thesis, they do
-    // not precede it.
+    // Page order: #purpose (the belief statement) → Desk Index / cards row
+    // (motion showcase) → PlanningBento + BriefingsStage → #showcase → demos.
+    // The three featured sections lead in that exact sequence; all other
+    // sections keep their relative positions.
     const purpose = root.querySelector<HTMLElement>('#purpose');
     if (purpose) {
+      const existingMotion = root.querySelector<HTMLElement>('[data-vr-motion-slot="true"]');
+      const mSlot = existingMotion ?? document.createElement('div');
+      mSlot.dataset.vrMotionSlot = 'true';
+      if (!existingMotion) {
+        purpose.insertAdjacentElement('afterend', mSlot);
+      }
+      setMotionSlot(mSlot);
+      cleanups.push(() => {
+        mSlot.remove();
+        setMotionSlot(null);
+      });
+
       const existingCraft = root.querySelector<HTMLElement>('[data-vr-craft-slot="true"]');
       const crSlot = existingCraft ?? document.createElement('div');
       crSlot.dataset.vrCraftSlot = 'true';
       if (!existingCraft) {
-        purpose.insertAdjacentElement('afterend', crSlot);
+        mSlot.insertAdjacentElement('afterend', crSlot);
       }
       setCraftSlot(crSlot);
       cleanups.push(() => {
@@ -396,25 +409,11 @@ function LandingRedesign() {
 
     const showcase = root.querySelector<HTMLElement>('#showcase');
     if (showcase) {
-      // Prep Brief Studio + Live Recall sit mid-page, right after #showcase,
-      // so visitors meet them without scrolling to the foot of the page.
-      const existingMotion = root.querySelector<HTMLElement>('[data-vr-motion-slot="true"]');
-      const mSlot = existingMotion ?? document.createElement('div');
-      mSlot.dataset.vrMotionSlot = 'true';
-      if (!existingMotion) {
-        showcase.insertAdjacentElement('afterend', mSlot);
-      }
-      setMotionSlot(mSlot);
-      cleanups.push(() => {
-        mSlot.remove();
-        setMotionSlot(null);
-      });
-
       const existingDrum = root.querySelector<HTMLElement>('[data-vr-drum-slot="true"]');
       const dSlot = existingDrum ?? document.createElement('div');
       dSlot.dataset.vrDrumSlot = 'true';
       if (!existingDrum) {
-        mSlot.insertAdjacentElement('afterend', dSlot);
+        showcase.insertAdjacentElement('afterend', dSlot);
       }
       setDrumSlot(dSlot);
       cleanups.push(() => {

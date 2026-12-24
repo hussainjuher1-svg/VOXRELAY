@@ -62,9 +62,9 @@ describe('Interactive landing storytelling stages', () => {
     expect(within(captureSection).getByText('25')).toBeInTheDocument();
   });
 
-  it('keeps the home frame order: hero, purpose, planning, briefings, 02, 03, motion, demos, 04, FAQ', () => {
+  it('keeps the home frame order: hero, purpose, motion, planning, briefings, 02, 03, demos, 04, FAQ', () => {
     renderHome();
-    const order = ['[data-vr-hero-slot="true"]', '#purpose', '#planning', '#briefings', '#showcase', '[data-vr-motion-slot="true"]', '[data-vr-drum-slot="true"]', '[data-vr-desk-slot="true"]', '[data-vr-capture-slot="true"]', '#clear', '#faq'];
+    const order = ['[data-vr-hero-slot="true"]', '#purpose', '[data-vr-motion-slot="true"]', '#planning', '#briefings', '#showcase', '[data-vr-drum-slot="true"]', '[data-vr-desk-slot="true"]', '[data-vr-capture-slot="true"]', '#clear', '#faq'];
     const els = order.map((sel) => document.querySelector(sel));
     els.forEach((el, i) => expect(el, `missing ${order[i]}`).not.toBeNull());
     // Each landmark must appear strictly after the previous one in document order.
@@ -298,6 +298,11 @@ describe('Interactive landing storytelling stages', () => {
 
     const motionRoot = container.querySelector('[data-vr-motion-showcase="true"]') as HTMLElement;
     expect(motionRoot).not.toBeNull();
+
+    // Desk Index (live search) leads, then the Bento cards row.
+    const liveSearch = motionRoot.querySelector('#motion-live-search')!;
+    const bento = motionRoot.querySelector('#motion-bento')!;
+    expect(liveSearch.compareDocumentPosition(bento) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     // 1. Bento 6-card studio now carries Image 5's title; #motion-ai-scan is removed
     expect(motionRoot.querySelector('#motion-ai-scan')).toBeNull();
