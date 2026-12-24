@@ -22,8 +22,19 @@ try{for(const width of [390,1440]){
  // The auth form renders inside the welcome-login iframe.
  const signupFrame=page.frameLocator('[data-voxrelay-login-frame]');
  await signupFrame.getByLabel('Full name',{exact:true}).fill('Readiness Interpreter');await signupFrame.getByLabel('Work email',{exact:true}).fill(email);await signupFrame.getByLabel('First language',{exact:true}).fill('English');await signupFrame.getByLabel('Second language',{exact:true}).fill('Spanish');await signupFrame.getByLabel('Create password',{exact:true}).fill(password);
+ const signupResponsePromise=page.waitForResponse(
+   r=>new URL(r.url()).pathname==='/api/auth'&&r.request().method()==='POST',
+   {timeout:30000}
+ );
  await signupFrame.locator('form').getByRole('button',{name:'Create workspace',exact:true}).click();
- await signupFrame.getByRole('status').filter({hasText:/check your inbox/i}).waitFor({timeout:15000});
+ const signupResponse=await signupResponsePromise;
+ assert.ok(signupResponse.ok(),`Signup request returned HTTP ${signupResponse.status()}`);
+ const signupResult=await signupResponse.json();
+ assert.equal(signupResult.requiresConfirmation,true,'Signup did not request email confirmation');
+ const feedback=signupFrame.locator('#formError.visible');
+ await feedback.waitFor({timeout:15000});
+ const feedbackText=await feedback.innerText();
+ assert.match(feedbackText,/check your inbox/i,'Signup did not show the confirmation message');
  const link=await confirmationLink(email,origin+'/login');
  // The product instructs confirmed users to sign in; do not assume auto-login from email.
  await page.goto(link);await page.waitForURL(/\/login(?:[?#]|$)/);
@@ -32,7 +43,8 @@ try{for(const width of [390,1440]){
  const signinFrame=page.frameLocator('[data-voxrelay-login-frame]');
  await signinFrame.getByLabel('Work email',{exact:true}).fill(email);await signinFrame.getByLabel('Password',{exact:true}).fill(password);
  await signinFrame.locator('form').getByRole('button',{name:'Sign in',exact:true}).click();await page.waitForURL(/\/app(?:\/|$)/,{timeout:30000});
- await page.reload();await page.waitForURL(/\/app(?:\/|$)/);
+ // The workspace overview uses an embedded view; assignments uses the React shell.
+ await page.goto(origin+'/app/assignments');await page.reload();await page.waitForURL(/\/app(?:\/|$)/);
  // Live browser CRUD uses genuine GoTrue credentials, never fabricated tokens.
  const crud=await page.evaluate(async({base,key,email,password})=>{
   const tokenResponse=await fetch(base+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({email,password})});if(!tokenResponse.ok)throw Error(`Browser token issuance HTTP ${tokenResponse.status}`);const session=await tokenResponse.json();
@@ -50,6 +62,8 @@ try{for(const width of [390,1440]){
  }
  await signout.click();await page.waitForURL(/\/(login)?$/);
  validFlow=false;await page.goto(origin+'/app/assignments');await page.waitForURL(/\/login/);
- validFlow=true;await page.getByLabel('Work email',{exact:true}).fill(email);await page.getByLabel('Password',{exact:true}).fill(password);await page.locator('form').getByRole('button',{name:'Sign in',exact:true}).click();await page.waitForURL(/\/app(?:\/|$)/);await page.reload();
+ validFlow=true;const returnFrame=page.frameLocator('[data-voxrelay-login-frame]');
+ await returnFrame.getByLabel('Work email',{exact:true}).fill(email);await returnFrame.getByLabel('Password',{exact:true}).fill(password);
+ await returnFrame.locator('form').getByRole('button',{name:'Sign in',exact:true}).click();await page.waitForURL(/\/app(?:\/|$)/);await page.reload();
  await page.screenshot({path:`evidence/browser-${width}.png`});assert.deepEqual(errors,[]);results.push({width,crud,errors,status:'PASS'});await context.close();
 }}finally{await browser.close();fs.writeFileSync('evidence/browser.json',JSON.stringify(results,null,2));}
