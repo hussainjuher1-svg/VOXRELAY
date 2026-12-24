@@ -419,6 +419,21 @@ function LandingRedesign() {
     if (!root) return;
     const cleanups: Array<() => void> = [];
 
+    // Reference material (03 / Inside the workspace): white wash over #fcfcfd.
+    // Painted inline so the section backgrounds match even if a stylesheet
+    // copy is stale — inline style outranks every cascade rule. Cards keep
+    // their own colours; only section wrappers get this treatment.
+    const SECTION_MATERIAL =
+      'radial-gradient(64% 48% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(252, 252, 253, 0) 72%), #fcfcfd';
+    root.querySelectorAll<HTMLElement>('#purpose, #interpreters, #showcase, #clear, #faq, .paper').forEach((el) => {
+      el.style.background = SECTION_MATERIAL;
+      el.style.backgroundColor = '#fcfcfd';
+    });
+    root.querySelectorAll<HTMLElement>('#clear .bounds').forEach((el) => {
+      el.style.background = SECTION_MATERIAL;
+      el.style.backgroundColor = '#fcfcfd';
+    });
+
     const hero = root.querySelector<HTMLElement>('#home > header#top');
     // CraftFolioChapters sits below #purpose (the belief statement) and above
     // 01 / Session preparation — the chapters demonstrate the thesis, they do
