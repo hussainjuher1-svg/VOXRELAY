@@ -3495,7 +3495,7 @@ export function OpsDashboardPage() {
 
 export function AvailabilityPage() {
   const { session, user } = useAuth();
-  const [date, setDate] = useState(() => new Date(Date.now() + 86_400_000).toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => formatDateTimeLocal(new Date(Date.now() + 86_400_000)).slice(0, 10));
   const [kind, setKind] = useState<'unavailable' | 'custom'>('unavailable');
   const [windowLabel, setWindowLabel] = useState('09:00–13:00');
   const [overrides, setOverrides] = useState<Array<{ id: string; date: string; kind: string; window_label: string }>>([]);
