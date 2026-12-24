@@ -6,8 +6,7 @@ import { PlanningBento } from '../components/PlanningBento';
 import { BriefingsStage } from '../components/BriefingsStage';
 import { HeidiCapabilityDrum } from '../components/HeidiCapabilityDrum';
 import { MotionShowcase } from '../components/MotionShowcase';
-import { GlossaryCaptureStage } from '../components/GlossaryCaptureStage';
-import { PromisePledgeStage } from '../components/PromisePledgeStage';
+import { CatchANameStage } from '../components/CatchANameStage';
 import { EditorialStoriesShelf } from '../components/EditorialStoriesShelf';
 import { MotionShowcaseSections } from '../components/MotionShowcaseSections';
 import { LandingEditorialMotion } from '../components/LandingEditorialMotion';
@@ -319,7 +318,6 @@ function LandingRedesign() {
   const [drumSlot, setDrumSlot] = useState<HTMLElement | null>(null);
   const [deskSlot, setDeskSlot] = useState<HTMLElement | null>(null);
   const [captureSlot, setCaptureSlot] = useState<HTMLElement | null>(null);
-  const [pledgeSlot, setPledgeSlot] = useState<HTMLElement | null>(null);
   const [storiesSlot, setStoriesSlot] = useState<HTMLElement | null>(null);
   const [motionSlot, setMotionSlot] = useState<HTMLElement | null>(null);
   const [heroSlot, setHeroSlot] = useState<HTMLElement | null>(null);
@@ -327,8 +325,8 @@ function LandingRedesign() {
 
   // Mount progressive, non-breaking editorial enhancements (PlanningBento, BriefingsStage,
   // HeidiCapabilityDrum, hero inline category chips, reading spotlight,
-  // GlossaryCaptureStage, PromisePledgeStage, and monumental horizon footer
-  // wordmark) without mutating landing-redesign-body.html.
+  // CatchANameStage, and monumental horizon footer wordmark) without
+  // mutating landing-redesign-body.html.
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -822,23 +820,11 @@ function LandingRedesign() {
 
     const clearSection = root.querySelector<HTMLElement>('#clear');
     if (clearSection) {
-      const existingPledge = root.querySelector<HTMLElement>('[data-vr-pledge-slot="true"]');
-      const pSlot = existingPledge ?? document.createElement('div');
-      pSlot.dataset.vrPledgeSlot = 'true';
-      if (!existingPledge) {
-        clearSection.insertAdjacentElement('afterend', pSlot);
-      }
-      setPledgeSlot(pSlot);
-      cleanups.push(() => {
-        pSlot.remove();
-        setPledgeSlot(null);
-      });
-
       const existingStories = root.querySelector<HTMLElement>('[data-vr-stories-slot="true"]');
       const stSlot = existingStories ?? document.createElement('div');
       stSlot.dataset.vrStoriesSlot = 'true';
       if (!existingStories) {
-        pSlot.insertAdjacentElement('afterend', stSlot);
+        clearSection.insertAdjacentElement('afterend', stSlot);
       }
       setStoriesSlot(stSlot);
       cleanups.push(() => {
@@ -916,8 +902,7 @@ function LandingRedesign() {
       ) : null}
       {drumSlot ? createPortal(<HeidiCapabilityDrum />, drumSlot) : null}
       {deskSlot ? createPortal(<MotionShowcase />, deskSlot) : null}
-      {captureSlot ? createPortal(<GlossaryCaptureStage />, captureSlot) : null}
-      {pledgeSlot ? createPortal(<PromisePledgeStage />, pledgeSlot) : null}
+      {captureSlot ? createPortal(<CatchANameStage />, captureSlot) : null}
       {storiesSlot ? createPortal(<EditorialStoriesShelf />, storiesSlot) : null}
       {motionSlot ? createPortal(<MotionShowcaseSections />, motionSlot) : null}
       {footerMarkSlot

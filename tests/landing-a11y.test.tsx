@@ -51,7 +51,7 @@ describe('Public homepage layout, accessibility, Radix primitives, and routing',
     expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toHaveTextContent('Briefings');
 
     // Editorial sections rendered by the landing body.
-    expect(screen.getByRole('heading', { level: 2, name: /we believe preparation gives interpreters back/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /our promise to the desk/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: /preparation that doesn.t\s*feel like work/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: /from first thought\s*to quiet close/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: /everything before the call/i })).toBeInTheDocument();

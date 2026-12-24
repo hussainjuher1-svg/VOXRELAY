@@ -32,25 +32,39 @@ function renderHome() {
 }
 
 describe('Interactive landing storytelling stages', () => {
-  it('mounts GlossaryCaptureStage, switches contexts, and increments count on save', async () => {
+  it('mounts CatchANameStage, catches the phrase, saves locally, and switches briefs', async () => {
     renderHome();
     const captureSection = document.getElementById('capture')!;
-    expect(within(captureSection).getByRole('heading', { level: 2, name: /catch a word\.\s*keep it\./i })).toBeInTheDocument();
+    expect(within(captureSection).getByRole('heading', { level: 2, name: /catch a name/i })).toBeInTheDocument();
+    expect(within(captureSection).getByText('Keep it.')).toBeInTheDocument();
     expect(within(captureSection).getByText('informed consent')).toBeInTheDocument();
-    expect(within(captureSection).getByText('24')).toBeInTheDocument();
+    // Reduced-motion resting state: phrase already caught, slip open.
+    expect(within(captureSection).getByText('consentimiento informado')).toBeInTheDocument();
+    // 22 base terms + 3 seeded entries.
+    expect(within(captureSection).getByText('25')).toBeInTheDocument();
+    expect(document.querySelector('.cn-canvas')).toHaveAttribute('data-mood', 'honey');
 
     fireEvent.click(within(captureSection).getByRole('button', { name: /save to glossary/i }));
-    expect(await within(captureSection).findByText('25')).toBeInTheDocument();
-    expect(within(captureSection).getByText(/saved to glossary/i)).toBeInTheDocument();
+    expect(within(captureSection).getByRole('button', { name: /saving/i })).toBeInTheDocument();
+    expect(await within(captureSection).findByText('26')).toBeInTheDocument();
+    expect(within(captureSection).getByRole('button', { name: /saved to glossary/i })).toBeInTheDocument();
+    expect(within(captureSection).getByText('Filed locally')).toBeInTheDocument();
 
-    fireEvent.click(within(captureSection).getByRole('button', { name: 'Legal' }));
-    expect(within(captureSection).getByText('without prejudice')).toBeInTheDocument();
-    expect(within(captureSection).getByText('18')).toBeInTheDocument();
+    // Segmented switcher moves to Legal (mist mood) with its domain film lines.
+    fireEvent.click(within(captureSection).getByRole('tab', { name: 'Legal' }));
+    expect(await within(captureSection).findByText('without prejudice', { selector: '.cn-hl-word' })).toBeInTheDocument();
+    expect(document.querySelector('.cn-canvas')).toHaveAttribute('data-mood', 'mist');
+
+    // Count chip opens the Desk Glossary drawer; removing a term drops the count.
+    fireEvent.click(within(captureSection).getByRole('button', { name: /legal glossary/i }));
+    expect(document.querySelector('.cn-drawer')?.className).toContain('cn-open');
+    fireEvent.click(within(captureSection).getAllByRole('button', { name: 'Remove' })[0]);
+    expect(within(captureSection).getByText('25')).toBeInTheDocument();
   });
 
-  it('keeps the home frame order: hero, purpose, planning, briefings, 02, 03, motion, demos, 04, pledge, stories, FAQ', () => {
+  it('keeps the home frame order: hero, purpose, planning, briefings, 02, 03, motion, demos, 04, stories, FAQ', () => {
     renderHome();
-    const order = ['[data-vr-hero-slot="true"]', '#purpose', '#planning', '#briefings', '#showcase', '[data-vr-motion-slot="true"]', '[data-vr-drum-slot="true"]', '[data-vr-desk-slot="true"]', '[data-vr-capture-slot="true"]', '#clear', '[data-vr-pledge-slot="true"]', '[data-vr-stories-slot="true"]', '#faq'];
+    const order = ['[data-vr-hero-slot="true"]', '#purpose', '#planning', '#briefings', '#showcase', '[data-vr-motion-slot="true"]', '[data-vr-drum-slot="true"]', '[data-vr-desk-slot="true"]', '[data-vr-capture-slot="true"]', '#clear', '[data-vr-stories-slot="true"]', '#faq'];
     const els = order.map((sel) => document.querySelector(sel));
     els.forEach((el, i) => expect(el, `missing ${order[i]}`).not.toBeNull());
     // Each landmark must appear strictly after the previous one in document order.
@@ -60,18 +74,23 @@ describe('Interactive landing storytelling stages', () => {
     }
   });
 
-  it('mounts PromisePledgeStage locked to clay-amber mood with five NO lines and no bottom dock', () => {
+  it('carries the promise title and five NO lines inside #purpose, below the paragraph', () => {
     renderHome();
-    const pledgeSection = document.getElementById('promise')!;
-    expect(pledgeSection).toHaveAttribute('data-mood', 'clay');
-    expect(within(pledgeSection).getByRole('heading', { level: 2, name: /our promise to the room\./i })).toBeInTheDocument();
+    const purpose = document.getElementById('purpose')!;
+    expect(purpose).not.toBeNull();
+    expect(document.querySelector('#promise')).toBeNull();
+    expect(within(purpose).getByRole('heading', { level: 2, name: /our promise to the desk\./i })).toBeInTheDocument();
+    expect(within(purpose).getByText(/VoxRelay is a place to prepare/i)).toBeInTheDocument();
 
-    const list = within(pledgeSection).getByRole('list', { name: /what voxrelay promises not to do/i });
+    const list = within(purpose).getByRole('list', { name: /what voxrelay promises not to do/i });
     expect(within(list).getAllByRole('listitem')).toHaveLength(5);
-    expect(within(list).getByText('AI replacing you')).toBeInTheDocument();
-
-    expect(within(pledgeSection).queryByRole('button', { name: 'Daylight' })).toBeNull();
-    expect(within(pledgeSection).queryByRole('button', { name: 'Fjord' })).toBeNull();
+    for (const label of ['recordings', 'transcripts', 'call hosting', 'job handouts', 'AI replacing you']) {
+      expect(within(list).getByText(label)).toBeInTheDocument();
+    }
+    // The NO list sits directly below the purpose paragraph.
+    const prose = purpose.querySelector('.sp')!;
+    const noList = purpose.querySelector('.purpose-no')!;
+    expect(Boolean(prose.compareDocumentPosition(noList) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
   });
 
   it('mounts PlanningBento with a honey calendar, clay checklist, lavender glossary, and sage vault toggle', async () => {
@@ -336,7 +355,6 @@ describe('unified section background material (03 / Inside the workspace)', () =
     const files: Record<string, string> = {
       'heidi-drum.css': '.hd-stage',
       'motion-showcase.css': '.ms-root',
-      'public-stages.css': '.vr-capture',
       'motion-showcase-sections.css': '.vxms-root',
       'editorial-stories.css': '.es-section',
     };
@@ -346,14 +364,11 @@ describe('unified section background material (03 / Inside the workspace)', () =
       expect(block.slice(0, block.indexOf('}') + 1), `${selector} in ${file}`).toContain('background: #FAF9F6;');
     }
     // The quiet editorial stages paint their own alabaster paper (#FAF8F3).
-    for (const [file, selector] of Object.entries({ 'planning-bento.css': '.ep-planning', 'briefings-stage.css': '.eb-briefings' })) {
+    for (const [file, selector] of Object.entries({ 'planning-bento.css': '.ep-planning', 'briefings-stage.css': '.eb-briefings', 'catch-a-name.css': '.cn-capture' })) {
       const css = readFileSync(join(process.cwd(), `src/components/${file}`), 'utf-8');
       const block = css.slice(css.indexOf(`${selector} {`));
       expect(block.slice(0, block.indexOf('}') + 1), `${selector} in ${file}`).toContain('background: #FAF8F3;');
     }
-    const stages = readFileSync(join(process.cwd(), 'src/components/public-stages.css'), 'utf-8');
-    const pledge = stages.slice(stages.indexOf('.vr-pledge {'));
-    expect(pledge.slice(0, pledge.indexOf('}') + 1)).toContain('background: #FAF9F6;');
     // Tile colours stay as designed — only section backgrounds unify.
     const planning = readFileSync(join(process.cwd(), 'src/components/planning-bento.css'), 'utf-8');
     expect(planning).toContain('linear-gradient(155deg, #fcf3d9 0%, #f5e2a8 54%, #eed386 100%)');
@@ -362,6 +377,13 @@ describe('unified section background material (03 / Inside the workspace)', () =
     expect(planning).toContain('linear-gradient(135deg, #e2efe5 0%, #cfe3d5 100%)');
     const briefings = readFileSync(join(process.cwd(), 'src/components/briefings-stage.css'), 'utf-8');
     expect(briefings).toContain('linear-gradient(145deg, #eef2fa 0%, #f5f1e9 100%)');
+    const capture = readFileSync(join(process.cwd(), 'src/components/catch-a-name.css'), 'utf-8');
+    for (const mood of ['#fcf3d6', '#eceffa', '#fae9dd', '#e4f0e7']) {
+      expect(capture).toContain(mood);
+    }
+    expect(capture).toContain('.cn-hl-word');
+    expect(capture).toContain('--cn-hl-gold: #fae682;');
+    expect(capture).toContain('--cn-hl-blush: #f6d5c7;');
   });
 });
 

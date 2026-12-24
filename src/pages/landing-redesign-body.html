@@ -239,6 +239,13 @@
 .vox-landing-redesign .lab{font-family:var(--sans);font-weight:600;font-size:18px;margin:0;letter-spacing:-.01em}
 .vox-landing-redesign .big{font-family:var(--sans);font-weight:600;font-size:clamp(30px,4.2vw,52px);line-height:1.1;letter-spacing:-.03em;margin:0;color:var(--ink2)}.vox-landing-redesign .u{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;text-decoration-color:var(--clay)}
 .vox-landing-redesign .sp{font-family:var(--serif);font-size:clamp(20px,2vw,24px);line-height:1.45;color:#3d4a41;margin:22px 0 0;max-width:34em}.vox-landing-redesign .dd{width:100%;max-width:230px;justify-self:end}
+.vox-landing-redesign #purpose .purpose-no{list-style:none;margin:56px 0 0;padding:0;text-align:center}
+.vox-landing-redesign #purpose .purpose-no__item{font-family:var(--serif);font-size:clamp(26px,3.4vw,38px);line-height:1.55;letter-spacing:-.015em;color:var(--ink2)}
+.vox-landing-redesign #purpose .purpose-no__item:nth-child(2){transform:translateX(-6px)}
+.vox-landing-redesign #purpose .purpose-no__item:nth-child(3){transform:translateX(-12px)}
+.vox-landing-redesign #purpose .purpose-no__item:nth-child(4){transform:translateX(-18px)}
+.vox-landing-redesign #purpose .purpose-no__item:nth-child(5){transform:translateX(-24px)}
+.vox-landing-redesign #purpose .purpose-no__no{font-family:var(--sans);font-weight:700;font-size:.82em;letter-spacing:.02em;color:#b24932;margin-right:.45em}
 .vox-landing-redesign .pil{display:grid;grid-template-columns:repeat(3,1fr);margin-top:80px;border-top:1px solid rgba(20,19,19,.18)}
 .vox-landing-redesign .pil>div{padding:26px 28px 6px 0}.vox-landing-redesign .pil>div+div{border-left:1px solid rgba(20,19,19,.18);padding-left:28px}.vox-landing-redesign .pil .mono{margin:0 0 14px}
 .vox-landing-redesign .pil h3{font-family:var(--sans);font-weight:600;font-size:22px;letter-spacing:-.02em;margin:0 0 8px}.vox-landing-redesign .pil p:last-child{font-family:var(--serif);font-size:19px;line-height:1.4;color:#3d4a41;margin:0}
@@ -589,10 +596,17 @@
 
 <section class="paper grain" id="purpose"><span id="how"></span><div class="in">
   <svg class="dawn-echo" viewBox="0 0 160 30" fill="none" aria-hidden="true" focusable="false"><defs><linearGradient id="dawn-echo-grad" gradientUnits="userSpaceOnUse" x1="4" y1="22" x2="156" y2="22"><stop offset="0" stop-color="#e9b558" stop-opacity="0"/><stop offset="0.28" stop-color="#e9b558" stop-opacity="0.85"/><stop offset="0.5" stop-color="#d9795a" stop-opacity="1"/><stop offset="0.72" stop-color="#e9b558" stop-opacity="0.85"/><stop offset="1" stop-color="#e9b558" stop-opacity="0"/></linearGradient></defs><line x1="4" y1="22" x2="156" y2="22" stroke="url(#dawn-echo-grad)" stroke-width="1.5" stroke-linecap="round"/><circle cx="80" cy="13.5" r="14" fill="#f0c470" fill-opacity="0.16"/><circle cx="80" cy="13.5" r="8.5" fill="#e9b558"/></svg>
-  <div class="stg"><p class="lab">Our purpose</p>
-   <div><h2 class="big">We believe preparation gives interpreters back <span class="u">the room.</span></h2>
+  <div class="stg"><p class="lab">Our commitment</p>
+   <div><h2 class="big">Our promise <span class="u">to the desk.</span></h2>
    <p class="sp">VoxRelay is a place to prepare: terminology, assignments, availability and a quick device check, so the conversation itself gets your full attention. Nothing is recorded. Nothing replaces your judgment.</p></div>
    <svg class="dd" viewBox="0 0 300 340" fill="none" stroke="#141413" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="150" cy="96" r="58" fill="#d9795a" stroke="none"/><path d="M150 156c-2 62-34 96-52 160"/><path d="M52 236c40-36 74 4 98-14 28-22 62-18 86-46"/><path d="M226 22c38 42-2 96 26 148 22 40-8 96 6 150"/></svg></div>
+  <ul class="purpose-no" aria-label="What VoxRelay promises not to do">
+   <li class="purpose-no__item"><span class="purpose-no__no">NO</span> recordings</li>
+   <li class="purpose-no__item"><span class="purpose-no__no">NO</span> transcripts</li>
+   <li class="purpose-no__item"><span class="purpose-no__no">NO</span> call hosting</li>
+   <li class="purpose-no__item"><span class="purpose-no__no">NO</span> job handouts</li>
+   <li class="purpose-no__item"><span class="purpose-no__no">NO</span> AI replacing you</li>
+  </ul>
   <div class="workflow" role="radiogroup" aria-label="Session workflow">
    <div class="workflow__top"><span>Before the conversation</span><span>VoxRelay <i> / </i> 01—04</span></div>
    <div class="workflow__grid">
