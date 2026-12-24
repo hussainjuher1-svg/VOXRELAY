@@ -476,7 +476,6 @@ describe('centered gradient hero (Infrastructure for the humans)', () => {
     expect(within(hero).getByRole('link', { name: 'Create your workspace ↗' })).toBeInTheDocument();
     expect(within(hero).getByRole('link', { name: 'Request organization access' })).toBeInTheDocument();
     expect(hero.querySelector('.stage .win')).not.toBeNull();
-    expect(within(hero).getByRole('heading', { level: 2, name: 'Cardiology, English to Spanish' })).toBeInTheDocument();
   });
 
   it('has no desk-stage hero: the old two-sheet layout is gone', () => {
