@@ -92,61 +92,113 @@
   --vx-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --vx-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
 }
-
-/* ---- 00. Motion Keyframes (GPU-composited only: transform, opacity, filter) ---- */
 @keyframes vr-aurora-a {
+
   0%   { transform: translate3d(-4%, -2%, 0) scale(1) rotate(0deg); opacity: 0.85; }
+
   50%  { transform: translate3d(3%, 4%, 0) scale(1.08) rotate(3deg); opacity: 1; }
+
   100% { transform: translate3d(-1%, 2%, 0) scale(1.03) rotate(-2deg); opacity: 0.88; }
+
+
 }
 @keyframes vr-aurora-b {
+
   0%   { transform: translate3d(3%, 2%, 0) scale(1.04) rotate(0deg); opacity: 0.78; }
+
   50%  { transform: translate3d(-4%, -3%, 0) scale(1.1) rotate(-3deg); opacity: 0.96; }
+
   100% { transform: translate3d(1%, 1%, 0) scale(1) rotate(2deg); opacity: 0.82; }
+
+
 }
 @keyframes vr-rise-blur {
+
   0%   { opacity: 0; transform: translate3d(0, 22px, 0); filter: blur(8px); }
+
   100% { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+
+
 }
 @keyframes vr-stage-rise {
+
   0%   { opacity: 0; transform: translate3d(0, 32px, 0) scale(0.975); }
+
   100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+
+
 }
 @keyframes vr-card-float {
+
   0%   { transform: translate3d(0, 0, 0); }
+
   100% { transform: translate3d(0, -5px, 0); }
+
+
 }
 @keyframes vr-sonar {
+
   0%   { transform: scale(1); opacity: 0.65; }
+
   70%  { transform: scale(2.8); opacity: 0; }
+
   100% { transform: scale(2.8); opacity: 0; }
+
+
 }
 @keyframes vr-dot-pop {
+
   0%   { transform: translateX(-50%) scale(0); }
+
   65%  { transform: translateX(-50%) scale(1.35); }
+
   100% { transform: translateX(-50%) scale(1); }
+
+
 }
 @keyframes vr-glow-drift {
+
   0%   { background-position: 30% 0%; }
+
   50%  { background-position: 70% 0%; }
+
   100% { background-position: 30% 0%; }
+
+
 }
 @keyframes vr-arc-breathe {
+
   0%   { opacity: 0.55; transform: translateX(-50%) scaleX(0.985); }
+
   100% { opacity: 0.9; transform: translateX(-50%) scaleX(1.015); }
+
+
 }
 @keyframes vr-hairline-draw {
+
   0%   { transform: scaleX(0); opacity: 0; }
+
   100% { transform: scaleX(1); opacity: 1; }
+
+
 }
 @keyframes vr-panel-in {
+
   0%   { opacity: 0; transform: translate3d(0, 12px, 0); }
+
   100% { opacity: 1; transform: translate3d(0, 0, 0); }
+
+
 }
 @keyframes vr-ring-drift {
+
   0%   { transform: translate(-50%, -50%) scale(0.98); opacity: 0.35; }
+
   100% { transform: translate(-50%, -50%) scale(1.03); opacity: 0.58; }
+
+
 }
+
 
 /* ---- 01. Hairline Top Scroll Progress Beam (Shared across ALL routes) ---- */
 .vr-scroll-progress {
@@ -163,9 +215,11 @@
   transition: background 0.42s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
+
 html[dir='rtl'] .vr-scroll-progress {
   transform-origin: right center;
 }
+
 
 /* ---- 02. Landing Root + Global Static-Noise Suppression ---- */
 #landing-redesign-root.vox-landing-redesign {
@@ -190,20 +244,24 @@ html[dir='rtl'] .vr-scroll-progress {
   color: var(--vx-ink);
   overflow-x: clip;
 }
+
 #landing-redesign-root.vox-landing-redesign :is(h1, h2, h3, h4) {
   font-family: var(--vx-serif);
   font-weight: 400;
 }
+
 #landing-redesign-root.vox-landing-redesign :is(h1, h2, h3, h4, .u) em,
 #landing-redesign-root.vox-landing-redesign em,
 #landing-redesign-root.vox-landing-redesign .u,
 .public-shell .page-display em {
   font-style: normal;
 }
+
 #landing-redesign-root.vox-landing-redesign .hero h1 em {
   color: var(--vx-spruce);
   font-style: normal;
 }
+
 
 #landing-redesign-root.vox-landing-redesign .grain::after,
 #landing-redesign-root.vox-landing-redesign .paperx::after,
@@ -217,14 +275,17 @@ html[dir='rtl'] .vr-scroll-progress {
   display: none;
   background-image: none;
 }
+
 #landing-redesign-root.vox-landing-redesign > nav {
   z-index: 68;
 }
+
 #landing-redesign-root.vox-landing-redesign .paperx:not(footer),
 #landing-redesign-root.vox-landing-redesign .paperx:not(footer)::before {
   background-image: none;
   background-color: var(--vx-ivory);
 }
+
 
 /* Upgraded smooth scroll reveals */
 #landing-redesign-root.vox-landing-redesign .rv {
@@ -236,23 +297,27 @@ html[dir='rtl'] .vr-scroll-progress {
     transform 0.85s var(--vx-ease),
     filter 0.85s var(--vx-ease);
 }
+
 #landing-redesign-root.vox-landing-redesign .rv.on {
   opacity: 1;
   transform: translate3d(0, 0, 0);
   filter: blur(0);
 }
 
+
 /* ---- 03. Liquid Frosted Glass Pill Navbar (Real Selectors on `/` + All 7 Inner Routes) ---- */
 #landing-redesign-root.vox-landing-redesign nav {
   background: transparent;
   padding-inline: 16px;
 }
+
 #landing-redesign-root.vox-landing-redesign .navw {
   width: 100%;
   max-width: min(1040px, 100%);
   min-width: 0;
   margin-inline: auto;
 }
+
 
 #landing-redesign-root.vox-landing-redesign .pill,
 .public-shell .pub-header-inner {
@@ -279,6 +344,7 @@ html[dir='rtl'] .vr-scroll-progress {
     border-color 0.35s var(--vx-ease),
     transform 0.35s var(--vx-ease);
 }
+
 html[data-vr-scrolled='true'] #landing-redesign-root.vox-landing-redesign .pill,
 html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
   background:
@@ -294,6 +360,7 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
     0 16px 38px -14px rgba(15, 23, 42, 0.18),
     0 3px 10px -2px rgba(15, 23, 42, 0.06);
 }
+
 #landing-redesign-root.vox-landing-redesign .pill:hover,
 .public-shell .pub-header-inner:hover {
   border-color: rgba(255, 255, 255, 0.82);
@@ -305,30 +372,29 @@ html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
     0 4px 12px -2px rgba(15, 23, 42, 0.06);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+
   #landing-redesign-root.vox-landing-redesign .pill,
   .public-shell .pub-header-inner,
   html[data-vr-scrolled='true'] #landing-redesign-root.vox-landing-redesign .pill,
   html[data-vr-scrolled='true'] .public-shell .pub-header-inner {
     background: rgba(255, 255, 255, 0.92);
   }
+
+
 }
-html[data-vr-scrolled='true'] #landing-redesign-root.vox-landing-redesign .nav-choice .l,
-html[data-vr-scrolled='true'] #landing-redesign-root.vox-landing-redesign .pill .si,
-html[data-vr-scrolled='true'] .public-shell .pub-nav-trigger,
-html[data-vr-scrolled='true'] .public-shell .hdr-signin-link {
+html[data-vr-scrolled='true'] #landing-redesign-root.vox-landing-redesign .pill .si, html[data-vr-scrolled='true'] .public-shell .pub-nav-trigger, html[data-vr-scrolled='true'] .public-shell .hdr-signin-link {
   color: #2b313c;
 }
-html[data-vr-scrolled='true'] #landing-redesign-root.vox-landing-redesign .nav-choice .l:hover,
-html[data-vr-scrolled='true'] #landing-redesign-root.vox-landing-redesign .pill .si:hover,
-html[data-vr-scrolled='true'] .public-shell .pub-nav-trigger:hover,
-html[data-vr-scrolled='true'] .public-shell .hdr-signin-link:hover {
+html[data-vr-scrolled='true'] #landing-redesign-root.vox-landing-redesign .pill .si:hover, html[data-vr-scrolled='true'] .public-shell .pub-nav-trigger:hover, html[data-vr-scrolled='true'] .public-shell .hdr-signin-link:hover {
   color: #0e1014;
 }
+
 
 html[data-vr-nav-tone='dark'] .vr-scroll-progress {
   background: linear-gradient(90deg, rgba(224, 125, 93, 0.42) 0%, #f0d7a3 100%);
   box-shadow: 0 0 10px rgba(240, 215, 163, 0.32);
 }
+
 
 /* Dark-surface adaptive smoked glass pill when floating over .final / footer */
 html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .pill,
@@ -345,6 +411,7 @@ html[data-vr-nav-tone='dark'] .public-shell .pub-header-inner {
     0 22px 50px -16px rgba(2, 6, 12, 0.68),
     0 2px 10px rgba(2, 6, 12, 0.24);
 }
+
 html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .pill:hover,
 html[data-vr-nav-tone='dark'] .public-shell .pub-header-inner:hover {
   border-color: rgba(255, 255, 255, 0.22);
@@ -355,48 +422,37 @@ html[data-vr-nav-tone='dark'] .public-shell .pub-header-inner:hover {
     0 2px 12px rgba(2, 6, 12, 0.28);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+
   html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .pill,
   html[data-vr-nav-tone='dark'] .public-shell .pub-header-inner {
     background: rgba(14, 22, 31, 0.92);
   }
+
+
 }
+
 html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .pill .logo,
 html[data-vr-nav-tone='dark'] .public-shell .pub-landing-logo {
   color: #f8fafc;
 }
+
 html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .pill .logo b,
 html[data-vr-nav-tone='dark'] .public-shell .pub-landing-logo span span {
   color: #e48464;
 }
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-choice .l,
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .pill .si,
-html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger,
-html[data-vr-nav-tone='dark'] .public-shell .hdr-signin-link {
+html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .pill .si, html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger, html[data-vr-nav-tone='dark'] .public-shell .hdr-signin-link {
   color: rgba(241, 245, 249, 0.86);
 }
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-choice .l:hover,
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-choice[open] .l,
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .pill .si:hover,
-html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger:hover,
-html[data-vr-nav-tone='dark'] .public-shell .pub-nav-choice[open] .pub-nav-trigger,
-html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger[aria-expanded='true'],
-html[data-vr-nav-tone='dark'] .public-shell .hdr-signin-link:hover {
+html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .pill .si:hover, html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger:hover, html[data-vr-nav-tone='dark'] .public-shell .pub-nav-choice[open] .pub-nav-trigger, html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger[aria-expanded='true'], html[data-vr-nav-tone='dark'] .public-shell .hdr-signin-link:hover {
   color: #ffffff;
 }
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-choice .l::before,
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .pill .si::before,
-html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger::before,
-html[data-vr-nav-tone='dark'] .public-shell .hdr-signin-link::before {
+html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .pill .si::before, html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger::before, html[data-vr-nav-tone='dark'] .public-shell .hdr-signin-link::before {
   background: rgba(226, 232, 240, 0.45);
 }
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-choice:hover .l::before,
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-choice[open] .l::before,
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .pill .si:hover::before,
-html[data-vr-nav-tone='dark'] .public-shell .pub-nav-choice:hover .pub-nav-trigger::before,
-html[data-vr-nav-tone='dark'] .public-shell .pub-nav-choice[open] .pub-nav-trigger::before,
-html[data-vr-nav-tone='dark'] .public-shell .hdr-signin-link:hover::before {
+html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .pill .si:hover::before, html[data-vr-nav-tone='dark'] .public-shell .pub-nav-choice:hover .pub-nav-trigger::before, html[data-vr-nav-tone='dark'] .public-shell .pub-nav-choice[open] .pub-nav-trigger::before, html[data-vr-nav-tone='dark'] .public-shell .hdr-signin-link:hover::before {
   background: #e48464;
 }
+
 html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .pill .cb,
 html[data-vr-nav-tone='dark'] .public-shell .hdr-start-pill {
   background: var(--vx-ink);
@@ -404,14 +460,13 @@ html[data-vr-nav-tone='dark'] .public-shell .hdr-start-pill {
   border: 1px solid rgba(255, 255, 255, 0.24);
   box-shadow: 0 8px 22px -10px rgba(0, 0, 0, 0.72);
 }
+
 html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .pill .cb:hover,
 html[data-vr-nav-tone='dark'] .public-shell .hdr-start-pill:hover {
   background: var(--vx-spruce);
   border-color: rgba(255, 255, 255, 0.28);
 }
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-mobile > summary,
-html[data-vr-nav-tone='dark'] .public-shell .mobile-menu-btn,
-html[data-vr-nav-tone='dark'] .public-shell .hdr-lang-btn {
+html[data-vr-nav-tone='dark'] .public-shell .mobile-menu-btn, html[data-vr-nav-tone='dark'] .public-shell .hdr-lang-btn {
   color: rgba(241, 245, 249, 0.9);
   border: var(--glass-tint-border);
   background: var(--glass-tint-bg);
@@ -419,12 +474,11 @@ html[data-vr-nav-tone='dark'] .public-shell .hdr-lang-btn {
   -webkit-backdrop-filter: var(--glass-tint-blur);
   box-shadow: var(--glass-tint-shadow);
 }
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-mobile > summary:hover,
-html[data-vr-nav-tone='dark'] .public-shell .mobile-menu-btn:hover,
-html[data-vr-nav-tone='dark'] .public-shell .hdr-lang-btn:hover {
+html[data-vr-nav-tone='dark'] .public-shell .mobile-menu-btn:hover, html[data-vr-nav-tone='dark'] .public-shell .hdr-lang-btn:hover {
   color: #ffffff;
   background: rgba(255, 255, 255, 0.14);
 }
+
 
 #landing-redesign-root.vox-landing-redesign .pill .logo,
 .public-shell .pub-landing-logo {
@@ -438,21 +492,22 @@ html[data-vr-nav-tone='dark'] .public-shell .hdr-lang-btn:hover {
   flex: 0 0 auto;
   transition: opacity 0.2s ease;
 }
+
 #landing-redesign-root.vox-landing-redesign .pill .logo {
   margin-right: 0;
   margin-inline-end: auto;
 }
+
 #landing-redesign-root.vox-landing-redesign .pill .logo:hover,
 .public-shell .pub-landing-logo:hover {
   opacity: 0.78;
 }
+
 #landing-redesign-root.vox-landing-redesign .pill .logo b,
 .public-shell .pub-landing-logo span span {
   color: #c44d2d;
   font-weight: 500;
 }
-
-#landing-redesign-root.vox-landing-redesign .nav-choice .l,
 .public-shell .pub-nav-trigger {
   display: inline-flex;
   align-items: center;
@@ -463,22 +518,11 @@ html[data-vr-nav-tone='dark'] .public-shell .hdr-lang-btn:hover {
   white-space: nowrap;
   transition: color 0.2s ease;
 }
-#landing-redesign-root.vox-landing-redesign .nav-choice .l:hover,
-#landing-redesign-root.vox-landing-redesign .nav-choice[open] .l,
-.public-shell .pub-nav-trigger:hover,
-.public-shell .pub-nav-choice[open] .pub-nav-trigger,
-.public-shell .pub-nav-trigger[aria-expanded='true'] {
+.public-shell .pub-nav-trigger:hover, .public-shell .pub-nav-choice[open] .pub-nav-trigger, .public-shell .pub-nav-trigger[aria-expanded='true'] {
   color: #16181d;
   background: transparent;
 }
-
-/* Unified neutral gallery dot indicator (slate at rest, terracotta on hover/open) */
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(1) .l::before,
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(2) .l::before,
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(3) .l::before,
-.public-shell .pub-nav-choice:nth-child(1) .pub-nav-trigger::before,
-.public-shell .pub-nav-choice:nth-child(2) .pub-nav-trigger::before,
-.public-shell .pub-nav-choice:nth-child(3) .pub-nav-trigger::before {
+.public-shell .pub-nav-choice:nth-child(1) .pub-nav-trigger::before, .public-shell .pub-nav-choice:nth-child(2) .pub-nav-trigger::before, .public-shell .pub-nav-choice:nth-child(3) .pub-nav-trigger::before {
   content: '';
   width: 5px;
   height: 5px;
@@ -487,27 +531,17 @@ html[data-vr-nav-tone='dark'] .public-shell .hdr-lang-btn:hover {
   flex: none;
   transition: transform 0.25s var(--vx-spring), background-color 0.22s ease;
 }
-#landing-redesign-root.vox-landing-redesign .nav-choice:hover .l::before,
-#landing-redesign-root.vox-landing-redesign .nav-choice[open] .l::before,
-.public-shell .pub-nav-choice:hover .pub-nav-trigger::before,
-.public-shell .pub-nav-choice[open] .pub-nav-trigger::before {
+.public-shell .pub-nav-choice:hover .pub-nav-trigger::before, .public-shell .pub-nav-choice[open] .pub-nav-trigger::before {
   transform: scale(1.38);
   background: #c44d2d;
 }
-#landing-redesign-root.vox-landing-redesign .pill .nav-choice summary.l::before {
-  position: static;
-  left: auto;
-  right: auto;
-  bottom: auto;
-  height: 5px;
-  transform: none;
-  border-radius: 50%;
-}
+
 
 /* Sign in with unified slate dot (terracotta on hover) — auto start margin centers the 3 nav dropdowns */
 #landing-redesign-root.vox-landing-redesign .pill .si {
   margin-inline-start: auto;
 }
+
 #landing-redesign-root.vox-landing-redesign .pill .si,
 .public-shell .hdr-signin-link {
   display: inline-flex;
@@ -524,10 +558,12 @@ html[data-vr-nav-tone='dark'] .public-shell .hdr-lang-btn:hover {
   text-decoration: none;
   transition: color 0.2s ease;
 }
+
 #landing-redesign-root.vox-landing-redesign .pill .si:hover,
 .public-shell .hdr-signin-link:hover {
   color: #16181d;
 }
+
 #landing-redesign-root.vox-landing-redesign .pill .si::before,
 .public-shell .hdr-signin-link::before {
   content: '';
@@ -539,29 +575,32 @@ html[data-vr-nav-tone='dark'] .public-shell .hdr-lang-btn:hover {
   flex: none;
   transition: transform 0.25s var(--vx-spring), background-color 0.22s ease;
 }
+
 #landing-redesign-root.vox-landing-redesign .pill .si:hover::before,
 .public-shell .hdr-signin-link:hover::before {
   background: #c44d2d;
   transform: scale(1.38);
 }
 @container landing-nav (min-width: 841px) and (max-width: 1020px) {
+
   #landing-redesign-root.vox-landing-redesign .pill {
     gap: 2px;
     padding: 7px 8px 7px 16px;
   }
-  #landing-redesign-root.vox-landing-redesign .pill .nav-choice summary.l {
-    padding-inline: 9px;
-    font-size: 13px;
-  }
+
   #landing-redesign-root.vox-landing-redesign .pill .si {
     padding-inline: 9px;
     font-size: 13px;
   }
+
   #landing-redesign-root.vox-landing-redesign .pill .cb {
     padding: 8px 16px;
     font-size: 13px;
   }
+
+
 }
+
 
 /* Primary pill button with silky diagonal sheen glide on hover */
 #landing-redesign-root.vox-landing-redesign .pill .cb,
@@ -577,6 +616,7 @@ html[data-vr-nav-tone='dark'] .public-shell .hdr-lang-btn:hover {
   overflow: hidden;
   isolation: isolate;
 }
+
 #landing-redesign-root.vox-landing-redesign .pill .cb::after,
 .public-shell .hdr-start-pill::after,
 #landing-redesign-root.vox-landing-redesign .hero .cta .btn:not(.alt)::after,
@@ -595,6 +635,7 @@ html[data-vr-nav-tone='dark'] .public-shell .hdr-lang-btn:hover {
   transition: transform 0.65s var(--vx-ease);
   pointer-events: none;
 }
+
 #landing-redesign-root.vox-landing-redesign .pill .cb:hover::after,
 .public-shell .hdr-start-pill:hover::after,
 #landing-redesign-root.vox-landing-redesign .hero .cta .btn:not(.alt):hover::after,
@@ -606,6 +647,7 @@ html[data-vr-nav-tone='dark'] .public-shell .hdr-lang-btn:hover {
 .public-shell .public-page--contact .form-submit-row .ui-btn:hover:not(:disabled)::after {
   transform: translateX(125%);
 }
+
 
 #landing-redesign-root.vox-landing-redesign .pill .cb,
 .public-shell .hdr-start-pill {
@@ -621,6 +663,7 @@ html[data-vr-nav-tone='dark'] .public-shell .hdr-lang-btn:hover {
   box-shadow: 0 10px 24px -12px rgba(20, 20, 19, 0.52);
   transition: background-color 0.25s ease, transform 0.25s var(--vx-spring), box-shadow 0.25s ease;
 }
+
 #landing-redesign-root.vox-landing-redesign .pill .cb:hover,
 .public-shell .hdr-start-pill:hover {
   background: var(--vx-spruce);
@@ -629,6 +672,7 @@ html[data-vr-nav-tone='dark'] .public-shell .hdr-lang-btn:hover {
   transform: translateY(-1px);
   box-shadow: 0 14px 30px -12px rgba(168, 74, 42, 0.55);
 }
+
 
 .public-shell .hdr-lang-btn {
   background: var(--glass-light-bg);
@@ -640,49 +684,36 @@ html[data-vr-nav-tone='dark'] .public-shell .hdr-lang-btn:hover {
   border-radius: 999px;
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
+
 .public-shell .hdr-lang-btn:hover {
   background: rgba(255, 255, 255, 0.78);
   border-color: rgba(255, 255, 255, 0.85);
   color: #16181d;
 }
-
-/* ============================================================================
-   Unified Atelier Dropdown Mega-Menus (/ + Inner Public Routes)
-   Single luminous porcelain surface (zero double-box nesting), compact
-   editorial rhythm (all 4 steps fit cleanly with no scrollbar), audience-coded
-   monoline icon badges, RTL parity, and adaptive dark smoked-glass tone.
-   ============================================================================ */
 @keyframes vr-mega-in {
+
   0% { opacity: 0; transform: translate3d(0, -6px, 0) scale(0.985); }
+
   100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+
+
 }
 @keyframes vr-mega-item-in {
-  0% { opacity: 0; transform: translate3d(0, 6px, 0); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0); }
-}
 
-/* Grounded nav trigger hover & refined open pill state */
-#landing-redesign-root.vox-landing-redesign .pill .nav-choice summary.l:hover {
-  transform: none;
-  background: rgba(20, 20, 19, 0.045);
-  color: #141413;
+  0% { opacity: 0; transform: translate3d(0, 6px, 0); }
+
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+
+
 }
-#landing-redesign-root.vox-landing-redesign .pill .nav-choice[open] summary.l,
-.public-shell .pub-nav-choice[open] .pub-nav-trigger,
-.public-shell .pub-nav-trigger[aria-expanded='true'] {
+.public-shell .pub-nav-choice[open] .pub-nav-trigger, .public-shell .pub-nav-trigger[aria-expanded='true'] {
   background: rgba(20, 20, 19, 0.06);
   color: #141413;
 }
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .pill .nav-choice summary.l:hover,
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .pill .nav-choice[open] summary.l,
-html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger:hover,
-html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger[aria-expanded='true'] {
+html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger:hover, html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger[aria-expanded='true'] {
   background: rgba(255, 255, 255, 0.1);
   color: #ffffff;
 }
-
-/* Single elevated frosted porcelain panel — NO nested inner card */
-#landing-redesign-root.vox-landing-redesign .mega,
 .public-shell .pub-nav-panel {
   box-sizing: border-box;
   top: calc(100% + 10px);
@@ -711,8 +742,6 @@ html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger[aria-expanded='true
     0 34px 72px -24px rgba(20, 20, 19, 0.28);
   transform-origin: top center;
 }
-/* Recessed top audience spectrum hairline tying each panel to its role accent */
-#landing-redesign-root.vox-landing-redesign .mega::before,
 .public-shell .pub-nav-panel::before {
   content: '';
   position: absolute;
@@ -723,54 +752,18 @@ html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger[aria-expanded='true
   pointer-events: none;
   background: linear-gradient(90deg, rgba(168, 74, 42, 0.78) 0%, rgba(168, 74, 42, 0.14) 46%, rgba(43, 105, 140, 0.14) 54%, rgba(43, 105, 140, 0.78) 100%);
 }
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(2) .mega::before,
 .public-shell .pub-nav-panel[data-menu='interpreters']::before {
   background: linear-gradient(90deg, transparent 0%, rgba(168, 74, 42, 0.76) 50%, transparent 100%);
 }
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(3) .mega::before,
 .public-shell .pub-nav-panel[data-menu='organizations']::before {
   background: linear-gradient(90deg, transparent 0%, rgba(43, 105, 140, 0.78) 50%, transparent 100%);
 }
-/* Whisper-quiet edge-to-edge architectural footer strip */
-#landing-redesign-root.vox-landing-redesign .nav-choice .mega::after {
-  content: 'Human-led, never AI-replaced   ·   Free for interpreters   ·   Every request reviewed';
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin: 12px -12px -12px;
-  padding: 10px 18px;
-  border-top: 1px solid rgba(20, 20, 19, 0.06);
-  border-radius: 0 0 22px 22px;
-  background: #f6f4ef;
-  font-family: var(--vx-mono);
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  line-height: 1.5;
-  text-transform: uppercase;
-  color: #6b655c;
-  text-align: center;
-  pointer-events: none;
-}
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(2) .mega::after {
-  content: 'Free personal workspace   ·   Prep, glossaries & local device check';
-  margin: 12px -14px -14px;
-}
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(3) .mega::after {
-  content: 'Reviewed team access   ·   Single-use invites   ·   Briefings & rules';
-  margin: 12px -14px -14px;
-}
-#landing-redesign-root.vox-landing-redesign .nav-mobile .mega::before,
-#landing-redesign-root.vox-landing-redesign .nav-mobile .mega::after {
-  content: none;
-  display: none;
-}
+
 /* Inner-route footer bar (real clickable link + localized metadata) */
 .public-shell .pub-nav-panel {
   padding: 14px;
 }
+
 .public-shell .pub-nav-panel-foot {
   display: flex;
   flex-wrap: wrap;
@@ -790,6 +783,7 @@ html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger[aria-expanded='true
   text-transform: uppercase;
   color: #6b655c;
 }
+
 .public-shell .pub-nav-panel-foot a {
   display: inline-flex;
   align-items: center;
@@ -799,56 +793,45 @@ html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger[aria-expanded='true
   white-space: nowrap;
   transition: opacity 0.18s ease, transform 0.2s var(--vx-ease);
 }
+
 .public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-foot a {
   color: var(--vx-sapphire);
 }
+
 .public-shell .pub-nav-panel-foot a:hover {
   opacity: 0.8;
   transform: translateX(2px);
 }
+
 html[dir='rtl'] .public-shell .pub-nav-panel-foot a:hover {
   transform: translateX(-2px);
 }
-#landing-redesign-root.vox-landing-redesign .mega::-webkit-scrollbar,
 .public-shell .pub-nav-panel::-webkit-scrollbar {
   width: 6px;
 }
-#landing-redesign-root.vox-landing-redesign .mega::-webkit-scrollbar-track,
 .public-shell .pub-nav-panel::-webkit-scrollbar-track {
   background: transparent;
 }
-#landing-redesign-root.vox-landing-redesign .mega::-webkit-scrollbar-thumb,
 .public-shell .pub-nav-panel::-webkit-scrollbar-thumb {
   background: rgba(20, 20, 19, 0.16);
   border-radius: 999px;
 }
-#landing-redesign-root.vox-landing-redesign .nav-choice[open] .mega,
-#landing-redesign-root.vox-landing-redesign .nav-mobile[open] .mega,
-#landing-redesign-root.vox-landing-redesign > nav:not([data-pointer-mode='touch']) .nav-choice:not([open]):hover .mega,
 .public-shell .pub-nav-panel {
   animation: vr-mega-in 0.24s var(--vx-ease) both;
 }
-#landing-redesign-root.vox-landing-redesign .nav-choice[open] .mp > * {
-  animation: vr-mega-item-in 0.26s var(--vx-ease) both;
-}
-#landing-redesign-root.vox-landing-redesign .nav-choice[open] .mp > *:nth-child(2),
 .public-shell .pub-nav-panel-grid > a:nth-child(2) {
   animation-delay: 0.028s;
 }
-#landing-redesign-root.vox-landing-redesign .nav-choice[open] .mp > *:nth-child(3),
 .public-shell .pub-nav-panel-grid > a:nth-child(3) {
   animation-delay: 0.056s;
 }
-#landing-redesign-root.vox-landing-redesign .nav-choice[open] .mp > *:nth-child(4),
 .public-shell .pub-nav-panel-grid > a:nth-child(4) {
   animation-delay: 0.084s;
 }
+
 .public-shell .pub-nav-panel-grid > a {
   animation: vr-mega-item-in 0.26s var(--vx-ease) both;
 }
-
-/* Strip the accidental nested white box inside .mega */
-#landing-redesign-root.vox-landing-redesign .mega .mp,
 .public-shell .pub-nav-panel-grid {
   background: transparent;
   backdrop-filter: none;
@@ -858,158 +841,6 @@ html[dir='rtl'] .public-shell .pub-nav-panel-foot a:hover {
   box-shadow: none;
   padding: 0;
 }
-
-/* ---- Menu 1: "How it works" two-column architectural directory ---- */
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(1) .mega {
-  padding: 14px 12px 12px;
-}
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(1) .mega .mp {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0;
-}
-#landing-redesign-root.vox-landing-redesign .mega .mp > div {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  padding: 4px 14px 0;
-}
-#landing-redesign-root.vox-landing-redesign .mega .mp > div + div {
-  border-inline-start: 1px solid rgba(20, 20, 19, 0.075);
-}
-#landing-redesign-root.vox-landing-redesign .mega .mp > div .mono {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 6px;
-  padding: 4px 10px 9px;
-  border-bottom: 1px solid rgba(20, 20, 19, 0.07);
-  font-family: var(--vx-mono);
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #6b655c;
-}
-#landing-redesign-root.vox-landing-redesign .mega .mp > div .mono::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  flex: none;
-  background: var(--vx-spruce);
-  box-shadow: 0 0 0 3px rgba(168, 74, 42, 0.14);
-}
-#landing-redesign-root.vox-landing-redesign .mega .mp > div:nth-child(2) .mono::before {
-  background: var(--vx-sapphire);
-  box-shadow: 0 0 0 3px rgba(43, 105, 140, 0.14);
-}
-#landing-redesign-root.vox-landing-redesign .mega .mp > div .mono::after {
-  content: '01—04';
-  margin-inline-start: auto;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.08em;
-  opacity: 0.55;
-}
-/* Gallery spotlight dimming when sweeping over steps */
-#landing-redesign-root.vox-landing-redesign .nav-choice .ol li {
-  transition: opacity 0.2s ease, border-color 0.2s ease;
-}
-#landing-redesign-root.vox-landing-redesign .nav-choice .ol:has(a:hover) li:not(:has(a:hover)) {
-  opacity: 0.52;
-}
-#landing-redesign-root.vox-landing-redesign .nav-choice .ol {
-  margin: 0;
-  padding: 0;
-}
-#landing-redesign-root.vox-landing-redesign .nav-choice .ol li {
-  border-top: 1px solid rgba(20, 20, 19, 0.055);
-  transition: border-color 0.2s ease;
-}
-#landing-redesign-root.vox-landing-redesign .nav-choice .ol li:first-child {
-  border-top: 0;
-}
-#landing-redesign-root.vox-landing-redesign .nav-choice .ol li::before {
-  inset-inline-start: 10px;
-  top: 12px;
-  font-family: var(--vx-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
-  color: var(--vx-spruce);
-  opacity: 0.85;
-  transition: opacity 0.2s ease, transform 0.22s var(--vx-ease);
-}
-#landing-redesign-root.vox-landing-redesign .nav-choice .ol li:hover::before,
-#landing-redesign-root.vox-landing-redesign .nav-choice .ol li:focus-within::before {
-  opacity: 1;
-}
-#landing-redesign-root.vox-landing-redesign .mega .mp > div:nth-child(2) .ol li::before {
-  color: var(--vx-sapphire);
-}
-#landing-redesign-root.vox-landing-redesign .nav-choice .ol a {
-  position: relative;
-  display: block;
-  padding: 9px 22px 9px 34px;
-  padding-inline: 34px 22px;
-  border-radius: 12px;
-  color: var(--vx-ink);
-  text-decoration: none;
-  background: transparent;
-  box-shadow: none;
-  transition: background-color 0.18s ease, transform 0.2s var(--vx-ease);
-}
-#landing-redesign-root.vox-landing-redesign .nav-choice .ol a::after {
-  content: '→';
-  position: absolute;
-  inset-inline-end: 10px;
-  top: 50%;
-  transform: translate(-5px, -50%);
-  font-size: 13px;
-  line-height: 1;
-  color: var(--vx-spruce);
-  opacity: 0;
-  transition: opacity 0.2s ease, transform 0.22s var(--vx-ease);
-  pointer-events: none;
-}
-#landing-redesign-root.vox-landing-redesign .mega .mp > div:nth-child(2) .ol a::after {
-  color: var(--vx-sapphire);
-}
-#landing-redesign-root.vox-landing-redesign .nav-choice .ol a:hover,
-#landing-redesign-root.vox-landing-redesign .nav-choice .ol a:focus-visible {
-  background: rgba(242, 238, 230, 0.82);
-  box-shadow: none;
-}
-#landing-redesign-root.vox-landing-redesign .nav-choice .ol a:hover::after,
-#landing-redesign-root.vox-landing-redesign .nav-choice .ol a:focus-visible::after {
-  opacity: 1;
-  transform: translate(0, -50%);
-}
-#landing-redesign-root.vox-landing-redesign .nav-choice .ol a b {
-  display: block;
-  font-family: var(--vx-sans);
-  font-size: 14.5px;
-  font-weight: 550;
-  letter-spacing: -0.012em;
-  line-height: 1.3;
-  color: #141413;
-}
-#landing-redesign-root.vox-landing-redesign .nav-choice .ol a span {
-  display: block;
-  margin-top: 2px;
-  font-size: 12.75px;
-  line-height: 1.38;
-  color: #5d5b54;
-}
-
-/* ---- Menus 2 & 3 (and inner-route panels): 2×2 Editorial Action Grid ---- */
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(2) .mega,
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(3) .mega {
-  padding: 14px;
-}
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(2) .mega .mp,
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(3) .mega .mp,
 .public-shell .pub-nav-panel-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1017,7 +848,6 @@ html[dir='rtl'] .public-shell .pub-nav-panel-foot a:hover {
   align-items: stretch;
   gap: 10px;
 }
-#landing-redesign-root.vox-landing-redesign .mega .mp > a,
 .public-shell .pub-nav-panel-grid a {
   box-sizing: border-box;
   height: 100%;
@@ -1038,17 +868,12 @@ html[dir='rtl'] .public-shell .pub-nav-panel-foot a:hover {
     border-color 0.2s ease,
     box-shadow 0.22s ease;
 }
-/* Gallery spotlight dimming on unhovered sibling tiles */
-#landing-redesign-root.vox-landing-redesign .mega .mp:has(> a:hover) > a:not(:hover),
 .public-shell .pub-nav-panel-grid:has(a:hover) a:not(:hover) {
   opacity: 0.56;
 }
-#landing-redesign-root.vox-landing-redesign .mega .mp > a:active,
 .public-shell .pub-nav-panel-grid a:active {
   transform: translateY(0) scale(0.99);
 }
-/* Icon badge container (::before) */
-#landing-redesign-root.vox-landing-redesign .mega .mp > a::before,
 .public-shell .pub-nav-panel-grid a::before {
   content: '';
   position: absolute;
@@ -1071,8 +896,6 @@ html[dir='rtl'] .public-shell .pub-nav-panel-foot a:hover {
     box-shadow 0.22s ease,
     transform 0.22s var(--vx-spring);
 }
-/* Subtle sliding arrow affordance (::after) */
-#landing-redesign-root.vox-landing-redesign .mega .mp > a::after,
 .public-shell .pub-nav-panel-grid a::after {
   content: '→';
   position: absolute;
@@ -1086,11 +909,9 @@ html[dir='rtl'] .public-shell .pub-nav-panel-foot a:hover {
   transition: opacity 0.2s ease, transform 0.22s var(--vx-ease);
   pointer-events: none;
 }
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(3) .mega .mp > a::after,
 .public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-grid a::after {
   color: var(--vx-sapphire);
 }
-#landing-redesign-root.vox-landing-redesign .mega .mp > a b,
 .public-shell .pub-nav-panel-grid b {
   display: block;
   font-family: var(--vx-sans);
@@ -1100,7 +921,6 @@ html[dir='rtl'] .public-shell .pub-nav-panel-foot a:hover {
   line-height: 1.3;
   color: #141413;
 }
-#landing-redesign-root.vox-landing-redesign .mega .mp > a span,
 .public-shell .pub-nav-panel-grid span {
   display: block;
   margin-top: 3px;
@@ -1108,10 +928,7 @@ html[dir='rtl'] .public-shell .pub-nav-panel-foot a:hover {
   line-height: 1.45;
   color: #5d5b54;
 }
-#landing-redesign-root.vox-landing-redesign .mega .mp > a:hover,
-#landing-redesign-root.vox-landing-redesign .mega .mp > a:focus-visible,
-.public-shell .pub-nav-panel-grid a:hover,
-.public-shell .pub-nav-panel-grid a:focus-visible {
+.public-shell .pub-nav-panel-grid a:hover, .public-shell .pub-nav-panel-grid a:focus-visible {
   background: #ffffff;
   border-color: rgba(168, 74, 42, 0.24);
   box-shadow:
@@ -1119,13 +936,9 @@ html[dir='rtl'] .public-shell .pub-nav-panel-foot a:hover {
     0 2px 6px rgba(20, 20, 19, 0.04);
   transform: translateY(-1.5px);
 }
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(3) .mega .mp > a:hover,
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(3) .mega .mp > a:focus-visible,
-.public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-grid a:hover,
-.public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-grid a:focus-visible {
+.public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-grid a:hover, .public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-grid a:focus-visible {
   border-color: rgba(43, 105, 140, 0.26);
 }
-#landing-redesign-root.vox-landing-redesign .mega .mp > a:hover::before,
 .public-shell .pub-nav-panel-grid a:hover::before {
   background-color: var(--vx-spruce-soft);
   border-color: rgba(168, 74, 42, 0.28);
@@ -1134,7 +947,6 @@ html[dir='rtl'] .public-shell .pub-nav-panel-foot a:hover {
     0 0 0 4px rgba(168, 74, 42, 0.085);
   transform: scale(1.06);
 }
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(3) .mega .mp > a:hover::before,
 .public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-grid a:hover::before {
   background-color: #eaf2f6;
   border-color: rgba(43, 105, 140, 0.3);
@@ -1142,26 +954,18 @@ html[dir='rtl'] .public-shell .pub-nav-panel-foot a:hover {
     inset 0 1px 0 rgba(255, 255, 255, 0.72),
     0 0 0 4px rgba(43, 105, 140, 0.09);
 }
-#landing-redesign-root.vox-landing-redesign .mega .mp > a:hover::after,
-#landing-redesign-root.vox-landing-redesign .mega .mp > a:focus-visible::after,
-.public-shell .pub-nav-panel-grid a:hover::after,
-.public-shell .pub-nav-panel-grid a:focus-visible::after {
+.public-shell .pub-nav-panel-grid a:hover::after, .public-shell .pub-nav-panel-grid a:focus-visible::after {
   opacity: 1;
   transform: translateX(0);
 }
-
-/* Primary action highlight tile + quiet mono micro-pills ("Free" / "Reviewed") */
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(2) .mega .mp > a:nth-child(4),
 .public-shell .pub-nav-panel[data-menu='interpreters'] .pub-nav-panel-grid a:nth-child(4) {
   background: linear-gradient(135deg, #fbf4ef 0%, #f7eee8 100%);
   border-color: rgba(168, 74, 42, 0.16);
 }
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(3) .mega .mp > a:nth-child(1),
 .public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-grid a:nth-child(1) {
   background: linear-gradient(135deg, #f3f7fa 0%, #edf3f7 100%);
   border-color: rgba(43, 105, 140, 0.16);
 }
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(2) .mega .mp > a:nth-child(4) b::after,
 .public-shell .pub-nav-panel[data-menu='interpreters'] .pub-nav-panel-grid a:nth-child(4) b::after {
   content: 'Free';
   display: inline-flex;
@@ -1180,7 +984,6 @@ html[dir='rtl'] .public-shell .pub-nav-panel-foot a:hover {
   text-transform: uppercase;
   color: var(--vx-spruce-deep);
 }
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(3) .mega .mp > a:nth-child(1) b::after,
 .public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-grid a:nth-child(1) b::after {
   content: 'Reviewed';
   display: inline-flex;
@@ -1199,98 +1002,80 @@ html[dir='rtl'] .public-shell .pub-nav-panel-foot a:hover {
   text-transform: uppercase;
   color: #21516d;
 }
+
 html[dir='rtl'] .public-shell .pub-nav-panel[data-menu='interpreters'] .pub-nav-panel-grid a:nth-child(4) b::after {
   content: 'مجاني';
   letter-spacing: 0;
 }
+
 html[dir='rtl'] .public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-grid a:nth-child(1) b::after {
   content: 'مراجعة';
   letter-spacing: 0;
 }
-
-/* Bespoke monoline SVG icons (Alpine Terracotta for Interpreters, Fjord Sapphire for Orgs) */
-/* Interpreters: 1 Mic · 2 Glossary · 3 Workspace · 4 Create */
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(2) .mega .mp > a:nth-child(1)::before,
 .public-shell .pub-nav-panel[data-menu='interpreters'] .pub-nav-panel-grid a:nth-child(1)::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a84a2a' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z'/%3E%3Cpath d='M19 10v2a7 7 0 0 1-14 0v-2'/%3E%3Cline x1='12' x2='12' y1='19' y2='22'/%3E%3C/svg%3E");
 }
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(2) .mega .mp > a:nth-child(2)::before,
 .public-shell .pub-nav-panel[data-menu='interpreters'] .pub-nav-panel-grid a:nth-child(2)::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a84a2a' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z'/%3E%3Cpath d='M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z'/%3E%3C/svg%3E");
 }
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(2) .mega .mp > a:nth-child(3)::before,
 .public-shell .pub-nav-panel[data-menu='interpreters'] .pub-nav-panel-grid a:nth-child(3)::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a84a2a' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2'/%3E%3Cpath d='M9 3v18'/%3E%3Cpath d='M13 9h4'/%3E%3Cpath d='M13 13h3'/%3E%3C/svg%3E");
 }
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(2) .mega .mp > a:nth-child(4)::before,
 .public-shell .pub-nav-panel[data-menu='interpreters'] .pub-nav-panel-grid a:nth-child(4)::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a84a2a' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2'/%3E%3Cpath d='M8 12h8'/%3E%3Cpath d='M12 8v8'/%3E%3C/svg%3E");
 }
-
-/* Organizations: 1 Building · 2 Shield · 3 Compass · 4 Message */
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(3) .mega .mp > a:nth-child(1)::before,
 .public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-grid a:nth-child(1)::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b698c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z'/%3E%3Cpath d='M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2'/%3E%3Cpath d='M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2'/%3E%3Cpath d='M10 6h4'/%3E%3Cpath d='M10 10h4'/%3E%3Cpath d='M10 14h4'/%3E%3C/svg%3E");
 }
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(3) .mega .mp > a:nth-child(2)::before,
 .public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-grid a:nth-child(2)::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b698c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E");
 }
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(3) .mega .mp > a:nth-child(3)::before,
 .public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-grid a:nth-child(3)::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b698c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpolygon points='16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76'/%3E%3C/svg%3E");
 }
-#landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(3) .mega .mp > a:nth-child(4)::before,
 .public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-grid a:nth-child(4)::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b698c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3C/svg%3E");
 }
+
 
 /* Inner-route "How it works" panel icons */
 .public-shell .pub-nav-panel[data-menu='how'] .pub-nav-panel-grid a:nth-child(1)::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a84a2a' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpolygon points='16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76'/%3E%3C/svg%3E");
 }
+
 .public-shell .pub-nav-panel[data-menu='how'] .pub-nav-panel-grid a:nth-child(2)::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a84a2a' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z'/%3E%3Cpath d='M19 10v2a7 7 0 0 1-14 0v-2'/%3E%3Cline x1='12' x2='12' y1='19' y2='22'/%3E%3C/svg%3E");
 }
+
 .public-shell .pub-nav-panel[data-menu='how'] .pub-nav-panel-grid a:nth-child(3)::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b698c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z'/%3E%3Cpath d='M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2'/%3E%3Cpath d='M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2'/%3E%3Cpath d='M10 6h4'/%3E%3Cpath d='M10 10h4'/%3E%3C/svg%3E");
 }
+
 .public-shell .pub-nav-panel[data-menu='how'] .pub-nav-panel-grid a:nth-child(4)::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b698c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E");
 }
 
-/* Visible focus rings inside dropdowns */
-#landing-redesign-root.vox-landing-redesign .mega a:focus-visible,
-#landing-redesign-root.vox-landing-redesign .nav-mobile__panel summary:focus-visible {
-  outline: 2px solid var(--vx-spruce);
-  outline-offset: 2px;
+
+/* ---- Open panels float centered over a dim scrim instead of covering the hero ----
+   The old absolute dropdown anchored under the pill dropped straight onto
+   the headline. An open panel is now a viewport-centered card;
+the page
+   behind dims so the overlay reads as deliberate {
+  0% { opacity: 0; transform: translate(-50%, calc(-50% - 8px)) scale(0.985); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
 
-/* RTL arrow mirror (explicit hover rules match/beat base specificity) */
-html[dir='rtl'] #landing-redesign-root.vox-landing-redesign .nav-choice .ol a::after {
-  content: '←';
-  transform: translate(5px, -50%);
-}
-html[dir='rtl'] #landing-redesign-root.vox-landing-redesign .nav-choice .ol a:hover::after,
-html[dir='rtl'] #landing-redesign-root.vox-landing-redesign .nav-choice .ol a:focus-visible::after {
-  opacity: 1;
-  transform: translate(0, -50%);
-}
-html[dir='rtl'] #landing-redesign-root.vox-landing-redesign .mega .mp > a::after,
+/* The pill's backdrop-filter would trap position:fixed descendants inside
+   the pill's box. Drop the blur only while a panel is open so the panel
+   centers on the viewport;
 html[dir='rtl'] .public-shell .pub-nav-panel-grid a::after {
   content: '←';
   transform: translateX(4px);
 }
-html[dir='rtl'] #landing-redesign-root.vox-landing-redesign .mega .mp > a:hover::after,
-html[dir='rtl'] #landing-redesign-root.vox-landing-redesign .mega .mp > a:focus-visible::after,
-html[dir='rtl'] .public-shell .pub-nav-panel-grid a:hover::after,
-html[dir='rtl'] .public-shell .pub-nav-panel-grid a:focus-visible::after {
+html[dir='rtl'] .public-shell .pub-nav-panel-grid a:hover::after, html[dir='rtl'] .public-shell .pub-nav-panel-grid a:focus-visible::after {
   opacity: 1;
   transform: translateX(0);
 }
-
-/* ---- Mobile drawer parity ---- */
-#landing-redesign-root.vox-landing-redesign .nav-mobile__panel,
 .public-shell .mobile-nav-sheet {
   padding: 14px;
   border-radius: 20px;
@@ -1301,20 +1086,10 @@ html[dir='rtl'] .public-shell .pub-nav-panel-grid a:focus-visible::after {
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
     0 24px 56px -22px rgba(20, 20, 19, 0.24);
 }
-#landing-redesign-root.vox-landing-redesign .nav-mobile__group[open] > summary {
-  background: #f4f1ea;
-  color: #141413;
-}
-#landing-redesign-root.vox-landing-redesign .nav-mobile__panel a:hover,
 .public-shell .mobile-nav-sheet .pub-mobile-group > div a:hover {
   background: #f4f1ea;
 }
-
-/* ---- Dark-surface adaptive smoked glass mega-menus ---- */
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .mega,
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-mobile__panel,
-html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel,
-html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet {
+html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel, html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet {
   background-color: #0e1520;
   background-image: linear-gradient(180deg, rgba(16, 23, 34, 0.985) 0%, rgba(11, 17, 26, 0.985) 100%);
   border-color: rgba(255, 255, 255, 0.14);
@@ -1324,122 +1099,73 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet {
     0 28px 66px -20px rgba(0, 0, 0, 0.72),
     0 2px 10px rgba(0, 0, 0, 0.3);
 }
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .mega .mp > div + div {
-  border-inline-start-color: rgba(255, 255, 255, 0.1);
-}
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .mega .mp > div .mono {
-  color: rgba(226, 232, 240, 0.65);
-  border-bottom-color: rgba(255, 255, 255, 0.09);
-}
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-choice .mega::after,
 html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel-foot {
   background: rgba(255, 255, 255, 0.035);
   border-top-color: rgba(255, 255, 255, 0.09);
   color: rgba(203, 213, 225, 0.68);
 }
+
 html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel-foot a {
   color: #e48464;
 }
+
 html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-foot a {
   color: #7bb4d4;
 }
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(2) .mega .mp > a:nth-child(4) b::after,
 html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel[data-menu='interpreters'] .pub-nav-panel-grid a:nth-child(4) b::after {
   background: rgba(228, 132, 100, 0.18);
   border-color: rgba(228, 132, 100, 0.34);
   color: #f4b29a;
 }
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(3) .mega .mp > a:nth-child(1) b::after,
 html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-grid a:nth-child(1) b::after {
   background: rgba(123, 180, 212, 0.18);
   border-color: rgba(123, 180, 212, 0.34);
   color: #a8d4eb;
 }
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-choice .ol li {
-  border-top-color: rgba(255, 255, 255, 0.07);
-}
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-choice .ol li::before,
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-choice .ol a::after {
-  color: #e48464;
-}
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .mega .mp > div:nth-child(2) .ol li::before,
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .mega .mp > div:nth-child(2) .ol a::after {
-  color: #7bb4d4;
-}
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-choice .ol a b,
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .mega .mp > a b,
-html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel-grid b,
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-mobile__panel a,
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-mobile__group > summary,
-html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet a,
-html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet summary {
+html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel-grid b, html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet a, html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet summary {
   color: #f8fafc;
 }
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-choice .ol a span,
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .mega .mp > a span,
 html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel-grid span {
   color: rgba(203, 213, 225, 0.76);
 }
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-choice .ol a:hover,
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-choice .ol a:focus-visible {
-  background: rgba(255, 255, 255, 0.075);
-}
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .mega .mp > a,
 html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel-grid a {
   background: rgba(255, 255, 255, 0.045);
   border-color: rgba(255, 255, 255, 0.085);
 }
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(2) .mega .mp > a:nth-child(4),
 html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel[data-menu='interpreters'] .pub-nav-panel-grid a:nth-child(4) {
   background: rgba(228, 132, 100, 0.11);
   border-color: rgba(228, 132, 100, 0.28);
 }
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(3) .mega .mp > a:nth-child(1),
 html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-grid a:nth-child(1) {
   background: rgba(123, 180, 212, 0.11);
   border-color: rgba(123, 180, 212, 0.28);
 }
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .mega .mp > a:hover,
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .mega .mp > a:focus-visible,
-html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel-grid a:hover,
-html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel-grid a:focus-visible {
+html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel-grid a:hover, html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel-grid a:focus-visible {
   background: rgba(255, 255, 255, 0.1);
   border-color: rgba(228, 132, 100, 0.36);
   box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.65);
 }
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(3) .mega .mp > a:hover,
 html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-grid a:hover {
   border-color: rgba(123, 180, 212, 0.42);
 }
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .mega .mp > a::before,
 html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel-grid a::before {
   background-color: rgba(255, 255, 255, 0.92);
   border-color: rgba(255, 255, 255, 0.18);
 }
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .mega .mp > a:hover::before,
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(3) .mega .mp > a:hover::before,
-html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel-grid a:hover::before,
-html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-grid a:hover::before {
+html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel-grid a:hover::before, html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-grid a:hover::before {
   background-color: #ffffff;
   border-color: rgba(255, 255, 255, 0.4);
 }
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .mega .mp > a::after,
 html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel-grid a::after {
   color: #e48464;
 }
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-choice:nth-of-type(3) .mega .mp > a::after,
 html[data-vr-nav-tone='dark'] .public-shell .pub-nav-panel[data-menu='organizations'] .pub-nav-panel-grid a::after {
   color: #7bb4d4;
 }
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .mega a:focus-visible,
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-mobile__panel summary:focus-visible {
-  outline-color: #e48464;
-}
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-mobile__group[open] > summary,
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .nav-mobile__panel a:hover,
 html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group > div a:hover {
   background: rgba(255, 255, 255, 0.08);
 }
+
 
 /* ---- 04. Hero — Crisp Architectural Gallery Daylight ---- */
 #landing-redesign-root.vox-landing-redesign .hero {
@@ -1452,11 +1178,13 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   padding: clamp(98px, 8vw, 120px) 0 clamp(36px, 4vw, 56px);
   overflow: hidden;
 }
+
 /* Layer A: Precision architectural acoustic studio atmosphere (dot matrix · concentric arcs · orbital relay · dual waveform) */
 #landing-redesign-root.vox-landing-redesign .hero::before {
   content: none;
   display: none;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-hero-studio {
   position: absolute;
   inset: 0;
@@ -1468,6 +1196,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   --nx: 0;
   --ny: 0;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-hero-studio__dots {
   position: absolute;
   inset: 0;
@@ -1477,6 +1206,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   mask-image: radial-gradient(ellipse 68% 62% at 50% 34%, transparent 28%, #000 68%, transparent 98%);
   -webkit-mask-image: radial-gradient(ellipse 68% 62% at 50% 34%, transparent 28%, #000 68%, transparent 98%);
 }
+
 /* Cosmos-inspired peripheral orbital thumbnail canvas (pure CSS + rAF parallax, zero video) */
 #landing-redesign-root.vox-landing-redesign .vr-cosmos-orbit {
   position: absolute;
@@ -1484,6 +1214,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   pointer-events: none;
   z-index: 1;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-orb {
   position: absolute;
   display: block;
@@ -1495,6 +1226,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-orb__float {
   display: block;
   width: 100%;
@@ -1509,6 +1241,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   transform: rotate(var(--r, 0deg));
   animation: vr-orb-drift-a var(--t, 7.6s) ease-in-out var(--delay, 0s) infinite alternate;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-orb__float img {
   display: block;
   width: 100%;
@@ -1516,57 +1249,101 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   object-fit: cover;
   filter: saturate(0.92) contrast(1.04);
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-orb--bg .vr-orb__float {
   border-radius: 14px;
   box-shadow: 0 14px 26px -18px rgba(15, 23, 42, 0.18);
   animation-name: vr-orb-drift-b;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-orb--1  { left: 3.5%;  top: 13%; width: 96px;  height: 76px; --r: -7deg;  --d: 1.55; --t: 7.4s; --delay: -0.4s; opacity: 0.96; }
+
 #landing-redesign-root.vox-landing-redesign .vr-orb--2  { left: 9%;    top: 36%; width: 76px;  height: 76px; --r: 6deg;   --d: 1.3;  --t: 6.8s; --delay: -2.1s; opacity: 0.94; }
+
 #landing-redesign-root.vox-landing-redesign .vr-orb--3  { left: 2.8%;  top: 56%; width: 102px; height: 74px; --r: -5deg;  --d: 1.7;  --t: 8.1s; --delay: -3.5s; opacity: 0.95; }
+
 #landing-redesign-root.vox-landing-redesign .vr-orb--4  { right: 3.5%; top: 14%; width: 94px;  height: 74px; --r: 7deg;   --d: 1.5;  --t: 7.7s; --delay: -1.3s; opacity: 0.96; }
+
 #landing-redesign-root.vox-landing-redesign .vr-orb--5  { right: 9%;   top: 37%; width: 76px;  height: 74px; --r: -6deg;  --d: 1.35; --t: 6.9s; --delay: -2.9s; opacity: 0.94; }
+
 #landing-redesign-root.vox-landing-redesign .vr-orb--6  { right: 2.8%; top: 57%; width: 98px;  height: 76px; --r: 5deg;   --d: 1.65; --t: 8.3s; --delay: -4.2s; opacity: 0.95; }
+
 #landing-redesign-root.vox-landing-redesign .vr-orb--7  { left: 16%;   top: 9%;  width: 58px;  height: 54px; --r: 10deg;  --d: 0.52; --t: 9.2s; --delay: -1.6s; opacity: 0.52; filter: blur(1.8px); }
+
 #landing-redesign-root.vox-landing-redesign .vr-orb--8  { right: 16%;  top: 9%;  width: 58px;  height: 54px; --r: -9deg;  --d: 0.48; --t: 9.6s; --delay: -3.1s; opacity: 0.52; filter: blur(1.8px); }
+
 #landing-redesign-root.vox-landing-redesign .vr-orb--9  { left: 15.5%; top: 50%; width: 54px;  height: 52px; --r: -11deg; --d: 0.58; --t: 8.8s; --delay: -0.9s; opacity: 0.44; filter: blur(2.2px); }
+
 #landing-redesign-root.vox-landing-redesign .vr-orb--10 { right: 15.5%;top: 48%; width: 56px;  height: 52px; --r: 9deg;   --d: 0.55; --t: 9.4s; --delay: -2.4s; opacity: 0.46; filter: blur(2.1px); }
 @keyframes vr-orb-drift-a {
+
   0%   { transform: translate3d(0, 6px, 0) rotate(var(--r, 0deg)); }
+
   100% { transform: translate3d(0, -10px, 0) rotate(calc(var(--r, 0deg) * 0.55)); }
+
+
 }
 @keyframes vr-orb-drift-b {
+
   0%   { transform: translate3d(0, -8px, 0) rotate(var(--r, 0deg)) scale(0.97); }
+
   100% { transform: translate3d(0, 8px, 0) rotate(calc(var(--r, 0deg) * 1.25)) scale(1.03); }
+
+
 }
 @media (max-width: 1020px) {
+
   #landing-redesign-root.vox-landing-redesign .vr-orb--1  { left: 2%;   top: 12%; width: 72px; height: 58px; }
+
   #landing-redesign-root.vox-landing-redesign .vr-orb--2  { left: 2.5%; top: 34%; width: 60px; height: 60px; }
+
   #landing-redesign-root.vox-landing-redesign .vr-orb--3  { left: 2%;   top: 56%; width: 74px; height: 56px; }
+
   #landing-redesign-root.vox-landing-redesign .vr-orb--4  { right: 2%;  top: 12%; width: 72px; height: 58px; }
+
   #landing-redesign-root.vox-landing-redesign .vr-orb--5  { right: 2.5%;top: 34%; width: 60px; height: 60px; }
+
   #landing-redesign-root.vox-landing-redesign .vr-orb--6  { right: 2%;  top: 56%; width: 74px; height: 56px; }
+
   #landing-redesign-root.vox-landing-redesign .vr-orb--7  { left: 11%;  top: 8%;  width: 44px; height: 42px; }
+
   #landing-redesign-root.vox-landing-redesign .vr-orb--8  { right: 11%; top: 8%;  width: 44px; height: 42px; }
+
   #landing-redesign-root.vox-landing-redesign .vr-orb--9  { left: 10%;  top: 48%; width: 42px; height: 40px; }
+
   #landing-redesign-root.vox-landing-redesign .vr-orb--10 { right: 10%; top: 47%; width: 42px; height: 40px; }
+
+
 }
 @media (max-width: 780px) {
+
   #landing-redesign-root.vox-landing-redesign .vr-orb--bg {
     display: none;
   }
+
   #landing-redesign-root.vox-landing-redesign .vr-orb--1  { left: 1.5%; top: 10%; width: 58px; height: 46px; }
+
   #landing-redesign-root.vox-landing-redesign .vr-orb--2  { left: 1.5%; top: 30%; width: 50px; height: 50px; }
+
   #landing-redesign-root.vox-landing-redesign .vr-orb--3  { display: none; }
+
   #landing-redesign-root.vox-landing-redesign .vr-orb--4  { right: 1.5%;top: 10%; width: 58px; height: 46px; }
+
   #landing-redesign-root.vox-landing-redesign .vr-orb--5  { right: 1.5%;top: 30%; width: 50px; height: 50px; }
+
   #landing-redesign-root.vox-landing-redesign .vr-orb--6  { display: none; }
+
+
 }
 @media (max-width: 520px) {
+
   #landing-redesign-root.vox-landing-redesign .vr-cosmos-orbit {
     display: none;
   }
+
+
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-hero-studio__spot {
   position: absolute;
   inset: 0;
@@ -1578,6 +1355,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   );
   transition: background 0.25s ease-out;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-hero-studio__spot::before,
 #landing-redesign-root.vox-landing-redesign .vr-hero-studio__spot::after {
   content: '';
@@ -1588,12 +1366,14 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   filter: blur(72px);
   pointer-events: none;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-hero-studio__spot::before {
   top: -8%;
   left: -10%;
   background: radial-gradient(circle, rgba(203, 213, 225, 0.34) 0%, rgba(226, 232, 240, 0.14) 52%, transparent 74%);
   animation: vr-hero-ambient-a 18s ease-in-out infinite alternate;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-hero-studio__spot::after {
   top: 4%;
   right: -12%;
@@ -1601,25 +1381,46 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   animation: vr-hero-ambient-b 22s ease-in-out infinite alternate;
 }
 @keyframes vr-hero-ambient-a {
+
   0%   { transform: translate3d(0, 0, 0) scale(1); }
+
   100% { transform: translate3d(12%, 14%, 0) scale(1.12); }
+
+
 }
 @keyframes vr-hero-ambient-b {
+
   0%   { transform: translate3d(0, 0, 0) scale(1.04); }
+
   100% { transform: translate3d(-14%, 10%, 0) scale(0.96); }
+
+
 }
 @keyframes vr-k-float-a {
+
   0%   { transform: translate3d(0, 2px, 0) rotate(var(--vr-tilt, -1.2deg)); }
+
   100% { transform: translate3d(0, -7px, 0) rotate(calc(var(--vr-tilt, -1.2deg) * 0.5)); }
+
+
 }
 @keyframes vr-k-float-b {
+
   0%   { transform: translate3d(0, -5px, 0) rotate(var(--vr-tilt, 1.2deg)); }
+
   100% { transform: translate3d(0, 4px, 0) rotate(calc(var(--vr-tilt, 1.2deg) * 0.45)); }
+
+
 }
 @keyframes vr-meter-breathe {
+
   0%   { filter: brightness(0.98); transform: scaleX(0.97); }
+
   100% { filter: brightness(1.08); transform: scaleX(1.02); }
+
+
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-hero-studio__geo {
   position: absolute;
   inset: 0;
@@ -1628,32 +1429,50 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   mask-image: radial-gradient(ellipse 76% 78% at 50% 42%, #000 42%, transparent 96%);
   -webkit-mask-image: radial-gradient(ellipse 76% 78% at 50% 42%, #000 42%, transparent 96%);
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-hero-studio__orbit {
   transform-origin: 720px 300px;
   animation: vr-hero-orbit 44s linear infinite;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-hero-wave {
   transform-origin: 720px 542px;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-hero-wave--a {
   animation: vr-hero-wave-breathe 9.2s ease-in-out infinite alternate;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-hero-wave--b {
   animation: vr-hero-wave-breathe 7.6s ease-in-out -3.4s infinite alternate-reverse;
 }
 @keyframes vr-hero-orbit {
+
   from { transform: rotate(0deg); }
+
   to   { transform: rotate(360deg); }
+
+
 }
 @keyframes vr-hero-wave-breathe {
+
   0%   { transform: scaleY(0.62) translateY(3px); opacity: 0.55; }
+
   100% { transform: scaleY(1.28) translateY(-3px); opacity: 1; }
+
+
 }
 @keyframes vr-cta-sheen {
+
   0%, 72% { transform: translateX(-140%) skewX(-18deg); opacity: 0; }
+
   80%     { opacity: 0.55; }
+
   100%    { transform: translateX(260%) skewX(-18deg); opacity: 0; }
+
+
 }
+
 /* Layer B: Whisper-soft central daylight fade */
 #landing-redesign-root.vox-landing-redesign .hero::after {
   content: '';
@@ -1666,10 +1485,12 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     radial-gradient(46% 36% at 50% 34%, rgba(255, 255, 255, 0.72) 0%, rgba(252, 252, 253, 0.14) 64%, rgba(252, 252, 253, 0) 100%),
     linear-gradient(180deg, transparent 78%, #fcfcfd 100%);
 }
+
 #landing-redesign-root.vox-landing-redesign .hero > .in {
   position: relative;
   z-index: 2;
 }
+
 
 /* Optical frosted micro-capsule eyebrow with live sonar dot */
 #landing-redesign-root.vox-landing-redesign .hero .eyebrow {
@@ -1696,6 +1517,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     0 10px 26px -14px rgba(15, 23, 42, 0.18),
     0 1px 2px rgba(15, 23, 42, 0.04);
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .eyebrow::before {
   content: '';
   position: relative;
@@ -1706,6 +1528,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   box-shadow: 0 0 0 3px rgba(196, 77, 45, 0.16);
   flex: none;
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .eyebrow::after {
   content: '';
   position: absolute;
@@ -1719,6 +1542,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   animation: vr-sonar 2.8s ease-out infinite;
   pointer-events: none;
 }
+
 
 #landing-redesign-root.vox-landing-redesign .hero h1 {
   animation: vr-rise-blur 0.9s var(--vx-ease) 0.12s both;
@@ -1734,15 +1558,26 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   margin-bottom: 18px;
 }
 @keyframes vr-hero-humans-sheen {
+
   0%, 70% { background-position: 170% 0; }
+
   100%    { background-position: -70% 0; }
+
+
 }
 @keyframes vr-chip-relay {
+
   0%, 100% { background-color: #8f98a6; transform: scale(1); box-shadow: 0 0 0 0 rgba(196, 77, 45, 0); }
+
   10%      { background-color: #c44d2d; transform: scale(1.28); box-shadow: 0 0 0 3.5px rgba(196, 77, 45, 0.16); }
+
   22%      { background-color: #c44d2d; transform: scale(1.1); box-shadow: 0 0 0 0 rgba(196, 77, 45, 0); }
+
   32%      { background-color: #8f98a6; transform: scale(1); box-shadow: 0 0 0 0 rgba(196, 77, 45, 0); }
+
+
 }
+
 
 #landing-redesign-root.vox-landing-redesign .hero h1 em {
   position: relative;
@@ -1754,6 +1589,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   background: none;
 }
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+
   #landing-redesign-root.vox-landing-redesign .hero h1 em {
     background-image: linear-gradient(108deg, #c44d2d 38%, #e48363 50%, #c44d2d 62%);
     background-size: 240% 100%;
@@ -1763,10 +1599,14 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     -webkit-text-fill-color: transparent;
     animation: vr-hero-humans-sheen 6s cubic-bezier(0.22, 1, 0.36, 1) 1.2s infinite;
   }
+
+
 }
+
 #landing-redesign-root.vox-landing-redesign .hero h1 em::after {
   display: none;
 }
+
 #landing-redesign-root.vox-landing-redesign .hero #w {
   position: relative;
   display: inline-block;
@@ -1782,6 +1622,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
     filter 0.22s ease;
 }
+
 #landing-redesign-root.vox-landing-redesign .hero #w::after {
   content: '';
   position: absolute;
@@ -1798,15 +1639,18 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   pointer-events: none;
   z-index: -1;
 }
+
 #landing-redesign-root.vox-landing-redesign .hero #w.o {
   opacity: 0;
   transform: translate3d(0, 8px, 0);
   filter: blur(2.5px);
 }
+
 #landing-redesign-root.vox-landing-redesign .hero #w.o::after {
   transform: scaleX(0);
   opacity: 0;
 }
+
 
 #landing-redesign-root.vox-landing-redesign .hero .sub {
   animation: vr-rise-blur 0.9s var(--vx-ease) 0.22s both;
@@ -1819,6 +1663,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   margin: 0 auto 18px;
 }
 
+
 /* Tactile frosted porcelain glass pill tags */
 #landing-redesign-root.vox-landing-redesign .vr-chip-row {
   animation: vr-rise-blur 0.9s var(--vx-ease) 0.3s both;
@@ -1828,6 +1673,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   gap: 8px;
   margin: 0 auto 22px;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-inline-chip {
   appearance: none;
   position: relative;
@@ -1846,12 +1692,14 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   cursor: pointer;
   transition: transform 0.22s var(--vx-ease), color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-inline-chip i {
   width: 5.5px;
   height: 5.5px;
   border-radius: 50%;
   flex: none;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-inline-chip--rose,
 #landing-redesign-root.vox-landing-redesign .vr-inline-chip--sky,
 #landing-redesign-root.vox-landing-redesign .vr-inline-chip--sage,
@@ -1859,6 +1707,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   border-color: rgba(255, 255, 255, 0.72);
   color: #363c48;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-inline-chip--rose i,
 #landing-redesign-root.vox-landing-redesign .vr-inline-chip--sky i,
 #landing-redesign-root.vox-landing-redesign .vr-inline-chip--sage i,
@@ -1867,21 +1716,27 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   transition: background-color 0.2s ease, transform 0.2s ease;
   animation: vr-chip-relay 6.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-inline-chip:nth-child(2) i {
   animation-delay: 1.6s;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-inline-chip:nth-child(3) i {
   animation-delay: 3.2s;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-inline-chip:nth-child(4) i {
   animation-delay: 4.8s;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-chip-row:hover .vr-inline-chip i {
   animation-play-state: paused;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-inline-chip:hover i {
   background: #c44d2d;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-inline-chip:hover {
   transform: translateY(-1px);
   background: #ffffff;
@@ -1892,10 +1747,12 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     0 12px 24px -14px rgba(32, 42, 68, 0.24);
 }
 
+
 #landing-redesign-root.vox-landing-redesign .hero .cta {
   animation: vr-rise-blur 0.9s var(--vx-ease) 0.42s both;
   margin-bottom: 0;
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .cta .btn:not(.alt) {
   position: relative;
   overflow: hidden;
@@ -1913,6 +1770,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     0 2px 6px rgba(15, 23, 42, 0.14);
   transition: background 0.25s ease, transform 0.28s var(--vx-spring), box-shadow 0.28s ease;
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .cta .btn:not(.alt)::after {
   content: '';
   position: absolute;
@@ -1923,6 +1781,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   pointer-events: none;
   animation: vr-cta-sheen 6.5s cubic-bezier(0.22, 1, 0.36, 1) 1.6s infinite;
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .cta .btn:not(.alt):hover {
   background: linear-gradient(180deg, #cf5838 0%, #ad3f22 100%);
   filter: none;
@@ -1931,6 +1790,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     inset 0 1px 0 rgba(255, 255, 255, 0.28),
     0 22px 42px -14px rgba(196, 77, 45, 0.5);
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .cta .btn.alt {
   border-radius: 999px;
   padding: 13px 26px;
@@ -1947,6 +1807,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     0 10px 26px -14px rgba(15, 23, 42, 0.18);
   transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.28s var(--vx-spring), box-shadow 0.28s ease;
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .cta .btn.alt:hover {
   background: #ffffff;
   border-color: rgba(15, 23, 42, 0.34);
@@ -1956,6 +1817,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     inset 0 1px 0 #ffffff,
     0 16px 32px -14px rgba(15, 23, 42, 0.22);
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .tl {
   animation: vr-rise-blur 0.9s var(--vx-ease) 0.48s both;
   display: flex;
@@ -1969,6 +1831,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   font-weight: 500;
   letter-spacing: 0.14em;
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .tl::before,
 #landing-redesign-root.vox-landing-redesign .hero .tl::after {
   content: '';
@@ -1977,10 +1840,12 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   height: 1px;
   background: linear-gradient(90deg, transparent, rgba(15, 23, 42, 0.18));
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .tl::after {
   background: linear-gradient(90deg, rgba(15, 23, 42, 0.18), transparent);
 }
 @media (prefers-reduced-motion: reduce) {
+
   #landing-redesign-root.vox-landing-redesign .vr-hero-studio__orbit,
   #landing-redesign-root.vox-landing-redesign .vr-hero-studio__spot::before,
   #landing-redesign-root.vox-landing-redesign .vr-hero-studio__spot::after,
@@ -1991,19 +1856,25 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   #landing-redesign-root.vox-landing-redesign #showcase .mm u {
     animation: none !important;
   }
+
   #landing-redesign-root.vox-landing-redesign .vr-orb {
     transform: none !important;
   }
+
+
 }
+
 
 /* Floating Studio Glass Workspace Stage with breathing cards */
 #landing-redesign-root.vox-landing-redesign .hero .stage {
   animation: vr-stage-rise 1s var(--vx-ease) 0.5s both;
   margin-top: clamp(22px, 2.6vw, 32px);
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .pp {
   display: none;
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .win {
   border-radius: 28px;
   background: rgba(255, 255, 255, 0.88);
@@ -2016,41 +1887,50 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     0 4px 14px -8px rgba(32, 42, 68, 0.06);
   overflow: hidden;
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .wt {
   background: rgba(244, 246, 250, 0.6);
   border-bottom: 1px solid rgba(28, 38, 60, 0.055);
   padding: 12px 16px;
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .wt i { width: 8.5px; height: 8.5px; background: #d5dae3; }
+
 #landing-redesign-root.vox-landing-redesign .hero .wt i:first-child,
 #landing-redesign-root.vox-landing-redesign .hero .wt i:nth-child(2),
 #landing-redesign-root.vox-landing-redesign .hero .wt i:nth-child(3) { background: #d5dae3; }
+
 
 #landing-redesign-root.vox-landing-redesign .hero .wb {
   border-radius: 0;
   background: #ffffff;
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .ws {
   background: linear-gradient(180deg, #f4f6fa 0%, #edf0f6 100%);
   border-inline-end: 1px solid rgba(28, 38, 60, 0.06);
   padding: 18px 14px;
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .ws b {
   font-family: var(--vx-serif);
   font-weight: 500;
   font-size: 20px;
   color: #16181d;
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .ws span.on {
   background: #16181d;
   color: #ffffff;
   font-weight: 500;
   border-radius: 10px;
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .ws a:hover {
   background: rgba(255, 255, 255, 0.88);
   color: #c44d2d;
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .ws > span:last-child {
   font-family: 'IBM Plex Sans', system-ui, sans-serif;
   font-size: 11.5px;
@@ -2063,16 +1943,19 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   margin-top: 8px;
   align-self: flex-start;
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .ws em {
   font-size: 11.5px;
   color: #6b7280;
   opacity: 1;
 }
 
+
 #landing-redesign-root.vox-landing-redesign .hero .wc {
   background: linear-gradient(180deg, #ffffff 0%, #f7f8fb 100%);
   padding: 24px 26px 28px;
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .wc h4 {
   font-family: var(--vx-serif);
   font-optical-sizing: auto;
@@ -2082,16 +1965,21 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   letter-spacing: -0.022em;
   margin-bottom: 18px;
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
 @media (max-width: 780px) {
+
   #landing-redesign-root.vox-landing-redesign .hero .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .k {
   display: flex;
   flex-direction: column;
@@ -2109,26 +1997,31 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   will-change: transform;
   transition: transform 0.34s var(--vx-spring), box-shadow 0.28s ease, border-color 0.26s ease;
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .k1 {
   --vr-tilt: -1.6deg;
   animation: vr-k-float-a 6.2s ease-in-out infinite alternate;
   background: linear-gradient(180deg, #f3f5f8 0%, #ffffff 62%);
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .k2 {
   --vr-tilt: 0.9deg;
   animation: vr-k-float-b 6.8s ease-in-out -1.6s infinite alternate;
   background: linear-gradient(180deg, #eff2f6 0%, #ffffff 62%);
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .k3 {
   --vr-tilt: -0.9deg;
   animation: vr-k-float-a 7.1s ease-in-out -3.1s infinite alternate;
   background: linear-gradient(180deg, #f4f5f8 0%, #ffffff 62%);
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .k4 {
   --vr-tilt: 1.5deg;
   animation: vr-k-float-b 6.4s ease-in-out -4.4s infinite alternate;
   background: linear-gradient(180deg, #f1f4f8 0%, #ffffff 62%);
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .k:hover {
   animation-play-state: paused;
   transform: translateY(-8px) rotate(0deg) scale(1.025);
@@ -2138,6 +2031,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     inset 0 1px 0 #ffffff,
     0 28px 50px -24px rgba(15, 23, 42, 0.24);
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .k b {
   font-family: 'IBM Plex Sans', system-ui, sans-serif;
   color: #16181d;
@@ -2146,6 +2040,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   letter-spacing: -0.008em;
   margin-bottom: 10px;
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .k p {
   margin: 0;
   padding: 6px 0;
@@ -2155,7 +2050,9 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   font-size: 12.5px;
   line-height: 1.45;
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .k p:last-child { border-bottom: 0; padding-bottom: 0; }
+
 #landing-redesign-root.vox-landing-redesign .hero .k3 u {
   display: block;
   height: 4px;
@@ -2164,6 +2061,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   box-shadow: 0 0 0 1px rgba(196, 77, 45, 0.08);
   margin: 10px 0 4px;
 }
+
 #landing-redesign-root.vox-landing-redesign .hero .k3 p {
   margin-top: auto;
   padding-top: 10px;
@@ -2173,6 +2071,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   font-weight: 500;
 }
 
+
 /* ---- 05. Purpose Manifesto (Museum Ivory, Light 400-weight Serif, Brass Accent) ---- */
 #landing-redesign-root.vox-landing-redesign #purpose {
   position: relative;
@@ -2180,10 +2079,20 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   padding: clamp(92px, 9.5vw, 140px) 0 clamp(96px, 10vw, 144px);
   border-bottom: 0;
 }
+
+/* Dawn echo: small rising-sun cue that ties the paper section to the hero sunrise above. Paper stays solid. */
+#landing-redesign-root.vox-landing-redesign #purpose .dawn-echo {
+  display: block;
+  width: 168px;
+  height: auto;
+  margin: 0 auto 34px;
+}
+
 #landing-redesign-root.vox-landing-redesign #purpose::before {
   content: none;
   display: none;
 }
+
 #landing-redesign-root.vox-landing-redesign #purpose .lab {
   color: var(--vx-spruce);
   font-family: var(--vx-sans);
@@ -2192,6 +2101,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
+
 #landing-redesign-root.vox-landing-redesign #purpose .big {
   font-family: var(--vx-serif);
   font-weight: 400;
@@ -2200,6 +2110,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   letter-spacing: -0.028em;
   color: var(--vx-ink);
 }
+
 #landing-redesign-root.vox-landing-redesign #purpose,
 #landing-redesign-root.vox-landing-redesign #showcase,
 #landing-redesign-root.vox-landing-redesign #clear,
@@ -2207,6 +2118,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
 #landing-redesign-root.vox-landing-redesign #capabilities {
   scroll-margin-top: 96px;
 }
+
 #landing-redesign-root.vox-landing-redesign #purpose .u,
 #landing-redesign-root.vox-landing-redesign .prep-title .u,
 #landing-redesign-root.vox-landing-redesign #clear .bounds__copy h2 .u {
@@ -2216,6 +2128,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   background: linear-gradient(transparent 91%, rgba(184, 137, 42, 0.32) 91% 95%, transparent 95%);
   padding: 0 0.03em;
 }
+
 /* Consistent body font & AAA contrast for manifesto prose */
 #landing-redesign-root.vox-landing-redesign .vr-spotlight-prose {
   font-family: var(--vx-sans);
@@ -2224,9 +2137,11 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   color: var(--vx-ink-2);
   transition: color 0.35s ease;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-spotlight-prose:hover {
   color: var(--vx-ink);
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-spotlight {
   color: var(--vx-ink);
   font-weight: 400;
@@ -2244,15 +2159,22 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-spotlight[data-vr-active='true'] {
   animation: vr-marker-sweep-cycle 6.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 @keyframes vr-marker-sweep-cycle {
+
   0%, 8%   { background-size: 0% 100%; background-position: left center; }
+
   24%, 56% { background-size: 100% 100%; background-position: left center; }
+
   74%, 100%{ background-size: 0% 100%; background-position: right center; }
+
+
 }
 @media (prefers-reduced-motion: reduce) {
+
   #landing-redesign-root.vox-landing-redesign .vr-spotlight,
   #landing-redesign-root.vox-landing-redesign .vr-spotlight[data-vr-active='true'] {
     animation: none !important;
@@ -2263,7 +2185,10 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
       transparent 90%
     );
   }
+
+
 }
+
 #landing-redesign-root.vox-landing-redesign #purpose .dd {
   background: var(--vx-linen);
   border: 0;
@@ -2273,43 +2198,53 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   stroke: var(--vx-ink);
   transition: transform 0.45s var(--vx-ease), box-shadow 0.45s var(--vx-ease);
 }
+
 #landing-redesign-root.vox-landing-redesign #purpose .dd:hover {
   transform: translateY(-4px) rotate(-1deg);
   box-shadow: var(--vx-shadow-lg);
 }
+
 
 /* ---- 06. Workflow (Seamless transparent canvas — ZERO floating box!) ---- */
 #landing-redesign-root.vox-landing-redesign .workflow {
   background: transparent;
   margin-top: clamp(72px, 8vw, 112px);
 }
+
 #landing-redesign-root.vox-landing-redesign .workflow__top {
   border-bottom: 1px solid var(--vx-line);
   color: var(--vx-ink);
   font-family: var(--vx-serif);
   font-weight: 400;
 }
+
 #landing-redesign-root.vox-landing-redesign .workflow__top span:last-child { color: var(--vx-muted); }
+
 #landing-redesign-root.vox-landing-redesign .workflow__top i { color: var(--vx-brass); }
+
 #landing-redesign-root.vox-landing-redesign .workflow__step {
   border-color: var(--vx-line-soft);
   border-radius: 16px;
   padding-inline: 14px;
   transition: background-color 0.25s ease, transform 0.25s var(--vx-ease);
 }
+
 #landing-redesign-root.vox-landing-redesign .workflow__step:hover {
   background: var(--vx-ivory);
   transform: translateX(4px);
 }
+
 #landing-redesign-root.vox-landing-redesign .workflow__head,
 #landing-redesign-root.vox-landing-redesign .workflow__title {
   font-family: var(--vx-serif);
   font-weight: 400;
   color: var(--vx-ink);
 }
+
 #landing-redesign-root.vox-landing-redesign .workflow__head i {
   background: var(--vx-brass);
 }
+
 #landing-redesign-root.vox-landing-redesign .workflow__art {
   background: linear-gradient(155deg, var(--vx-pearl) 0%, var(--vx-euca) 100%);
   border: 0;
@@ -2317,10 +2252,12 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   box-shadow: var(--vx-shadow);
   transition: transform 0.4s var(--vx-ease), box-shadow 0.4s var(--vx-ease);
 }
+
 #landing-redesign-root.vox-landing-redesign .workflow__art:hover {
   transform: translateY(-3px);
   box-shadow: var(--vx-shadow-lg);
 }
+
 
 /* ---- 07. Session Preparation + Paired Spruce Showcase Card ---- */
 #landing-redesign-root.vox-landing-redesign .prep-panel {
@@ -2331,10 +2268,12 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   box-shadow: var(--vx-shadow);
   border-radius: 32px;
 }
+
 #landing-redesign-root.vox-landing-redesign .prep-panel::after {
   content: none;
   display: none;
 }
+
 #landing-redesign-root.vox-landing-redesign .prep-win--back {
   background: #ffffff;
   border: 0;
@@ -2343,17 +2282,21 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   box-shadow: 0 26px 52px -24px rgba(20, 20, 19, 0.18);
   transition: transform 0.45s var(--vx-ease);
 }
+
 #landing-redesign-root.vox-landing-redesign .prep-win--back .prep-bar {
   padding-bottom: 12px;
   border-bottom: 1px dashed rgba(20, 20, 19, 0.15);
 }
+
 #landing-redesign-root.vox-landing-redesign .prep-win--back .prep-check input:checked ~ .prep-check-label {
   color: #8c9aa0;
   text-decoration: line-through;
   text-decoration-color: rgba(20, 20, 19, 0.34);
   opacity: 0.72;
 }
+
 #landing-redesign-root.vox-landing-redesign .prep-win--back .prep-check input:checked ~ .prep-tag { opacity: 0.56; }
+
 #landing-redesign-root.vox-landing-redesign .prep-win--front,
 #landing-redesign-root.vox-landing-redesign .prep-win--front[data-theme='medical'],
 #landing-redesign-root.vox-landing-redesign .prep-win--front[data-theme='legal'],
@@ -2367,11 +2310,13 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     0 32px 64px -22px rgba(20, 20, 19, 0.22);
   transition: transform 0.45s var(--vx-ease);
 }
+
 #landing-redesign-root.vox-landing-redesign .prep-feature-icon {
   background: #ffffff;
   border: 0;
   box-shadow: 0 6px 14px -6px rgba(20, 20, 19, 0.16);
 }
+
 
 /* Unmistakably clickable segmented pill-button bar (image-148: Medical · Legal · Executive · Community · Conference) */
 #landing-redesign-root.vox-landing-redesign .prep-tabs {
@@ -2390,15 +2335,18 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     inset 0 1px 2px rgba(20, 20, 19, 0.05),
     0 1px 0 rgba(255, 255, 255, 0.8);
 }
+
 #landing-redesign-root.vox-landing-redesign .prep-tabs .prep-tab,
 #landing-redesign-root.vox-landing-redesign .prep-tabs .prep-tab:hover,
 #landing-redesign-root.vox-landing-redesign .prep-tabs .prep-tab:has(input:checked),
 #landing-redesign-root.vox-landing-redesign .prep-tabs .prep-tab:has(input:checked):hover {
   padding: 0; border: 0; border-radius: 999px; background: transparent; box-shadow: none; color: inherit; transform: none;
 }
+
 #landing-redesign-root.vox-landing-redesign .prep-tabs .prep-tab:has(input:focus-visible) {
   outline: 2px solid #a83615; outline-offset: 2px; border-radius: 999px;
 }
+
 #landing-redesign-root.vox-landing-redesign .prep-tabs .prep-tab span {
   position: relative;
   display: inline-flex;
@@ -2420,14 +2368,17 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     box-shadow 0.26s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.22s var(--vx-ease);
 }
+
 #landing-redesign-root.vox-landing-redesign .prep-tabs .prep-tab span::after {
   display: none;
 }
+
 #landing-redesign-root.vox-landing-redesign .prep-tabs .prep-tab:hover span {
   color: #141413;
   background: rgba(255, 255, 255, 0.56);
   transform: translateY(-1px);
 }
+
 #landing-redesign-root.vox-landing-redesign .prep-tabs .prep-tab:has(input:checked) span {
   background: #ffffff;
   color: #a83615;
@@ -2438,13 +2389,19 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     0 1px 2px rgba(20, 20, 19, 0.06);
   transform: translateY(0);
 }
+
 #landing-redesign-root.vox-landing-redesign .prep-tabs .prep-tab:has(input:checked) span::after {
   display: none;
 }
 @media (max-width: 640px) {
+
   #landing-redesign-root.vox-landing-redesign .prep-tabs { border-radius: 22px; }
+
   #landing-redesign-root.vox-landing-redesign .prep-tabs .prep-tab span { padding: 8px 14px; font-size: 14px; }
+
+
 }
+
 
 /* Signature paired cards: warm linen left + luminous glacial-pearl right (NO dark green slab!) */
 #landing-redesign-root.vox-landing-redesign .pn {
@@ -2453,22 +2410,30 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   box-shadow: var(--vx-shadow);
   transition: transform 0.35s var(--vx-ease), box-shadow 0.35s var(--vx-ease);
 }
+
 #landing-redesign-root.vox-landing-redesign .pn:hover {
   transform: translateY(-3px);
   box-shadow: var(--vx-shadow-lg);
 }
+
 #landing-redesign-root.vox-landing-redesign .pn.pa {
   background: var(--vx-linen);
   color: var(--vx-ink);
 }
+
 #landing-redesign-root.vox-landing-redesign .pn.pa h2 {
   font-family: var(--vx-serif);
   font-weight: 400;
 }
 @keyframes vr-ink-float {
+
   0%, 100% { transform: translateY(0) scale(1); }
+
   50%      { transform: translateY(-6px) scale(1.04); }
+
+
 }
+
 
 #landing-redesign-root.vox-landing-redesign .pn.pb {
   position: relative;
@@ -2488,6 +2453,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     0 24px 56px -36px rgba(15, 23, 42, 0.14);
   color: #16181d;
 }
+
 #landing-redesign-root.vox-landing-redesign .pn.pb::before {
   content: '';
   position: absolute;
@@ -2500,6 +2466,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   pointer-events: none;
   z-index: 0;
 }
+
 #landing-redesign-root.vox-landing-redesign .pn.pb::after {
   content: '';
   position: absolute;
@@ -2512,10 +2479,12 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   pointer-events: none;
   z-index: 0;
 }
+
 #landing-redesign-root.vox-landing-redesign .pn.pb > * {
   position: relative;
   z-index: 1;
 }
+
 #landing-redesign-root.vox-landing-redesign .pn.pb h2,
 #landing-redesign-root.vox-landing-redesign .pn.pb h3 {
   font-family: var(--vx-serif);
@@ -2524,6 +2493,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   letter-spacing: -0.026em;
   color: var(--vx-ink);
 }
+
 #landing-redesign-root.vox-landing-redesign .pn.pb .sp {
   font-family: 'IBM Plex Sans', system-ui, sans-serif;
   font-size: 16.5px !important;
@@ -2533,12 +2503,14 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   color: #555c68;
   max-width: 46ch;
 }
+
 #landing-redesign-root.vox-landing-redesign .pn.pb .mono {
   color: #c44d2d;
   font-size: 11.5px;
   font-weight: 500;
   letter-spacing: 0.14em;
 }
+
 /* Always-complete interlocking editorial arches floating directly on mist */
 #landing-redesign-root.vox-landing-redesign .pn.pb .dd2 {
   width: 248px;
@@ -2555,13 +2527,16 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   box-shadow: none;
   transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
 #landing-redesign-root.vox-landing-redesign .pn.pb:hover .dd2 {
   transform: scale(1.03) translateY(-3px);
 }
+
 #landing-redesign-root.vox-landing-redesign .pn.pb .dd2-ink {
   filter: none;
   stroke: #1f242d;
 }
+
 #landing-redesign-root.vox-landing-redesign .pn.pb .dd2-stroke,
 #landing-redesign-root.vox-landing-redesign .pn.pb .dd2-stroke--second {
   stroke-dasharray: none;
@@ -2569,6 +2544,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   opacity: 1;
   animation: none;
 }
+
 #landing-redesign-root.vox-landing-redesign .pn.pb .dd2-dot {
   fill: #c44d2d;
   opacity: 1;
@@ -2576,6 +2552,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   transform-box: fill-box;
   transform-origin: center;
 }
+
 #landing-redesign-root.vox-landing-redesign .pn.pb .ob {
   display: inline-flex;
   align-items: center;
@@ -2589,6 +2566,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   box-shadow: 0 12px 26px -12px rgba(20, 20, 19, 0.44);
   transition: background-color 0.25s ease, transform 0.25s var(--vx-spring), box-shadow 0.25s ease;
 }
+
 #landing-redesign-root.vox-landing-redesign .pn.pb .ob:hover {
   background: #a83615;
   color: #ffffff;
@@ -2596,10 +2574,12 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   box-shadow: 0 18px 34px -14px rgba(168, 54, 21, 0.44);
 }
 @media (max-width: 820px) {
+
   #landing-redesign-root.vox-landing-redesign .pn.pb {
     grid-template-columns: 1fr;
     text-align: left;
   }
+
   #landing-redesign-root.vox-landing-redesign .pn.pb::after {
     right: auto;
     left: 16px;
@@ -2607,10 +2587,14 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     bottom: 24px;
     transform: none;
   }
+
   #landing-redesign-root.vox-landing-redesign .pn.pb .dd2 {
     justify-self: start;
   }
+
+
 }
+
 
 /* ---- 08. Warm Ivory-Linen Showcase with Tactile Segmented Pill Buttons ---- */
 #landing-redesign-root.vox-landing-redesign .strip {
@@ -2620,16 +2604,20 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   padding-bottom: 52px;
   border-top: 1px solid var(--vx-line-soft);
 }
+
 #landing-redesign-root.vox-landing-redesign .strip .tr span {
   font-family: var(--vx-serif);
   font-weight: 400;
   color: var(--vx-ink);
 }
+
 #landing-redesign-root.vox-landing-redesign .strip .tr span::after { color: #b83d19; }
+
 #landing-redesign-root.vox-landing-redesign .strip p {
   color: var(--vx-ink-2);
   border-top-color: var(--vx-line);
 }
+
 
 #landing-redesign-root.vox-landing-redesign #showcase {
   margin-top: 0;
@@ -2639,12 +2627,14 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   color: #16181d;
   padding: clamp(72px, 8vw, 112px) 0 clamp(92px, 9.5vw, 130px);
 }
+
 #landing-redesign-root.vox-landing-redesign #showcase .mono.c {
   color: #c44d2d;
   font-size: 11.5px;
   font-weight: 500;
   letter-spacing: 0.14em;
 }
+
 #landing-redesign-root.vox-landing-redesign #showcase h2.c {
   font-family: var(--vx-serif);
   font-optical-sizing: auto;
@@ -2653,10 +2643,12 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   color: #16181d;
   letter-spacing: -0.026em;
 }
+
 #landing-redesign-root.vox-landing-redesign #showcase h2 em {
   color: #c44d2d;
   font-style: normal;
 }
+
 
 /* Frosted glass segmented pill bar */
 #landing-redesign-root.vox-landing-redesign #tabs2 {
@@ -2677,6 +2669,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     inset 0 1px 2px rgba(32, 42, 68, 0.04),
     0 6px 20px -14px rgba(32, 42, 68, 0.12);
 }
+
 #landing-redesign-root.vox-landing-redesign #tabs2 label {
   position: relative;
   display: inline-flex;
@@ -2701,17 +2694,21 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     box-shadow 0.26s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.22s var(--vx-ease);
 }
+
 #landing-redesign-root.vox-landing-redesign #tabs2 label::after {
   display: none;
 }
+
 #landing-redesign-root.vox-landing-redesign #tabs2 label:hover {
   color: #16181d;
   background: rgba(255, 255, 255, 0.62);
   transform: translateY(-1px);
 }
+
 #landing-redesign-root.vox-landing-redesign #tabs2 label:active {
   transform: translateY(0) scale(0.98);
 }
+
 #landing-redesign-root.vox-landing-redesign #workspace-terms:checked ~ #tabs2 label[for='workspace-terms'],
 #landing-redesign-root.vox-landing-redesign #workspace-device:checked ~ #tabs2 label[for='workspace-device'],
 #landing-redesign-root.vox-landing-redesign #workspace-assignments:checked ~ #tabs2 label[for='workspace-assignments'],
@@ -2726,26 +2723,33 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     0 1px 2px rgba(32, 42, 68, 0.04);
   transform: translateY(0);
 }
+
 #landing-redesign-root.vox-landing-redesign #workspace-terms:checked ~ #tabs2 label[for='workspace-terms']::after,
 #landing-redesign-root.vox-landing-redesign #workspace-device:checked ~ #tabs2 label[for='workspace-device']::after,
 #landing-redesign-root.vox-landing-redesign #workspace-assignments:checked ~ #tabs2 label[for='workspace-assignments']::after,
 #landing-redesign-root.vox-landing-redesign #workspace-availability:checked ~ #tabs2 label[for='workspace-availability']::after {
   display: none;
 }
+
 #landing-redesign-root.vox-landing-redesign #tabs2 label:focus-visible {
   outline: 2px solid #a83615;
   outline-offset: 2px;
 }
 @media (max-width: 640px) {
+
   #landing-redesign-root.vox-landing-redesign #tabs2 {
     border-radius: 22px;
     padding: 6px;
   }
+
   #landing-redesign-root.vox-landing-redesign #tabs2 label {
     padding: 9px 15px;
     font-size: 14px;
   }
+
+
 }
+
 
 /* Crisp architectural frosted showcase sheet */
 #landing-redesign-root.vox-landing-redesign #showcase .tile {
@@ -2767,6 +2771,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     0 28px 60px -36px rgba(15, 23, 42, 0.14);
   transition: background 0.55s ease;
 }
+
 #landing-redesign-root.vox-landing-redesign #showcase .tile::before {
   content: '';
   position: absolute;
@@ -2779,14 +2784,20 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   pointer-events: none;
   z-index: 0;
 }
+
 #landing-redesign-root.vox-landing-redesign #showcase .tile > * {
   position: relative;
   z-index: 1;
 }
+
 #landing-redesign-root.vox-landing-redesign #workspace-terms:checked ~ .tile { --vr-tile-accent: rgba(224, 228, 235, 0.58); }
+
 #landing-redesign-root.vox-landing-redesign #workspace-device:checked ~ .tile { --vr-tile-accent: rgba(212, 222, 220, 0.56); }
+
 #landing-redesign-root.vox-landing-redesign #workspace-assignments:checked ~ .tile { --vr-tile-accent: rgba(214, 222, 234, 0.58); }
+
 #landing-redesign-root.vox-landing-redesign #workspace-availability:checked ~ .tile { --vr-tile-accent: rgba(222, 224, 230, 0.56); }
+
 
 #landing-redesign-root.vox-landing-redesign #workspace-terms:checked ~ .tile .workspace-panel--terms,
 #landing-redesign-root.vox-landing-redesign #workspace-device:checked ~ .tile .workspace-panel--device,
@@ -2794,6 +2805,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
 #landing-redesign-root.vox-landing-redesign #workspace-availability:checked ~ .tile .workspace-panel--availability {
   animation: vr-panel-in 0.42s var(--vx-ease) both;
 }
+
 
 #landing-redesign-root.vox-landing-redesign #showcase .tt h3 {
   font-family: var(--vx-serif);
@@ -2804,6 +2816,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   color: #0f1115;
   letter-spacing: -0.03em;
 }
+
 #landing-redesign-root.vox-landing-redesign #showcase .tt p {
   margin-top: 14px;
   max-width: 34ch;
@@ -2814,6 +2827,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   line-height: 1.62;
   letter-spacing: -0.008em;
 }
+
 #landing-redesign-root.vox-landing-redesign #showcase .mc {
   background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(20px) saturate(165%);
@@ -2826,30 +2840,35 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     0 24px 52px -28px rgba(32, 42, 68, 0.16);
   transition: transform 0.35s var(--vx-ease), box-shadow 0.35s var(--vx-ease);
 }
+
 #landing-redesign-root.vox-landing-redesign #showcase .mc:hover {
   transform: translateY(-4px);
   box-shadow:
     inset 0 1px 0 #ffffff,
     0 30px 60px -28px rgba(32, 42, 68, 0.2);
 }
+
 #landing-redesign-root.vox-landing-redesign #showcase .mh b {
   font-family: 'IBM Plex Sans', system-ui, sans-serif;
   font-weight: 500;
   letter-spacing: -0.01em;
   color: #16181d;
 }
+
 #landing-redesign-root.vox-landing-redesign #showcase .mh .mono {
   color: #c44d2d;
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.08em;
 }
+
 #landing-redesign-root.vox-landing-redesign #showcase .workspace-panel--terms .mr > span:first-child {
   font-family: 'IBM Plex Sans', system-ui, sans-serif;
   font-size: 14.5px;
   font-weight: 400;
   color: #20232a;
 }
+
 #landing-redesign-root.vox-landing-redesign #showcase .workspace-panel--terms .mr > span:last-child {
   font-family: 'Newsreader', Georgia, serif;
   font-optical-sizing: auto;
@@ -2858,6 +2877,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   letter-spacing: -0.015em;
   color: #555c68;
 }
+
 #landing-redesign-root.vox-landing-redesign #showcase .mf {
   background: #f3f5f8;
   border: 1px solid rgba(15, 23, 42, 0.075);
@@ -2866,6 +2886,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   padding: 8px 8px 8px 16px;
   border-radius: 999px;
 }
+
 #landing-redesign-root.vox-landing-redesign #showcase .chip2 {
   display: inline-flex;
   align-items: center;
@@ -2879,6 +2900,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   letter-spacing: 0.04em;
   padding: 5px 11px;
 }
+
 #landing-redesign-root.vox-landing-redesign #showcase .chip2::before {
   content: '';
   width: 6px;
@@ -2887,6 +2909,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   background: #c44d2d;
   flex: 0 0 auto;
 }
+
 #landing-redesign-root.vox-landing-redesign #showcase .mf i {
   background: #14161a;
   color: #ffffff;
@@ -2896,34 +2919,44 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   border-radius: 999px;
   transition: background-color 0.22s ease, transform 0.22s ease;
 }
+
 #landing-redesign-root.vox-landing-redesign #showcase .mc:hover .mf i {
   background: #c44d2d;
 }
+
 #landing-redesign-root.vox-landing-redesign #showcase .mr,
 #landing-redesign-root.vox-landing-redesign #showcase .mm { border-top-color: rgba(15, 23, 42, 0.08); }
+
 #landing-redesign-root.vox-landing-redesign #showcase .mm span {
   font-family: 'IBM Plex Sans', system-ui, sans-serif;
   font-size: 14.5px;
   font-weight: 500;
   color: #16181d;
 }
+
 #landing-redesign-root.vox-landing-redesign #showcase .mm em {
   height: 7px;
   background: #e9edf2;
 }
+
 #landing-redesign-root.vox-landing-redesign #showcase .mm u {
   transform-origin: left center;
   background: linear-gradient(90deg, #16181d 0%, #c44d2d 100%);
   animation: vr-meter-breathe 2.6s ease-in-out infinite alternate;
 }
+
 #landing-redesign-root.vox-landing-redesign #showcase .mm:nth-of-type(3) u {
   animation-delay: -0.9s;
 }
+
 #landing-redesign-root.vox-landing-redesign #showcase .mm:nth-of-type(4) u {
   animation-delay: -1.7s;
 }
+
 #landing-redesign-root.vox-landing-redesign #showcase .wk i { background: #f2f4f8; color: #16181d; font-weight: 500; }
+
 #landing-redesign-root.vox-landing-redesign #showcase .wk i.x { background: #eaedf2; color: #6b7280; }
+
 
 /* ---- 09. Boundaries (#clear) — Warm Ivory → Oat Linen Wash ---- */
 #landing-redesign-root.vox-landing-redesign #clear {
@@ -2933,32 +2966,44 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   border-radius: 0;
   padding: clamp(92px, 9.5vw, 132px) 0 clamp(96px, 9.5vw, 136px);
 }
+
 #landing-redesign-root.vox-landing-redesign #clear .bounds {
   background: #FAF9F6;
   border: 0;
   border-radius: 34px;
   box-shadow: var(--vx-shadow);
 }
+
 #landing-redesign-root.vox-landing-redesign #clear .bounds::after { content: none; display: none; }
+
 #landing-redesign-root.vox-landing-redesign #clear .bounds__copy h2 {
   font-family: var(--vx-serif);
   font-weight: 400;
 }
 
+
 #landing-redesign-root.vox-landing-redesign #purpose .dd circle[fill='#d9795a'] {
   fill: #d97757;
 }
+
 #landing-redesign-root.vox-landing-redesign .workflow__art [fill='#da7757'] { fill: #d97757; }
+
 #landing-redesign-root.vox-landing-redesign .workflow__art [stroke='#da7757'] { stroke: #d97757; }
+
 #landing-redesign-root.vox-landing-redesign .workflow__art [fill='#315747'] { fill: var(--vx-ink); }
+
 #landing-redesign-root.vox-landing-redesign .workflow__art [stroke='#25483b'] { stroke: var(--vx-ink); }
+
 #landing-redesign-root.vox-landing-redesign .workflow__art [fill='#25483b'] { fill: var(--vx-ink); }
+
 #landing-redesign-root.vox-landing-redesign #clear .bwin--do li::before {
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a84a2a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M8 12.5l2.7 2.7L16 9.5'/></svg>");
 }
+
 #landing-redesign-root.vox-landing-redesign #clear .bwin--never li::before {
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ecd089' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M9 9l6 6M15 9l-6 6'/></svg>");
 }
+
 
 #landing-redesign-root.vox-landing-redesign #clear .bwin--do {
   background: #ffffff;
@@ -2967,7 +3012,9 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   box-shadow: var(--vx-shadow);
   transition: transform 0.35s var(--vx-ease);
 }
+
 #landing-redesign-root.vox-landing-redesign #clear .bwin--do:hover { transform: translateY(-4px); }
+
 #landing-redesign-root.vox-landing-redesign #clear .bwin--never {
   background: var(--vx-slate);
   border: 0;
@@ -2975,13 +3022,16 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   box-shadow: var(--vx-shadow-lg);
   transition: transform 0.35s var(--vx-ease);
 }
+
 #landing-redesign-root.vox-landing-redesign #clear .bwin--never:hover { transform: translateY(-4px); }
+
 #landing-redesign-root.vox-landing-redesign #clear .bounds__panel {
   background: rgba(255, 255, 255, 0.78);
   border: 0;
   border-radius: 20px;
   margin-top: 22px;
 }
+
 #landing-redesign-root.vox-landing-redesign #clear .bounds__links a {
   background: #ffffff;
   border: 0;
@@ -2990,11 +3040,13 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   box-shadow: 0 4px 14px -10px rgba(20, 20, 19, 0.14);
   transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s var(--vx-spring);
 }
+
 #landing-redesign-root.vox-landing-redesign #clear .bounds__links a:hover {
   background: var(--vx-spruce);
   color: #ffffff;
   transform: translateY(-1px);
 }
+
 #landing-redesign-root.vox-landing-redesign #clear .bounds__cta {
   border-radius: 999px;
   background: var(--vx-ink);
@@ -3002,10 +3054,12 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   font-weight: 500;
   transition: background-color 0.2s ease, transform 0.22s var(--vx-spring);
 }
+
 #landing-redesign-root.vox-landing-redesign #clear .bounds__cta:hover {
   background: var(--vx-spruce);
   transform: translateY(-1px);
 }
+
 
 /* ---- 10. Breathing Compass Horizon Arc + Crisp FAQ ---- */
 #landing-redesign-root.vox-landing-redesign #faq {
@@ -3017,6 +3071,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   padding: clamp(86px, 9vw, 126px) 0 clamp(98px, 10vw, 138px);
   overflow: hidden;
 }
+
 #landing-redesign-root.vox-landing-redesign #faq::before {
   content: '';
   position: absolute;
@@ -3030,17 +3085,21 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   animation: vr-arc-breathe 9s ease-in-out infinite alternate;
   pointer-events: none;
 }
+
 #landing-redesign-root.vox-landing-redesign #faq .qs,
 #landing-redesign-root.vox-landing-redesign #faq .q {
   border-color: rgba(20, 20, 19, 0.12);
 }
+
 #landing-redesign-root.vox-landing-redesign #faq .q button {
   padding: clamp(22px, 2.4vw, 30px) 0;
   transition: padding-left 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.24s ease;
 }
+
 #landing-redesign-root.vox-landing-redesign #faq .q button:hover {
   padding-left: 8px;
 }
+
 #landing-redesign-root.vox-landing-redesign #faq .q .mono {
   font-family: var(--vx-mono);
   font-size: 12px;
@@ -3049,6 +3108,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   color: #8f8479;
   transition: color 0.24s ease;
 }
+
 #landing-redesign-root.vox-landing-redesign #faq .q .qt {
   font-family: 'Newsreader', Georgia, serif;
   font-optical-sizing: auto;
@@ -3059,6 +3119,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   color: #141413;
   transition: color 0.24s ease;
 }
+
 #landing-redesign-root.vox-landing-redesign #faq .q .qa,
 #landing-redesign-root.vox-landing-redesign #faq .q p {
   font-family: var(--vx-sans);
@@ -3067,14 +3128,17 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   color: #524b44;
   max-width: 62ch;
 }
+
 #landing-redesign-root.vox-landing-redesign #faq .q.open .qt,
 #landing-redesign-root.vox-landing-redesign #faq .q button:hover .qt {
   color: #a83615;
 }
+
 #landing-redesign-root.vox-landing-redesign #faq .q.open .mono,
 #landing-redesign-root.vox-landing-redesign #faq .q button:hover .mono {
   color: #a83615;
 }
+
 
 /* ---- 11. Seamless Edge-to-Edge Midnight Observatory Horizon (.final + Footer) ---- */
 #landing-redesign-root.vox-landing-redesign .final {
@@ -3104,6 +3168,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   background-repeat: no-repeat;
   overflow: hidden;
 }
+
 #landing-redesign-root.vox-landing-redesign .final::after {
   content: '';
   position: absolute;
@@ -3115,10 +3180,12 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   pointer-events: none;
   z-index: 0;
 }
+
 #landing-redesign-root.vox-landing-redesign .final > * {
   position: relative;
   z-index: 2;
 }
+
 /* Edge-to-edge 4-layer living observatory sky */
 #landing-redesign-root.vox-landing-redesign .final > .vr-final-atmo {
   position: absolute;
@@ -3127,6 +3194,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   pointer-events: none;
   overflow: hidden;
 }
+
 /* Layer 1: Ultra-soft drifting twilight aurora/cloud veil */
 #landing-redesign-root.vox-landing-redesign .vr-final-aurora {
   position: absolute;
@@ -3141,9 +3209,14 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   animation: vr-final-aurora-drift 26s ease-in-out infinite alternate;
 }
 @keyframes vr-final-aurora-drift {
+
   0%   { transform: translate3d(-2.5%, -1%, 0) scale(1); opacity: 0.72; }
+
   100% { transform: translate3d(2.5%, 1.5%, 0) scale(1.06); opacity: 0.94; }
+
+
 }
+
 /* Layer 2: Precision polar coordinate celestial canopy synced to the ridge astrolabe */
 #landing-redesign-root.vox-landing-redesign .vr-final-celestial {
   position: absolute;
@@ -3159,6 +3232,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.85) 28%, rgba(0, 0, 0, 0.72) 78%, transparent 100%);
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.85) 28%, rgba(0, 0, 0, 0.72) 78%, transparent 100%);
 }
+
 /* Layer 3: Multi-scale starfield with 4-point diffraction glint stars */
 #landing-redesign-root.vox-landing-redesign .vr-final-stars {
   position: absolute;
@@ -3172,6 +3246,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.55) 66%, transparent 100%);
   -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.55) 66%, transparent 100%);
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-final-stars i {
   position: absolute;
   display: block;
@@ -3181,19 +3256,23 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   opacity: 0.24;
   animation: vr-star-twinkle 5.6s ease-in-out infinite alternate;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-final-stars i.vr-star--warm {
   background: #f7e6c4;
   box-shadow: 0 0 7px rgba(243, 224, 178, 0.65);
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-final-stars i.vr-star--cool {
   background: #dbeafe;
   box-shadow: 0 0 6px rgba(191, 219, 254, 0.6);
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-final-stars i.vr-star--glint {
   background: #fffdf8;
   box-shadow: 0 0 10px rgba(255, 248, 228, 0.85);
   animation-duration: 7.2s;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-final-stars i.vr-star--glint::before,
 #landing-redesign-root.vox-landing-redesign .vr-final-stars i.vr-star--glint::after {
   content: '';
@@ -3204,20 +3283,27 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   border-radius: 999px;
   pointer-events: none;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-final-stars i.vr-star--glint::before {
   width: 19px;
   height: 1px;
   background: linear-gradient(90deg, transparent, rgba(255, 251, 238, 0.95), transparent);
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-final-stars i.vr-star--glint::after {
   width: 1px;
   height: 19px;
   background: linear-gradient(180deg, transparent, rgba(255, 251, 238, 0.95), transparent);
 }
 @keyframes vr-star-twinkle {
+
   0%   { opacity: 0.18; transform: scale(0.84); }
+
   100% { opacity: 0.96; transform: scale(1.24); }
+
+
 }
+
 /* Whisper-quiet single zenith meteor gliding across the upper twilight sky */
 #landing-redesign-root.vox-landing-redesign .vr-final-shoot {
   position: absolute;
@@ -3234,10 +3320,16 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   pointer-events: none;
 }
 @keyframes vr-final-shoot {
+
   0%, 76% { opacity: 0; transform: rotate(19deg) translate3d(-40px, 0, 0) scaleX(0.4); }
+
   81%     { opacity: 0.78; transform: rotate(19deg) translate3d(120px, 0, 0) scaleX(1); }
+
   88%, 100% { opacity: 0; transform: rotate(19deg) translate3d(380px, 0, 0) scaleX(0.55); }
+
+
 }
+
 /* Layer 4: Volumetric pre-dawn horizon shaft rising behind the central astrolabe */
 #landing-redesign-root.vox-landing-redesign .vr-final-beam {
   position: absolute;
@@ -3254,9 +3346,14 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   animation: vr-final-beam-breathe 9s ease-in-out infinite alternate;
 }
 @keyframes vr-final-beam-breathe {
+
   0%   { opacity: 0.68; transform: translateX(-50%) scaleY(0.96); }
+
   100% { opacity: 0.98; transform: translateX(-50%) scaleY(1.04); }
+
+
 }
+
 /* Full-width golden-blue ridge haze hugging the mountain crest */
 #landing-redesign-root.vox-landing-redesign .vr-final-mist {
   position: absolute;
@@ -3268,6 +3365,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     radial-gradient(64% 48% at 50% 68%, rgba(243, 216, 158, 0.24) 0%, rgba(210, 122, 88, 0.10) 38%, transparent 74%),
     linear-gradient(180deg, transparent 0%, rgba(12, 22, 34, 0.14) 44%, rgba(20, 19, 18, 0.96) 100%);
 }
+
 /* Crisp golden-hour alpenglow rim separating the mountain crest from the deep zenith */
 #landing-redesign-root.vox-landing-redesign .vr-final-alpenglow {
   position: absolute;
@@ -3288,6 +3386,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   opacity: 0.72;
   pointer-events: none;
 }
+
 /* Whisper architectural corner observatory coordinates (desktop only) */
 #landing-redesign-root.vox-landing-redesign .vr-final-coords {
   position: absolute;
@@ -3304,23 +3403,30 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   color: rgba(241, 236, 225, 0.34);
   pointer-events: none;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-final-coords > div:last-child {
   text-align: end;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-final-coords span {
   display: block;
   color: rgba(240, 215, 163, 0.46);
   margin-bottom: 3px;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-final-coords b {
   display: block;
   font-weight: 400;
 }
 @media (max-width: 960px) {
+
   #landing-redesign-root.vox-landing-redesign .vr-final-coords {
     display: none;
   }
+
+
 }
+
 /* Whisper-soft interactive twilight pointer spotlight */
 #landing-redesign-root.vox-landing-redesign .vr-final-cursor {
   position: absolute;
@@ -3333,6 +3439,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   );
   transition: background 0.28s ease-out;
 }
+
 /* Minimal editorial colophon seal above headline */
 #landing-redesign-root.vox-landing-redesign .vr-final-kicker {
   display: inline-flex;
@@ -3346,15 +3453,18 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   text-transform: uppercase;
   color: rgba(245, 239, 226, 0.72);
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-final-kicker span {
   display: inline-block;
   width: clamp(28px, 3.8vw, 56px);
   height: 1px;
   background: linear-gradient(90deg, transparent, rgba(243, 224, 178, 0.48));
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-final-kicker span:last-child {
   background: linear-gradient(90deg, rgba(243, 224, 178, 0.48), transparent);
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-final-kicker-pip {
   display: inline-block;
   width: 4px;
@@ -3364,6 +3474,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   box-shadow: 0 0 8px rgba(240, 215, 163, 0.75);
   opacity: 0.85;
 }
+
 #landing-redesign-root.vox-landing-redesign .final h2 {
   font-family: var(--vx-serif);
   font-optical-sizing: auto;
@@ -3374,6 +3485,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   line-height: 1.01;
   text-shadow: 0 10px 46px rgba(4, 9, 16, 0.56);
 }
+
 #landing-redesign-root.vox-landing-redesign .final h2 em {
   font-weight: 400;
   font-style: italic;
@@ -3386,6 +3498,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   text-shadow: none;
   filter: drop-shadow(0 8px 30px rgba(240, 214, 158, 0.28));
 }
+
 #landing-redesign-root.vox-landing-redesign .final .sub {
   max-width: 44ch;
   font-family: 'IBM Plex Sans', 'Instrument Sans', system-ui, sans-serif;
@@ -3396,6 +3509,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   letter-spacing: -0.01em;
   margin: 22px auto 34px;
 }
+
 /* Luminous pearl pill CTA with warm ambient halo */
 #landing-redesign-root.vox-landing-redesign .final .btn.lt {
   background: var(--glass-tint-bg);
@@ -3411,6 +3525,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   box-shadow: var(--glass-tint-shadow);
   transition: background 0.24s ease, color 0.24s ease, transform 0.26s var(--vx-spring), box-shadow 0.3s ease;
 }
+
 #landing-redesign-root.vox-landing-redesign .final .btn.lt:hover {
   background: rgba(255, 255, 255, 0.24);
   border-color: rgba(255, 255, 255, 0.55);
@@ -3418,9 +3533,11 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     inset 0 1px 0 rgba(255, 255, 255, 0.85),
     0 14px 32px -12px rgba(0, 0, 0, 0.18);
 }
+
 #landing-redesign-root.vox-landing-redesign .final .btn.lt::after {
   background: linear-gradient(110deg, transparent 22%, rgba(20, 20, 19, 0.08) 50%, transparent 78%);
 }
+
 #landing-redesign-root.vox-landing-redesign .final .btn.lt:hover {
   background: #ffffff;
   color: var(--vx-ink);
@@ -3431,6 +3548,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     0 0 40px -4px rgba(243, 224, 178, 0.42),
     0 0 0 6px rgba(243, 224, 178, 0.16);
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-final-meta {
   margin: 16px auto 0;
   font-family: var(--vx-mono);
@@ -3438,6 +3556,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   letter-spacing: 0.11em;
   color: rgba(240, 244, 249, 0.76);
 }
+
 /* Vertical luminous plumb-line with descending pearl guiding the eye into the astrolabe */
 #landing-redesign-root.vox-landing-redesign .vr-final-thread {
   position: relative;
@@ -3447,6 +3566,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   overflow: visible;
   background: linear-gradient(180deg, rgba(243, 224, 178, 0.08) 0%, rgba(243, 224, 178, 0.56) 72%, rgba(243, 224, 178, 0.18) 100%);
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-final-thread::before {
   content: '';
   position: absolute;
@@ -3461,6 +3581,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   opacity: 0;
   animation: vr-thread-drop 3.6s cubic-bezier(0.32, 0, 0.67, 1) infinite;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-final-thread::after {
   content: '';
   position: absolute;
@@ -3476,41 +3597,58 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     0 0 0 4px rgba(243, 224, 178, 0.16);
 }
 @keyframes vr-thread-drop {
+
   0%   { opacity: 0; transform: translate3d(-50%, -2px, 0); }
+
   20%  { opacity: 0.95; }
+
   85%  { opacity: 0.85; transform: translate3d(-50%, 28px, 0); }
+
   100% { opacity: 0; transform: translate3d(-50%, 34px, 0); }
+
+
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-end-mark {
   margin-top: clamp(10px, 1.6vw, 20px);
 }
+
 /* Suppress clipped SVG ellipse blotch — edge-to-edge CSS .vr-final-beam/.vr-final-mist takes over */
 #landing-redesign-root.vox-landing-redesign .vr-end-mark .vr-breathe {
   opacity: 0;
   pointer-events: none;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-end-mark [stroke='#F1EFE8'] { stroke: #f8fafc; stroke-opacity: 0.24; }
+
 #landing-redesign-root.vox-landing-redesign .vr-end-mark [stroke='#E3AC2F'] { stroke: #f0e0bd; stroke-opacity: 0.52; }
+
 #landing-redesign-root.vox-landing-redesign .vr-end-mark [stroke='#D9795A'] { stroke: #e07d5d; stroke-opacity: 0.94; }
+
 #landing-redesign-root.vox-landing-redesign .vr-end-mark [fill='#F1EFE8'] { fill: #f8fafc; }
+
 #landing-redesign-root.vox-landing-redesign .vr-end-mark .vr-glyph {
   font-family: var(--vx-serif);
   filter: drop-shadow(0 0 10px rgba(243, 228, 194, 0.24)) drop-shadow(0 2px 14px rgba(5, 10, 16, 0.65));
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-end-mark .vr-glyph--gold {
   fill: #fff2d4;
   fill-opacity: 1;
   filter: drop-shadow(0 0 28px rgba(243, 212, 148, 0.72)) drop-shadow(0 0 10px rgba(255, 244, 214, 0.48)) drop-shadow(0 2px 10px rgba(5, 10, 16, 0.58));
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-end-mark .vr-astro-sanctuary {
   filter: blur(18px);
   transform-origin: 600px 218px;
   animation: vr-astro-halo-breathe 7.2s ease-in-out infinite alternate;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-end-mark .vr-astro-orbit-slow {
   transform-origin: 600px 292px;
   animation: vr-astro-rotate 120s linear infinite;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-end-mark .vr-astro-deg {
   font-family: var(--vx-mono);
   font-size: 8.5px;
@@ -3518,61 +3656,90 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   fill: #f3e6c8;
   fill-opacity: 0.34;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-end-mark .vr-node-ring {
   transform-origin: 472px 72px;
   animation: vr-node-breathe 4.4s ease-in-out infinite alternate;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-end-mark .vr-node-ring--r {
   transform-origin: 728px 72px;
   animation-delay: 2.2s;
 }
 @keyframes vr-astro-rotate {
+
   from { transform: rotate(0deg); }
+
   to   { transform: rotate(360deg); }
+
+
 }
 @keyframes vr-node-breathe {
+
   0%   { transform: scale(0.88); stroke-opacity: 0.24; }
+
   100% { transform: scale(1.32); stroke-opacity: 0.62; }
+
+
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-end-mark .vr-center-dot {
   fill: #fff8e7;
   fill-opacity: 0.98;
   filter: drop-shadow(0 0 12px rgba(247, 235, 208, 0.78));
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-end-mark .vr-node {
   fill: #e07d5d;
   fill-opacity: 0.96;
   filter: drop-shadow(0 0 9px rgba(224, 125, 93, 0.65));
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-end-mark .vr-astro-halo {
   transform-origin: 600px 218px;
   animation: vr-astro-halo-breathe 6.8s ease-in-out infinite alternate;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-end-mark .vr-astro-pulse {
   transform-origin: 600px 124px;
   opacity: 0;
   animation: vr-astro-ripple 5.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-end-mark .vr-astro-pulse--delayed {
   animation-delay: 2.6s;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-end-mark .vr-astro-horizon-beam {
   opacity: 0.55;
   filter: drop-shadow(0 0 8px rgba(247, 235, 208, 0.5));
   animation: vr-astro-beam-glow 4.8s ease-in-out infinite alternate;
 }
 @keyframes vr-astro-halo-breathe {
+
   0%   { transform: scale(0.95); stroke-opacity: 0.14; }
+
   100% { transform: scale(1.06); stroke-opacity: 0.34; }
+
+
 }
 @keyframes vr-astro-ripple {
+
   0%   { transform: scale(0.55); opacity: 0.62; }
+
   100% { transform: scale(3.4); opacity: 0; }
+
+
 }
 @keyframes vr-astro-beam-glow {
+
   0%   { opacity: 0.36; }
+
   100% { opacity: 0.78; }
+
+
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-end-mark .vr-caption {
   font-family: var(--vx-mono);
   font-size: 10px;
@@ -3580,9 +3747,10 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   fill-opacity: 1;
   letter-spacing: 0.38em;
 }
-#landing-redesign-root.vox-landing-redesign .vr-end-mark .vr-horizon { stroke: #f8fafc; stroke-opacity: 0.44; }
 
+#landing-redesign-root.vox-landing-redesign .vr-end-mark .vr-horizon { stroke: #f8fafc; stroke-opacity: 0.44; }
 @media (prefers-reduced-motion: reduce) {
+
   #landing-redesign-root.vox-landing-redesign .vr-final-aurora,
   #landing-redesign-root.vox-landing-redesign .vr-final-celestial,
   #landing-redesign-root.vox-landing-redesign .vr-final-stars,
@@ -3599,7 +3767,10 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     animation: none !important;
     transform: none !important;
   }
+
+
 }
+
 
 /* Site footer only: the bare `footer` selector must never match the
    tactile card footers (.cf-card__foot) portal-mounted into this root. */
@@ -3625,6 +3796,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   padding: clamp(56px, 6vw, 84px) 0 32px;
   color: #f4f7f8;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-horizon-mark {
   display: flex;
   align-items: center;
@@ -3635,6 +3807,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   user-select: none;
   line-height: 0.9;
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-horizon-mark__emblem {
   width: clamp(52px, 10vw, 128px);
   height: clamp(52px, 10vw, 128px);
@@ -3642,6 +3815,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   opacity: 0.92;
   filter: drop-shadow(0 18px 42px rgba(5, 10, 16, 0.38));
 }
+
 #landing-redesign-root.vox-landing-redesign .vr-horizon-mark__word {
   font-family: var(--vx-serif);
   font-weight: 400;
@@ -3650,7 +3824,9 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   color: rgba(255, 255, 255, 0.94);
   text-shadow: 0 22px 60px rgba(5, 10, 16, 0.42);
 }
+
 #landing-redesign-root.vox-landing-redesign footer .legal { padding-inline-end: 58px; }
+
 
 .public-shell .editorial-footer,
 .public-shell.public-shell--trust .editorial-footer,
@@ -3672,31 +3848,39 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   border-top: 0;
   color: #f4f7f8;
 }
+
 #landing-redesign-root.vox-landing-redesign footer.paperx .fb,
 #landing-redesign-root.vox-landing-redesign footer .fb,
 .public-shell .editorial-footer .pub-footer-wordmark { color: #ffffff; }
+
 #landing-redesign-root.vox-landing-redesign footer.paperx .fb b,
 #landing-redesign-root.vox-landing-redesign footer .fb b,
 .public-shell .editorial-footer .pub-footer-wordmark > span { color: var(--vx-brass-light); }
+
 #landing-redesign-root.vox-landing-redesign footer.paperx h4,
 #landing-redesign-root.vox-landing-redesign footer h4,
 .public-shell .editorial-footer .pub-footer-heading { color: var(--vx-brass-light); }
+
 #landing-redesign-root.vox-landing-redesign footer.paperx .ft,
 #landing-redesign-root.vox-landing-redesign footer.paperx a,
 #landing-redesign-root.vox-landing-redesign footer .ft,
 #landing-redesign-root.vox-landing-redesign footer a,
 .public-shell .editorial-footer .pub-footer-tagline,
 .public-shell .editorial-footer .pub-footer-col a { color: rgba(242, 246, 247, 0.9); }
+
 #landing-redesign-root.vox-landing-redesign footer.paperx a:hover,
 #landing-redesign-root.vox-landing-redesign footer a:hover,
 .public-shell .editorial-footer .pub-footer-col a:hover { color: #ffffff; }
+
 #landing-redesign-root.vox-landing-redesign footer.paperx .legal,
 #landing-redesign-root.vox-landing-redesign footer .legal,
 .public-shell .editorial-footer .pub-footer-meta {
   border-top-color: rgba(255, 255, 255, 0.16);
   color: rgba(235, 241, 243, 0.84);
 }
+
 .public-shell .editorial-footer .pub-footer-meta a:hover { color: var(--vx-brass-light); }
+
 
 /* ---- 12. ALL 7 Inner Public Pages — Crisp Neutral Gallery System ---- */
 .public-shell,
@@ -3723,6 +3907,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   color: #16181d;
 }
 
+
 /* Crisp neutral architectural masthead on EVERY inner route (zero baby-blue / peach / beige smudges) */
 .public-shell .page-header-band,
 .public-shell :is(.public-page--workflow, .public-page--interpreters, .public-page--organizations) .page-header-band,
@@ -3737,11 +3922,13 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     #fcfcfd;
   border-bottom: 0;
 }
+
 .public-shell .page-header-band > *,
 .public-shell .status-masthead > *,
 .public-shell .public-page--contact .contact-masthead > * {
   animation: vr-rise-blur 0.78s var(--vx-ease) both;
 }
+
 
 .public-shell .page-header-band .eyebrow,
 .public-shell .status-kicker,
@@ -3753,18 +3940,22 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
+
 /* Accessible focus & disabled states across public links, buttons, and inputs */
 #landing-redesign-root.vox-landing-redesign :is(a, button, input, select, textarea):focus-visible,
 .public-shell :is(a, button, input, select, textarea):focus-visible {
   outline: 2px solid var(--vx-spruce);
   outline-offset: 2px;
 }
+
 #landing-redesign-root.vox-landing-redesign :is(button, input, select, textarea):disabled,
 .public-shell :is(button, input, select, textarea):disabled {
   cursor: not-allowed;
   opacity: 0.56;
 }
+
 .public-shell .page-header-band .eyebrow::before { background: var(--vx-spruce); }
+
 
 .public-shell .page-display,
 .public-shell :is(.public-page--workflow, .public-page--interpreters, .public-page--organizations) .page-display,
@@ -3776,6 +3967,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   color: var(--vx-ink);
   letter-spacing: -0.032em;
 }
+
 .public-shell .page-display em,
 .public-shell .public-page--contact .page-display em,
 .public-shell .public-page--contact .contact-form-intro h2 em,
@@ -3788,6 +3980,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   padding: 0 0.04em;
 }
 
+
 /* Seamless neutral full-bleed bands across inner routes (removes muddy beige #eeeae1 / parchment) */
 .public-shell .band-vellum,
 .public-shell .public-page--privacy .band-vellum {
@@ -3797,14 +3990,19 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   border-bottom: 0;
 }
 
+
 /* Seamless full-bleed bands across inner routes */
 .public-shell .public-page--workflow .band-paper,
 .public-shell .public-page--interpreters .band-paper { background: var(--vx-white); background-image: none; }
+
 .public-shell .public-page--workflow .band-alt,
 .public-shell .public-page--interpreters .band-alt,
 .public-shell .public-page--organizations .band-alt { background: var(--vx-linen); border: 0; }
+
 .public-shell .perspectives-section { background: #fcfcfd; border-top: 1px solid rgba(15, 23, 42, 0.06); }
+
 .public-shell .organization-boundaries { background: transparent; border: 0; }
+
 
 /* Silky elevated cards across ALL inner routes */
 .public-shell .public-page--privacy .essay-toc,
@@ -3826,6 +4024,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   transition: transform 0.3s var(--vx-spring), box-shadow 0.3s var(--vx-ease);
 }
 
+
 /* Unified Obsidian → Alpine Spruce pill CTAs with diagonal sheen */
 .public-shell :is(.public-page--interpreters, .public-page--organizations) .cta-primary-pill,
 .public-shell .cta-primary-pill {
@@ -3838,12 +4037,14 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   box-shadow: 0 12px 26px -12px rgba(20, 20, 19, 0.45);
   transition: background-color 0.25s ease, transform 0.25s var(--vx-spring);
 }
+
 .public-shell :is(.public-page--interpreters, .public-page--organizations) .cta-primary-pill:hover,
 .public-shell .cta-primary-pill:hover {
   background: var(--vx-spruce);
   color: #ffffff;
   transform: translateY(-2px);
 }
+
 .public-shell .cta-secondary-pill {
   border-radius: 999px;
   padding: 13px 28px;
@@ -3854,15 +4055,19 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   box-shadow: 0 6px 16px -12px rgba(20, 20, 19, 0.14);
   transition: border-color 0.2s ease, color 0.2s ease, transform 0.22s var(--vx-spring);
 }
+
 .public-shell .cta-secondary-pill:hover {
   border-color: var(--vx-spruce);
   color: var(--vx-spruce);
   transform: translateY(-2px);
 }
 
+
 /* /how-it-works */
 .public-shell .public-page--workflow .chapter-row { border-color: var(--vx-line-soft); }
+
 .public-shell .public-page--workflow .chapter-num { color: var(--vx-brass); font-weight: 600; }
+
 .public-shell .chapter-illustration__art {
   background: linear-gradient(155deg, var(--vx-pearl) 0%, var(--vx-euca) 100%);
   border: 0;
@@ -3870,67 +4075,91 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   box-shadow: var(--vx-shadow);
   transition: transform 0.4s var(--vx-ease), box-shadow 0.4s var(--vx-ease);
 }
+
 .public-shell .chapter-row:hover .chapter-illustration__art {
   transform: translateY(-5px) scale(1.01);
   box-shadow: var(--vx-shadow-lg);
 }
 
+
 /* /interpreters */
 .public-shell .public-page--interpreters .ruled-statement-list,
 .public-shell .public-page--interpreters .explore-tools-list { border-color: var(--vx-line); }
+
 .public-shell .public-page--interpreters .ruled-statement-row,
 .public-shell .public-page--interpreters .explore-tool-row { border-color: var(--vx-line-soft); }
+
 .public-shell .public-page--interpreters .ruled-statement-row::before,
 .public-shell .explore-tool-index { color: var(--vx-spruce); font-weight: 600; }
+
 .public-shell .public-page--interpreters .explore-tool-row {
   border-radius: 16px;
   padding-inline: 14px;
   transition: background-color 0.22s ease, transform 0.25s var(--vx-ease);
 }
+
 .public-shell .public-page--interpreters .explore-tool-row:hover {
   background: var(--vx-euca);
   transform: translateX(5px);
 }
+
 .public-shell .public-page--interpreters .explore-tool-row:hover .explore-tool-name {
   color: var(--vx-spruce);
 }
 
+
 /* /organizations */
 .public-shell .public-page--organizations .index-grid-4 { border-top: 0; gap: 18px; }
+
 .public-shell .public-page--organizations .index-cell,
 .public-shell .public-page--organizations .index-cell:nth-child(even) {
   padding: 28px;
   border: 1px solid var(--vx-line-soft);
 }
+
 .public-shell .public-page--organizations .index-cell:hover {
   transform: translateY(-4px);
   box-shadow: var(--vx-shadow-lg);
   border-color: rgba(168, 74, 42, 0.2);
 }
+
 .public-shell .perspectives-roles { border-top: 0; gap: 20px; }
+
 .public-shell .perspectives-role { padding: 28px; }
+
 .public-shell .perspectives-role:hover { transform: translateY(-4px); box-shadow: var(--vx-shadow-lg); }
+
 .public-shell .perspectives-role__number { color: var(--vx-brass); font-weight: 600; }
+
 .public-shell .perspectives-note { border-top-color: var(--vx-line); }
+
 .public-shell .perspectives-note a { color: var(--vx-spruce); font-weight: 500; }
+
 
 /* /privacy */
 .public-shell .public-page--privacy .page-header-band::after { content: none; display: none; }
+
 .public-shell .public-page--privacy .page-header-band::before {
   background: linear-gradient(155deg, #f5f7fa 0%, #eaeef3 100%);
   border: 1px solid rgba(15, 23, 42, 0.05);
   border-radius: 34px;
   box-shadow: none;
 }
+
 .public-shell .public-page--privacy .essay-section { scroll-margin-top: 108px; }
+
 .public-shell .public-page--privacy .essay-section h2,
 .public-shell .essay-section h2 { color: #16181d; }
+
 .public-shell .public-page--privacy .essay-section h2::before { background: #c44d2d; }
+
 .public-shell .public-page--privacy .essay-toc a {
   border-bottom-color: rgba(15, 23, 42, 0.08);
   color: #16181d;
 }
+
 .public-shell .public-page--privacy .essay-toc a:hover { color: #c44d2d; }
+
 .public-shell .public-page--privacy .editorial-pullquote {
   border-left: 2.5px solid #c44d2d;
   border-radius: 6px 22px 22px 6px;
@@ -3940,31 +4169,43 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     inset 0 1px 0 #ffffff,
     0 14px 30px -22px rgba(15, 23, 42, 0.14);
 }
+
 .public-shell .public-page--privacy .trust-panel,
 .public-shell .public-page--faq .trust-panel {
   background: #ffffff;
   border: 1px solid rgba(15, 23, 42, 0.06);
   box-shadow: 0 22px 46px -28px rgba(15, 23, 42, 0.12);
 }
+
 .public-shell .public-page--privacy .trust-art,
 .public-shell .public-page--faq .trust-art,
 .public-shell .status-snapshot-art { mix-blend-mode: multiply; }
+
 
 /* /faq */
 .public-shell .public-page--faq .faq-index__content {
   padding: clamp(20px, 2.4vw, 32px) clamp(24px, 3vw, 38px);
 }
+
 .public-shell .public-page--faq .faq-index__intro { top: 108px; }
+
 .public-shell .public-page--faq .faq-editorial { border-top-color: var(--vx-line); }
+
 .public-shell .public-page--faq .faq-editorial-row { border-bottom-color: var(--vx-line-soft); }
+
 .public-shell .public-page--faq .faq-editorial-row:last-child { border-bottom: 0; }
+
 .public-shell .public-page--faq .faq-index__number { color: var(--vx-spruce); font-weight: 600; }
+
 .public-shell .public-page--faq .faq-index__toggle {
   border-color: rgba(20, 20, 19, 0.24);
   transition: transform 0.25s var(--vx-ease), border-color 0.2s ease;
 }
+
 .public-shell .public-page--faq .faq-editorial-row[open] .faq-index__toggle { border-color: var(--vx-spruce); }
+
 .public-shell .public-page--faq .faq-editorial-row[open] .faq-index__toggle::before { background: var(--vx-spruce); }
+
 
 /* /status — crisp architectural gallery card (replaces yellow parchment paper & tan bands) */
 .public-shell .status-cover {
@@ -3977,17 +4218,21 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     inset 0 1px 0 #ffffff,
     0 24px 54px -32px rgba(15, 23, 42, 0.14);
 }
+
 .public-shell .status-cover::before {
   content: none;
   display: none;
   background-image: none;
 }
+
 .public-shell .status-masthead__copy > p:last-child { color: #4a5260; }
+
 .public-shell .status-masthead__index,
 .public-shell .status-masthead__bottom {
   color: #646c7a;
   border-color: rgba(15, 23, 42, 0.1);
 }
+
 .public-shell .status-snapshot {
   background: #ffffff;
   border: 1px solid rgba(15, 23, 42, 0.08);
@@ -3996,20 +4241,28 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
     inset 0 1px 0 #ffffff,
     0 18px 40px -28px rgba(15, 23, 42, 0.12);
 }
+
 .public-shell .status-snapshot__top,
 .public-shell .status-snapshot__label { color: #646c7a; }
+
 .public-shell .status-snapshot strong { color: #16181d; }
+
 .public-shell .status-snapshot > p {
   border-top-color: rgba(15, 23, 42, 0.08);
   color: #4a5260;
 }
+
 .public-shell .status-indicator { border-color: rgba(15, 23, 42, 0.14); }
+
 .public-shell .status-indicator.is-operational { border-color: rgba(45, 138, 91, 0.34); }
+
 .public-shell .status-indicator.is-operational > span { background: #2d8a5b; }
+
 .public-shell .status-results__heading {
   color: #646c7a;
   border-bottom-color: rgba(15, 23, 42, 0.12);
 }
+
 .public-shell .status-results {
   padding: clamp(22px, 2.6vw, 34px);
   background: #ffffff;
@@ -4017,17 +4270,25 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   border-radius: 24px;
   box-shadow: 0 20px 44px -32px rgba(15, 23, 42, 0.1);
 }
+
 .public-shell .status-result-row { border-bottom-color: rgba(15, 23, 42, 0.08); }
+
 .public-shell .status-result-row:last-child { border-bottom: 0; }
+
 .public-shell .status-result-row dt { color: #4a5260; }
+
 .public-shell .status-result-row dd { color: #16181d; }
+
 .public-shell .status-detail-section {
   background: #f5f7fa;
   border-top: 1px solid rgba(15, 23, 42, 0.06);
   padding-bottom: clamp(112px, 10vw, 152px);
 }
+
 .public-shell .status-detail-intro h2 { color: #16181d; }
+
 .public-shell .status-detail-intro > p:last-child { color: #4a5260; }
+
 .public-shell .status-refresh {
   border-radius: 999px;
   background: var(--vx-ink);
@@ -4036,7 +4297,9 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   font-weight: 500;
   transition: background-color 0.2s ease, transform 0.22s var(--vx-spring);
 }
+
 .public-shell .status-refresh:hover { background: var(--vx-spruce); transform: translateY(-2px); }
+
 
 /* /contact */
 .public-shell .public-page--contact .contact-masthead__image {
@@ -4045,6 +4308,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   border-radius: 28px;
   box-shadow: var(--vx-shadow);
 }
+
 .public-shell .public-page--contact .editorial-form input,
 .public-shell .public-page--contact .editorial-form textarea,
 .public-shell .public-page--contact .editorial-form select {
@@ -4052,45 +4316,60 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   border-color: var(--vx-line);
   transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
+
 .public-shell .public-page--contact .editorial-form :is(input, textarea, select):focus {
   border-color: var(--vx-spruce);
   background: #ffffff;
   box-shadow: 0 0 0 3px rgba(168, 74, 42, 0.1);
 }
+
 .public-shell .public-page--contact .form-submit-row .ui-btn {
   background: var(--vx-ink);
   border: 0;
   color: #ffffff;
   font-weight: 500;
 }
+
 .public-shell .public-page--contact .form-submit-row .ui-btn:hover:not(:disabled) {
   background: var(--vx-spruce);
 }
 
-.public-shell .motion-art { background: transparent; }
 
-/* Responsive guards */
+.public-shell .motion-art { background: transparent; }
 @container public-page (max-width: 900px) {
+
   .public-shell .public-page--privacy .essay-layout { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+
   .public-shell .public-page--privacy .essay-toc { position: static; inset-block-start: auto; }
+
+
 }
 @media (max-width: 900px) {
+
   .public-shell .public-page--privacy .essay-layout { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+
   .public-shell .public-page--privacy .essay-toc { position: static; inset-block-start: auto; }
+
+
 }
 @container public-page (max-width: 600px) {
+
   .public-shell .public-page--organizations .index-cell,
   .public-shell .public-page--organizations .index-cell:nth-child(even) {
     padding: 22px;
     border: 1px solid var(--vx-line-soft);
   }
+
+
 }
+
 
 /* Floating VoxRelay Helper — opaque porcelain surface.
    Deliberately solid (not frosted glass): the panel floats over live page
    content, so a translucent fill lets nav/section text bleed through the
    header and answer area. The fuller layering lives in
-   floating-assistant.css; this late override only guarantees the panel
+   floating-assistant.css;
+ this late override only guarantees the panel
    itself can never be re-opened by import-order changes. */
 .floating-assistant-drawer.assistant-drawer {
   background:
@@ -4106,74 +4385,31 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   box-shadow: var(--vx-shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.94);
   isolation: isolate;
 }
-
-/* Strict accessibility: disable non-essential motion immediately */
 @media (prefers-reduced-motion: reduce) {
+
   .vr-scroll-progress { display: none; }
-  #landing-redesign-root.vox-landing-redesign .hero::before,
-  #landing-redesign-root.vox-landing-redesign .hero::after,
-  #landing-redesign-root.vox-landing-redesign .hero h1 em,
-  #landing-redesign-root.vox-landing-redesign .hero h1 em::after,
-  #landing-redesign-root.vox-landing-redesign .hero #w,
-  #landing-redesign-root.vox-landing-redesign .hero #w::after,
-  #landing-redesign-root.vox-landing-redesign .vr-inline-chip i,
-  #landing-redesign-root.vox-landing-redesign .hero .eyebrow,
-  #landing-redesign-root.vox-landing-redesign .hero .eyebrow::after,
-  #landing-redesign-root.vox-landing-redesign .hero h1,
-  #landing-redesign-root.vox-landing-redesign .hero .sub,
-  #landing-redesign-root.vox-landing-redesign .vr-chip-row,
-  #landing-redesign-root.vox-landing-redesign .hero .cta,
-  #landing-redesign-root.vox-landing-redesign .hero .tl,
-  #landing-redesign-root.vox-landing-redesign .hero .stage,
-  #landing-redesign-root.vox-landing-redesign .hero .k,
-  #landing-redesign-root.vox-landing-redesign #showcase .tile,
-  #landing-redesign-root.vox-landing-redesign #showcase .workspace-panel,
-  #landing-redesign-root.vox-landing-redesign #faq::before,
-  #landing-redesign-root.vox-landing-redesign .nav-choice[open] .mega,
-  #landing-redesign-root.vox-landing-redesign .nav-choice[open] .mp > *,
-  #landing-redesign-root.vox-landing-redesign .nav-mobile[open] .mega,
-  .public-shell .pub-nav-panel,
-  .public-shell .pub-nav-panel-grid > a,
-  .public-shell .page-header-band > *,
-  .public-shell .status-masthead > *,
-  .public-shell .public-page--contact .contact-masthead > * {
+#landing-redesign-root.vox-landing-redesign .hero::before, #landing-redesign-root.vox-landing-redesign .hero::after, #landing-redesign-root.vox-landing-redesign .hero h1 em, #landing-redesign-root.vox-landing-redesign .hero h1 em::after, #landing-redesign-root.vox-landing-redesign .hero #w, #landing-redesign-root.vox-landing-redesign .hero #w::after, #landing-redesign-root.vox-landing-redesign .vr-inline-chip i, #landing-redesign-root.vox-landing-redesign .hero .eyebrow, #landing-redesign-root.vox-landing-redesign .hero .eyebrow::after, #landing-redesign-root.vox-landing-redesign .hero h1, #landing-redesign-root.vox-landing-redesign .hero .sub, #landing-redesign-root.vox-landing-redesign .vr-chip-row, #landing-redesign-root.vox-landing-redesign .hero .cta, #landing-redesign-root.vox-landing-redesign .hero .tl, #landing-redesign-root.vox-landing-redesign .hero .stage, #landing-redesign-root.vox-landing-redesign .hero .k, #landing-redesign-root.vox-landing-redesign #showcase .tile, #landing-redesign-root.vox-landing-redesign #showcase .workspace-panel, #landing-redesign-root.vox-landing-redesign #faq::before, .public-shell .pub-nav-panel, .public-shell .pub-nav-panel-grid > a, .public-shell .page-header-band > *, .public-shell .status-masthead > *, .public-shell .public-page--contact .contact-masthead > * {
     animation: none !important;
     opacity: 1 !important;
     filter: none !important;
     transform: none !important;
   }
+
   #landing-redesign-root.vox-landing-redesign .rv {
     opacity: 1 !important;
     filter: none !important;
     transform: none !important;
   }
+
   #landing-redesign-root.vox-landing-redesign .hero h1 em {
     background: none !important;
     -webkit-text-fill-color: currentColor !important;
   }
-  #landing-redesign-root.vox-landing-redesign .vr-inline-chip,
-  #landing-redesign-root.vox-landing-redesign .hero #w,
-  #landing-redesign-root.vox-landing-redesign .hero #w::after,
-  #landing-redesign-root.vox-landing-redesign .pill .cb::after,
-  #landing-redesign-root.vox-landing-redesign .mega,
-  #landing-redesign-root.vox-landing-redesign .nav-choice[open] .mp > *,
-  #landing-redesign-root.vox-landing-redesign .mega .mp > a,
-  #landing-redesign-root.vox-landing-redesign .mega .mp > a::before,
-  #landing-redesign-root.vox-landing-redesign .mega .mp > a::after,
-  #landing-redesign-root.vox-landing-redesign .nav-choice .ol li,
-  #landing-redesign-root.vox-landing-redesign .nav-choice .ol a,
-  #landing-redesign-root.vox-landing-redesign .nav-choice .ol a::after,
-  .public-shell .pub-nav-panel,
-  .public-shell .pub-nav-panel-grid > a,
-  .public-shell .pub-nav-panel-grid a,
-  .public-shell .pub-nav-panel-grid a::before,
-  .public-shell .pub-nav-panel-grid a::after,
-  .public-shell .pub-nav-panel-foot a,
-  .public-shell .hdr-start-pill::after,
-  .public-shell .chapter-illustration__art,
-  .public-shell .public-page--interpreters .explore-tool-row,
-  .public-shell .public-page--organizations .index-cell,
-  .public-shell .status-refresh {
+#landing-redesign-root.vox-landing-redesign .vr-inline-chip, #landing-redesign-root.vox-landing-redesign .hero #w, #landing-redesign-root.vox-landing-redesign .hero #w::after, #landing-redesign-root.vox-landing-redesign .pill .cb::after, .public-shell .pub-nav-panel, .public-shell .pub-nav-panel-grid > a, .public-shell .pub-nav-panel-grid a, .public-shell .pub-nav-panel-grid a::before, .public-shell .pub-nav-panel-grid a::after, .public-shell .pub-nav-panel-foot a, .public-shell .hdr-start-pill::after, .public-shell .chapter-illustration__art, .public-shell .public-page--interpreters .explore-tool-row, .public-shell .public-page--organizations .index-cell, .public-shell .status-refresh {
     transition: none !important;
   }
+
+
 }
+
+

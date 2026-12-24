@@ -23,7 +23,15 @@ try{for(const width of [390,1440]){
  const signupFrame=page.frameLocator('[data-voxrelay-login-frame]');
  await signupFrame.getByLabel('Full name',{exact:true}).fill('Readiness Interpreter');await signupFrame.getByLabel('Work email',{exact:true}).fill(email);await signupFrame.getByLabel('First language',{exact:true}).fill('English');await signupFrame.getByLabel('Second language',{exact:true}).fill('Spanish');await signupFrame.getByLabel('Create password',{exact:true}).fill(password);
  await signupFrame.locator('form').getByRole('button',{name:'Create workspace',exact:true}).click();
- await signupFrame.getByRole('status').filter({hasText:/check your inbox/i}).waitFor({timeout:15000});
+ // Surface the form's own error text if the handler rejects the signup,
+ // instead of timing out silently waiting for the success status.
+ const signupStatus=signupFrame.getByRole('status').filter({hasText:/check your inbox/i});
+ const signupAlert=signupFrame.getByRole('alert');
+ const outcome=await Promise.race([
+  signupStatus.waitFor({timeout:15000}).then(()=>'status'),
+  signupAlert.waitFor({timeout:15000}).then(async()=>`alert: ${await signupAlert.textContent()}`),
+ ]);
+ if(outcome!=='status') throw new Error(`Signup did not show the confirmation status (${outcome})`);
  const link=await confirmationLink(email,origin+'/login');
  // The product instructs confirmed users to sign in; do not assume auto-login from email.
  await page.goto(link);await page.waitForURL(/\/login(?:[?#]|$)/);

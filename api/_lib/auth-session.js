@@ -261,10 +261,18 @@ function getAllowedOrigins(req) {
 
   const host = String(req?.headers?.host || '').trim();
   if (host && !/[\s/@]/.test(host)) {
+    // Loopback hosts (the readiness browser stage runs VERCEL=1 on a plain-HTTP
+    // Vite dev server) legitimately send http:// origins; real production
+    // hosts stay HTTPS-only so an http:// Origin is still a downgrade.
+    const isLoopback = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host);
     if (isProd) {
       if (allowed.size === 0) {
         const httpsHost = normalizeOrigin(`https://${host}`);
         if (httpsHost) allowed.add(httpsHost);
+        if (isLoopback) {
+          const httpHost = normalizeOrigin(`http://${host}`);
+          if (httpHost) allowed.add(httpHost);
+        }
       }
     } else {
       const httpsHost = normalizeOrigin(`https://${host}`);

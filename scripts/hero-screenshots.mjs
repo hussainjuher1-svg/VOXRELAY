@@ -25,13 +25,13 @@ async function shoot(name, width, height, { waitMs = 3200 } = {}) {
   // Let the rotating-word fade settle so the capture isn't mid-animation.
   await page.waitForFunction(
     () => {
-      const w = document.querySelector('.hero2 .word');
+      const w = document.querySelector('.vx .word');
       return !w || Number(getComputedStyle(w).opacity) > 0.9;
     },
     { timeout: 9000 },
   ).catch(() => {});
   const hero = await page.evaluate(() => {
-    const el = document.querySelector('.hero2');
+    const el = document.querySelector('.vx');
     if (!el) return { found: false };
     const rect = el.getBoundingClientRect();
     const word = el.querySelector('.word')?.textContent;

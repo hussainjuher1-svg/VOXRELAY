@@ -78,6 +78,35 @@ describe('Phase 1 Production Hardening Security & Readiness Guards', () => {
     ).not.toThrow();
   });
 
+  it('enforceSameOrigin allows http:// loopback origins when VERCEL=1 runs a plain-HTTP dev server', () => {
+    process.env.NODE_ENV = 'development';
+    process.env.VERCEL = '1';
+    delete process.env.APP_ORIGIN;
+    delete process.env.VERCEL_URL;
+    delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
+    // Readiness browser stage: Vite dev server on http://localhost:5173 with
+    // VERCEL=1 (to disable the local SQLite path) — must be accepted.
+    expect(() =>
+      enforceSameOrigin(mockReq({ headers: { origin: 'http://localhost:5173', host: 'localhost:5173', 'sec-fetch-site': 'same-origin' } }))
+    ).not.toThrow();
+    expect(() =>
+      enforceSameOrigin(mockReq({ headers: { origin: 'http://127.0.0.1:5173', host: '127.0.0.1:5173', 'sec-fetch-site': 'same-origin' } }))
+    ).not.toThrow();
+    expect(() =>
+      enforceSameOrigin(mockReq({ headers: { origin: 'https://localhost:5173', host: 'localhost:5173', 'sec-fetch-site': 'same-origin' } }))
+    ).not.toThrow();
+
+    // A non-loopback host is still HTTPS-only even with VERCEL=1.
+    expect(() =>
+      enforceSameOrigin(mockReq({ headers: { origin: 'http://staging.example.com', host: 'staging.example.com', 'sec-fetch-site': 'same-origin' } }))
+    ).toThrow(/cross-origin/i);
+    // A spoofed loopback-looking Host from a real origin is still rejected.
+    expect(() =>
+      enforceSameOrigin(mockReq({ headers: { origin: 'https://evil.example.com', host: 'localhost:5173', 'sec-fetch-site': 'same-origin' } }))
+    ).toThrow(/cross-origin/i);
+  });
+
   it('isSecureRequest always enforces Secure cookies in production even if x-forwarded-proto is spoofed', () => {
     process.env.NODE_ENV = 'production';
     expect(isSecureRequest(mockReq({ headers: { 'x-forwarded-proto': 'http' } }))).toBe(true);
