@@ -2180,6 +2180,13 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
   padding: clamp(92px, 9.5vw, 140px) 0 clamp(96px, 10vw, 144px);
   border-bottom: 0;
 }
+/* Dawn echo: small rising-sun cue that ties the paper section to the hero sunrise above. Paper stays solid. */
+#landing-redesign-root.vox-landing-redesign #purpose .dawn-echo {
+  display: block;
+  width: 168px;
+  height: auto;
+  margin: 0 auto 34px;
+}
 #landing-redesign-root.vox-landing-redesign #purpose::before {
   content: none;
   display: none;
