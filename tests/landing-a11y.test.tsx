@@ -60,8 +60,8 @@ describe('Public homepage layout, accessibility, Radix primitives, and routing',
     // The retired dark For organizations section stays retired.
     expect(container.querySelector('#organizations')).toBeNull();
 
-    // The public helper is the same grounded assistant used on other public pages.
-    expect(screen.getByRole('button', { name: /open voxrelay assistant/i })).toBeInTheDocument();
+    // The public helper is Luma, the same assistant used on other public pages.
+    expect(screen.getByRole('button', { name: /open luma/i })).toBeInTheDocument();
   });
 
   it('toggles mobile navigation drawer with matching aria-controls', () => {

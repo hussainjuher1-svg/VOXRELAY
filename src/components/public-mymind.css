@@ -3768,27 +3768,6 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
 }
 
 
-/* Floating VoxRelay Helper — opaque porcelain surface.
-   Deliberately solid (not frosted glass): the panel floats over live page
-   content, so a translucent fill lets nav/section text bleed through the
-   header and answer area. The fuller layering lives in
-   floating-assistant.css;
- this late override only guarantees the panel
-   itself can never be re-opened by import-order changes. */
-.floating-assistant-drawer.assistant-drawer {
-  background:
-    radial-gradient(68% 48% at 92% 4%, rgba(232, 241, 246, 0.9) 0%, rgba(232, 241, 246, 0) 70%),
-    radial-gradient(52% 44% at 8% 96%, rgba(168, 74, 42, 0.07) 0%, rgba(168, 74, 42, 0) 70%),
-    linear-gradient(180deg, var(--vx-white) 0%, var(--vx-ivory) 100%);
-  background-color: var(--vx-ivory);
-  border: 1px solid var(--vx-line);
-  border-radius: 26px;
-  color-scheme: light;
-  backdrop-filter: blur(14px) saturate(1.08);
-  -webkit-backdrop-filter: blur(14px) saturate(1.08);
-  box-shadow: var(--vx-shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.94);
-  isolation: isolate;
-}
 @media (prefers-reduced-motion: reduce) {
 
   .vr-scroll-progress { display: none; }

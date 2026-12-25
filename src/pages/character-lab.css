@@ -31,7 +31,7 @@
 .character-stage-orbit { position: absolute; inset: 15% 12%; border: 1px solid rgba(255,255,250,.48); border-radius: 50%; transform: rotate(-18deg); }
 .character-stage-orbit.orbit-two { inset: 21% 7%; border-color: rgba(87,128,112,.2); transform: rotate(22deg); }
 .character-stage-label { position: absolute; top: 25px; inset-inline-start: 27px; display: flex; align-items: center; gap: 8px; color: #49695c; font-size: 10px; font-weight: 600; letter-spacing: .13em; }
-.character-stage-model { position: absolute; inset: 4% 16% 4%; filter: drop-shadow(0 20px 20px rgba(34, 65, 54, .14)); }
+.character-stage-model { position: absolute; inset: 4% 16% 4%; display: grid; place-items: center; filter: drop-shadow(0 20px 20px rgba(34, 65, 54, .14)); }
 .character-stage-index { position: absolute; inset-inline: 27px; bottom: 25px; display: flex; justify-content: space-between; color: #46685b; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
 .character-lab-details { display: grid; grid-template-columns: repeat(3,1fr) .8fr; border-top: 1px solid #cbd0c7; }
 .character-lab-details article { display: flex; gap: 13px; padding: 24px 22px 20px 0; border-inline-end: 1px solid #cbd0c7; }

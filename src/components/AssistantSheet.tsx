@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowUp, ChevronDown, ChevronRight, ExternalLink, PenLine, Sparkles, Volume2 } from 'lucide-react';
+import { ChevronDown, ChevronRight, ExternalLink } from 'lucide-react';
 import { useAuth, useLocale } from '../context/hooks';
 import { BrandMark } from './BrandLogo';
 import { Button } from './ui/Button';
 import { Badge } from './ui/Primitives';
 import '../workspace.css';
-import { publicAssistantReply } from './publicAssistantReply';
-import type { CompanionState } from './companion/Companion';
 
 interface Citation {
   id: string;
@@ -351,24 +349,16 @@ export function AssistantTrigger({
 export function AssistantDock({
   open,
   onOpenChange,
-  externalPrompt,
-  onClearExternalPrompt,
   returnFocusToRef,
-  onActivityChange,
-  publicMode = false,
 }: {
   open: boolean;
   onOpenChange: (next: boolean) => void;
-  externalPrompt?: string | null;
-  onClearExternalPrompt?: () => void;
   returnFocusToRef?: React.RefObject<HTMLButtonElement | null>;
-  onActivityChange?: (state: CompanionState) => void;
-  publicMode?: boolean;
 }) {
   const { locale } = useLocale();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { session, isAuthenticated } = useAuth();
+  const { session } = useAuth();
   const isAr = locale === 'ar';
   const navTimerRef = useRef<number | null>(null);
   const revealTimerRef = useRef<number | null>(null);
@@ -389,36 +379,16 @@ export function AssistantDock({
     messagesRef.current = messages;
   }, [messages]);
   const [streaming, setStreaming] = useState(false);
-  const [speakingId, setSpeakingId] = useState<string | null>(null);
-  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const [activeSteps, setActiveSteps] = useState<string[]>([]);
   const [savedTerms, setSavedTerms] = useState<Record<string, boolean>>({});
   const [escalatedMsgId, setEscalatedMsgId] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
 
-  // Supplied helper mock: short pill labels that ask the fuller question.
-  const publicQuickPrompts = useMemo(
-    () =>
-      isAr
-        ? [
-            { label: 'هل يسجل VoxRelay الصوت؟', question: 'هل يسجل VoxRelay الصوت؟' },
-            { label: 'كيف يعمل فحص الميكروفون؟', question: 'كيف يعمل فحص الميكروفون المحلي؟' },
-          ]
-        : [
-            { label: 'Does VoxRelay record audio?', question: 'Does VoxRelay record audio?' },
-            { label: 'How does mic check work?', question: 'How does the local mic check work?' },
-          ],
-    [isAr]
-  );
-
   const faqChips = useMemo(
     () =>
-      publicMode
-        ? publicQuickPrompts.map((prompt) => prompt.label)
-        : isAr
+      isAr
         ? [
             'كيف يعمل الجدول واستيراد .ics؟',
             'كيف تعمل الخصوصية وعدم التسجيل؟',
@@ -431,7 +401,7 @@ export function AssistantDock({
             'What are T0–T3 operational tiers?',
             'How do I run a device check?',
           ],
-    [isAr, publicMode, publicQuickPrompts]
+    [isAr],
   );
 
   const researchSuggestions = useMemo(
@@ -442,106 +412,20 @@ export function AssistantDock({
     [isAr]
   );
 
-  // Public helper opens with the editorial intro exchange from the supplied
-  // helper mock: the cautious KB-01 answer, not the legacy absolute claims.
-  const publicIntroMessages = useMemo<ChatMessage[]>(
-    () => [
-      {
-        id: 'public-intro-user',
-        role: 'user',
-        mode: 'ask',
-        text: isAr ? 'ما الذي يفعله VoxRelay فعلاً؟' : 'What does VoxRelay actually do?',
-      },
-      {
-        id: 'public-intro-answer',
-        role: 'assistant',
-        mode: 'ask',
-        text: publicAssistantReply('[KB-01]', isAr),
-        citations: [
-          {
-            id: 'KB-01',
-            title: isAr ? 'ما يفعله VOXRELAY وما لا يفعله أبداً' : 'What VoxRelay does and never does',
-            href: '/privacy',
-          },
-        ],
-      },
-    ],
-    [isAr]
-  );
-
-  function resetConversation() {
-    setMessages([]);
-    setInput('');
-    setActiveSteps([]);
-    setEscalatedMsgId(null);
-    textareaRef.current?.focus();
-  }
-
-  // The public helper always opens on the editorial intro exchange and appends
-  // the visitor's own questions underneath it.
-  const threadMessages = publicMode ? [...publicIntroMessages, ...messages] : messages;
-
-  useEffect(() => {
-    onActivityChange?.(speakingId ? 'speaking' : streaming ? 'thinking' : open ? 'attentive' : 'idle');
-  }, [onActivityChange, open, speakingId, streaming]);
-
-  useEffect(() => () => {
-    if (utteranceRef.current && typeof window !== 'undefined' && window.speechSynthesis) {
-      utteranceRef.current.onend = null;
-      utteranceRef.current.onerror = null;
-      window.speechSynthesis.cancel();
-      utteranceRef.current = null;
-    }
-  }, []);
-
-  function readReply(msg: ChatMessage) {
-    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
-    if (utteranceRef.current) {
-      utteranceRef.current.onend = null;
-      utteranceRef.current.onerror = null;
-      window.speechSynthesis.cancel();
-      utteranceRef.current = null;
-      if (speakingId === msg.id) { setSpeakingId(null); return; }
-    }
-    const utterance = new SpeechSynthesisUtterance(msg.text);
-    utterance.lang = locale === 'ar' ? 'ar' : locale === 'bn' ? 'bn' : 'en';
-    utterance.onend = utterance.onerror = () => { utteranceRef.current = null; setSpeakingId(null); };
-    utteranceRef.current = utterance;
-    setSpeakingId(msg.id);
-    try { window.speechSynthesis.speak(utterance); } catch { utteranceRef.current = null; setSpeakingId(null); }
-  }
-
   useEffect(() => {
     if (messages.length > 0) messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, streaming]);
 
-  // Grow the public helper textarea with its content (capped by CSS
-  // max-height) — replaces the non-standard `field-sizing: content`, whose
-  // UA sizing paint could clip into stray shapes at the field's edges.
-  useEffect(() => {
-    const el = textareaRef.current;
-    if (!el) return;
-    el.style.height = 'auto';
-    el.style.height = `${Math.min(el.scrollHeight, 96)}px`;
-  }, [input, open]);
-
   useEffect(() => {
     if (open) {
       wasOpen.current = true;
-      const timer = window.setTimeout(() => (publicMode ? textareaRef.current : inputRef.current)?.focus(), 60);
+      const timer = window.setTimeout(() => inputRef.current?.focus(), 60);
       return () => window.clearTimeout(timer);
     } else if (wasOpen.current) {
       wasOpen.current = false;
-      if (utteranceRef.current && window.speechSynthesis) {
-        utteranceRef.current.onend = null;
-        utteranceRef.current.onerror = null;
-        utteranceRef.current = null;
-        window.speechSynthesis.cancel();
-        window.setTimeout(() => setSpeakingId(null), 0);
-      }
       returnFocusToRef?.current?.focus();
     }
-  }, [open, publicMode, returnFocusToRef]);
+  }, [open, returnFocusToRef]);
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -561,13 +445,6 @@ export function AssistantDock({
     async (questionText: string, overrideMode?: 'ask' | 'research') => {
       const q = questionText.trim();
       if (!q || streaming) return;
-      if (utteranceRef.current && window.speechSynthesis) {
-        utteranceRef.current.onend = null;
-        utteranceRef.current.onerror = null;
-        utteranceRef.current = null;
-        window.speechSynthesis.cancel();
-        setSpeakingId(null);
-      }
       const runMode = overrideMode || mode;
       const userId = `u-${Date.now()}`;
       const assistantId = `a-${Date.now()}`;
@@ -611,7 +488,7 @@ export function AssistantDock({
         }
         const res = await fetch('/api/assistant', {
           method: 'POST',
-          credentials: !publicMode || isAuthenticated ? 'same-origin' : 'omit',
+          credentials: 'same-origin',
           headers,
           body: JSON.stringify({
             question: q,
@@ -631,7 +508,6 @@ export function AssistantDock({
         let buffer = '';
         let streamedAnswer = '';
         let publicError = false;
-        let publicUsedAi = false;
         let pendingNavTo: string | null = null;
 
         while (true) {
@@ -646,9 +522,7 @@ export function AssistantDock({
             const jsonStr = line.slice(5).trim();
             if (!jsonStr) continue;
             const evt = JSON.parse(jsonStr);
-            if (evt.type === 'meta' && (evt.provider === 'gemini' || evt.provider === 'groq' || evt.direct === true)) {
-              publicUsedAi = true;
-            } else if (evt.type === 'step') {
+            if (evt.type === 'step') {
               if (typeof evt.label === 'string' && evt.label) collectedSteps.push(evt.label);
               setActiveSteps((prev) => [...prev, evt.label]);
             } else if (evt.type === 'delta') {
@@ -678,7 +552,7 @@ export function AssistantDock({
               publicError = true;
               setMessages((prev) =>
                 prev.map((m) =>
-                  m.id === assistantId ? { ...m, text: publicMode ? (isAr ? 'تعذر الاتصال بالمساعد. يُرجى المحاولة مجدداً أو التواصل مع الدعم.' : 'Unable to reach the assistant. Please try again or contact support.') : m.text || evt.message || 'Unable to process request.', escalate: publicMode || m.escalate } : m
+                  m.id === assistantId ? { ...m, text: m.text || evt.message || 'Unable to process request.' } : m
                 )
               );
             } else if (evt.type === 'done') {
@@ -700,11 +574,7 @@ export function AssistantDock({
         }
         const thoughtDurationMs = Date.now() - thinkStartedAt;
         if (!publicError) {
-          const finalText = publicMode
-            ? publicUsedAi
-              ? streamedAnswer
-              : publicAssistantReply(streamedAnswer, isAr)
-            : streamedAnswer;
+          const finalText = streamedAnswer;
 
           const schedulePendingNav = () => {
             if (!pendingNavTo) return;
@@ -771,8 +641,8 @@ export function AssistantDock({
               ? {
                   ...m,
                   text: isAr
-                    ? publicMode ? 'تعذر الاتصال بالمساعد. يُرجى المحاولة مجدداً أو التواصل مع الدعم.' : 'تعذر الاتصال بالمساعد حالياً. يمكنك فتح تذكرة دعم بشري مباشرة.'
-                    : publicMode ? 'Unable to reach the assistant right now. Please try again or contact us.' : 'Unable to reach the assistant right now. You can open a human support ticket directly.',
+                    ? 'تعذر الاتصال بالمساعد حالياً. يمكنك فتح تذكرة دعم بشري مباشرة.'
+                    : 'Unable to reach the assistant right now. You can open a human support ticket directly.',
                   escalate: true,
                 }
               : m
@@ -783,18 +653,8 @@ export function AssistantDock({
         setActiveSteps([]);
       }
     },
-    [isAr, isAuthenticated, locale, mode, navigate, onOpenChange, pathname, publicMode, session, streaming]
+    [isAr, locale, mode, navigate, onOpenChange, pathname, session, streaming]
   );
-
-  useEffect(() => {
-    if (!open || !externalPrompt) return;
-    const promptToSend = externalPrompt;
-    onClearExternalPrompt?.();
-    const timer = window.setTimeout(() => {
-      void sendQuestion(promptToSend, 'ask');
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, [externalPrompt, onClearExternalPrompt, open, sendQuestion]);
 
   async function submitFeedback(msgId: string, vote: 'up' | 'down') {
     setMessages((prev) => prev.map((m) => (m.id === msgId ? { ...m, feedback: vote } : m)));
@@ -860,14 +720,14 @@ export function AssistantDock({
   return (
     <aside
       id="assistant-panel"
-      className={`assistant-drawer${publicMode ? ` floating-assistant-drawer${messages.length === 0 ? ' is-empty' : ''}` : ''}`}
+      className="assistant-drawer"
       role="dialog"
       aria-modal="false"
       aria-label={isAr ? 'مساعد VOXRELAY' : 'VOXRELAY Work Assistant'}
     >
       <div className="assistant-drawer-head">
         <div className="assistant-drawer-title">
-          {!publicMode && <span className="assistant-heading-copy">
+          <span className="assistant-heading-copy">
             <span className="assistant-title-row">
               <BrandMark size={18} pulsing={streaming} />
               <strong>{isAr ? 'مساعد العمل' : 'Work assistant'}</strong>
@@ -875,28 +735,9 @@ export function AssistantDock({
             <span className="assistant-drawer-sub">
               {isAr ? 'قاعدة المعرفة الموثقة · بدون تسجيل' : 'Grounded KB · zero recording'}
             </span>
-          </span>}
-          {publicMode && <span className="assistant-heading-copy">
-            <span className="assistant-title-row">
-              <strong className="assistant-helper-wordmark">
-                <span className="assistant-helper-quote" aria-hidden="true">“</span>Vox<span className="assistant-helper-relay">Relay</span>
-              </strong>
-              <span className="assistant-helper-badge">{isAr ? 'مساعد' : 'Helper'}</span>
-            </span>
-            <span className="assistant-drawer-sub">
-              {isAr ? 'إجابات قاعدة المعرفة · معاينة' : 'Knowledge-base answers · Preview'}
-            </span>
-          </span>}
+          </span>
         </div>
         <div className="assistant-header-actions">
-        {publicMode && <button
-          type="button"
-          className="assistant-new-chat"
-          aria-label={isAr ? 'محادثة جديدة' : 'New chat'}
-          title={isAr ? 'محادثة جديدة' : 'New conversation'}
-          disabled={streaming}
-          onClick={() => { resetConversation(); }}
-        ><PenLine size={14} aria-hidden="true" /></button>}
         <button
           type="button"
           className="assistant-close"
@@ -908,7 +749,7 @@ export function AssistantDock({
         </div>
       </div>
 
-      {!publicMode && <div className="assistant-mode-bar" role="tablist" aria-label={isAr ? 'وضع المساعد' : 'Assistant mode'}>
+      <div className="assistant-mode-bar" role="tablist" aria-label={isAr ? 'وضع المساعد' : 'Assistant mode'}>
         <button
           type="button"
           role="tab"
@@ -927,90 +768,10 @@ export function AssistantDock({
         >
           {isAr ? 'بحث تحضيري' : 'Research Prep'}
         </button>
-      </div>}
+      </div>
 
       <div className="assistant-messages" aria-live="polite" aria-relevant="additions text">
-        {publicMode ? threadMessages.map((msg, idx) => {
-          const isLast = idx === threadMessages.length - 1;
-          const isTyping = msg.role === 'assistant' && streaming && isLast && !msg.text;
-          return (
-            <div key={msg.id} className={`assistant-msg assistant-msg--${msg.role}`}>
-              {isTyping ? (
-                <AssistantThinking isAr={isAr} steps={activeSteps} />
-              ) : (
-                <>
-                  {msg.role === 'assistant' && !msg.showFaqChips ? (
-                    <ThoughtSummaryPill steps={msg.thoughtSteps} durationMs={msg.thoughtDurationMs} isAr={isAr} />
-                  ) : null}
-                  <AssistantFormattedBody text={msg.text} revealing={revealingId === msg.id} />
-                  {msg.navTo ? (
-                    <Link
-                      to={msg.navTo}
-                      className="assistant-nav-badge"
-                      onClick={() => onOpenChange(false)}
-                    >
-                      <ExternalLink size={12} aria-hidden="true" />
-                      <span>
-                        {isAr ? `جارٍ الفتح: ${msg.navTo}` : `Opening ${msg.navTo}`}
-                      </span>
-                    </Link>
-                  ) : null}
-                </>
-              )}
-
-              {msg.showFaqChips && (
-                <div className="assistant-quick-prompts">
-                  {publicQuickPrompts.map((prompt) => (
-                    <button
-                      key={prompt.label}
-                      type="button"
-                      className="assistant-quick-pill"
-                      onClick={() => {
-                        setMode('ask');
-                        void sendQuestion(prompt.question, 'ask');
-                      }}
-                    >
-                      {prompt.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {msg.role === 'assistant' && msg.text && !msg.showFaqChips && (
-                <div className="assistant-msg-meta-row">
-                  {msg.citations && msg.citations.length > 0 && (
-                    <div className="assistant-citations">
-                      {msg.citations.map((c) => (
-                        <Link key={c.id} to={c.href || c.route || '/faq'} className="assistant-citation-chip">
-                          <span className="assistant-citation-code">{c.id}</span>
-                          <span>{c.title}</span>
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                  <div className="assistant-msg-actions">
-                    {typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined' && (
-                      <button
-                        type="button"
-                        className={speakingId === msg.id ? 'is-speaking' : ''}
-                        title={isAr ? 'يستخدم صوت المتصفح (قد يستخدم خدمة خارجية)' : 'Uses your browser voice (may use an external service)'}
-                        onClick={() => readReply(msg)}
-                      >
-                        <Volume2 size={13} aria-hidden="true" />
-                        <span>
-                          {speakingId === msg.id
-                            ? isAr ? 'يتحدث' : 'Speaking'
-                            : isAr ? 'استمع' : 'Listen'}
-                        </span>
-                      </button>
-                    )}
-                    {msg.escalate && <Link to="/contact">{isAr ? 'تواصل مع الدعم' : 'Contact support'}</Link>}
-                  </div>
-                </div>
-              )}
-            </div>
-          );
-        }) : messages.length === 0 ? (
+        {messages.length === 0 ? (
           <div className="assistant-empty">
             <p className="assistant-greeting">
               {mode === 'research'
@@ -1043,7 +804,7 @@ export function AssistantDock({
             return (
               <div key={msg.id} className={`assistant-msg assistant-msg--${msg.role}`}>
                 <div className="assistant-msg-meta">
-                  <span>{publicMode && msg.role === 'assistant' && <Sparkles size={16} aria-hidden="true" />}{msg.role === 'user' ? (isAr ? 'أنت' : 'You') : publicMode ? 'VoxRelay' : 'VOXRELAY'}</span>
+                  <span>{msg.role === 'user' ? (isAr ? 'أنت' : 'You') : 'VOXRELAY'}</span>
                   {msg.redactedCount ? (
                     <Badge tone="amber">
                       {isAr ? `تم تنقيح ${msg.redactedCount}` : `${msg.redactedCount} PII redacted`}
@@ -1138,11 +899,7 @@ export function AssistantDock({
                     >
                       {isAr ? 'نسخ' : 'Copy'}
                     </button>
-                    {publicMode && typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined' && <button
-                      type="button"
-                      onClick={() => readReply(msg)}
-                    >{speakingId === msg.id ? (isAr ? 'إيقاف الصوت' : 'Stop audio') : (isAr ? 'استمع إلى الرد' : 'Read aloud')}</button>}
-                    {!publicMode && <><button
+                    <button
                       type="button"
                       aria-pressed={msg.feedback === 'up'}
                       onClick={() => void submitFeedback(msg.id, 'up')}
@@ -1155,9 +912,8 @@ export function AssistantDock({
                       onClick={() => void submitFeedback(msg.id, 'down')}
                     >
                       {isAr ? 'غير كافٍ' : 'Needs work'}
-                    </button></>}
-                    {msg.escalate && publicMode && <Link to="/contact">{isAr ? 'تواصل مع الدعم' : 'Contact support'}</Link>}
-                    {msg.escalate && !publicMode && (
+                    </button>
+                    {msg.escalate && (
                       <button
                         type="button"
                         className="is-escalate"
@@ -1190,22 +946,7 @@ export function AssistantDock({
         <div ref={messagesEndRef} />
       </div>
 
-      <div className={publicMode ? 'assistant-composer-area' : 'assistant-internal-composer'}>
-        {publicMode && (
-          <div className="assistant-quick-prompts" aria-label={isAr ? 'أسئلة مقترحة' : 'Suggested questions'}>
-            {publicQuickPrompts.map((prompt) => (
-              <button
-                key={prompt.label}
-                type="button"
-                className="assistant-quick-pill"
-                data-q={prompt.question}
-                onClick={() => void sendQuestion(prompt.question, 'ask')}
-              >
-                {prompt.label}
-              </button>
-            ))}
-          </div>
-        )}
+      <div className="assistant-internal-composer">
         <form
           className="assistant-form"
           onSubmit={(e) => {
@@ -1213,23 +954,7 @@ export function AssistantDock({
             void sendQuestion(input);
           }}
         >
-          {publicMode ? <textarea
-            ref={textareaRef}
-            dir="auto"
-            rows={1}
-            maxLength={400}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-                e.preventDefault();
-                void sendQuestion(input);
-              }
-            }}
-            placeholder={isAr ? 'اسأل عن VoxRelay...' : 'Ask about VoxRelay...'}
-            aria-label={isAr ? 'رسالة المساعد' : 'Assistant message'}
-            autoComplete="off"
-          /> : <input
+          <input
             ref={inputRef}
             type="text"
             dir="auto"
@@ -1243,18 +968,15 @@ export function AssistantDock({
             }}
             placeholder={mode === 'research' ? (isAr ? 'أدخل موضوع الجلسة لتحضير قائمة...' : 'Session topic for a prep brief...') : (isAr ? 'اكتب سؤالك هنا...' : 'Ask about scheduling, privacy, or prep...')}
             aria-label={isAr ? 'رسالة المساعد' : 'Assistant message'}
-          />}
+          />
           <button
             type="submit"
             className="assistant-send-btn"
             disabled={streaming || !input.trim()}
-            aria-label={publicMode ? (streaming ? (isAr ? 'جارٍ الإرسال' : 'Sending') : (isAr ? 'إرسال' : 'Send')) : undefined}
           >
-            {publicMode ? <ArrowUp size={19} aria-hidden="true" /> : streaming ? (isAr ? 'جارٍ...' : 'Sending') : isAr ? 'إرسال' : 'Send'}
+            {streaming ? (isAr ? 'جارٍ...' : 'Sending') : isAr ? 'إرسال' : 'Send'}
           </button>
         </form>
-        {publicMode && <p className="floating-assistant-notice">{isAr ? 'لا تشارك معلومات حساسة أو بيانات المرضى · قد تكون الإجابات غير مكتملة.' : 'Don’t share sensitive or patient information · Answers may be incomplete.'}</p>}
-        {publicMode && messages.some((message) => message.role === 'assistant' && message.text) && typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined' && <p className="assistant-voice-notice">{isAr ? 'استمع يستخدم صوت المتصفح وقد يستخدم خدمة خارجية.' : 'Listen uses your browser voice, which may use an external service.'}</p>}
       </div>
     </aside>
   );
