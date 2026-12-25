@@ -27,6 +27,23 @@ it('adds the same washes inline for the JS-painted sections', () => {
   expect(pub).toContain('rgba(246,198,150,0.2)');
 });
 
+it('gives navbar links a visible hover motion with a reduced-motion still', () => {
+  expect(css).toContain('.pill .nl:hover');
+  expect(css).toContain('transform: translateY(-1px)');
+  expect(css).toContain('transform: scale(1.7)');
+  expect(css).toContain('.pill .mt:hover');
+  expect(css).toContain('@media (prefers-reduced-motion: reduce)');
+});
+
+it('wires the navbar Pause motion button into the hero sunrise', () => {
+  const hero = readFileSync(join(process.cwd(), 'src/components/HeroDawn.tsx'), 'utf8');
+  const heroCss = readFileSync(join(process.cwd(), 'src/components/hero-dawn.css'), 'utf8');
+  expect(hero).toContain("addEventListener('voxrelay:motion-pause'");
+  expect(hero).toContain('is-paused');
+  expect(heroCss).toContain('.vx.is-paused');
+  expect(heroCss).toContain('animation-play-state: paused');
+});
+
 it('leaves the hero artwork and dark finale centres calm, animating nothing', () => {
   expect(css).not.toMatch(/\.vx[\s{]/); // HeroDawn root class stays untouched (.vxms-root is fine)
   expect(css).not.toContain('@keyframes');

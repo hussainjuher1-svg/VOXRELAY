@@ -80,4 +80,55 @@
     radial-gradient(42% 38% at 4% 6%, rgba(150, 120, 220, 0.14), transparent 70%);
 }
 
-/* Static washes only — nothing here animates, so reduced motion is safe. */
+/* ---- Navbar hover motion -------------------------------------------------
+   The pill links previously only tinted instantly on hover (no transition,
+   near-invisible). Give them a gentle, readable response: soft pill fill,
+   a small lift, and the leading dot swelling terracotta. Keyboard focus
+   gets the same treatment. */
+#landing-redesign-root.vox-landing-redesign .pill .nl {
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+#landing-redesign-root.vox-landing-redesign .pill .nl::before {
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+#landing-redesign-root.vox-landing-redesign .pill .nl:hover,
+#landing-redesign-root.vox-landing-redesign .pill .nl:focus-visible {
+  background: rgba(23, 58, 50, 0.09);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+#landing-redesign-root.vox-landing-redesign .pill .nl:hover::before,
+#landing-redesign-root.vox-landing-redesign .pill .nl:focus-visible::before {
+  transform: scale(1.7);
+  background: #c45b3a;
+}
+
+#landing-redesign-root.vox-landing-redesign .pill .mt {
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+#landing-redesign-root.vox-landing-redesign .pill .mt:hover,
+#landing-redesign-root.vox-landing-redesign .pill .mt:focus-visible {
+  background: rgba(23, 58, 50, 0.09);
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #landing-redesign-root.vox-landing-redesign .pill .nl,
+  #landing-redesign-root.vox-landing-redesign .pill .nl::before,
+  #landing-redesign-root.vox-landing-redesign .pill .mt {
+    transition: none;
+  }
+
+  #landing-redesign-root.vox-landing-redesign .pill .nl:hover,
+  #landing-redesign-root.vox-landing-redesign .pill .nl:focus-visible,
+  #landing-redesign-root.vox-landing-redesign .pill .mt:hover,
+  #landing-redesign-root.vox-landing-redesign .pill .mt:focus-visible {
+    transform: none;
+  }
+}
+
+/* Section washes are static; only the navbar hover above moves. */
