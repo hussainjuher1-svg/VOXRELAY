@@ -86,16 +86,33 @@
    a small lift, and the leading dot swelling terracotta. Keyboard focus
    gets the same treatment. */
 #landing-redesign-root.vox-landing-redesign .pill .nl {
-  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+  position: relative;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 #landing-redesign-root.vox-landing-redesign .pill .nl::before {
   transition: transform 0.18s ease, background-color 0.18s ease;
 }
 
+/* Terracotta underline that sweeps in under the label. */
+#landing-redesign-root.vox-landing-redesign .pill .nl::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 3px;
+  height: 2px;
+  border-radius: 2px;
+  background: #c45b3a;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.2s ease;
+}
+
 #landing-redesign-root.vox-landing-redesign .pill .nl:hover,
 #landing-redesign-root.vox-landing-redesign .pill .nl:focus-visible {
-  background: rgba(23, 58, 50, 0.09);
+  background: rgba(23, 58, 50, 0.15);
+  box-shadow: inset 0 0 0 1px rgba(23, 58, 50, 0.22);
   color: var(--ink);
   transform: translateY(-1px);
 }
@@ -106,19 +123,28 @@
   background: #c45b3a;
 }
 
+#landing-redesign-root.vox-landing-redesign .pill .nl:hover::after,
+#landing-redesign-root.vox-landing-redesign .pill .nl:focus-visible::after {
+  transform: scaleX(1);
+}
+
 #landing-redesign-root.vox-landing-redesign .pill .mt {
-  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 #landing-redesign-root.vox-landing-redesign .pill .mt:hover,
 #landing-redesign-root.vox-landing-redesign .pill .mt:focus-visible {
-  background: rgba(23, 58, 50, 0.09);
+  background: rgba(23, 58, 50, 0.15);
+  box-shadow: inset 0 0 0 1px rgba(23, 58, 50, 0.22);
   transform: translateY(-1px);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* No sliding/snapping motion, but the hover state itself (fill, ring,
+     underline, dot) still switches on instantly and stays clearly visible. */
   #landing-redesign-root.vox-landing-redesign .pill .nl,
   #landing-redesign-root.vox-landing-redesign .pill .nl::before,
+  #landing-redesign-root.vox-landing-redesign .pill .nl::after,
   #landing-redesign-root.vox-landing-redesign .pill .mt {
     transition: none;
   }
