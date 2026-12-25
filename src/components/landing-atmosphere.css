@@ -1,0 +1,83 @@
+/* ============================================================================
+   LANDING ATMOSPHERE — translucent light in the air, not glass.
+   Soft colour washes live inside each section's own background (behind the
+   content), so type, cards and photographs stay exactly as they are. No
+   panels, no backdrop blur, no overlays: just pastel light hanging over
+   the warm paper, rotating hue gently section by section as you scroll.
+   Scoped to the landing root only; imported last in main.tsx.
+   ============================================================================ */
+
+#landing-redesign-root.vox-landing-redesign {
+  --vr-atmo-mist: 158, 178, 232;    /* periwinkle */
+  --vr-atmo-lilac: 214, 192, 240;   /* lavender */
+  --vr-atmo-apricot: 246, 198, 150; /* warm apricot */
+  --vr-atmo-sage: 164, 196, 178;    /* sage */
+  --vr-atmo-rose: 240, 178, 160;    /* blush rose */
+  --vr-atmo-gold: 245, 205, 120;    /* dawn gold */
+
+  /* A whisper of overhead light over the base paper (shows in gaps only). */
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 24%);
+}
+
+/* ---- Light paper sections: each keeps its solid colour, gains air ------- */
+/* The hero itself is the HeroDawn sunrise artwork — already atmospheric
+   by design, so it is deliberately left untouched here. The inline-painted
+   sections (#purpose, #showcase, #faq in Public.tsx) get the same washes
+   inline, where the paint lives; this sheet carries the portal sections. */
+/* background-image only — every section's own background-color is kept. */
+
+#landing-redesign-root.vox-landing-redesign .ep-planning {
+  background-image:
+    radial-gradient(46% 42% at 90% 4%, rgba(var(--vr-atmo-gold), 0.19), transparent 70%),
+    radial-gradient(44% 40% at 6% 16%, rgba(var(--vr-atmo-sage), 0.17), transparent 70%),
+    radial-gradient(50% 44% at 12% 104%, rgba(var(--vr-atmo-mist), 0.16), transparent 70%);
+}
+
+#landing-redesign-root.vox-landing-redesign .eb-briefings {
+  background-image:
+    radial-gradient(46% 42% at 8% 8%, rgba(var(--vr-atmo-mist), 0.2), transparent 70%),
+    radial-gradient(44% 40% at 94% 14%, rgba(var(--vr-atmo-rose), 0.17), transparent 70%),
+    radial-gradient(52% 44% at 56% 108%, rgba(var(--vr-atmo-apricot), 0.16), transparent 70%);
+}
+
+#landing-redesign-root.vox-landing-redesign .ms-root {
+  background-image:
+    radial-gradient(46% 42% at 10% 6%, rgba(var(--vr-atmo-apricot), 0.16), transparent 70%),
+    radial-gradient(46% 42% at 92% 12%, rgba(var(--vr-atmo-mist), 0.16), transparent 70%),
+    radial-gradient(50% 46% at 50% 110%, rgba(var(--vr-atmo-sage), 0.15), transparent 70%);
+}
+
+#landing-redesign-root.vox-landing-redesign .vxms-root {
+  background-image:
+    radial-gradient(46% 42% at 8% 6%, rgba(var(--vr-atmo-sage), 0.16), transparent 70%),
+    radial-gradient(48% 44% at 94% 96%, rgba(var(--vr-atmo-mist), 0.16), transparent 70%);
+}
+
+#landing-redesign-root.vox-landing-redesign .hd-stage {
+  background-image:
+    radial-gradient(44% 40% at 6% 4%, rgba(var(--vr-atmo-mist), 0.13), transparent 70%),
+    radial-gradient(46% 42% at 96% 100%, rgba(var(--vr-atmo-apricot), 0.13), transparent 70%);
+}
+
+#landing-redesign-root.vox-landing-redesign .cn-capture {
+  background-image:
+    radial-gradient(46% 42% at 10% 8%, rgba(var(--vr-atmo-rose), 0.19), transparent 70%),
+    radial-gradient(44% 40% at 92% 10%, rgba(var(--vr-atmo-gold), 0.16), transparent 70%),
+    radial-gradient(50% 44% at 8% 104%, rgba(var(--vr-atmo-sage), 0.15), transparent 70%);
+}
+
+#landing-redesign-root.vox-landing-redesign footer.paperx {
+  background-image:
+    radial-gradient(48% 46% at 10% 0%, rgba(var(--vr-atmo-sage), 0.13), transparent 70%),
+    radial-gradient(48% 46% at 92% 6%, rgba(var(--vr-atmo-gold), 0.13), transparent 70%);
+}
+
+/* Dark finale: low corner glows, centre stays calm. */
+
+#landing-redesign-root.vox-landing-redesign .final {
+  background-image:
+    radial-gradient(50% 42% at 50% 112%, rgba(227, 172, 47, 0.16), transparent 70%),
+    radial-gradient(42% 38% at 4% 6%, rgba(150, 120, 220, 0.14), transparent 70%);
+}
+
+/* Static washes only — nothing here animates, so reduced motion is safe. */
