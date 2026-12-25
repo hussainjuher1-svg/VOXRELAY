@@ -1,115 +1,96 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HomePage } from '../src/pages/Public';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
 
-describe('Landing session workflow', () => {
-  it('provides four native choices and their illustrations', () => {
-    const { container } = render(<HomePage />);
-    const group = screen.getByRole('radiogroup', { name: 'Session workflow' });
-    const choices = within(group).getAllByRole('radio');
-    expect(choices).toHaveLength(4);
-    expect(group.querySelector('.workflow__head b')).not.toBeInTheDocument();
-    expect(group.querySelector('.workflow__art-meta')).not.toBeInTheDocument();
-    expect(group.querySelector('#workflow-linen')).not.toBeInTheDocument();
-    expect(group.querySelector('.workflow__caption')?.textContent).toBe('Preparation is a practice.');
-    expect(choices[0]).toBeChecked();
-    for (const [index, name] of ['Prepare', 'Check', 'Coordinate', 'Debrief'].entries()) {
-      const choice = within(group).getByRole('radio', { name: new RegExp(name) });
-      expect(choice.closest('label')).toHaveAttribute('for', `workflow-${name.toLowerCase()}`);
-      fireEvent.click(choice);
-      expect(choice).toBeChecked();
-      const figure = container.querySelector(`.workflow__figure--${name.toLowerCase()}`);
-      expect(figure).toBeInTheDocument();
-      expect(figure?.querySelector('[fill="#315747"]')).toBeInTheDocument();
-      expect(figure?.querySelector('[fill="#da7757"], [stroke="#da7757"]')).toBeInTheDocument();
-      expect(choices.filter((radio) => (radio as HTMLInputElement).checked)).toEqual([choices[index]]);
-    }
+function renderBefore() {
+  const { container } = render(<HomePage />);
+  const section = container.querySelector('.vrbefore-runway')!;
+  expect(section).not.toBeNull();
+  return { container, section: section as HTMLElement };
+}
+
+describe('Landing before-the-conversation diptych', () => {
+  it('renders the four steps, framed photo, caption, and metric for Prepare', () => {
+    const { section } = renderBefore();
+    expect(within(section).getByRole('heading', { level: 2, name: 'Before the conversation' })).toBeInTheDocument();
+    expect(within(section).getByText('Scroll to transition')).toBeInTheDocument();
+    expect(within(section).getByText('Preparation is a practice.')).toBeInTheDocument();
+    expect(section.querySelector('.vrbefore-counter')?.textContent).toContain('01 / 04');
+    expect(within(section).getByText('ES ↔ EN · 24 terms staged')).toBeInTheDocument();
+
+    const tabs = within(section).getByRole('tablist', { name: 'Before the conversation steps' });
+    expect(within(tabs).getAllByRole('tab')).toHaveLength(4);
+    expect(within(tabs).getByRole('tab', { name: /Prepare/ })).toHaveAttribute('aria-selected', 'true');
+    expect(within(tabs).getByRole('tab', { name: /Debrief/ })).toHaveAttribute('aria-selected', 'false');
+
+    const img = section.querySelector<HTMLImageElement>('.vrbefore-img')!;
+    expect(img.alt).toContain('linen notebook');
+    // Legacy radio workflow + line-art doodles are gone.
+    expect(screen.queryByRole('radiogroup', { name: 'Session workflow' })).not.toBeInTheDocument();
+    expect(section.querySelector('.workflow__svg')).toBeNull();
+    expect(section.querySelector('.workflow__figure--prepare')).toBeNull();
+    expect(within(section).queryByText(/VoxRelay\s*\/\s*01—04/)).not.toBeInTheDocument();
   });
 
-  it('switches on mouse hover and touch down without waiting for a click', () => {
-    const { container } = render(<HomePage />);
-    const selectWithPointer = (name: string, type: 'pointerover' | 'pointerdown', pointerType: string) => {
-      const label = container.querySelector(`label[for="workflow-${name}"]`)!;
-      const event = new Event(type, { bubbles: true });
-      Object.defineProperty(event, 'pointerType', { value: pointerType });
-      fireEvent(label, event);
-      expect(container.querySelector(`#workflow-${name}`)).toBeChecked();
-    };
-    selectWithPointer('check', 'pointerover', 'mouse');
-    selectWithPointer('coordinate', 'pointerdown', 'touch');
-    selectWithPointer('debrief', 'pointerdown', 'pen');
-    selectWithPointer('prepare', 'pointerover', 'mouse');
+  it('switches step, photo, metric, and counter when a row is clicked', () => {
+    const { section } = renderBefore();
+    fireEvent.click(within(section).getByRole('tab', { name: /Check/ }));
+    expect(within(section).getByRole('tab', { name: /Check/ })).toHaveAttribute('aria-selected', 'true');
+    expect(within(section).getByRole('tab', { name: /Prepare/ })).toHaveAttribute('aria-selected', 'false');
+    expect(section.querySelector<HTMLImageElement>('.vrbefore-img')?.alt).toContain('condenser microphone');
+    expect(within(section).getByText('48 kHz · Local loopback only')).toBeInTheDocument();
+    expect(section.querySelector('.vrbefore-counter')?.textContent).toContain('02 / 04');
+
+    fireEvent.click(within(section).getByRole('tab', { name: /Debrief/ }));
+    expect(section.querySelector<HTMLImageElement>('.vrbefore-img')?.alt).toContain('ceramic teacup');
+    expect(section.querySelector('.vrbefore-counter')?.textContent).toContain('04 / 04');
   });
 
-  it('selects the word crossing the reading line as the page scrolls in either direction', async () => {
-    const { container } = render(<HomePage />);
-    const labels = Array.from(container.querySelectorAll<HTMLLabelElement>('.workflow__step'));
-    const list = container.querySelector<HTMLElement>('.workflow__list')!;
-    const line = window.innerHeight / 2;
-    let active = 0;
-    const rect = (top: number, bottom: number) => ({ top, bottom } as DOMRect);
-    vi.spyOn(list, 'getBoundingClientRect').mockImplementation(() => rect(line - active * 100 - 50, line + (4 - active) * 100 - 50));
-    labels.forEach((label, index) => {
-      vi.spyOn(label, 'getBoundingClientRect').mockImplementation(() => rect(line + (index - active) * 100 - 50, line + (index - active) * 100 + 50));
-    });
-    for (const index of [1, 2, 3, 2, 0]) {
-      active = index;
-      fireEvent.scroll(window);
-      await waitFor(() => expect(labels[index].control).toBeChecked());
-    }
+  it('toggles the Auto pill between Auto and Paused', () => {
+    const { section } = renderBefore();
+    const pill = within(section).getByRole('button', { name: 'Auto' });
+    expect(pill).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(pill);
+    expect(within(section).getByRole('button', { name: 'Paused' })).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(within(section).getByRole('button', { name: 'Paused' }));
+    expect(within(section).getByRole('button', { name: 'Auto' })).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('keeps the hovered choice selected when scrolling would otherwise choose another word', async () => {
-    const { container } = render(<HomePage />);
-    const debrief = container.querySelector<HTMLLabelElement>('label[for="workflow-debrief"]')!;
-    const check = container.querySelector<HTMLLabelElement>('label[for="workflow-check"]')!;
-    const list = container.querySelector<HTMLElement>('.workflow__list')!;
-    const line = window.innerHeight / 2;
-    const rect = (top: number, bottom: number) => ({ top, bottom } as DOMRect);
-    vi.spyOn(list, 'getBoundingClientRect').mockReturnValue(rect(line - 100, line + 100));
-    vi.spyOn(check, 'getBoundingClientRect').mockReturnValue(rect(line - 50, line + 50));
-    const original = document.elementFromPoint;
-    Object.defineProperty(document, 'elementFromPoint', { configurable: true, value: () => debrief });
-    try {
-      const move = new Event('pointermove', { bubbles: true });
-      Object.defineProperties(move, { pointerType: { value: 'mouse' }, clientX: { value: 50 }, clientY: { value: 50 } });
-      fireEvent(debrief, move);
-      expect(debrief.control).toBeChecked();
-      fireEvent.scroll(window);
-      await new Promise((resolve) => setTimeout(resolve, 50));
-      expect(debrief.control).toBeChecked();
-      // Keyboard use releases pointer priority; the scroll reading line still works.
-      fireEvent.keyDown(window, { key: 'ArrowDown' });
-      fireEvent.scroll(window);
-      await waitFor(() => expect(check.control).toBeChecked());
-    } finally {
-      Object.defineProperty(document, 'elementFromPoint', { configurable: true, value: original });
-    }
-  });
-
-  it('does not let a stationary pointer or a pending scroll override a keyboard choice', async () => {
-    const { container } = render(<HomePage />);
-    const prepare = container.querySelector<HTMLInputElement>('#workflow-prepare')!;
-    const check = container.querySelector<HTMLInputElement>('#workflow-check')!;
-    const prepareLabel = prepare.closest('label')!;
-    fireEvent.keyDown(prepare, { key: 'ArrowRight' });
-    fireEvent.click(check); // Native keyboard selection in a real browser.
-    const pointerOver = () => {
-      const event = new Event('pointerover', { bubbles: true });
-      Object.defineProperty(event, 'pointerType', { value: 'mouse' });
-      fireEvent(prepareLabel, event);
-    };
-    pointerOver();
+  it('steps 01 → 04 from native scroll position without clicking', async () => {
+    const { section } = renderBefore();
+    // jsdom reports 0 heights; model a 300vh runway (3 × 768 viewport).
+    Object.defineProperty(section, 'offsetHeight', { value: 2304, configurable: true });
+    const rect = (top: number) =>
+      ({ top, bottom: top + 2304, left: 0, right: 1200, width: 1200, height: 2304, x: 0, y: top, toJSON: () => {} }) as DOMRect;
+    vi.spyOn(section, 'getBoundingClientRect').mockImplementation(() => rect(-800));
     fireEvent.scroll(window);
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(check).toBeChecked();
-    fireEvent.wheel(window);
-    pointerOver();
-    expect(prepare).toBeChecked();
+    await waitFor(() =>
+      expect(within(section).getByRole('tab', { name: /Coordinate/ })).toHaveAttribute('aria-selected', 'true'),
+    );
+    expect(section.querySelector('.vrbefore-counter')?.textContent).toContain('03 / 04');
   });
 
+  it('auto-advances every 5.2s by default and wraps from Debrief to Prepare', () => {
+    vi.useFakeTimers();
+    const { section } = renderBefore();
+    expect(within(section).getByRole('tab', { name: /Prepare/ })).toHaveAttribute('aria-selected', 'true');
+    act(() => {
+      vi.advanceTimersByTime(5200);
+    });
+    expect(within(section).getByRole('tab', { name: /Check/ })).toHaveAttribute('aria-selected', 'true');
+    for (const name of [/Coordinate/, /Debrief/, /Prepare/]) {
+      act(() => {
+        vi.advanceTimersByTime(5200);
+      });
+      expect(within(section).getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true');
+    }
+  });
 });
