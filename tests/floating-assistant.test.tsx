@@ -19,49 +19,73 @@ function renderAt(path: string) {
   return render(<ThemeProvider><LocaleProvider><AuthProvider><MemoryRouter initialEntries={[path]}><AppRoutes /></MemoryRouter></AuthProvider></LocaleProvider></ThemeProvider>);
 }
 
-it.each(['/', '/organizations', '/privacy'])('opens a floating question panel on %s and closes it by keyboard', async (path) => {
+function mockStream(frames: string) {
+  const encoded = new TextEncoder().encode(frames);
+  const read = vi.fn().mockResolvedValueOnce({ done: false, value: encoded }).mockResolvedValueOnce({ done: true });
+  const fetch = vi.fn().mockResolvedValue({ ok: true, body: { getReader: () => ({ read }) } });
+  vi.stubGlobal('fetch', fetch);
+  return fetch;
+}
+
+it.each(['/', '/organizations', '/privacy'])('opens the Luma sanctuary on %s and closes it by keyboard', async (path) => {
   renderAt(path);
-  const trigger = screen.getByRole('button', { name: 'Open VoxRelay assistant' });
+  const trigger = screen.getByRole('button', { name: 'Open Luma' });
+  expect(trigger).toHaveTextContent('Ask Luma');
   expect(trigger).toHaveAttribute('aria-expanded', 'false');
-  expect(trigger.querySelector('.vox-companion')).toHaveAttribute('aria-hidden', 'true');
+  expect(trigger.querySelector('.vrluma-stage')).toHaveAttribute('data-mood', 'idle');
+  // Legacy WebGL mascot is gone.
+  expect(trigger.querySelector('.vox-companion')).toBeNull();
+
   fireEvent.click(trigger);
-  const dialog = screen.getByRole('dialog', { name: 'VOXRELAY Work Assistant' });
-  expect(dialog).toHaveTextContent('Knowledge-base answers · Preview');
-  expect(dialog).toHaveTextContent('VoxRelay');
-  expect(dialog).toHaveTextContent('Helper');
-  // The supplied helper mock opens with the cautious intro exchange.
-  expect(dialog).toHaveTextContent('What does VoxRelay actually do?');
-  expect(dialog).toHaveTextContent(/some workspace screens are currently previews/i);
-  expect(within(dialog).getByRole('button', { name: 'Does VoxRelay record audio?' })).toBeInTheDocument();
-  expect(within(dialog).getByRole('button', { name: 'How does mic check work?' })).toBeInTheDocument();
-  expect(dialog).toHaveTextContent('Don’t share sensitive or patient information · Answers may be incomplete.');
+  const dialog = screen.getByRole('dialog', { name: 'Luma conversation' });
+  expect(dialog).toHaveTextContent('Luma');
+  expect(dialog).toHaveTextContent('Local browser memory');
+  expect(within(dialog).getByRole('heading', { name: 'What are we preparing for?' })).toBeInTheDocument();
+  expect(within(dialog).getByRole('button', { name: 'Stage ES ↔ EN cardiology glossary' })).toBeInTheDocument();
+  expect(within(dialog).getByRole('button', { name: 'Run a silent mic check' })).toBeInTheDocument();
+  expect(within(dialog).getByRole('button', { name: 'Quiet close & wipe scratchpad' })).toBeInTheDocument();
+  // The legacy intro exchange and helper chrome are gone.
+  expect(within(dialog).queryByText('What does VoxRelay actually do?')).not.toBeInTheDocument();
+  expect(within(dialog).queryByText(/Knowledge-base answers/)).not.toBeInTheDocument();
   expect(within(dialog).queryByRole('tab', { name: 'Research Prep' })).not.toBeInTheDocument();
-  await waitFor(() => expect(within(dialog).getByLabelText('Assistant message')).toHaveFocus());
+
+  await waitFor(() => expect(within(dialog).getByLabelText('Ask Luma')).toHaveFocus());
   fireEvent.keyDown(window, { key: 'Escape' });
-  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'VOXRELAY Work Assistant' })).not.toBeInTheDocument());
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Luma conversation' })).not.toBeInTheDocument());
   expect(trigger).toHaveFocus();
 });
 
 it('asks the existing endpoint and avoids repeating unverified legacy privacy claims', async () => {
-  const encoded = new TextEncoder().encode('data: {"type":"delta","text":"### What VOXRELAY does and never does [KB-01]\\n- Never stores patient information."}\n\ndata: {"type":"done"}\n\n');
-  const read = vi.fn().mockResolvedValueOnce({ done: false, value: encoded }).mockResolvedValueOnce({ done: true });
-  const fetch = vi.fn().mockResolvedValue({ ok: true, body: { getReader: () => ({ read }) } });
-  vi.stubGlobal('fetch', fetch);
+  const fetch = mockStream(
+    'data: {"type":"delta","text":"### What VOXRELAY does and never does [KB-01]\\n- Never stores patient information."}\n\ndata: {"type":"done"}\n\n',
+  );
   renderAt('/');
-  fireEvent.click(screen.getByRole('button', { name: 'Open VoxRelay assistant' }));
-  fireEvent.change(screen.getByLabelText('Assistant message'), { target: { value: 'What is VoxRelay?' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Send' }));
-  expect(await screen.findByText('What is VoxRelay?')).toBeInTheDocument();
-  expect(screen.queryByText(/never stores patient information/i)).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Open Luma' }));
+  const dialog = screen.getByRole('dialog', { name: 'Luma conversation' });
+  fireEvent.change(within(dialog).getByLabelText('Ask Luma'), { target: { value: 'What is VoxRelay?' } });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Send message' }));
+
+  const userPill = await within(dialog).findByText('What is VoxRelay?');
+  expect(userPill).toBeInTheDocument();
+  // KB-safe canned reply replaces the unverified streamed claim.
+  expect(await within(dialog).findByText(/designed to help with interpreting preparation/i)).toBeInTheDocument();
+  expect(within(dialog).queryByText(/never stores patient information/i)).not.toBeInTheDocument();
+  // Editorial chrome: terracotta eyebrow + sage proof, chips now hidden.
+  expect(within(dialog).getByText('Private desk note')).toBeInTheDocument();
+  expect(within(dialog).getByText(/Kept in this tab/)).toBeInTheDocument();
+  expect(within(dialog).queryByRole('button', { name: 'Run a silent mic check' })).not.toBeInTheDocument();
+
   const call = fetch.mock.calls.find(([url]) => url === '/api/assistant');
   expect(call).toBeDefined();
   expect(JSON.parse(call![1].body).question).toBe('What is VoxRelay?');
   expect(call![1].credentials).toBe('omit');
-  fireEvent.click(screen.getByRole('button', { name: 'New chat' }));
-  // A new conversation returns to the intro exchange and drops the visitor's question.
-  expect(screen.queryByText('What is VoxRelay?')).not.toBeInTheDocument();
-  expect(screen.getByText('What does VoxRelay actually do?')).toBeInTheDocument();
-  expect(screen.getByLabelText('Assistant message')).toHaveFocus();
+
+  fireEvent.click(within(dialog).getByRole('button', { name: 'New session' }));
+  // A new session returns to the clean greeting and drops the visitor's question.
+  expect(within(dialog).queryByText('What is VoxRelay?')).not.toBeInTheDocument();
+  expect(within(dialog).getByRole('heading', { name: 'What are we preparing for?' })).toBeInTheDocument();
+  expect(within(dialog).getByRole('button', { name: 'Run a silent mic check' })).toBeInTheDocument();
+  expect(within(dialog).getByLabelText('Ask Luma')).toHaveFocus();
 });
 
 it('uses a cautious fallback for unknown knowledge-base responses', () => {
@@ -69,31 +93,52 @@ it('uses a cautious fallback for unknown knowledge-base responses', () => {
   expect(publicAssistantReply('### Access [KB-08]', false)).toMatch(/contact page/i);
 });
 
-
 it('renders markdown tables with proper headers rather than raw markup', () => {
   render(<AssistantFormattedBody text={'### Readiness\n| Item | Status |\n| --- | --- |\n| Audio | Ready |'} />);
   expect(screen.getByRole('columnheader', { name: 'Item' })).toBeInTheDocument();
   expect(screen.getByRole('cell', { name: 'Ready' })).toBeInTheDocument();
 });
 
-
-it('supports multi-line questions and submits them through the existing endpoint', async () => {
-  const encoded = new TextEncoder().encode('data: {"type":"delta","text":"[KB-07]"}\n\ndata: {"type":"done"}\n\n');
-  const read = vi.fn().mockResolvedValueOnce({ done: false, value: encoded }).mockResolvedValueOnce({ done: true });
-  const fetch = vi.fn().mockResolvedValue({ ok: true, body: { getReader: () => ({ read }) } });
-  vi.stubGlobal('fetch', fetch);
+it('sends a starter chip prompt through the existing endpoint', async () => {
+  const fetch = mockStream('data: {"type":"delta","text":"[KB-07]"}\n\ndata: {"type":"done"}\n\n');
   renderAt('/');
-  fireEvent.click(screen.getByRole('button', { name: 'Open VoxRelay assistant' }));
-  const textbox = screen.getByLabelText('Assistant message');
-  expect(textbox.tagName).toBe('TEXTAREA');
-  fireEvent.change(textbox, { target: { value: 'Device check?\nWhere can I find it?' } });
-  fireEvent.keyDown(textbox, { key: 'Enter' });
-  await waitFor(() => expect(fetch).toHaveBeenCalled());
+  fireEvent.click(screen.getByRole('button', { name: 'Open Luma' }));
+  const dialog = screen.getByRole('dialog', { name: 'Luma conversation' });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Run a silent mic check' }));
+  expect(await within(dialog).findByText('Run a silent mic check')).toBeInTheDocument();
+  expect(await within(dialog).findByText(/Device check is in the workspace/i)).toBeInTheDocument();
   const call = fetch.mock.calls.find(([url]) => url === '/api/assistant');
-  expect(JSON.parse(call![1].body).question).toBe('Device check?\nWhere can I find it?');
+  expect(call).toBeDefined();
+  expect(JSON.parse(call![1].body).question).toBe('Run a silent mic check');
 });
 
-it('displays Claude-style thinking indicator while streaming and executes safe navigate events', async () => {
+it('toggles the listening mood from the mic button', async () => {
+  renderAt('/');
+  fireEvent.click(screen.getByRole('button', { name: 'Open Luma' }));
+  const dialog = screen.getByRole('dialog', { name: 'Luma conversation' });
+  const mic = within(dialog).getByRole('button', { name: 'Toggle listening' });
+  expect(mic).toHaveAttribute('aria-pressed', 'false');
+  fireEvent.click(mic);
+  expect(mic).toHaveAttribute('aria-pressed', 'true');
+  expect(within(dialog).getByText('Listening locally…')).toBeInTheDocument();
+  expect(dialog.querySelector('.vrluma-stage')).toHaveAttribute('data-mood', 'listening');
+  fireEvent.click(mic);
+  expect(mic).toHaveAttribute('aria-pressed', 'false');
+  expect(within(dialog).getByText('Local browser memory')).toBeInTheDocument();
+});
+
+it('renders an editorial error with a contact-support link when the endpoint fails', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+  renderAt('/');
+  fireEvent.click(screen.getByRole('button', { name: 'Open Luma' }));
+  const dialog = screen.getByRole('dialog', { name: 'Luma conversation' });
+  fireEvent.change(within(dialog).getByLabelText('Ask Luma'), { target: { value: 'Hello?' } });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Send message' }));
+  expect(await within(dialog).findByText(/Unable to reach the assistant right now/i)).toBeInTheDocument();
+  expect(within(dialog).getByRole('link', { name: 'Contact support' })).toHaveAttribute('href', '/contact');
+});
+
+it('displays the thinking indicator while streaming and executes safe navigate events', async () => {
   const encoded = new TextEncoder().encode(
     'data: {"type":"meta","direct":true}\n\ndata: {"type":"delta","text":"Taking you to Sign In first ✨"}\n\ndata: {"type":"navigate","to":"/login?returnTo=%2Fapp%2Fnotes"}\n\ndata: {"type":"done"}\n\n',
   );
@@ -106,15 +151,18 @@ it('displays Claude-style thinking indicator while streaming and executes safe n
   vi.stubGlobal('fetch', fetch);
 
   renderAt('/');
-  fireEvent.click(screen.getByRole('button', { name: 'Open VoxRelay assistant' }));
-  fireEvent.change(screen.getByLabelText('Assistant message'), { target: { value: 'Can you put me into the annotator?' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Open Luma' }));
+  const dialog = screen.getByRole('dialog', { name: 'Luma conversation' });
+  fireEvent.change(within(dialog).getByLabelText('Ask Luma'), { target: { value: 'Can you put me into the annotator?' } });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Send message' }));
 
-  expect(await screen.findByRole('status', { name: /Thinking/i })).toBeInTheDocument();
+  expect(await within(dialog).findByRole('status', { name: /Thinking/i })).toBeInTheDocument();
+  expect(within(dialog).getByText('Preparing answer…')).toBeInTheDocument();
+  expect(dialog.querySelector('.vrluma-stage')).toHaveAttribute('data-mood', 'thinking');
 
   resolveRead({ done: false, value: encoded });
-  expect(await screen.findByText(/Taking you to Sign In first/i)).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: /Opening \/login\?returnTo=%2Fapp%2Fnotes/i })).toBeInTheDocument();
+  expect(await within(dialog).findByText(/Taking you to Sign In first/i)).toBeInTheDocument();
+  expect(within(dialog).getByRole('link', { name: /Opening \/login\?returnTo=%2Fapp%2Fnotes/i })).toBeInTheDocument();
 
   await waitFor(
     () =>

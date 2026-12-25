@@ -1,5 +1,0 @@
-.vox-companion { position: relative; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.vox-companion canvas { display: block; width: 100%; height: 100%; }
-.vox-companion-fallback { position: absolute; inset: 24%; display: grid; place-items: center; border-radius: 50%; color: #e0a178; background: #173d36; }
-
-.vox-companion[data-ready='true'] .vox-companion-fallback { display: none; }
