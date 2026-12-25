@@ -709,27 +709,11 @@
   position: relative;
   width: 100%;
   overflow: hidden;
-  /* Extra bottom room so the status row breathes above the closing arc. */
-  padding: clamp(68px, 7vw, 108px) 0 clamp(92px, 8.4vw, 124px);
+  padding: clamp(68px, 7vw, 108px) 0 clamp(56px, 5.8vw, 88px);
   background: linear-gradient(180deg, #ff5d28 0%, #f44a18 48%, #eb4113 100%);
   color: #fffaf6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-/* Closing ellipse — the vermilion floor arcs up into the white Bento canvas
-   below (identical #ffffff, so the curve merges seamlessly into it). */
-.vxms-search::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: clamp(40px, 4.2vw, 64px);
-  background: #ffffff;
-  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-  pointer-events: none;
-  z-index: 0;
 }
 
 .vxms-search__keylight {
