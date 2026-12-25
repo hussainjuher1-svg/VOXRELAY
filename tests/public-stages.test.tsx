@@ -152,6 +152,49 @@ describe('Interactive landing storytelling stages', () => {
     expect(within(planning).getByText('Clears on close')).toBeInTheDocument();
   });
 
+  it('mounts FaqStoryStack with seven promises, story ticks, chips, and next/back progression', () => {
+    renderHome();
+    const faq = document.getElementById('faq')!;
+    expect(faq).not.toBeNull();
+    expect(within(faq).getByRole('heading', { level: 2, name: /a few things,\s*made clear/i })).toBeInTheDocument();
+    expect(within(faq).getByText('Questions · 7 answers')).toBeInTheDocument();
+    expect(within(faq).queryByText(/05 \/ FAQ/)).not.toBeInTheDocument();
+
+    // Seven story ticks; the first question starts open with its chip + proof.
+    const ticks = within(faq).getByRole('tablist', { name: 'Jump to question' });
+    expect(within(ticks).getAllByRole('tab')).toHaveLength(7);
+    expect(within(ticks).getByRole('tab', { name: /Question 01/ })).toHaveAttribute('aria-selected', 'true');
+    expect(within(faq).getByText('Promise I · Silence')).toBeInTheDocument();
+    expect(within(faq).getByText('0 bytes audio')).toBeInTheDocument();
+    expect(within(faq).getByText(/Zero audio capture/)).toBeInTheDocument();
+
+    // Opening question 3 swaps the chapter and chip; question 1 collapses.
+    fireEvent.click(within(faq).getByRole('button', { name: /How does VoxRelay protect patient confidentiality/ }));
+    expect(within(faq).getByText('Promise III · Discretion')).toBeInTheDocument();
+    expect(within(faq).getByText('quiet close ritual')).toBeInTheDocument();
+    expect(within(faq).queryByText('Promise I · Silence')).not.toBeInTheDocument();
+    expect(faq.querySelector('[data-faq-id="q3"]')?.className).toContain('is-open');
+
+    // Next progression walks the story forward.
+    fireEvent.click(within(faq).getByRole('button', { name: 'Next · 04 →' }));
+    expect(within(faq).getByText('Promise IV · Scale')).toBeInTheDocument();
+
+    // Tick jump lands on the last promise; Back returns to 01.
+    fireEvent.click(within(ticks).getByRole('tab', { name: /Question 07/ }));
+    expect(within(faq).getByText('Promise VII · Scripts')).toBeInTheDocument();
+    expect(within(faq).getByText('bidirectional RTL')).toBeInTheDocument();
+    expect(within(ticks).getByRole('tab', { name: /Question 07/ })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(within(faq).getByRole('button', { name: 'Back to 01 ↺' }));
+    expect(within(faq).getByText('Promise I · Silence')).toBeInTheDocument();
+
+    // Toggling the open question closes it.
+    const first = within(faq).getByRole('button', { name: /Does VoxRelay record or transcribe/ });
+    expect(first).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(first);
+    expect(first).toHaveAttribute('aria-expanded', 'false');
+    expect(within(faq).queryByText('Promise I · Silence')).not.toBeInTheDocument();
+  });
+
   it('mounts HeidiCapabilityDrum and monumental horizon footer wordmark', () => {
     renderHome();
     const drum = document.getElementById('capabilities')!;
@@ -393,6 +436,50 @@ describe('planning liquid glass surfaces', () => {
     expect(tsx).not.toContain('ep-scalloped-note');
   });
 });
+describe('faq editorial story stack surfaces', () => {
+  it('pins the seamless full-bleed vessel, bokeh veil, vellum cards, and prismatic open state', () => {
+    const css = readFileSync(join(process.cwd(), 'src/components/faq-story-stack.css'), 'utf-8');
+    // Full-bleed geometry: no outer card corners, hairline top/bottom only.
+    expect(css).toContain('width: 100%;');
+    expect(css).toContain('padding: 56px 32px 68px;');
+    expect(css).toContain('border-radius: 0;');
+    expect(css).toContain('border-top: 1px solid rgba(21, 20, 19, 0.065);');
+    expect(css).toContain('border-bottom: 1px solid rgba(21, 20, 19, 0.065);');
+    expect(css).toContain('max-width: 1280px;');
+    expect(css).toContain('padding: 36px 14px 44px;');
+    // Sunlit bokeh under the feathered alabaster veil.
+    expect(css).toContain('filter: blur(30px) saturate(108%) brightness(1.08);');
+    expect(css).toContain('opacity: 0.42;');
+    expect(css).toContain('rgba(250, 248, 243, 0.46) 14%');
+    expect(css).toContain('rgba(247, 243, 236, 0.42) 52%');
+    expect(css).toContain('#faf8f3 100%');
+    // Vellum cards + optical zoom open state with prismatic border and rail.
+    expect(css).toContain('background: rgba(255, 253, 249, 0.78);');
+    expect(css).toContain('.vrfaq-stack.has-open .vrfaq-card:not(.is-open)');
+    expect(css).toContain('opacity: 0.84;');
+    expect(css).toContain('.vrfaq-card.is-open');
+    expect(css).toContain('transform: scale(1.008);');
+    expect(css).toContain('linear-gradient(125deg, #6ec6ff, #b892ff, #ff8e72, #f7c86a, #6ec6ff) border-box');
+    expect(css).toContain('.vrfaq-card.is-open::after');
+    // Story ticks: active tick widens with the prismatic gradient.
+    expect(css).toContain('.vrfaq-tick.is-active');
+    expect(css).toContain('width: 28px;');
+    expect(css).toContain('linear-gradient(90deg, #6ec6ff, #b892ff, #ff8e72, #f7c86a)');
+    // Typography discipline.
+    expect(css).toContain("font-family: 'Plus Jakarta Sans'");
+    expect(css).toContain("font-family: 'Newsreader', Georgia, serif");
+    expect(css).not.toContain('font-style: italic');
+    expect(css).not.toContain('text-transform: uppercase');
+    expect(css).not.toContain('JetBrains Mono');
+    expect(css).not.toContain('var(--vx-mono)');
+    const tsx = readFileSync(join(process.cwd(), 'src/components/FaqStoryStack.tsx'), 'utf-8');
+    expect(tsx).toContain('id="faq"');
+    expect(tsx).toContain("from '../assets/workspace-stage/bokeh.jpg'");
+    expect(tsx).not.toContain('05 / FAQ');
+    expect(tsx).not.toContain('Promise VIII');
+  });
+});
+
 describe('card footers never inherit the horizon site-footer treatment', () => {
   it('keeps the horizon background on footer.paperx only, never a bare footer', () => {
     const css = readFileSync(join(process.cwd(), 'src/components/public-mymind.css'), 'utf-8');
@@ -441,12 +528,13 @@ describe('unified section background material (03 / Inside the workspace)', () =
 });
 
 describe('static landing sections share the reference material', () => {
-  it('paints #purpose and #faq with solid paper; #clear keeps its lucid canvas', () => {
+  it('paints #purpose with solid paper; #faq is owned by the story-stack stage; #clear keeps its lucid canvas', () => {
     const css = readFileSync(join(process.cwd(), 'src/components/public-mymind.css'), 'utf-8');
-    for (const selector of ['#purpose {', '#faq {']) {
-      const block = css.slice(css.indexOf(`#landing-redesign-root.vox-landing-redesign ${selector}`));
-      expect(block.slice(0, block.indexOf('}') + 1), selector).toContain('background: #FAF9F6;');
-    }
+    const purposeBlock = css.slice(css.indexOf('#landing-redesign-root.vox-landing-redesign #purpose {'));
+    expect(purposeBlock.slice(0, purposeBlock.indexOf('}') + 1)).toContain('background: #FAF9F6;');
+    // The old dome-arch FAQ styles are gone; FaqStoryStack owns #faq now.
+    expect(css).not.toContain('#landing-redesign-root.vox-landing-redesign #faq {');
+    expect(css).not.toContain('vr-arc-breathe');
     expect(css).not.toContain('rgba(242, 238, 230, 0.72)');
     // Boundaries (#clear) no longer takes the paper material: the lucid-glass
     // canvas lives in the landing base styles, and Public.tsx must not paint

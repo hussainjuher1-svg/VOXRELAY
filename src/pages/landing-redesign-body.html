@@ -69,7 +69,6 @@
 .vox-landing-redesign .rh{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:34px;font-size:14px;color:#cfd3c6}
 .vox-landing-redesign .wv{display:inline-flex;gap:3px;align-items:center;height:48px;padding:0 20px;border-radius:999px;background:#e2d3f2}.vox-landing-redesign .wv i{width:3px;height:14px;border-radius:2px;background:#201a2b;transition:height .3s}
 .vox-landing-redesign .two{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:44px;padding-top:30px;border-top:1px solid rgba(255,255,255,.16)}.vox-landing-redesign .two h3{font-size:30px}.vox-landing-redesign .two p{color:#b9bdb0;line-height:1.6;margin:10px 0 0}
-.vox-landing-redesign .faq{padding:96px 0 110px;background:var(--paper)}
 .vox-landing-redesign details{border-bottom:1px solid var(--line);padding:22px 0}.vox-landing-redesign summary{cursor:pointer;font-size:18px;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:16px}
 .vox-landing-redesign summary::-webkit-details-marker{display:none}.vox-landing-redesign summary::after{content:"+";font-size:24px;color:var(--red);line-height:1}.vox-landing-redesign details[open] summary::after{content:"–"}
 .vox-landing-redesign details p{margin:14px 0 0;max-width:68ch;line-height:1.65;color:var(--muted)}
@@ -104,17 +103,11 @@
 .vox-landing-redesign .strip{background:linear-gradient(180deg,#cfe1e8,#dce8ea);color:var(--ink)}.vox-landing-redesign .tr span{color:var(--ink)}.vox-landing-redesign .tr span::after{color:#c9962a}.vox-landing-redesign .strip p{color:var(--muted);border-top:1px solid rgba(23,58,50,.18)}
 .vox-landing-redesign .paperx{position:relative;background-color:#f0eee6;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .32  0 0 0 0 .27  0 0 0 0 .18  0 0 0 .9 -.28'/></filter><rect width='100%' height='100%' filter='url(%23g)' opacity='.55'/></svg>"),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='3' seed='9' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .5  0 0 0 0 .38  0 0 0 .5 -.12'/></filter><rect width='100%' height='100%' filter='url(%23m)' opacity='.35'/></svg>"),linear-gradient(180deg,#f6f4ed,#ebe8de);background-size:260px 260px,600px 600px,100% 100%;background-blend-mode:normal}
 .vox-landing-redesign footer.paperx::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(23,58,50,.04) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(23,58,50,.04) 0 1px,transparent 1px 4px)}
-.vox-landing-redesign .qs{margin-top:40px;border-bottom:1px solid rgba(23,58,50,.22)}.vox-landing-redesign .q{border-top:1px solid rgba(23,58,50,.22)}
-.vox-landing-redesign .q button{width:100%;display:grid;grid-template-columns:48px 1fr 24px;align-items:center;gap:8px;padding:26px 0;background:none;border:0;font:inherit;text-align:left;color:var(--ink);cursor:pointer}
-.vox-landing-redesign .q .mono{margin:0}.vox-landing-redesign .qt{font-size:clamp(18px,2.4vw,24px);font-weight:500}
-.vox-landing-redesign .q i{position:relative;width:18px;height:18px;justify-self:end}.vox-landing-redesign .q i::before, .vox-landing-redesign .q i::after{content:"";position:absolute;left:0;right:0;top:8px;height:1.5px;background:var(--red);transition:transform .3s}.vox-landing-redesign .q i::after{transform:rotate(90deg)}.vox-landing-redesign .q.open i::after{transform:rotate(0)}
-.vox-landing-redesign .a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s ease}.vox-landing-redesign .q.open .a{grid-template-rows:1fr}.vox-landing-redesign .a>div{overflow:hidden}.vox-landing-redesign .a p{margin:0 0 28px 56px;max-width:60ch;line-height:1.65;color:var(--muted);font-size:17px}
 .vox-landing-redesign footer a{transition:transform .2s}.vox-landing-redesign footer a:hover{transform:translateX(3px);text-decoration:none;color:var(--red)}
 .vox-landing-redesign .rv{opacity:0;transform:translateY(18px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}.vox-landing-redesign .rv.on{opacity:1;transform:none}
 @media (max-width:900px){.vox-landing-redesign .fk{display:none}.vox-landing-redesign .mp{grid-template-columns:1fr}.vox-landing-redesign .hero{padding-top:140px}}
-@media (max-width:640px){.vox-landing-redesign .logo{font-size:0}.vox-landing-redesign .logo::before{content:"“";font-size:34px;color:var(--red)}.vox-landing-redesign .pill{padding:6px 6px 6px 14px;gap:0}.vox-landing-redesign .pill .l{font-size:13px;padding:8px 8px}.vox-landing-redesign .pill .l::after{display:none}.vox-landing-redesign .pill .si{font-size:13px;padding:9px 14px}.vox-landing-redesign .a p{margin-left:0}.vox-landing-redesign .q button{grid-template-columns:34px 1fr 24px}}
+@media (max-width:640px){.vox-landing-redesign .logo{font-size:0}.vox-landing-redesign .logo::before{content:"“";font-size:34px;color:var(--red)}.vox-landing-redesign .pill{padding:6px 6px 6px 14px;gap:0}.vox-landing-redesign .pill .l{font-size:13px;padding:8px 8px}.vox-landing-redesign .pill .l::after{display:none}.vox-landing-redesign .pill .si{font-size:13px;padding:9px 14px}}
 .vox-landing-redesign, .vox-landing-redesign{overflow-x:clip;max-width:100%}
-.vox-landing-redesign .q button{transition:padding .3s ease}.vox-landing-redesign .q button:hover{padding-left:6px}.vox-landing-redesign .q button:hover .qt{color:var(--red)}.vox-landing-redesign .qt{transition:color .2s}
 .vox-landing-redesign footer.paperx::before{opacity:.7}
 .vox-landing-redesign .hero{position:relative}
 
@@ -122,7 +115,7 @@
 .vox-landing-redesign .pill .l::after{display:none}
 .vox-landing-redesign .strip{padding-bottom:86px}
 .vox-landing-redesign .sheet{position:relative;z-index:2;margin-top:-52px;border-radius:56px 56px 0 0;padding:112px 0 128px;overflow:hidden}
-.vox-landing-redesign .faq, .vox-landing-redesign .final{position:relative;z-index:2;margin-top:-52px;border-radius:56px 56px 0 0;overflow:hidden}.vox-landing-redesign .faq{padding-bottom:130px}
+.vox-landing-redesign .final{position:relative;z-index:2;margin-top:-52px;border-radius:56px 56px 0 0;overflow:hidden}
 .vox-landing-redesign .dk{background:#171614;color:#f1efe8}
 .vox-landing-redesign .c{text-align:center}.vox-landing-redesign h2.c{margin:0 auto;color:#f8f6f0}.vox-landing-redesign .mono.c{color:#dcd7cb;opacity:.88}
 /* A finer version of the same grain keeps the closing background crisp. */
@@ -180,7 +173,7 @@
 @media (prefers-reduced-motion:reduce){.vox-landing-redesign #clear *,.vox-landing-redesign #clear *::before,.vox-landing-redesign #clear *::after{transition:none!important}}
 @media (max-width:960px){.vox-landing-redesign #clear .bounds{padding:36px 28px 40px}.vox-landing-redesign #clear .bounds__grid{grid-template-columns:minmax(0,1fr);gap:36px}.vox-landing-redesign #clear .bounds__copy{order:-1}.vox-landing-redesign #clear .bounds__card--light{width:90%}.vox-landing-redesign #clear .bounds__card--dark{width:88%;margin-top:-32px}}
 @media (max-width:600px){.vox-landing-redesign #clear{padding:88px 0 104px}.vox-landing-redesign #clear .bounds{padding:26px 18px 30px;border-radius:24px}.vox-landing-redesign #clear .bounds__card--light,.vox-landing-redesign #clear .bounds__card--dark{width:100%;padding:26px 20px}.vox-landing-redesign #clear .bounds__card--dark{margin-top:16px}.vox-landing-redesign #clear .bounds__tiles{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:860px){.vox-landing-redesign .sheet{padding:90px 0 100px;border-radius:40px 40px 0 0}.vox-landing-redesign .faq, .vox-landing-redesign .final{border-radius:40px 40px 0 0}.vox-landing-redesign .mm{grid-template-columns:80px 1fr}}
+@media (max-width:860px){.vox-landing-redesign .sheet{padding:90px 0 100px;border-radius:40px 40px 0 0}.vox-landing-redesign .final{border-radius:40px 40px 0 0}.vox-landing-redesign .mm{grid-template-columns:80px 1fr}}
 
 .vox-landing-redesign{--clay:#d9795a;--ink2:#141413}
 .vox-landing-redesign .pill .si{background:none;box-shadow:none;padding:9px 14px;color:var(--muted);font-weight:400}
@@ -652,7 +645,7 @@
   </div>
 </div></section>
 
-<section class="faq paperx grain" id="faq"><div class="in" style="max-width:920px"><p class="mono">05 / FAQ</p><h2>A few things,<br><em>made clear.</em></h2><div class="qs"><div class="q open"><button aria-expanded="true"><span class="mono">01</span><span class="qt">Does VoxRelay record or transcribe sessions?</span><i></i></button><div class="a"><div><p>No. VoxRelay does not record, upload or transcribe interpreting conversations. The device check runs locally in your browser to confirm microphone signal only.</p></div></div></div><div class="q"><button aria-expanded="false"><span class="mono">02</span><span class="qt">Does VoxRelay provide interpreting jobs or host calls?</span><i></i></button><div class="a"><div><p>No. VoxRelay is a preparation and coordination workspace. Your calls stay on the platforms you already use.</p></div></div></div><div class="q"><button aria-expanded="false"><span class="mono">03</span><span class="qt">Which tools use AI, and what stays human?</span><i></i></button><div class="a"><div><p>The AI note taker is optional and controlled by your organization’s confidentiality rules. Terminology, judgment and every interpreting decision stay human.</p></div></div></div><div class="q"><button aria-expanded="false"><span class="mono">04</span><span class="qt">Can I use VoxRelay solo or with an organization?</span><i></i></button><div class="a"><div><p>Both. Interpreters create a personal workspace. Organizations request access, set their rules and coordinate their interpreters.</p></div></div></div></div></div></section>
+<div data-vr-faq-slot="true"></div>
 
 <section class="final grain"><div class="in">
   <h2>Your craft.<br><em>A little more room.</em></h2><p class="sub">Less to manage. More room for the human connection.</p>
