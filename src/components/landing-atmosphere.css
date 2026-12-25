@@ -157,4 +157,86 @@
   }
 }
 
+/* ---- "How it works" hover dropdown ---------------------------------------
+   Like the site header on other pages: hovering (or tabbing to) How it
+   works opens a frosted panel with the guide + audience links, easing
+   down into place. Clicking the top link still navigates directly. */
+#landing-redesign-root.vox-landing-redesign .pill .nav-drop {
+  position: relative;
+  display: inline-flex;
+}
+
+#landing-redesign-root.vox-landing-redesign .pill .nav-drop__panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translate(-50%, 6px);
+  min-width: 272px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  background: var(--glass-light-bg);
+  backdrop-filter: var(--glass-light-blur);
+  -webkit-backdrop-filter: var(--glass-light-blur);
+  border: var(--glass-light-border);
+  box-shadow: var(--glass-light-shadow);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+  z-index: 70;
+}
+
+/* Invisible bridge so the mouse can cross the gap without the panel closing. */
+#landing-redesign-root.vox-landing-redesign .pill .nav-drop__panel::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -14px;
+  height: 14px;
+}
+
+#landing-redesign-root.vox-landing-redesign .pill .nav-drop:hover .nav-drop__panel,
+#landing-redesign-root.vox-landing-redesign .pill .nav-drop:focus-within .nav-drop__panel {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+#landing-redesign-root.vox-landing-redesign .pill .nav-drop__panel a {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--ink);
+  transition: background-color 0.15s ease;
+}
+
+#landing-redesign-root.vox-landing-redesign .pill .nav-drop__panel a:hover,
+#landing-redesign-root.vox-landing-redesign .pill .nav-drop__panel a:focus-visible {
+  background: rgba(23, 58, 50, 0.08);
+}
+
+#landing-redesign-root.vox-landing-redesign .pill .nav-drop__panel b {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#landing-redesign-root.vox-landing-redesign .pill .nav-drop__panel small {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #landing-redesign-root.vox-landing-redesign .pill .nav-drop__panel {
+    transition: none;
+    transform: translate(-50%, 0);
+  }
+}
+
 /* Section washes are static; only the navbar hover above moves. */

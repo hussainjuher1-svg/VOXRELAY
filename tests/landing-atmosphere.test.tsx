@@ -13,9 +13,12 @@ it('paints translucent washes into portal section backgrounds only', () => {
     expect(css).toContain(selector);
   }
   expect(css).toContain('background-image:');
-  // Atmosphere, not glass: no panels, no blur material anywhere in the file.
-  expect(css).not.toContain('backdrop-filter');
+  // Atmosphere washes stay blur-free; the only backdrop-filter in the file
+  // is the frosted How-it-works dropdown panel (standard + -webkit pair).
   expect(css).not.toContain('blur(');
+  expect((css.match(/backdrop-filter/g) || []).length).toBeLessThanOrEqual(2);
+  const dropBlock = css.slice(css.indexOf('.nav-drop__panel {'));
+  expect(dropBlock).toContain('backdrop-filter');
 });
 
 it('adds the same washes inline for the JS-painted sections', () => {
@@ -38,6 +41,13 @@ it('gives navbar links a visible hover motion with a reduced-motion still', () =
   expect(css).toContain('transform: scaleX(1)');
   expect(css).toContain('.pill .mt:hover');
   expect(css).toContain('@media (prefers-reduced-motion: reduce)');
+});
+
+it('opens the How-it-works dropdown on hover/focus with the audience links', () => {
+  expect(css).toContain('.nav-drop__panel');
+  expect(css).toContain('.nav-drop:hover .nav-drop__panel');
+  expect(css).toContain('.nav-drop:focus-within .nav-drop__panel');
+  expect(css).toContain('visibility: visible');
 });
 
 it('wires the navbar Pause motion button into the hero sunrise', () => {
