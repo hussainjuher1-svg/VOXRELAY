@@ -148,52 +148,47 @@
 .vox-landing-redesign .wk{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.vox-landing-redesign .wk div{display:flex;flex-direction:column;gap:6px;font-size:13px}.vox-landing-redesign .wk span{color:var(--muted)}.vox-landing-redesign .wk i{font-style:normal;padding:10px 4px;text-align:center;border-radius:12px;background:#f6e9c4;font-size:13px}.vox-landing-redesign .wk i.x{background:#eeece2;color:#8a8b82}
 .vox-landing-redesign .lead2{margin:14px auto 0;max-width:46ch;font-size:18px;color:var(--muted)}
 /* 04 · Boundaries: layered cards inside a fine-grain panel. */
-.vox-landing-redesign #clear{background:var(--paper);padding:110px 0 136px}
-.vox-landing-redesign #clear .bounds{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"stage copy";gap:clamp(30px,4.6vw,60px);align-items:center;position:relative;isolation:isolate;overflow:hidden;border-radius:46px;padding:clamp(34px,4.6vw,68px);background:radial-gradient(95% 120% at 6% 0%,rgba(255,255,255,.62),transparent 55%),linear-gradient(158deg,#d4e4ea 0%,#c3d6e1 46%,#ccdde2 78%,#c8d9df 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),inset 0 -70px 90px -80px rgba(23,58,50,.4),0 44px 74px -62px rgba(23,58,50,.55)}
-.vox-landing-redesign #clear .bounds::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.72;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='fg'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2' intercept='-.6'/%3E%3CfeFuncG type='linear' slope='2' intercept='-.6'/%3E%3CfeFuncB type='linear' slope='2' intercept='-.6'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23fg)'/%3E%3C/svg%3E");background-size:240px 240px}
-.vox-landing-redesign #clear .bounds::after{content:"";position:absolute;inset:16px;border-radius:34px;border:1px solid rgba(255,255,255,.4);box-shadow:inset 0 0 0 1px rgba(23,58,50,.05);pointer-events:none;z-index:0}
-.vox-landing-redesign #clear .bounds>*{position:relative;z-index:1}
-.vox-landing-redesign .bounds__copy{grid-area:copy;min-width:0}
-.vox-landing-redesign .bounds__stage{grid-area:stage;min-width:0;position:relative}
-.vox-landing-redesign .bounds__copy .mono{color:#173a32;font-weight:500;margin:0 0 20px}
-.vox-landing-redesign .bounds__copy h2{font-size:clamp(42px,5.2vw,64px);line-height:1.01;margin:0}
-.vox-landing-redesign .bounds__copy h2 .u{text-decoration:underline;text-decoration-color:#b24932;text-decoration-thickness:3px;text-underline-offset:.12em}
-.vox-landing-redesign .bounds__copy .lead2{text-align:left;margin:18px 0 0;max-width:34ch;font-size:17px;line-height:1.58;color:#2f443a}
-.vox-landing-redesign .bounds__cta{display:inline-flex;align-items:center;margin-top:26px;padding:13px 26px;border-radius:999px;background:#fdfcf5;color:var(--ink);font-size:15.5px;font-weight:500;text-decoration:none;box-shadow:0 14px 26px -18px rgba(23,58,50,.6),0 0 0 1px rgba(255,255,255,.7);transition:transform .15s ease,box-shadow .2s ease,background .2s ease}
-.vox-landing-redesign .bounds__cta:hover{background:#fff;transform:translateY(-1px);box-shadow:0 18px 30px -18px rgba(23,58,50,.65),0 0 0 1px #fff}
-.vox-landing-redesign .bounds__cta:active{transform:translateY(0)}
-.vox-landing-redesign .bounds__panel{margin-top:30px;padding:clamp(14px,1.5vw,18px) clamp(14px,1.5vw,18px) clamp(16px,1.7vw,20px);border-radius:26px;background:rgba(243,249,251,.58);box-shadow:inset 0 0 0 1px rgba(255,255,255,.78),0 22px 40px -34px rgba(23,58,50,.55)}
-.vox-landing-redesign .bounds__panel-head{display:flex;align-items:center;gap:10px;margin:2px 4px 12px}
-.vox-landing-redesign .bounds__panel-head svg{flex:none;width:21px;height:21px;fill:none;stroke:#173a32;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.vox-landing-redesign .bounds__panel-head span{font-size:14.5px;font-weight:600;letter-spacing:-.01em;color:#173a32}
-.vox-landing-redesign .bounds__links{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;padding:0}
-.vox-landing-redesign .bounds__links a{display:flex;align-items:center;gap:8px;min-height:46px;padding:10px 12px;border-radius:14px;background:#cfe0e8;color:#14342c;font-size:13.5px;font-weight:600;letter-spacing:-.01em;line-height:1.22;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(23,58,50,.07);transition:background-color .2s ease,color .2s ease,transform .15s ease}
-.vox-landing-redesign .bounds__links a:hover{background:#173a32;color:#fdfcf5;transform:translateY(-1px)}
-.vox-landing-redesign .bounds__links a:active{transform:translateY(0)}
-.vox-landing-redesign .bounds__links svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
-@media (prefers-reduced-motion:reduce){.vox-landing-redesign .bounds__links a{transition:background-color .2s ease,color .2s ease}}
-.vox-landing-redesign .bwin{position:relative;overflow:hidden;border-radius:22px}
-.vox-landing-redesign .bwin--do{width:78%;background:#fdfcf5;color:var(--ink);box-shadow:0 28px 54px -32px rgba(23,58,50,.5),0 0 0 1px rgba(23,58,50,.05)}
-.vox-landing-redesign .bwin--never{width:78%;margin:clamp(-150px,-9.5vw,-84px) 0 0 auto;background:#12110f;color:#f1efe8;box-shadow:0 38px 68px -30px rgba(6,6,5,.8),0 0 0 1px rgba(255,255,255,.06)}
-.vox-landing-redesign .bwin__bar{display:flex;align-items:center;gap:6px;padding:12px 16px;border-bottom:1px solid #ece8da}
-.vox-landing-redesign .bwin__bar i{width:8px;height:8px;border-radius:50%;background:#e2ddcf}
-.vox-landing-redesign .bwin__tab{margin-left:8px;padding:4px 11px;border-radius:8px;background:#efece0;color:#4e5d50;font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase}
-.vox-landing-redesign .bwin--never .bwin__bar{border-bottom-color:rgba(255,255,255,.09)}
-.vox-landing-redesign .bwin--never .bwin__bar i{background:#3a3631}
-.vox-landing-redesign .bwin--never .bwin__tab{background:rgba(255,255,255,.08);color:#cfc8ba}
-.vox-landing-redesign .bwin__body{padding:22px 24px 28px}
-.vox-landing-redesign .bwin--do .bwin__body{padding-bottom:clamp(96px,12vw,150px)}
-.vox-landing-redesign .bwin h3{font-family:var(--serif);font-weight:400;font-size:clamp(24px,2.5vw,30px);line-height:1.05;letter-spacing:-.015em;margin:0 0 14px}
-.vox-landing-redesign .bwin ul{list-style:none;margin:0;padding:0}
-.vox-landing-redesign .bwin li{position:relative;padding:13px 0 13px 32px;border-top:1px solid rgba(23,22,20,.11);font-size:15.5px;line-height:1.42}
-.vox-landing-redesign .bwin li:last-child{padding-bottom:0}
-.vox-landing-redesign .bwin--never li{border-top-color:rgba(255,255,255,.13);color:#e6e0d4}
-.vox-landing-redesign .bwin li::before{content:"";position:absolute;left:0;top:13px;width:20px;height:20px;background-repeat:no-repeat;background-size:contain}
-.vox-landing-redesign .bwin--do li::before{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a23624' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M8 12.5l2.7 2.7L16 9.5'/></svg>")}
-.vox-landing-redesign .bwin--never li::before{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a38f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M9 9l6 6M15 9l-6 6'/></svg>")}
-@media (max-width:900px){.vox-landing-redesign #clear .bounds{grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "stage";gap:38px}}
-@media (max-width:620px){.vox-landing-redesign #clear{padding:88px 0 104px}.vox-landing-redesign #clear .bounds{padding:26px 20px 30px;border-radius:32px}.vox-landing-redesign .bwin--do{width:88%}.vox-landing-redesign .bwin--never{width:88%;margin-top:-44px}.vox-landing-redesign .bwin__body{padding:18px 18px 24px}.vox-landing-redesign .bwin--do .bwin__body{padding-bottom:64px}.vox-landing-redesign .bwin li{font-size:14.5px;padding-left:30px}.vox-landing-redesign .bounds__panel{margin-top:24px;padding:12px;border-radius:22px}.vox-landing-redesign .bounds__links{gap:8px}.vox-landing-redesign .bounds__links a{min-height:44px;padding:9px 10px;font-size:13px;gap:8px}.vox-landing-redesign .bounds__links svg{width:17px;height:17px}}
-@media (max-width:400px){.vox-landing-redesign .bounds__links{grid-template-columns:1fr}.vox-landing-redesign .bounds__links a{font-size:13.5px;min-height:44px}}
+.vox-landing-redesign #clear{background-color:#EEECE6;background-image:radial-gradient(circle at 18% 18%,rgba(255,255,255,.85) 0%,rgba(255,255,255,0) 46%),radial-gradient(circle at 82% 24%,rgba(226,214,196,.52) 0%,rgba(226,214,196,0) 48%),radial-gradient(circle at 30% 82%,rgba(209,222,214,.42) 0%,rgba(209,222,214,0) 44%);color:#151413;padding:110px 0 136px}
+.vox-landing-redesign #clear *,.vox-landing-redesign #clear *::before,.vox-landing-redesign #clear *::after{font-style:normal}
+.vox-landing-redesign #clear .bounds{position:relative;overflow:hidden;border-radius:30px;padding:50px 52px 54px;background:rgba(252,250,246,.66);backdrop-filter:blur(28px) saturate(150%);-webkit-backdrop-filter:blur(28px) saturate(150%);border:1px solid rgba(255,255,255,.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 28px 64px -34px rgba(21,20,19,.14);isolation:isolate}
+.vox-landing-redesign #clear .bounds::before{content:"";position:absolute;width:420px;height:420px;left:8%;top:14%;border-radius:50%;background:radial-gradient(circle,rgba(30,82,63,.065) 0%,rgba(30,82,63,0) 68%);pointer-events:none;z-index:0}
+.vox-landing-redesign #clear .bounds::after{content:"";position:absolute;width:380px;height:380px;right:6%;bottom:8%;border-radius:50%;background:radial-gradient(circle,rgba(194,89,58,.06) 0%,rgba(194,89,58,0) 70%);pointer-events:none;z-index:0}
+.vox-landing-redesign #clear .bounds__grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:48px;align-items:center}
+.vox-landing-redesign #clear .bounds__stack{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.vox-landing-redesign #clear .bounds__card{font-family:"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.vox-landing-redesign #clear .bounds__card--light{width:85%;position:relative;z-index:1;border-radius:22px;padding:32px 30px 64px;background:rgba(255,255,255,.72);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border:1px solid rgba(255,255,255,.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(21,20,19,.055),0 18px 40px -24px rgba(21,20,19,.13)}
+.vox-landing-redesign #clear .bounds__card--dark{width:83%;align-self:flex-end;margin-top:-38px;position:relative;z-index:2;border-radius:22px;padding:32px 30px 28px;background:rgba(20,19,18,.84);backdrop-filter:blur(28px) saturate(160%);-webkit-backdrop-filter:blur(28px) saturate(160%);color:#F7F4EE;border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 30px 64px -20px rgba(14,13,12,.56);transition:transform 300ms cubic-bezier(.22,1,.36,1)}
+.vox-landing-redesign #clear .bounds__card--dark:hover{transform:translateY(-2px)}
+.vox-landing-redesign #clear .bounds__card-title{margin:0 0 20px;font-family:"Source Serif 4",Georgia,serif;font-size:1.78rem;font-weight:500;line-height:1.16;letter-spacing:-.026em;font-style:normal}
+.vox-landing-redesign #clear .bounds__card--light .bounds__card-title{color:#151413}
+.vox-landing-redesign #clear .bounds__card--dark .bounds__card-title{color:#F7F4EE}
+.vox-landing-redesign #clear .bounds__list{list-style:none;margin:0;padding:0}
+.vox-landing-redesign #clear .bounds__row{display:grid;grid-template-columns:24px minmax(0,1fr);gap:14px;align-items:start;padding:15px 0;border-top:1px solid rgba(21,20,19,.075)}
+.vox-landing-redesign #clear .bounds__card--dark .bounds__row{border-top-color:rgba(247,244,238,.10)}
+.vox-landing-redesign #clear .bounds__row:last-child{padding-bottom:2px}
+.vox-landing-redesign #clear .bounds__icon{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin-top:2px;flex-shrink:0}
+.vox-landing-redesign #clear .bounds__icon--check{background:rgba(30,82,63,.10);border:1.5px solid rgba(30,82,63,.38);color:#1E523F;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.vox-landing-redesign #clear .bounds__icon--no{background:rgba(226,133,102,.14);border:1.5px solid rgba(226,133,102,.45);color:#E28566}
+.vox-landing-redesign #clear .bounds__row-text{margin:0;font-family:"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:1rem;font-weight:400;line-height:1.46;letter-spacing:-.008em;font-style:normal}
+.vox-landing-redesign #clear .bounds__card--light .bounds__row-text{color:#151413}
+.vox-landing-redesign #clear .bounds__card--dark .bounds__row-text{color:#F7F4EE}
+.vox-landing-redesign #clear .bounds__copy{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.vox-landing-redesign #clear .bounds__title{margin:0;font-family:"Source Serif 4",Georgia,serif;font-size:clamp(2.75rem,4.4vw,4.05rem);font-weight:500;line-height:1.04;letter-spacing:-.034em;color:#151413;font-style:normal}
+.vox-landing-redesign #clear .bounds__accent{display:inline-block;color:#C2593A;padding-bottom:9px;border-bottom:2px solid #E0D2BE;margin-top:3px}
+.vox-landing-redesign #clear .bounds__subcopy{margin:22px 0 0;font-family:"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:1.12rem;font-weight:400;line-height:1.52;letter-spacing:-.006em;color:#5A554D;max-width:32ch;font-style:normal}
+.vox-landing-redesign #clear .bounds__cta{margin-top:26px;display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:999px;background:rgba(21,20,19,.92);border:1px solid rgba(255,255,255,.14);color:#F7F4EE;font-family:"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:.96rem;font-weight:500;font-style:normal;text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 14px 28px -18px rgba(21,20,19,.55);transition:transform 240ms cubic-bezier(.22,1,.36,1),background-color 240ms cubic-bezier(.22,1,.36,1)}
+.vox-landing-redesign #clear .bounds__cta:hover{background:#232220;transform:translateY(-2px)}
+.vox-landing-redesign #clear .bounds__specifics{width:100%;margin-top:34px;border-radius:22px;padding:22px;background:rgba(255,255,255,.72);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border:1px solid rgba(255,255,255,.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(21,20,19,.055),0 18px 40px -24px rgba(21,20,19,.13)}
+.vox-landing-redesign #clear .bounds__specifics-head{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.vox-landing-redesign #clear .bounds__specifics-icon{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(30,82,63,.10);border:1px solid rgba(30,82,63,.38);color:#1E523F;flex-shrink:0}
+.vox-landing-redesign #clear .bounds__specifics-title{margin:0;font-family:"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:.98rem;font-weight:600;letter-spacing:-.012em;color:#151413;font-style:normal}
+.vox-landing-redesign #clear .bounds__tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vox-landing-redesign #clear .bounds__tile{display:flex;align-items:center;gap:10px;padding:14px 15px;border-radius:14px;background:rgba(255,255,255,.64);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.85);color:#151413;font-family:"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:.92rem;font-weight:500;letter-spacing:-.008em;font-style:normal;text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 1px 2px rgba(21,20,19,.04),0 8px 18px -14px rgba(21,20,19,.12);transition:background-color 220ms cubic-bezier(.22,1,.36,1),border-color 220ms cubic-bezier(.22,1,.36,1),transform 220ms cubic-bezier(.22,1,.36,1),box-shadow 220ms cubic-bezier(.22,1,.36,1)}
+.vox-landing-redesign #clear .bounds__tile:hover{background:rgba(255,255,255,.90);border-color:rgba(21,20,19,.14);transform:translateY(-1px)}
+.vox-landing-redesign #clear .bounds__tile svg{color:#1E523F;flex-shrink:0;transition:color 220ms cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion:reduce){.vox-landing-redesign #clear *,.vox-landing-redesign #clear *::before,.vox-landing-redesign #clear *::after{transition:none!important}}
+@media (max-width:960px){.vox-landing-redesign #clear .bounds{padding:36px 28px 40px}.vox-landing-redesign #clear .bounds__grid{grid-template-columns:minmax(0,1fr);gap:36px}.vox-landing-redesign #clear .bounds__copy{order:-1}.vox-landing-redesign #clear .bounds__card--light{width:90%}.vox-landing-redesign #clear .bounds__card--dark{width:88%;margin-top:-32px}}
+@media (max-width:600px){.vox-landing-redesign #clear{padding:88px 0 104px}.vox-landing-redesign #clear .bounds{padding:26px 18px 30px;border-radius:24px}.vox-landing-redesign #clear .bounds__card--light,.vox-landing-redesign #clear .bounds__card--dark{width:100%;padding:26px 20px}.vox-landing-redesign #clear .bounds__card--dark{margin-top:16px}.vox-landing-redesign #clear .bounds__tiles{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:860px){.vox-landing-redesign .tile{grid-template-columns:1fr}.vox-landing-redesign .tile{padding:30px 24px}.vox-landing-redesign .sheet{padding:90px 0 100px;border-radius:40px 40px 0 0}.vox-landing-redesign .faq, .vox-landing-redesign .final{border-radius:40px 40px 0 0}.vox-landing-redesign .mm{grid-template-columns:80px 1fr}}
 
 .vox-landing-redesign{--clay:#d9795a;--ink2:#141413}
@@ -481,18 +476,7 @@
  .vox-landing-redesign .prep-term-src,.vox-landing-redesign .prep-term-tgt{white-space:normal;overflow:visible;text-overflow:clip}
 }
 
-.vox-landing-redesign .bounds__panel{position:relative;isolation:isolate}
-.vox-landing-redesign .bounds__panel::before{content:"";position:absolute;inset:0;border-radius:26px;pointer-events:none;z-index:0;opacity:.55;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='bpg'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23bpg)'/%3E%3C/svg%3E");background-size:170px 170px}
-.vox-landing-redesign .bounds__panel>*{position:relative;z-index:1}
-.vox-landing-redesign .bounds__links a{box-shadow:inset 0 0 0 1px rgba(23,58,50,.08),inset 0 1px 0 rgba(255,255,255,.55),0 8px 16px -12px rgba(23,58,50,.55)}
-.vox-landing-redesign .bounds__links a:hover{box-shadow:inset 0 0 0 1px rgba(23,58,50,.08),0 12px 22px -14px rgba(23,58,50,.7)}
-.vox-landing-redesign .bwin--do{box-shadow:10px 12px 0 -2px rgba(253,252,245,.55),20px 24px 0 -6px rgba(253,252,245,.28),0 28px 54px -32px rgba(23,58,50,.5),0 0 0 1px rgba(23,58,50,.05)}
-.vox-landing-redesign .bwin--never{box-shadow:10px 12px 0 -2px rgba(253,252,245,.42),0 38px 68px -30px rgba(6,6,5,.8),0 0 0 1px rgba(255,255,255,.06)}
-@media (hover:hover) and (prefers-reduced-motion:no-preference){
- .vox-landing-redesign .bwin{transition:transform .55s cubic-bezier(.2,.7,.2,1),box-shadow .55s ease}
- .vox-landing-redesign #clear .bounds:hover .bwin--do{transform:translate(-4px,-6px)}
- .vox-landing-redesign #clear .bounds:hover .bwin--never{transform:translate(4px,4px)}
-}
+
 
 /* The workflow is intentionally scoped to the existing purpose section. */
 .vox-landing-redesign .workflow{margin-top:80px;container:workflow / inline-size}
@@ -681,34 +665,39 @@
 
 <section class="sheet" id="clear"><div class="in">
   <div class="bounds">
-    <div class="bounds__copy">
-      <p class="mono">04 / Boundaries</p>
-      <h2>Clear about<br><span class="u">what we do.</span></h2>
-      <p class="lead2">Interpreting contexts, not integrated calling services.</p>
-      <a class="bounds__cta" href="/privacy">Explore our boundaries</a>
-      <div class="bounds__panel">
-        <p class="bounds__panel-head"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5 5-2z"/></svg><span>Read the specifics</span></p>
-        <ul class="bounds__links">
-          <li><a href="/login"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3M8.5 21h7"/><path d="M3.5 3.5l17 17"/></svg><span>Zero audio capture</span></a></li>
-          <li><a href="/login"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M9.5 15h5"/></svg><span>Timing-only intake</span></a></li>
-          <li><a href="/login"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l1.8 4.3L17 9l-4.2 1.7L11 15l-1.8-4.3L5 9l4.2-1.7L11 3z"/><path d="M18 14l.9 2.2 2.1.8-2.1.9L18 20l-1-2.1-2-.9 2-.8L18 14z"/></svg><span>Assistant redaction</span></a></li>
-          <li><a href="/login"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 19h14"/></svg><span>Export &amp; erasure</span></a></li>
-        </ul>
+    <div class="bounds__grid">
+      <div class="bounds__stack">
+        <article class="bounds__card bounds__card--light">
+          <h3 class="bounds__card-title">What VoxRelay does</h3>
+          <ul class="bounds__list">
+            <li class="bounds__row"><span class="bounds__icon bounds__icon--check" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.3L4.9 8.7L9.5 3.7" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span><p class="bounds__row-text">Builds private terminology by language pair</p></li>
+            <li class="bounds__row"><span class="bounds__icon bounds__icon--check" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.3L4.9 8.7L9.5 3.7" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span><p class="bounds__row-text">Checks your microphone and speakers locally</p></li>
+            <li class="bounds__row"><span class="bounds__icon bounds__icon--check" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.3L4.9 8.7L9.5 3.7" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span><p class="bounds__row-text">Keeps assignments and availability in one place</p></li>
+            <li class="bounds__row"><span class="bounds__icon bounds__icon--check" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.3L4.9 8.7L9.5 3.7" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span><p class="bounds__row-text">Offers an optional AI note taker you control</p></li>
+          </ul>
+        </article>
+        <article class="bounds__card bounds__card--dark">
+          <h3 class="bounds__card-title">What it never does</h3>
+          <ul class="bounds__list">
+            <li class="bounds__row"><span class="bounds__icon bounds__icon--no" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M2.8 2.8L8.2 8.2M8.2 2.8L2.8 8.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><p class="bounds__row-text">Record, upload, or transcribe sessions</p></li>
+            <li class="bounds__row"><span class="bounds__icon bounds__icon--no" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M2.8 2.8L8.2 8.2M8.2 2.8L2.8 8.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><p class="bounds__row-text">Host calls or hand out interpreting jobs</p></li>
+            <li class="bounds__row"><span class="bounds__icon bounds__icon--no" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M2.8 2.8L8.2 8.2M8.2 2.8L2.8 8.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><p class="bounds__row-text">Make decisions for your interpreters</p></li>
+            <li class="bounds__row"><span class="bounds__icon bounds__icon--no" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M2.8 2.8L8.2 8.2M8.2 2.8L2.8 8.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><p class="bounds__row-text">Replace human judgment</p></li>
+          </ul>
+        </article>
       </div>
-    </div>
-    <div class="bounds__stage">
-      <div class="bwin bwin--do">
-        <div class="bwin__bar" aria-hidden="true"><i></i><i></i><i></i><span class="bwin__tab">Workspace</span></div>
-        <div class="bwin__body">
-          <h3>What VoxRelay does</h3>
-          <ul><li>Builds private terminology by language pair</li><li>Checks your microphone and speakers locally</li><li>Keeps assignments and availability in one place</li><li>Offers an optional AI note taker you control</li></ul>
-        </div>
-      </div>
-      <div class="bwin bwin--never">
-        <div class="bwin__bar" aria-hidden="true"><i></i><i></i><i></i><span class="bwin__tab">Guardrails</span></div>
-        <div class="bwin__body">
-          <h3>What it never does</h3>
-          <ul><li>Record, upload or transcribe sessions</li><li>Host calls or hand out interpreting jobs</li><li>Make decisions for your interpreters</li><li>Replace human judgment</li></ul>
+      <div class="bounds__copy">
+        <h2 class="bounds__title">Clear about<br><span class="bounds__accent">what we do.</span></h2>
+        <p class="bounds__subcopy">Interpreting contexts, not integrated calling services.</p>
+        <a class="bounds__cta" href="/privacy"><span>Explore our boundaries</span><svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true"><path d="M3 7.5H12M12 7.5L8.2 3.7M12 7.5L8.2 11.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="bounds__specifics">
+          <div class="bounds__specifics-head"><span class="bounds__specifics-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg></span><h3 class="bounds__specifics-title">Read the specifics</h3></div>
+          <div class="bounds__tiles">
+            <a class="bounds__tile" href="/login"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="2" y1="2" x2="22" y2="22"></line><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"></path><path d="M5 10v2a7 7 0 0 0 12 5"></path><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"></path><path d="M9 9v3a3 3 0 0 0 5.12 2.12"></path></svg><span>Zero audio capture</span></a>
+            <a class="bounds__tile" href="/login"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><span>Timing-only intake</span></a>
+            <a class="bounds__tile" href="/login"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg><span>Assistant redaction</span></a>
+            <a class="bounds__tile" href="/login"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg><span>Export and erasure</span></a>
+          </div>
         </div>
       </div>
     </div>

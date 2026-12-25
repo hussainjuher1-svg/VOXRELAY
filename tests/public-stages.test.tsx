@@ -143,7 +143,7 @@ describe('Interactive landing storytelling stages', () => {
     renderHome();
     const drum = document.getElementById('capabilities')!;
     expect(drum).not.toBeNull();
-    expect(within(drum).getAllByRole('option')).toHaveLength(7);
+    expect(within(drum).getAllByRole('option')).toHaveLength(5);
 
     const legal = within(drum).getByRole('option', { name: 'Courtroom & legal prep' });
     fireEvent.click(legal);
@@ -329,6 +329,34 @@ describe('Interactive landing storytelling stages', () => {
     fireEvent.click(briefsTab);
     expect(briefsTab).toHaveAttribute('aria-selected', 'true');
     expect(within(motionRoot).getByRole('heading', { name: /Cardiology Consent Brief/i })).toBeInTheDocument();
+
+    // Micro-typography lock-in: tabular status counter leads the status line,
+    // and the controls dock keeps its single-glass / gliding-dash system in CSS.
+    // (Preset is now Clinical Briefs, whose cards also number five.)
+    const count = motionRoot.querySelector('.vxms-search__status-count');
+    expect(count?.textContent).toBe('05');
+    expect(motionRoot.querySelector('.vxms-search__status')?.textContent).toContain('entries · Local recall');
+    const deskCss = readFileSync(join(process.cwd(), 'src/components/motion-showcase-sections.css'), 'utf-8');
+    // Loaded-font stacks (no unloaded JetBrains/Inter references inside the cinema)
+    expect(deskCss).toContain("--vxms-sans: 'DM Sans', 'Inter Tight'");
+    expect(deskCss).toContain("--vxms-mono: 'IBM Plex Mono'");
+    // Single glass track: inactive pills are borderless/transparent
+    expect(deskCss).toContain('.vxms-search__ftag {');
+    expect(deskCss).toMatch(/\.vxms-search__ftag \{[^}]*background: transparent;/);
+    expect(deskCss).toMatch(/\.vxms-search__ftag \{[^}]*border: 1px solid transparent;/);
+    expect(deskCss).toMatch(/\.vxms-search__ftag\.is-active \{[^}]*background: #ffffff;/);
+    // Search pill height-matches the filter track (37px)
+    expect(deskCss).toMatch(/\.vxms-search__input-wrap \{[^}]*height: 37px;/);
+    // Tabular counter + quiet label hierarchy
+    expect(deskCss).toMatch(/\.vxms-search__status \{[^}]*font-variant-numeric: tabular-nums;/);
+    expect(deskCss).toMatch(/\.vxms-search__status-count \{[^}]*color: rgba\(255, 255, 255, 0\.96\);/);
+    // Active mode dash glides (scaleX) instead of snapping via border-color
+    expect(deskCss).toContain('.vxms-search__mode::after {');
+    expect(deskCss).toMatch(/\.vxms-search__mode\.is-active::after \{[^}]*transform: scaleX\(1\);/);
+    expect(deskCss).not.toContain('border-bottom-color: #ffffff');
+    // Closing bottom arc merging into the white Bento canvas
+    expect(deskCss).toMatch(/\.vxms-search::after \{[^}]*border-radius: 50% 50% 0 0 \/ 100% 100% 0 0;/);
+    expect(deskCss).toMatch(/\.vxms-search::after \{[^}]*background: #ffffff;/);
   });
 });
 
@@ -397,13 +425,23 @@ describe('unified section background material (03 / Inside the workspace)', () =
 });
 
 describe('static landing sections share the reference material', () => {
-  it('paints #clear, #purpose and #faq with solid paper', () => {
+  it('paints #purpose and #faq with solid paper; #clear keeps its lucid canvas', () => {
     const css = readFileSync(join(process.cwd(), 'src/components/public-mymind.css'), 'utf-8');
-    for (const selector of ['#clear {', '#purpose {', '#faq {', '#clear .bounds {']) {
+    for (const selector of ['#purpose {', '#faq {']) {
       const block = css.slice(css.indexOf(`#landing-redesign-root.vox-landing-redesign ${selector}`));
       expect(block.slice(0, block.indexOf('}') + 1), selector).toContain('background: #FAF9F6;');
     }
     expect(css).not.toContain('rgba(242, 238, 230, 0.72)');
+    // Boundaries (#clear) no longer takes the paper material: the lucid-glass
+    // canvas lives in the landing base styles, and Public.tsx must not paint
+    // the solid paper over it inline.
+    expect(css).not.toMatch(/#clear \{[^}]*background: #FAF9F6/);
+    const html = readFileSync(join(process.cwd(), 'src/pages/landing-redesign-body.html'), 'utf-8');
+    expect(html).toContain('#clear{background-color:#EEECE6;');
+    expect(html).toContain('backdrop-filter:blur(28px) saturate(150%)');
+    const tsx = readFileSync(join(process.cwd(), 'src/pages/Public.tsx'), 'utf-8');
+    expect(tsx).not.toContain("'#purpose, #showcase, #clear, #faq, .paper'");
+    expect(tsx).not.toContain("'#clear .bounds'");
   });
   it('paints .paper sections with solid #FAF9F6 paper, not #f4f1ea tan', () => {
     const html = readFileSync(join(process.cwd(), 'src/pages/landing-redesign-body.html'), 'utf-8');

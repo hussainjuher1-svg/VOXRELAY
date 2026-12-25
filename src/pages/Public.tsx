@@ -366,12 +366,10 @@ function LandingRedesign() {
     const heroSlotEl = root.querySelector<HTMLElement>('[data-vr-hero-slot="true"]');
     if (heroSlotEl) setHeroSlot(heroSlotEl);
 
+    // #clear is excluded: Boundaries carries its own lucid-glass canvas
+    // (#EEECE6 + ambient washes) defined in landing-redesign-body.html.
     const SECTION_MATERIAL = '#FAF9F6';
-    root.querySelectorAll<HTMLElement>('#purpose, #showcase, #clear, #faq, .paper').forEach((el) => {
-      el.style.background = SECTION_MATERIAL;
-      el.style.backgroundColor = SECTION_MATERIAL;
-    });
-    root.querySelectorAll<HTMLElement>('#clear .bounds').forEach((el) => {
+    root.querySelectorAll<HTMLElement>('#purpose, #showcase, #faq, .paper').forEach((el) => {
       el.style.background = SECTION_MATERIAL;
       el.style.backgroundColor = SECTION_MATERIAL;
     });

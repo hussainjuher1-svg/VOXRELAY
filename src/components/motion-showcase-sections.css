@@ -699,12 +699,37 @@
    real motion/react damped spring physics, calm controls tucked below stage.
    ========================================================================== */
 .vxms-search {
+  /* Micro-typography stack for this cinema only: DM Sans (loaded) renders
+     smoother than the root Inter fallback chain, and IBM Plex Mono (loaded)
+     replaces the unloaded JetBrains Mono reference so the tiny labels below
+     render identically on every machine. */
+  --vxms-sans: 'DM Sans', 'Inter Tight', 'Instrument Sans', system-ui, -apple-system, sans-serif;
+  --vxms-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  --vxms-micro-ease: cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
   width: 100%;
   overflow: hidden;
-  padding: clamp(68px, 7vw, 108px) 0 clamp(56px, 5.8vw, 88px);
+  /* Extra bottom room so the status row breathes above the closing arc. */
+  padding: clamp(68px, 7vw, 108px) 0 clamp(92px, 8.4vw, 124px);
   background: linear-gradient(180deg, #ff5d28 0%, #f44a18 48%, #eb4113 100%);
   color: #fffaf6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Closing ellipse — the vermilion floor arcs up into the white Bento canvas
+   below (identical #ffffff, so the curve merges seamlessly into it). */
+.vxms-search::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: clamp(40px, 4.2vw, 64px);
+  background: #ffffff;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .vxms-search__keylight {
@@ -1128,14 +1153,18 @@
   pointer-events: none;
 }
 
-/* Quiet Minimalist Utility Dock Tucked Cleanly Below the Gallery */
+/* Quiet Minimalist Utility Dock Tucked Cleanly Below the Gallery.
+   Micro-refined: ONE glass track carries the pills (inactive pills are
+   borderless + transparent, so no nested double-glass muddies the curve or
+   washes the type), and the search pill below is height-matched to it. */
 .vxms-search__controls {
-  padding-top: 24px;
+  padding-top: 26px;
   border-top: 1px solid rgba(255, 244, 238, 0.22);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 18px;
+  font-optical-sizing: auto;
 }
 
 .vxms-search__dock {
@@ -1163,40 +1192,52 @@
 
 .vxms-search__ftag {
   appearance: none;
-  padding: 6px 14px;
+  padding: 7px 15px;
   border-radius: 999px;
-  background: var(--glass-tint-bg);
-  backdrop-filter: var(--glass-tint-blur);
-  -webkit-backdrop-filter: var(--glass-tint-blur);
-  border: var(--glass-tint-border);
-  box-shadow: var(--glass-tint-shadow);
-  color: rgba(255, 250, 246, 0.92);
+  /* Transparent + borderless at rest; the 1px transparent border is kept so
+     the active pill's real border never shifts the label by a pixel. */
+  background: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+  color: rgba(255, 250, 246, 0.8);
   font-family: var(--vxms-sans);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
+  letter-spacing: -0.011em;
+  line-height: 1;
   cursor: pointer;
-  transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+  transition: background-color 0.26s var(--vxms-micro-ease), color 0.26s var(--vxms-micro-ease), border-color 0.26s var(--vxms-micro-ease), box-shadow 0.26s var(--vxms-micro-ease);
 }
 
 .vxms-search__ftag:hover {
-  background: rgba(255, 255, 255, 0.24);
-  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.16);
   color: #ffffff;
 }
 
 .vxms-search__ftag.is-active {
   background: #ffffff;
+  border-color: #ffffff;
   color: #141311;
+  box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(74, 14, 2, 0.1), 0 10px 22px -12px rgba(74, 14, 2, 0.38);
+}
+
+.vxms-search .vxms-search__ftag:focus-visible,
+.vxms-search .vxms-search__mode:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 3px;
 }
 
 .vxms-search__input-wrap {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
+  /* Height-matched to the filter track (31px pill + 3px padding + 1px borders
+     x2 = 37px) so the two capsules sit on one optical baseline. */
+  height: 37px;
   min-width: 244px;
   max-width: 300px;
-  padding: 6px 12px;
+  padding: 0 14px;
   border-radius: 999px;
   background: var(--glass-tint-bg);
   backdrop-filter: var(--glass-tint-blur);
@@ -1204,13 +1245,19 @@
   border: var(--glass-tint-border);
   box-shadow: var(--glass-tint-shadow);
   color: rgba(255, 250, 246, 0.88);
-  transition: background-color 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+  transition: background-color 0.26s var(--vxms-micro-ease), border-color 0.26s var(--vxms-micro-ease), box-shadow 0.26s var(--vxms-micro-ease), color 0.26s var(--vxms-micro-ease);
 }
 
 .vxms-search__input-wrap:focus-within {
   background: #ffffff;
   border-color: #ffffff;
   color: #141311;
+  box-shadow: inset 0 1px 0 #ffffff, 0 10px 24px -14px rgba(74, 14, 2, 0.35);
+}
+
+.vxms-search__input-wrap svg {
+  flex: none;
+  opacity: 0.85;
 }
 
 .vxms-search__input-wrap input {
@@ -1221,15 +1268,19 @@
   background: transparent;
   color: inherit;
   font-family: var(--vxms-sans);
-  font-size: 12.5px;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: -0.008em;
+  line-height: 1.4;
 }
 
 .vxms-search__input-wrap input::placeholder {
-  color: rgba(255, 250, 246, 0.72);
+  color: rgba(255, 250, 246, 0.62);
+  transition: color 0.26s var(--vxms-micro-ease);
 }
 
 .vxms-search__input-wrap:focus-within input::placeholder {
-  color: #7c756e;
+  color: #8a8178;
 }
 
 .vxms-search__clear {
@@ -1240,59 +1291,106 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
+  font-family: var(--vxms-sans);
   font-size: 12px;
   line-height: 1;
+  padding: 0 0 1px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: none;
 }
 
+/* Status + mode tags: two distinct micro-voices on one baseline.
+   The counter is the quietest element on the floor (dim, tabular); the mode
+   tags sit a half-step larger and brighter, and the active tag carries a
+   rounded hairline dash that glides (scaleX) instead of snapping on. */
 .vxms-search__status-row {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 8px 18px;
+  gap: 10px 26px;
 }
 
 .vxms-search__status {
   font-family: var(--vxms-mono);
   font-size: 10px;
-  letter-spacing: 0.1em;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  line-height: 1.5;
   text-transform: uppercase;
-  color: rgba(255, 248, 244, 0.76);
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 248, 244, 0.62);
+  white-space: nowrap;
+}
+
+.vxms-search__status-count {
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.96);
 }
 
 .vxms-search__modes {
   display: inline-flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 4px 12px;
+  align-items: baseline;
+  gap: 6px 20px;
 }
 
 .vxms-search__mode {
+  position: relative;
   appearance: none;
   border: 0;
-  border-bottom: 1.5px solid transparent;
   background: transparent;
-  color: rgba(255, 248, 244, 0.72);
-  padding: 4px 2px;
+  /* Bottom padding reserves the underline's optical offset (~6px below the
+     glyphs) so switching tags never reflows the row. */
+  padding: 6px 1px 8px;
   font-family: var(--vxms-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
   text-transform: uppercase;
+  color: rgba(255, 248, 244, 0.64);
   cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease;
+  transition: color 0.26s var(--vxms-micro-ease);
+}
+
+.vxms-search__mode::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  bottom: 2px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: #ffffff;
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.38s var(--vxms-micro-ease), opacity 0.26s var(--vxms-micro-ease);
+  pointer-events: none;
 }
 
 .vxms-search__mode:hover {
-  color: #ffffff;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.vxms-search__mode:hover::after {
+  opacity: 0.55;
+  transform: scaleX(0.45);
 }
 
 .vxms-search__mode.is-active {
   color: #ffffff;
-  border-bottom-color: #ffffff;
+}
+
+.vxms-search__mode.is-active::after {
+  opacity: 1;
+  transform: scaleX(1);
 }
 
 /* ==========================================================================
@@ -1344,6 +1442,15 @@
   .vxms-search__input-wrap {
     max-width: 100%;
     width: 100%;
+  }
+  .vxms-search__status-row {
+    gap: 8px 18px;
+  }
+  .vxms-search__modes {
+    gap: 4px 16px;
+  }
+  .vxms-search__mode {
+    font-size: 10px;
   }
 }
 
