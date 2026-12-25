@@ -268,8 +268,6 @@ html[dir='rtl'] .vr-scroll-progress {
 #landing-redesign-root.vox-landing-redesign #showcase::before,
 #landing-redesign-root.vox-landing-redesign #purpose::after,
 #landing-redesign-root.vox-landing-redesign .prep-panel::before,
-#landing-redesign-root.vox-landing-redesign #clear .bounds::before,
-#landing-redesign-root.vox-landing-redesign .bounds__panel::before,
 #landing-redesign-root.vox-landing-redesign .final::before {
   content: none;
   display: none;
@@ -608,7 +606,6 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-menu-btn:hover, html[data-vr
 #landing-redesign-root.vox-landing-redesign .hero .cta .btn:not(.alt),
 .public-shell .cta-primary-pill,
 #landing-redesign-root.vox-landing-redesign .final .btn.lt,
-#landing-redesign-root.vox-landing-redesign #clear .bounds__cta,
 #landing-redesign-root.vox-landing-redesign .pn.pb .ob,
 .public-shell .status-refresh,
 .public-shell .public-page--contact .form-submit-row .ui-btn {
@@ -622,7 +619,6 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-menu-btn:hover, html[data-vr
 #landing-redesign-root.vox-landing-redesign .hero .cta .btn:not(.alt)::after,
 .public-shell .cta-primary-pill::after,
 #landing-redesign-root.vox-landing-redesign .final .btn.lt::after,
-#landing-redesign-root.vox-landing-redesign #clear .bounds__cta::after,
 #landing-redesign-root.vox-landing-redesign .pn.pb .ob::after,
 .public-shell .status-refresh::after,
 .public-shell .public-page--contact .form-submit-row .ui-btn::after {
@@ -641,7 +637,6 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-menu-btn:hover, html[data-vr
 #landing-redesign-root.vox-landing-redesign .hero .cta .btn:not(.alt):hover::after,
 .public-shell .cta-primary-pill:hover::after,
 #landing-redesign-root.vox-landing-redesign .final .btn.lt:hover::after,
-#landing-redesign-root.vox-landing-redesign #clear .bounds__cta:hover::after,
 #landing-redesign-root.vox-landing-redesign .pn.pb .ob:hover::after,
 .public-shell .status-refresh:hover::after,
 .public-shell .public-page--contact .form-submit-row .ui-btn:hover:not(:disabled)::after {
@@ -2120,8 +2115,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
 }
 
 #landing-redesign-root.vox-landing-redesign #purpose .u,
-#landing-redesign-root.vox-landing-redesign .prep-title .u,
-#landing-redesign-root.vox-landing-redesign #clear .bounds__copy h2 .u {
+#landing-redesign-root.vox-landing-redesign .prep-title .u {
   text-decoration: none;
   font-style: normal;
   color: var(--vx-spruce);
@@ -2958,28 +2952,10 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
 #landing-redesign-root.vox-landing-redesign #showcase .wk i.x { background: #eaedf2; color: #6b7280; }
 
 
-/* ---- 09. Boundaries (#clear) — Warm Ivory → Oat Linen Wash ---- */
-#landing-redesign-root.vox-landing-redesign #clear {
-  background: #FAF9F6;
-  color: var(--vx-ink);
-  margin-top: 0;
-  border-radius: 0;
-  padding: clamp(92px, 9.5vw, 132px) 0 clamp(96px, 9.5vw, 136px);
-}
+/* ---- 09. Boundaries (#clear) — lucid glass section styles live in
+   landing-redesign-body.html, scoped to #clear there. ---- */
 
-#landing-redesign-root.vox-landing-redesign #clear .bounds {
-  background: #FAF9F6;
-  border: 0;
-  border-radius: 34px;
-  box-shadow: var(--vx-shadow);
-}
 
-#landing-redesign-root.vox-landing-redesign #clear .bounds::after { content: none; display: none; }
-
-#landing-redesign-root.vox-landing-redesign #clear .bounds__copy h2 {
-  font-family: var(--vx-serif);
-  font-weight: 400;
-}
 
 
 #landing-redesign-root.vox-landing-redesign #purpose .dd circle[fill='#d9795a'] {
@@ -2996,69 +2972,7 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
 
 #landing-redesign-root.vox-landing-redesign .workflow__art [fill='#25483b'] { fill: var(--vx-ink); }
 
-#landing-redesign-root.vox-landing-redesign #clear .bwin--do li::before {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a84a2a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M8 12.5l2.7 2.7L16 9.5'/></svg>");
-}
 
-#landing-redesign-root.vox-landing-redesign #clear .bwin--never li::before {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ecd089' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M9 9l6 6M15 9l-6 6'/></svg>");
-}
-
-
-#landing-redesign-root.vox-landing-redesign #clear .bwin--do {
-  background: #ffffff;
-  border: 0;
-  border-radius: 22px;
-  box-shadow: var(--vx-shadow);
-  transition: transform 0.35s var(--vx-ease);
-}
-
-#landing-redesign-root.vox-landing-redesign #clear .bwin--do:hover { transform: translateY(-4px); }
-
-#landing-redesign-root.vox-landing-redesign #clear .bwin--never {
-  background: var(--vx-slate);
-  border: 0;
-  border-radius: 22px;
-  box-shadow: var(--vx-shadow-lg);
-  transition: transform 0.35s var(--vx-ease);
-}
-
-#landing-redesign-root.vox-landing-redesign #clear .bwin--never:hover { transform: translateY(-4px); }
-
-#landing-redesign-root.vox-landing-redesign #clear .bounds__panel {
-  background: rgba(255, 255, 255, 0.78);
-  border: 0;
-  border-radius: 20px;
-  margin-top: 22px;
-}
-
-#landing-redesign-root.vox-landing-redesign #clear .bounds__links a {
-  background: #ffffff;
-  border: 0;
-  color: var(--vx-ink);
-  font-weight: 450;
-  box-shadow: 0 4px 14px -10px rgba(20, 20, 19, 0.14);
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s var(--vx-spring);
-}
-
-#landing-redesign-root.vox-landing-redesign #clear .bounds__links a:hover {
-  background: var(--vx-spruce);
-  color: #ffffff;
-  transform: translateY(-1px);
-}
-
-#landing-redesign-root.vox-landing-redesign #clear .bounds__cta {
-  border-radius: 999px;
-  background: var(--vx-ink);
-  color: #ffffff;
-  font-weight: 500;
-  transition: background-color 0.2s ease, transform 0.22s var(--vx-spring);
-}
-
-#landing-redesign-root.vox-landing-redesign #clear .bounds__cta:hover {
-  background: var(--vx-spruce);
-  transform: translateY(-1px);
-}
 
 
 /* ---- 10. Breathing Compass Horizon Arc + Crisp FAQ ---- */

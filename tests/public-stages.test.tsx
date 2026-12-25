@@ -397,13 +397,23 @@ describe('unified section background material (03 / Inside the workspace)', () =
 });
 
 describe('static landing sections share the reference material', () => {
-  it('paints #clear, #purpose and #faq with solid paper', () => {
+  it('paints #purpose and #faq with solid paper; #clear keeps its lucid canvas', () => {
     const css = readFileSync(join(process.cwd(), 'src/components/public-mymind.css'), 'utf-8');
-    for (const selector of ['#clear {', '#purpose {', '#faq {', '#clear .bounds {']) {
+    for (const selector of ['#purpose {', '#faq {']) {
       const block = css.slice(css.indexOf(`#landing-redesign-root.vox-landing-redesign ${selector}`));
       expect(block.slice(0, block.indexOf('}') + 1), selector).toContain('background: #FAF9F6;');
     }
     expect(css).not.toContain('rgba(242, 238, 230, 0.72)');
+    // Boundaries (#clear) no longer takes the paper material: the lucid-glass
+    // canvas lives in the landing base styles, and Public.tsx must not paint
+    // the solid paper over it inline.
+    expect(css).not.toMatch(/#clear \{[^}]*background: #FAF9F6/);
+    const html = readFileSync(join(process.cwd(), 'src/pages/landing-redesign-body.html'), 'utf-8');
+    expect(html).toContain('#clear{background-color:#EEECE6;');
+    expect(html).toContain('backdrop-filter:blur(28px) saturate(150%)');
+    const tsx = readFileSync(join(process.cwd(), 'src/pages/Public.tsx'), 'utf-8');
+    expect(tsx).not.toContain("'#purpose, #showcase, #clear, #faq, .paper'");
+    expect(tsx).not.toContain("'#clear .bounds'");
   });
   it('paints .paper sections with solid #FAF9F6 paper, not #f4f1ea tan', () => {
     const html = readFileSync(join(process.cwd(), 'src/pages/landing-redesign-body.html'), 'utf-8');
