@@ -143,7 +143,7 @@ describe('Interactive landing storytelling stages', () => {
     renderHome();
     const drum = document.getElementById('capabilities')!;
     expect(drum).not.toBeNull();
-    expect(within(drum).getAllByRole('option')).toHaveLength(7);
+    expect(within(drum).getAllByRole('option')).toHaveLength(5);
 
     const legal = within(drum).getByRole('option', { name: 'Courtroom & legal prep' });
     fireEvent.click(legal);
