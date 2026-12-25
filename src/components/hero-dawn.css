@@ -119,6 +119,8 @@
   .vx .bar { width: calc(100% - 20px); height: auto; flex-wrap: wrap; justify-content: center; padding: 12px; white-space: normal; }
   .vx .st { width: 100%; margin: 0; text-align: center; }
 }
+/* Navbar "Pause motion" freezes the sunrise drift/rays in place. */
+.vx.is-paused *, .vx.is-paused { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   .vx * { animation: none !important; transition: none !important; }
 }

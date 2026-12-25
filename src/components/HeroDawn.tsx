@@ -15,11 +15,24 @@ export default function HeroDawn() {
   );
   const autoRef = useRef(!reducedMotion);
   const tickRef = useRef(0);
+  const [navPaused, setNavPaused] = useState(false);
+
+  // Navbar "Pause motion" (Public.tsx dispatches voxrelay:motion-pause) —
+  // freezes the sunrise drift and the auto-check/word rotation, like the
+  // other landing stages.
+  useEffect(() => {
+    const onPause = (e: Event) => {
+      const detail = (e as CustomEvent<{ paused?: boolean }>).detail;
+      setNavPaused(Boolean(detail?.paused));
+    };
+    window.addEventListener('voxrelay:motion-pause', onPause);
+    return () => window.removeEventListener('voxrelay:motion-pause', onPause);
+  }, []);
 
   // Auto-check one item every 1.5s (stopping after Hours) and rotate the
   // word. Clicking any check stops the auto-check permanently.
   useEffect(() => {
-    if (reducedMotion) return;
+    if (reducedMotion || navPaused) return;
     const timer = window.setInterval(() => {
       setState((prev) => {
         if (!autoRef.current) return prev;
@@ -42,7 +55,7 @@ export default function HeroDawn() {
       }
     }, 1500);
     return () => window.clearInterval(timer);
-  }, [reducedMotion]);
+  }, [reducedMotion, navPaused]);
 
   // Reflect the checks in --k, the .ready state, and the status label.
   useEffect(() => {
@@ -68,7 +81,7 @@ export default function HeroDawn() {
   };
 
   return (
-    <section className="vx" ref={rootRef} aria-label="VoxRelay">
+    <section className={`vx${navPaused ? ' is-paused' : ''}`} ref={rootRef} aria-label="VoxRelay">
       <div className="l day" />
       <div className="l stars" />
       <div className="l sun" />
