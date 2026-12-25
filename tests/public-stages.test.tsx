@@ -161,49 +161,41 @@ describe('Interactive landing storytelling stages', () => {
     expect(document.querySelectorAll('.purpose-no__row')).toHaveLength(5);
   });
 
-  it('mounts BriefingsStage with a mode dock, glossary pins, notes cues, VU check, and schedule', () => {
+  it('mounts BriefingsSanctuary with chapter tabs, glossary pins, distilled notes, quiet close, and schedule', () => {
     renderHome();
     const briefings = document.getElementById('briefings')!;
     expect(briefings).not.toBeNull();
     expect(within(briefings).getByRole('heading', { level: 2, name: /from first thought\s*to quiet close/i })).toBeInTheDocument();
 
-    const dock = within(briefings).getByRole('tablist', { name: 'Briefing workspace views' });
-    for (const name of ['Glossaries', 'Quick notes', 'Mic check', 'Quiet schedule']) {
+    const dock = within(briefings).getByRole('tablist', { name: 'Briefing chapters' });
+    for (const name of ['Glossaries', 'Quick notes', 'Quiet close', 'Quiet schedule']) {
       expect(within(dock).getByRole('tab', { name })).toBeInTheDocument();
     }
-    expect(within(dock).getByRole('tab', { name: 'Glossaries' })).toHaveAttribute('aria-selected', 'true');
-    expect(briefings.querySelector('img.eb-art-figure')).toHaveAttribute('src', '/images/briefings-ink.jpg');
+    // Quiet close is the default chapter (hero focus).
+    expect(within(dock).getByRole('tab', { name: 'Quiet close' })).toHaveAttribute('aria-selected', 'true');
+    expect(within(briefings).getByText('Post-call quiet close')).toBeInTheDocument();
+    expect(within(briefings).getByRole('button', { name: /Run quiet close ritual/i })).toBeInTheDocument();
 
     // Glossaries: filter + pin toggle.
-    fireEvent.change(within(briefings).getByLabelText('Filter glossary'), { target: { value: 'consent' } });
+    fireEvent.click(within(dock).getByRole('tab', { name: 'Glossaries' }));
+    fireEvent.change(within(briefings).getByLabelText('Filter glossary terms'), { target: { value: 'consent' } });
     expect(within(briefings).getByText('consentimiento informado')).toBeInTheDocument();
-    fireEvent.change(within(briefings).getByLabelText('Filter glossary'), { target: { value: '' } });
+    fireEvent.change(within(briefings).getByLabelText('Filter glossary terms'), { target: { value: '' } });
     const pin = within(briefings).getAllByRole('button', { name: 'Pin' })[0];
     fireEvent.click(pin);
     expect(within(briefings).getAllByRole('button', { name: 'Pinned' }).length).toBeGreaterThanOrEqual(1);
 
-    // Quick notes: cue chip appends and the live word count grows.
+    // Quick notes: prism pill surfaces the vault equivalent.
     fireEvent.click(within(dock).getByRole('tab', { name: 'Quick notes' }));
-    fireEvent.click(within(briefings).getByRole('button', { name: '+ Dosage pause' }));
-    const pad = within(briefings).getByLabelText('Local scratchpad') as HTMLTextAreaElement;
-    expect(pad.value).toContain('Pause 2s before medication dosage.');
-    expect(within(briefings).getByText(/words · 0 bytes uploaded/)).toBeInTheDocument();
+    expect(within(briefings).getByText('Structured bilingual call cues')).toBeInTheDocument();
+    fireEvent.click(within(briefings).getByRole('button', { name: 'blood pressure' }));
+    expect(within(briefings).getByText('presión arterial basal')).toBeInTheDocument();
 
-    // Mic check: analog VU needle gauge only — no equalizer bars.
-    fireEvent.click(within(dock).getByRole('tab', { name: 'Mic check' }));
-    expect(within(briefings).getByRole('button', { name: 'Run 2s check' })).toBeInTheDocument();
-    expect(briefings.querySelector('.eb-vu-needle')).not.toBeNull();
-    expect(briefings.querySelectorAll('.eb-eq-bar')).toHaveLength(0);
-    fireEvent.click(within(briefings).getByRole('button', { name: 'Run 2s check' }));
-    expect(within(briefings).getByText(/Calibrated · -16 dB optimal/)).toBeInTheDocument();
-
-    // Quiet schedule: expandable rows and UTC/local switch.
+    // Quiet schedule: extend the vocal pause.
     fireEvent.click(within(dock).getByRole('tab', { name: 'Quiet schedule' }));
-    const row = within(briefings).getByText('St. Jude Cardiology intake').closest('.eb-sched-row')!;
-    fireEvent.click(row);
-    expect(row).toHaveAttribute('aria-expanded', 'true');
-    fireEvent.click(within(briefings).getByRole('button', { name: /Switch to local time/ }));
-    expect(within(briefings).getByText(/20:00/)).toBeInTheDocument();
+    expect(within(briefings).getByText('20-minute quiet recovery pause')).toBeInTheDocument();
+    fireEvent.click(within(briefings).getByRole('button', { name: /Extend vocal pause/i }));
+    expect(within(briefings).getByText('30-minute quiet recovery pause')).toBeInTheDocument();
   });
 
   it('mounts MotionShowcase with 3 bokeh stages and interactive terms/highlight controls inside #desk-index', () => {
@@ -251,8 +243,10 @@ describe('Interactive landing storytelling stages', () => {
     }
 
     const showcase = document.getElementById('showcase')!;
-    expect(within(showcase).getByRole('heading', { level: 2, name: /everything before the call,\s*in one calm place\./i })).toBeInTheDocument();
-    expect(showcase.querySelectorAll('.vr-ws-slot__word')).toHaveLength(4);
+    expect(within(showcase).getByRole('heading', { level: 2, name: /everything before the call,\s*in one quiet place\./i })).toBeInTheDocument();
+    const stageTabs = within(showcase).getByRole('tablist', { name: 'Workspace modules' });
+    expect(within(stageTabs).getAllByRole('tab')).toHaveLength(4);
+    expect(showcase.querySelectorAll('.workspace-panel')).toHaveLength(0);
   });
 
   it('centers the closing .final horizon glyphs symmetrically and switches navbar tone over dark bands', () => {
@@ -401,7 +395,7 @@ describe('unified section background material (03 / Inside the workspace)', () =
       expect(block.slice(0, block.indexOf('}') + 1), `${selector} in ${file}`).toContain('background: #FAF9F6;');
     }
     // The quiet editorial stages paint their own alabaster paper (#FAF8F3).
-    for (const [file, selector] of Object.entries({ 'planning-bento.css': '.ep-planning', 'briefings-stage.css': '.eb-briefings', 'catch-a-name.css': '.cn-capture' })) {
+    for (const [file, selector] of Object.entries({ 'planning-bento.css': '.ep-planning', 'catch-a-name.css': '.cn-capture' })) {
       const css = readFileSync(join(process.cwd(), `src/components/${file}`), 'utf-8');
       const block = css.slice(css.indexOf(`${selector} {`));
       expect(block.slice(0, block.indexOf('}') + 1), `${selector} in ${file}`).toContain('background: #FAF8F3;');
@@ -412,8 +406,10 @@ describe('unified section background material (03 / Inside the workspace)', () =
     expect(planning).toContain('linear-gradient(145deg, #f7e5d8 0%, #f0d2bf 100%)');
     expect(planning).toContain('linear-gradient(150deg, #eeeffa 0%, #e1e3f6 100%)');
     expect(planning).toContain('linear-gradient(135deg, #e2efe5 0%, #cfe3d5 100%)');
-    const briefings = readFileSync(join(process.cwd(), 'src/components/briefings-stage.css'), 'utf-8');
-    expect(briefings).toContain('linear-gradient(145deg, #eef2fa 0%, #f5f1e9 100%)');
+    const briefings = readFileSync(join(process.cwd(), 'src/components/briefings-sanctuary.css'), 'utf-8');
+    expect(briefings).toContain('background: #F4F2EE;');
+    expect(briefings).toContain('--bs-paper: #FAF8F3;');
+    expect(briefings).toContain('@keyframes vrbsPrismShift');
     const capture = readFileSync(join(process.cwd(), 'src/components/catch-a-name.css'), 'utf-8');
     for (const mood of ['#fcf3d6', '#eceffa', '#fae9dd', '#e4f0e7']) {
       expect(capture).toContain(mood);
@@ -520,17 +516,17 @@ describe('quiet editorial workspace spec alignment', () => {
     expect(planning).toContain("--ep-serif: 'Newsreader', Georgia, serif;");
     expect(planning).toContain("--ep-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;");
     expect(planning).not.toContain('text-transform: uppercase');
-    const briefings = readFileSync(join(process.cwd(), 'src/components/briefings-stage.css'), 'utf-8');
-    expect(briefings.slice(briefings.indexOf('.eb-briefings {'))).toContain('background: #FAF8F3;');
-    expect(briefings).toContain("--eb-serif: 'Newsreader', Georgia, serif;");
-    expect(briefings).toContain("--eb-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;");
+    const briefings = readFileSync(join(process.cwd(), 'src/components/briefings-sanctuary.css'), 'utf-8');
+    expect(briefings.slice(briefings.indexOf('.vrbs-sanctuary {'))).toContain('background: #F4F2EE;');
+    expect(briefings).toContain('--bs-paper: #FAF8F3;');
+    // Plus Jakarta Sans + upright Newsreader only — sentence-case labels, no mono caps.
+    expect(briefings).toContain("font-family: 'Plus Jakarta Sans'");
+    expect(briefings).toContain("font-family: 'Newsreader', Georgia, serif");
+    expect(briefings).not.toContain('JetBrains Mono');
     expect(briefings).not.toContain('text-transform: uppercase');
-    // Mic check is a precision analog VU needle gauge — no equalizer bars.
-    expect(briefings).toContain('.eb-vu-needle');
-    expect(briefings).not.toContain('.eb-eq-bar');
-    const stageTsx = readFileSync(join(process.cwd(), 'src/components/BriefingsStage.tsx'), 'utf-8');
-    expect(stageTsx).toContain('eb-vu-needle');
-    expect(stageTsx).not.toContain('eb-eq-bar');
+    const stageTsx = readFileSync(join(process.cwd(), 'src/components/BriefingsSanctuary.tsx'), 'utf-8');
+    expect(stageTsx).not.toContain('eb-vu-needle');
+    expect(stageTsx).toContain('vrbs-watercolor-art');
   });
 });
 

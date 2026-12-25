@@ -320,13 +320,13 @@ export function CatchANameStage() {
     >
       <div className="cn-inner">
         <svg className="cn-hero-arc" viewBox="0 0 920 220" fill="none" aria-hidden="true">
-          <path d="M 40 218 Q 460 -36 880 218" stroke="rgba(23,22,20,0.065)" stroke-width="1" />
+          <path d="M 40 218 Q 460 -36 880 218" stroke="rgba(23,22,20,0.065)" strokeWidth="1" />
         </svg>
 
         <header className="cn-hero">
           <div className="cn-emblem" aria-hidden="true">
             <svg viewBox="0 0 20 20">
-              <path d="M4.2 11.4C5.8 8.2 7.5 8.2 9.1 11.2C10.6 13.8 12.1 13.6 13.4 10.6" stroke="#C65335" stroke-width="1.7" stroke-linecap="round" />
+              <path d="M4.2 11.4C5.8 8.2 7.5 8.2 9.1 11.2C10.6 13.8 12.1 13.6 13.4 10.6" stroke="#C65335" strokeWidth="1.7" strokeLinecap="round" />
               <circle cx="15.2" cy="6.6" r="1.6" fill="#D8A24A" />
             </svg>
           </div>

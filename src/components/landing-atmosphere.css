@@ -22,8 +22,9 @@
 /* ---- Light paper sections: each keeps its solid colour, gains air ------- */
 /* The hero itself is the HeroDawn sunrise artwork — already atmospheric
    by design, so it is deliberately left untouched here. The inline-painted
-   sections (#purpose, #showcase, #faq in Public.tsx) get the same washes
-   inline, where the paint lives; this sheet carries the portal sections. */
+   sections (#purpose, #faq in Public.tsx) get the same washes inline, where
+   the paint lives; the showcase and Boundaries stages carry landmark
+   canvases of their own. This sheet carries the portal sections. */
 /* background-image only — every section's own background-color is kept. */
 
 #landing-redesign-root.vox-landing-redesign .ep-planning {
@@ -33,7 +34,7 @@
     radial-gradient(50% 44% at 12% 104%, rgba(var(--vr-atmo-mist), 0.16), transparent 70%);
 }
 
-#landing-redesign-root.vox-landing-redesign .eb-briefings {
+#landing-redesign-root.vox-landing-redesign .vrbs-sanctuary {
   background-image:
     radial-gradient(46% 42% at 8% 8%, rgba(var(--vr-atmo-mist), 0.2), transparent 70%),
     radial-gradient(44% 40% at 94% 14%, rgba(var(--vr-atmo-rose), 0.17), transparent 70%),

@@ -1,20 +1,27 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import landingHtml from '../src/pages/landing-redesign-body.html?raw';
 
 describe('landing workspace showcase texture', () => {
-  it('keeps decorative, non-interactive grain beneath the showcase controls', () => {
-    const rule = landingHtml.match(/\.vox-landing-redesign #showcase::before\{([^}]*)\}/)?.[1];
-    expect(rule).toBeDefined();
-    expect(rule).toContain('pointer-events:none');
-    expect(rule).toContain('position:absolute');
-    expect(rule).toContain('feTurbulence');
-    expect(rule).toContain('feComponentTransfer');
-    expect(rule).toContain("baseFrequency='.25'");
+  it('carries the scoped feTurbulence grain layers and no legacy controls', () => {
+    const css = readFileSync(join(process.cwd(), 'src/components/workspace-stage.css'), 'utf-8');
+    const sectionGrain = css.slice(css.indexOf('.vrws-grain-section {'));
+    const sectionBlock = sectionGrain.slice(0, sectionGrain.indexOf('}') + 1);
+    expect(sectionBlock).toContain('opacity: 0.16');
+    expect(sectionBlock).toContain('mix-blend-mode: multiply');
+    expect(sectionBlock).toContain('feTurbulence');
+    expect(sectionBlock).toContain('pointer-events: none');
+    const cardGrain = css.slice(css.indexOf('.vrws-card-grain::after'));
+    const cardBlock = cardGrain.slice(0, cardGrain.indexOf('}') + 1);
+    expect(cardBlock).toContain('opacity: 0.25');
+    expect(cardBlock).toContain('mix-blend-mode: overlay');
+    expect(cardBlock).toContain('feTurbulence');
     const page = new DOMParser().parseFromString(landingHtml, 'text/html');
-    expect(page.querySelector('#showcase .workspace-switcher')).not.toBeNull();
-    expect(page.querySelectorAll('#showcase input[name="workspace-feature"]')).toHaveLength(4);
-    expect(page.querySelectorAll('#showcase .workspace-panel')).toHaveLength(4);
+    expect(page.querySelector('#showcase[data-vr-workspace-slot="true"]')).not.toBeNull();
+    expect(page.querySelectorAll('#showcase input[name="workspace-feature"]')).toHaveLength(0);
+    expect(page.querySelectorAll('#showcase .workspace-panel')).toHaveLength(0);
   });
 
   it('gives the boundaries stage its lucid glass material and keeps both lists', () => {
@@ -70,12 +77,11 @@ describe('landing workspace showcase texture', () => {
     expect(title).toContain('letter-spacing:-.034em');
   });
 
-  it('keeps the closing grain finer while retaining the showcase palette', () => {
-    const showcase = landingHtml.match(/\.vox-landing-redesign #showcase::before\{([^}]*)\}/)?.[1] ?? '';
+  it('keeps the closing grain finer on the finale (showcase grain now lives in workspace-stage.css)', () => {
     const final = landingHtml.match(/\.vox-landing-redesign \.final::before\{([^}]*)\}/)?.[1] ?? '';
     const image = (rule: string) => rule.match(/background-image:(url\(.*?\));background-size/)?.[1];
-    expect(image(showcase)).toBeDefined();
-    expect(image(final)).toBe(image(showcase)?.replace("baseFrequency='.25'", "baseFrequency='.45'"));
+    expect(image(final)).toBeDefined();
+    expect(image(final)).toContain("baseFrequency='.45'");
     expect(final).toContain('background-size:512px 512px');
     expect(final).toContain('opacity:.8;mix-blend-mode:soft-light');
     expect(final).toContain('position:absolute');

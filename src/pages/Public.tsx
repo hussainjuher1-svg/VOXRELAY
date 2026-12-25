@@ -3,7 +3,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
 import { PlanningBento } from '../components/PlanningBento';
-import { BriefingsStage } from '../components/BriefingsStage';
+import { BriefingsSanctuary } from '../components/BriefingsSanctuary';
+import { WorkspaceStage } from '../components/WorkspaceStage';
 import { HeidiCapabilityDrum } from '../components/HeidiCapabilityDrum';
 import { MotionShowcase } from '../components/MotionShowcase';
 import { CatchANameStage } from '../components/CatchANameStage';
@@ -146,8 +147,8 @@ function LandingRedesign() {
       if (!link || !root.contains(link)) return;
       const key = link.dataset.workspaceFeature;
       if (!key || !['terms', 'device', 'assignments', 'availability'].includes(key)) return;
-      const choice = root.querySelector<HTMLInputElement>(`#workspace-${key}`);
-      if (choice) choice.checked = true;
+      const tabKey = key === 'terms' ? 'terminology' : key;
+      window.dispatchEvent(new CustomEvent('voxrelay:workspace-tab', { detail: { tab: tabKey } }));
     };
     root.addEventListener('click', onClick);
     return () => root.removeEventListener('click', onClick);
@@ -344,13 +345,14 @@ function LandingRedesign() {
   const [drumSlot, setDrumSlot] = useState<HTMLElement | null>(null);
   const [deskSlot, setDeskSlot] = useState<HTMLElement | null>(null);
   const [captureSlot, setCaptureSlot] = useState<HTMLElement | null>(null);
+  const [workspaceSlot, setWorkspaceSlot] = useState<HTMLElement | null>(null);
 
   const [motionSlot, setMotionSlot] = useState<HTMLElement | null>(null);
   const [heroSlot, setHeroSlot] = useState<HTMLElement | null>(null);
   const [footerMarkSlot, setFooterMarkSlot] = useState<HTMLElement | null>(null);
 
-  // Mount progressive, non-breaking editorial enhancements (PlanningBento, BriefingsStage,
-  // HeidiCapabilityDrum, hero inline category chips, reading spotlight,
+  // Mount progressive, non-breaking editorial enhancements (PlanningBento, BriefingsSanctuary,
+  // WorkspaceStage, HeidiCapabilityDrum, hero inline category chips, reading spotlight,
   // CatchANameStage, and monumental horizon footer wordmark) without
   // mutating landing-redesign-body.html.
   useLayoutEffect(() => {
@@ -368,36 +370,34 @@ function LandingRedesign() {
 
     // #clear is excluded: Boundaries carries its own lucid-glass canvas
     // (#EEECE6 + ambient washes) defined in landing-redesign-body.html.
+    // #showcase is excluded too: WorkspaceStage owns its alabaster canvas.
     const SECTION_MATERIAL = '#FAF9F6';
-    root.querySelectorAll<HTMLElement>('#purpose, #showcase, #faq, .paper').forEach((el) => {
+    root.querySelectorAll<HTMLElement>('#purpose, #faq, .paper').forEach((el) => {
       el.style.background = SECTION_MATERIAL;
       el.style.backgroundColor = SECTION_MATERIAL;
     });
 
     // Translucent atmosphere washes for the inline-painted sections above
     // (the inline shorthand would otherwise reset background-image away).
-    // Portal sections (.ep-planning, .eb-briefings, …) carry their own
+    // Portal sections (.ep-planning, .vrbs-sanctuary, …) carry their own
     // washes in landing-atmosphere.css; colours stay in step with it.
     const SECTION_WASHES: Record<string, string> = {
       purpose:
         'radial-gradient(46% 40% at 10% 6%, rgba(158,178,232,0.23), transparent 70%),' +
         'radial-gradient(44% 38% at 92% 18%, rgba(246,198,150,0.2), transparent 70%),' +
         'radial-gradient(52% 44% at 50% 108%, rgba(164,196,178,0.18), transparent 70%)',
-      showcase:
-        'radial-gradient(42% 40% at 90% 6%, rgba(246,198,150,0.2), transparent 70%),' +
-        'radial-gradient(42% 40% at 6% 10%, rgba(158,178,232,0.18), transparent 70%),' +
-        'radial-gradient(54% 42% at 50% 112%, rgba(164,196,178,0.16), transparent 70%)',
       faq:
         'radial-gradient(44% 42% at 8% 6%, rgba(158,178,232,0.15), transparent 70%),' +
         'radial-gradient(44% 42% at 94% 10%, rgba(246,198,150,0.15), transparent 70%)',
     };
-    root.querySelectorAll<HTMLElement>('#purpose, #showcase, #faq').forEach((el) => {
+    root.querySelectorAll<HTMLElement>('#purpose, #faq').forEach((el) => {
       const wash = SECTION_WASHES[el.id];
       if (wash) el.style.backgroundImage = wash;
     });
 
     // Page order: #purpose (the belief statement) → Desk Index / cards row
-    // (motion showcase) → PlanningBento + BriefingsStage → #showcase → demos.
+    // (motion showcase) → PlanningBento + BriefingsSanctuary → #showcase
+    // (WorkspaceStage) → demos.
     // The three featured sections lead in that exact sequence; all other
     // sections keep their relative positions.
     const purpose = root.querySelector<HTMLElement>('#purpose');
@@ -429,6 +429,12 @@ function LandingRedesign() {
 
     const showcase = root.querySelector<HTMLElement>('#showcase');
     if (showcase) {
+      const workspaceHost = root.querySelector<HTMLElement>('[data-vr-workspace-slot="true"]');
+      if (workspaceHost) {
+        setWorkspaceSlot(workspaceHost);
+        cleanups.push(() => setWorkspaceSlot(null));
+      }
+
       const existingDrum = root.querySelector<HTMLElement>('[data-vr-drum-slot="true"]');
       const dSlot = existingDrum ?? document.createElement('div');
       dSlot.dataset.vrDrumSlot = 'true';
@@ -925,11 +931,12 @@ function LandingRedesign() {
         createPortal(
           <>
             <PlanningBento />
-            <BriefingsStage />
+            <BriefingsSanctuary />
           </>,
           craftSlot,
         )
       ) : null}
+      {workspaceSlot ? createPortal(<WorkspaceStage />, workspaceSlot) : null}
       {drumSlot ? createPortal(<HeidiCapabilityDrum />, drumSlot) : null}
       {deskSlot ? createPortal(<MotionShowcase />, deskSlot) : null}
       {captureSlot ? createPortal(<CatchANameStage />, captureSlot) : null}
