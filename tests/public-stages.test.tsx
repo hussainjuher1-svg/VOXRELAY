@@ -99,44 +99,57 @@ describe('Interactive landing storytelling stages', () => {
     expect(Boolean(prose.compareDocumentPosition(noList) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
   });
 
-  it('mounts PlanningBento with a honey calendar, clay checklist, lavender glossary, and sage vault toggle', async () => {
+  it('mounts PlanningStage with a glass rail, cadence, checklist, glossary, and vault module', () => {
     renderHome();
     const planning = document.getElementById('planning')!;
     expect(planning).not.toBeNull();
     expect(within(planning).getByRole('heading', { level: 2, name: /preparation that doesn.t\s*feel like work/i })).toBeInTheDocument();
 
-    // Honey calendar: five day tabs, Tuesday pre-selected with its session.
+    // Expandable glass rail: four layers, Quiet weekly cadence expanded first.
+    const rail = within(planning).getByRole('tablist', { name: 'Planning layers' });
+    expect(within(rail).getAllByRole('tab')).toHaveLength(4);
+    expect(within(rail).getByRole('tab', { name: /01\s*Quiet weekly cadence/ })).toHaveAttribute('aria-selected', 'true');
+    expect(within(rail).getByText('Sunlit weekly rhythm with automatic 20-minute vocal recovery buffers.')).toBeInTheDocument();
+
+    // Weekly cadence: five day tabs, Tuesday pre-selected with its session.
     const week = within(planning).getByRole('tablist', { name: 'Select day' });
     expect(within(week).getAllByRole('tab')).toHaveLength(5);
     expect(within(week).getByRole('tab', { name: /Tue\s*24/ })).toHaveAttribute('aria-selected', 'true');
     expect(within(planning).getByText('St. Jude Cardiology intake')).toBeInTheDocument();
     fireEvent.click(within(week).getByRole('tab', { name: /Wed\s*25/ }));
-    // Day preview crossfades over 150ms before the new session lands.
-    expect(await within(planning).findByText('Oncology follow-up consult')).toBeInTheDocument();
+    expect(within(planning).getByText('Immigration Asylum Intake')).toBeInTheDocument();
 
-    // Clay checklist: first two rows start settled; toggling works.
-    const first = within(planning).getByRole('button', { name: /Headset microphone level/ });
-    expect(first).toHaveAttribute('aria-pressed', 'true');
-    expect(first.className).toContain('ep-check-row--done');
+    // Checklist module: first two rows start settled; toggling works and
+    // completes the set, flipping the prismatic ready border on.
+    fireEvent.click(within(rail).getByRole('tab', { name: /Before you unmute/ }));
+    expect(within(planning).queryByText('December · Protected rhythm')).not.toBeInTheDocument();
+    expect(within(planning).getByText('Pre-session acoustic & privacy check')).toBeInTheDocument();
+    const first = within(planning).getByRole('checkbox', { name: /Headset microphone level/ });
+    expect(first).toHaveAttribute('aria-checked', 'true');
     fireEvent.click(first);
-    expect(first).toHaveAttribute('aria-pressed', 'false');
+    expect(first).toHaveAttribute('aria-checked', 'false');
     expect(within(planning).getByText(/1 of 4 ready/)).toBeInTheDocument();
-    const third = within(planning).getByRole('button', { name: /Local-only room confirmed/ });
-    fireEvent.click(third);
-    expect(third).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(first);
+    fireEvent.click(within(planning).getByRole('checkbox', { name: /Local-only room confirmed/ }));
+    fireEvent.click(within(planning).getByRole('checkbox', { name: /Silence desktop alerts/ }));
+    expect(within(planning).getByText('Ready to unmute')).toBeInTheDocument();
+    expect(planning.querySelector('.vrplan-front-glass')?.className).toContain('is-prism-border');
 
-    // Lavender glossary: ES default, FR toggle shows its terms.
+    // Instant recall module: ES default, FR toggle shows its terms.
+    fireEvent.click(within(rail).getByRole('tab', { name: /Instant recall/ }));
     expect(within(planning).getByText('consentimiento informado')).toBeInTheDocument();
     fireEvent.click(within(planning).getByRole('tab', { name: 'FR' }));
     expect(within(planning).getByText('consentement éclairé')).toBeInTheDocument();
-    expect(within(planning).getByText('sous toutes réserves')).toBeInTheDocument();
+    expect(within(planning).getByText('fibrillation auriculaire')).toBeInTheDocument();
 
-    // Sage reminders vault toggle.
+    // Pre-call register cue module: local vault lock toggle.
+    fireEvent.click(within(rail).getByRole('tab', { name: /Pre-call register cue/ }));
+    expect(within(planning).getByText(/Hold a calm two-second pause/)).toBeInTheDocument();
     const vault = within(planning).getByRole('button', { name: /Local vault only/ });
     expect(vault).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(vault);
     expect(vault).toHaveAttribute('aria-pressed', 'false');
-    expect(within(planning).getByRole('button', { name: /Reminders paused/ })).toBeInTheDocument();
+    expect(within(planning).getByText('Clears on close')).toBeInTheDocument();
   });
 
   it('mounts HeidiCapabilityDrum and monumental horizon footer wordmark', () => {
@@ -357,19 +370,27 @@ describe('Interactive landing storytelling stages', () => {
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-describe('planning bento pastel tile surfaces', () => {
-  it('pins a distinct pastel gradient for each of the four tiles', () => {
-    const css = readFileSync(join(process.cwd(), 'src/components/planning-bento.css'), 'utf-8');
-    expect(css).toContain('.ep-tile--honey {');
-    expect(css).toContain('linear-gradient(155deg, #fcf3d9 0%, #f5e2a8 54%, #eed386 100%)');
-    expect(css).toContain('linear-gradient(145deg, #f7e5d8 0%, #f0d2bf 100%)');
-    expect(css).toContain('linear-gradient(150deg, #eeeffa 0%, #e1e3f6 100%)');
-    expect(css).toContain('linear-gradient(135deg, #e2efe5 0%, #cfe3d5 100%)');
-    // No dark coffee, brown, or obsidian card backgrounds anywhere.
-    expect(css).not.toContain('horizon-hills');
-    const tsx = readFileSync(join(process.cwd(), 'src/components/PlanningBento.tsx'), 'utf-8');
+describe('planning liquid glass surfaces', () => {
+  it('pins the prismatic glass rail, bokeh viewport, and floating cards', () => {
+    const css = readFileSync(join(process.cwd(), 'src/components/planning-stage.css'), 'utf-8');
+    expect(css).toContain('grid-template-columns: 0.92fr 1.18fr;');
+    expect(css).toContain('gap: 44px;');
+    expect(css).toContain('.vrplan-rail-card.is-active');
+    expect(css).toContain('linear-gradient(125deg, #6ec6ff, #b892ff, #ff8e72, #f7c86a, #6ec6ff) border-box');
+    expect(css).toContain('.vrplan-bokeh-bg');
+    expect(css).toContain('filter: blur(18px) saturate(118%) brightness(1.03);');
+    expect(css).toContain('.vrplan-sheen.is-firing');
+    expect(css).toContain('.vrplan-front-glass.is-prism-border');
+    expect(css).toContain("font-family: 'Plus Jakarta Sans'");
+    expect(css).toContain("font-family: 'Newsreader', Georgia, serif");
+    expect(css).not.toContain('font-style: italic');
+    expect(css).not.toContain('text-transform: uppercase');
+    expect(css).not.toContain('JetBrains Mono');
+    const tsx = readFileSync(join(process.cwd(), 'src/components/PlanningStage.tsx'), 'utf-8');
     expect(tsx).toContain('id="planning"');
-    expect(tsx).not.toContain('background: #1');
+    expect(tsx).toContain("from '../assets/planning-stage/bokeh.jpg'");
+    expect(tsx).not.toContain('PlanningBento');
+    expect(tsx).not.toContain('ep-scalloped-note');
   });
 });
 describe('card footers never inherit the horizon site-footer treatment', () => {
@@ -394,18 +415,17 @@ describe('unified section background material (03 / Inside the workspace)', () =
       const block = css.slice(css.indexOf(`${selector} {`));
       expect(block.slice(0, block.indexOf('}') + 1), `${selector} in ${file}`).toContain('background: #FAF9F6;');
     }
-    // The quiet editorial stages paint their own alabaster paper (#FAF8F3).
-    for (const [file, selector] of Object.entries({ 'planning-bento.css': '.ep-planning', 'catch-a-name.css': '.cn-capture' })) {
+    // The quiet editorial stages paint their own paper.
+    for (const [file, selector] of Object.entries({ 'planning-stage.css': '.vrplan-root', 'catch-a-name.css': '.cn-capture' })) {
       const css = readFileSync(join(process.cwd(), `src/components/${file}`), 'utf-8');
       const block = css.slice(css.indexOf(`${selector} {`));
-      expect(block.slice(0, block.indexOf('}') + 1), `${selector} in ${file}`).toContain('background: #FAF8F3;');
+      expect(block.slice(0, block.indexOf('}') + 1), `${selector} in ${file}`).toContain(
+        file === 'planning-stage.css' ? 'background: var(--vrplan-paper);' : 'background: #FAF8F3;',
+      );
     }
-    // Tile colours stay as designed — only section backgrounds unify.
-    const planning = readFileSync(join(process.cwd(), 'src/components/planning-bento.css'), 'utf-8');
-    expect(planning).toContain('linear-gradient(155deg, #fcf3d9 0%, #f5e2a8 54%, #eed386 100%)');
-    expect(planning).toContain('linear-gradient(145deg, #f7e5d8 0%, #f0d2bf 100%)');
-    expect(planning).toContain('linear-gradient(150deg, #eeeffa 0%, #e1e3f6 100%)');
-    expect(planning).toContain('linear-gradient(135deg, #e2efe5 0%, #cfe3d5 100%)');
+    // Planning carries its own sunlit paper variable (#F7F4EE).
+    const planning = readFileSync(join(process.cwd(), 'src/components/planning-stage.css'), 'utf-8');
+    expect(planning).toContain('--vrplan-paper: #f7f4ee;');
     const briefings = readFileSync(join(process.cwd(), 'src/components/briefings-sanctuary.css'), 'utf-8');
     expect(briefings).toContain('background: #F4F2EE;');
     expect(briefings).toContain('--bs-paper: #FAF8F3;');
@@ -497,9 +517,10 @@ describe('quiet editorial workspace spec alignment', () => {
     expect(Boolean(briefings.compareDocumentPosition(showcase) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
   });
 
-  it('switches the lavender glossary across ES, FR, and AR with RTL for Arabic', () => {
+  it('switches the instant-recall glossary across ES, FR, and AR with RTL for Arabic', () => {
     renderHome();
     const planning = document.getElementById('planning')!;
+    fireEvent.click(within(planning).getByRole('tab', { name: /Instant recall/ }));
     expect(within(planning).getByText('consentimiento informado')).toBeInTheDocument();
     fireEvent.click(within(planning).getByRole('tab', { name: 'FR' }));
     expect(within(planning).getByText('consentement éclairé')).toBeInTheDocument();
@@ -509,12 +530,12 @@ describe('quiet editorial workspace spec alignment', () => {
     expect(ar).toHaveAttribute('dir', 'rtl');
   });
 
-  it('paints the planning bento and briefings stage on alabaster paper', () => {
-    const planning = readFileSync(join(process.cwd(), 'src/components/planning-bento.css'), 'utf-8');
-    expect(planning.slice(planning.indexOf('.ep-planning {'))).toContain('background: #FAF8F3;');
-    // Newsreader headings, DM Sans body, sentence-case labels only.
-    expect(planning).toContain("--ep-serif: 'Newsreader', Georgia, serif;");
-    expect(planning).toContain("--ep-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;");
+  it('paints the planning liquid-glass stage and briefings stage on warm paper', () => {
+    const planning = readFileSync(join(process.cwd(), 'src/components/planning-stage.css'), 'utf-8');
+    expect(planning.slice(planning.indexOf('.vrplan-root {'))).toContain('--vrplan-paper: #f7f4ee;');
+    // Plus Jakarta Sans body, upright Newsreader headings, sentence-case labels only.
+    expect(planning).toContain("font-family: 'Plus Jakarta Sans'");
+    expect(planning).toContain("font-family: 'Newsreader', Georgia, serif");
     expect(planning).not.toContain('text-transform: uppercase');
     const briefings = readFileSync(join(process.cwd(), 'src/components/briefings-sanctuary.css'), 'utf-8');
     expect(briefings.slice(briefings.indexOf('.vrbs-sanctuary {'))).toContain('background: #F4F2EE;');

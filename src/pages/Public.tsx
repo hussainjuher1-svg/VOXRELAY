@@ -2,7 +2,7 @@ import '@fontsource/kalam/700.css';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
-import { PlanningBento } from '../components/PlanningBento';
+import { PlanningStage } from '../components/PlanningStage';
 import { BriefingsSanctuary } from '../components/BriefingsSanctuary';
 import { WorkspaceStage } from '../components/WorkspaceStage';
 import { HeidiCapabilityDrum } from '../components/HeidiCapabilityDrum';
@@ -351,7 +351,7 @@ function LandingRedesign() {
   const [heroSlot, setHeroSlot] = useState<HTMLElement | null>(null);
   const [footerMarkSlot, setFooterMarkSlot] = useState<HTMLElement | null>(null);
 
-  // Mount progressive, non-breaking editorial enhancements (PlanningBento, BriefingsSanctuary,
+  // Mount progressive, non-breaking editorial enhancements (PlanningStage, BriefingsSanctuary,
   // WorkspaceStage, HeidiCapabilityDrum, hero inline category chips, reading spotlight,
   // CatchANameStage, and monumental horizon footer wordmark) without
   // mutating landing-redesign-body.html.
@@ -379,7 +379,7 @@ function LandingRedesign() {
 
     // Translucent atmosphere washes for the inline-painted sections above
     // (the inline shorthand would otherwise reset background-image away).
-    // Portal sections (.ep-planning, .vrbs-sanctuary, …) carry their own
+    // Portal sections (.vrplan-root, .vrbs-sanctuary, …) carry their own
     // washes in landing-atmosphere.css; colours stay in step with it.
     const SECTION_WASHES: Record<string, string> = {
       purpose:
@@ -396,7 +396,7 @@ function LandingRedesign() {
     });
 
     // Page order: #purpose (the belief statement) → Desk Index / cards row
-    // (motion showcase) → PlanningBento + BriefingsSanctuary → #showcase
+    // (motion showcase) → PlanningStage + BriefingsSanctuary → #showcase
     // (WorkspaceStage) → demos.
     // The three featured sections lead in that exact sequence; all other
     // sections keep their relative positions.
@@ -930,7 +930,7 @@ function LandingRedesign() {
       {craftSlot ? (
         createPortal(
           <>
-            <PlanningBento />
+            <PlanningStage />
             <BriefingsSanctuary />
           </>,
           craftSlot,

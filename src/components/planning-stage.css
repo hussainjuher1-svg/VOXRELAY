@@ -1,0 +1,822 @@
+/* ==========================================================================
+   PLANNING — Apple Liquid Glass stage.
+   Plus Jakarta Sans + upright Newsreader only. Tactile SVG film grain,
+   prismatic translucent rail, sunlit bokeh viewport, two floating
+   frosted-glass cards. No italics, no monospace all-caps kickers.
+   ========================================================================== */
+
+#landing-redesign-root.vox-landing-redesign .vrplan-root {
+  --vrplan-paper: #f7f4ee;
+  --vrplan-ink: #151413;
+  --vrplan-ink-secondary: #514d46;
+  --vrplan-ink-muted: #847e75;
+  --vrplan-accent: #b85438;
+  --vrplan-sage: #1d6b42;
+  --vrplan-hairline: rgba(21, 20, 19, 0.08);
+  --vrplan-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --vrplan-ease-fluid: cubic-bezier(0.16, 1, 0.3, 1);
+
+  position: relative;
+  background: var(--vrplan-paper);
+  color: var(--vrplan-ink);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-style: normal;
+  letter-spacing: -0.014em;
+  overflow-x: clip;
+  padding: 76px 0 84px;
+  scroll-margin-top: 96px;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-root *,
+#landing-redesign-root.vox-landing-redesign .vrplan-root *::before,
+#landing-redesign-root.vox-landing-redesign .vrplan-root *::after {
+  box-sizing: border-box;
+  font-style: normal;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-root .noise-layer {
+  position: relative;
+  isolation: isolate;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-root .noise-layer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 25;
+  opacity: 0.24;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 138px 138px;
+}
+
+@keyframes vrplanPrismShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes vrplanStageReveal {
+  from { opacity: 0; transform: translateY(14px) scale(0.986); filter: blur(6px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+@keyframes vrplanSubtleFade {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes vrplanSheenAcross {
+  0% { transform: translateX(-115%); }
+  100% { transform: translateX(120%); }
+}
+
+/* ---------- 2-column stage ---------- */
+#landing-redesign-root.vox-landing-redesign .vrplan-shell {
+  display: grid;
+  grid-template-columns: 0.92fr 1.18fr;
+  gap: 44px;
+  align-items: center;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 8px 24px;
+  animation: vrplanStageReveal 0.62s var(--vrplan-ease-spring) both;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-eyebrow {
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--vrplan-ink-secondary);
+  margin: 0 0 10px;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-hero-h2 {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: clamp(2.65rem, 4.4vw, 3.85rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.044em;
+  font-optical-sizing: auto;
+  color: var(--vrplan-ink);
+  margin: 0;
+  text-wrap: balance;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-hero-sub {
+  margin: 14px 0 0;
+  max-width: 38ch;
+  font-size: 0.96rem;
+  line-height: 1.66;
+  letter-spacing: -0.014em;
+  color: var(--vrplan-ink-secondary);
+}
+
+/* ---------- Expandable prismatic glass rail ---------- */
+#landing-redesign-root.vox-landing-redesign .vrplan-rail {
+  margin-top: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-rail-card {
+  position: relative;
+  width: 100%;
+  padding: 15px 18px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.44);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(21, 20, 19, 0.06);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.78) inset;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  font-style: normal;
+  transition:
+    transform 0.34s var(--vrplan-ease-spring),
+    background 0.3s ease,
+    box-shadow 0.34s var(--vrplan-ease-spring),
+    padding 0.34s var(--vrplan-ease-spring);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-rail-card:hover {
+  background: rgba(255, 255, 255, 0.76);
+  transform: translateX(4px);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95) inset,
+    0 10px 24px -10px rgba(28, 24, 20, 0.1);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-rail-card.is-active {
+  padding: 18px 20px;
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.94), rgba(252, 250, 246, 0.88)) padding-box,
+    linear-gradient(125deg, #6ec6ff, #b892ff, #ff8e72, #f7c86a, #6ec6ff) border-box;
+  background-size: 100% 100%, 240% 240%;
+  animation: vrplanPrismShift 6s ease infinite;
+  border: 1.5px solid transparent;
+  transform: translateX(6px);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 1) inset,
+    0 16px 34px -12px rgba(42, 34, 58, 0.16),
+    0 3px 10px -2px rgba(24, 20, 16, 0.05);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-rail-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-rail-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-rail-num {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: var(--vrplan-ink-muted);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.25s ease;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-rail-card.is-active .vrplan-rail-num {
+  color: var(--vrplan-accent);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-rail-title {
+  font-size: 1.01rem;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  color: var(--vrplan-ink-secondary);
+  transition: color 0.25s ease;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-rail-card.is-active .vrplan-rail-title,
+#landing-redesign-root.vox-landing-redesign .vrplan-rail-card:hover .vrplan-rail-title {
+  color: var(--vrplan-ink);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-rail-meta {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--vrplan-ink-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-rail-card.is-active .vrplan-rail-meta {
+  color: var(--vrplan-ink-secondary);
+  font-weight: 600;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-rail-desc {
+  display: block;
+  margin-top: 8px;
+  padding-left: 29px;
+  font-size: 0.84rem;
+  line-height: 1.52;
+  letter-spacing: -0.011em;
+  color: var(--vrplan-ink-secondary);
+  animation: vrplanSubtleFade 0.35s var(--vrplan-ease-spring) both;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-rail-card:focus-visible,
+#landing-redesign-root.vox-landing-redesign .vrplan-day-btn:focus-visible,
+#landing-redesign-root.vox-landing-redesign .vrplan-chk-row:focus-visible,
+#landing-redesign-root.vox-landing-redesign .vrplan-lang-p:focus-visible,
+#landing-redesign-root.vox-landing-redesign .vrplan-gl-row:focus-visible,
+#landing-redesign-root.vox-landing-redesign .vrplan-vault-toggle:focus-visible {
+  outline: 2px solid var(--vrplan-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Bokeh viewport + floating glass cards ---------- */
+#landing-redesign-root.vox-landing-redesign .vrplan-viewport {
+  position: relative;
+  min-height: 575px;
+  border-radius: 36px;
+  padding: 30px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.96) inset,
+    0 34px 76px -20px rgba(32, 24, 16, 0.22),
+    0 10px 24px -8px rgba(32, 24, 16, 0.1);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-bokeh-bg {
+  position: absolute;
+  inset: -14px;
+  width: calc(100% + 28px);
+  height: calc(100% + 28px);
+  object-fit: cover;
+  filter: blur(18px) saturate(118%) brightness(1.03);
+  transform: scale(1.06);
+  z-index: 0;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-viewport::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    155deg,
+    rgba(255, 252, 246, 0.34),
+    rgba(240, 232, 222, 0.18)
+  );
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 28%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 72%
+  );
+  transform: translateX(-120%);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-sheen.is-firing {
+  animation: vrplanSheenAcross 0.78s var(--vrplan-ease-fluid) both;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-layers {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: vrplanStageReveal 0.52s var(--vrplan-ease-spring) both;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-back-glass {
+  padding: 16px 22px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.54);
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.92) inset,
+    0 18px 40px -14px rgba(24, 20, 15, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-back-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--vrplan-ink);
+  letter-spacing: -0.015em;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-back-meta {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--vrplan-ink-secondary);
+  white-space: nowrap;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-front-glass {
+  padding: 28px 28px 24px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(34px) saturate(200%);
+  -webkit-backdrop-filter: blur(34px) saturate(200%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 1.5px 0 rgba(255, 255, 255, 1) inset,
+    0 30px 64px -18px rgba(24, 18, 12, 0.24),
+    0 6px 16px rgba(24, 18, 12, 0.08);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-front-glass.is-prism-border {
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.94), rgba(252, 250, 246, 0.88)) padding-box,
+    linear-gradient(125deg, #6ec6ff, #b892ff, #ff8e72, #f7c86a, #6ec6ff) border-box;
+  background-size: 100% 100%, 240% 240%;
+  animation: vrplanPrismShift 6s ease infinite;
+  border: 1.5px solid transparent;
+}
+
+/* ---------- Module internals ---------- */
+#landing-redesign-root.vox-landing-redesign .vrplan-mod-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--vrplan-hairline);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-mod-title {
+  font-size: 1.18rem;
+  font-weight: 600;
+  letter-spacing: -0.026em;
+  color: var(--vrplan-ink);
+  margin: 0;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-mod-meta {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--vrplan-ink-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-mod-meta.is-sage {
+  color: var(--vrplan-sage);
+  font-weight: 600;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-days-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-day-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 11px 6px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(21, 20, 19, 0.06);
+  background: rgba(246, 244, 239, 0.72);
+  cursor: pointer;
+  font-family: inherit;
+  transition:
+    transform 0.25s var(--vrplan-ease-spring),
+    background 0.22s ease;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-day-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.92);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-day-btn.is-selected {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.96)) padding-box,
+    linear-gradient(125deg, #6ec6ff, #b892ff, #ff8e72, #f7c86a, #6ec6ff) border-box;
+  background-size: 100% 100%, 240% 240%;
+  animation: vrplanPrismShift 6s ease infinite;
+  border: 1.5px solid transparent;
+  box-shadow: 0 8px 20px -8px rgba(45, 38, 65, 0.18);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-day-w {
+  font-size: 0.73rem;
+  font-weight: 500;
+  color: var(--vrplan-ink-muted);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-day-btn.is-selected .vrplan-day-w {
+  color: var(--vrplan-accent);
+  font-weight: 600;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-day-n {
+  font-size: 1.12rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--vrplan-ink);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-session-panel {
+  margin-top: 15px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(21, 20, 19, 0.07);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  animation: vrplanSubtleFade 0.34s var(--vrplan-ease-spring) both;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-sess-t {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--vrplan-accent);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 3px;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-sess-h {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 1.2rem;
+  font-weight: 500;
+  letter-spacing: -0.024em;
+  color: var(--vrplan-ink);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-sess-s {
+  font-size: 0.82rem;
+  color: var(--vrplan-ink-secondary);
+  margin-top: 2px;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-sess-p {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--vrplan-ink);
+  background: rgba(244, 242, 236, 0.92);
+  border: 1px solid var(--vrplan-hairline);
+  padding: 6px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-check-stack {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-chk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(246, 244, 239, 0.72);
+  border: 1px solid rgba(21, 20, 19, 0.06);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: all 0.25s var(--vrplan-ease-spring);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-chk-row:hover {
+  background: rgba(255, 255, 255, 0.94);
+  transform: translateX(2px);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-chk-row.is-done {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(29, 107, 66, 0.16);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-chk-lbl {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--vrplan-ink);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-chk-row.is-done .vrplan-chk-lbl {
+  color: var(--vrplan-ink-muted);
+  text-decoration: line-through;
+  text-decoration-color: rgba(132, 126, 117, 0.45);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-orb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(21, 20, 19, 0.22);
+  background: rgba(255, 255, 255, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: transparent;
+  flex-shrink: 0;
+  transition: all 0.32s var(--vrplan-ease-spring);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-orb.is-checked {
+  background: #1b7a46;
+  border-color: #1b7a46;
+  color: #ffffff;
+  transform: scale(1.06);
+  box-shadow: 0 5px 12px -3px rgba(27, 122, 70, 0.42);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-lang-pills {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(21, 20, 19, 0.06);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-lang-p {
+  border: none;
+  background: transparent;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--vrplan-ink-muted);
+  cursor: pointer;
+  transition: all 0.24s var(--vrplan-ease-spring);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-lang-p.is-active {
+  background: #ffffff;
+  color: var(--vrplan-ink);
+  box-shadow: 0 3px 10px -2px rgba(21, 20, 19, 0.14);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-gloss-stack {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: vrplanSubtleFade 0.34s var(--vrplan-ease-spring) both;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-gl-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: rgba(246, 244, 239, 0.7);
+  border: 1px solid rgba(21, 20, 19, 0.055);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: all 0.24s var(--vrplan-ease-spring);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-gl-row:hover {
+  background: rgba(255, 255, 255, 0.96);
+  transform: translateX(3px);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-gl-en {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--vrplan-ink);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-gl-tr {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 1.04rem;
+  color: var(--vrplan-ink-secondary);
+  text-align: right;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-register-quote {
+  margin: 18px 0 0;
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 1.38rem;
+  line-height: 1.42;
+  letter-spacing: -0.024em;
+  color: var(--vrplan-ink);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-faded-note {
+  margin-top: 14px;
+  font-size: 0.84rem;
+  line-height: 1.58;
+  color: #8a847a;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.25) 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.25) 100%);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-vault-foot {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(21, 20, 19, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-vault-foot-label {
+  font-size: 0.82rem;
+  color: var(--vrplan-ink-secondary);
+  font-weight: 500;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-vault-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 8px 10px;
+  border-radius: 999px;
+  background: rgba(21, 20, 19, 0.06);
+  border: 1px solid rgba(21, 20, 19, 0.12);
+  color: var(--vrplan-ink);
+  font-family: inherit;
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.24s ease,
+    transform 0.24s var(--vrplan-ease-spring);
+  white-space: nowrap;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-vault-toggle:hover {
+  background: rgba(21, 20, 19, 0.1);
+  transform: translateY(-1px);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-sw-track {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: rgba(120, 120, 120, 0.35);
+  transition: background 0.25s ease;
+  flex-shrink: 0;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-sw-track.is-on {
+  background: #1e824c;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-sw-knob {
+  position: absolute;
+  top: 2.5px;
+  left: 2.5px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+  transition: transform 0.28s var(--vrplan-ease-spring);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-sw-track.is-on .vrplan-sw-knob {
+  transform: translateX(14px);
+}
+
+/* ---------- Local toast ---------- */
+#landing-redesign-root.vox-landing-redesign .vrplan-toast {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  z-index: 60;
+  max-width: min(360px, calc(100vw - 44px));
+  padding: 11px 16px;
+  border-radius: 14px;
+  background: rgba(21, 20, 19, 0.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: #faf8f3;
+  font-size: 0.84rem;
+  font-weight: 500;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition:
+    opacity 0.3s var(--vrplan-ease-spring),
+    transform 0.3s var(--vrplan-ease-spring),
+    visibility 0s linear 0.3s;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrplan-toast.is-show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition:
+    opacity 0.3s var(--vrplan-ease-spring),
+    transform 0.3s var(--vrplan-ease-spring),
+    visibility 0s;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+  #landing-redesign-root.vox-landing-redesign .vrplan-shell {
+    grid-template-columns: 1fr;
+  }
+
+  #landing-redesign-root.vox-landing-redesign .vrplan-viewport {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  #landing-redesign-root.vox-landing-redesign .vrplan-root {
+    padding: 56px 0 64px;
+  }
+
+  #landing-redesign-root.vox-landing-redesign .vrplan-shell {
+    gap: 28px;
+    padding: 8px 16px;
+  }
+
+  #landing-redesign-root.vox-landing-redesign .vrplan-viewport {
+    padding: 18px;
+    border-radius: 28px;
+  }
+
+  #landing-redesign-root.vox-landing-redesign .vrplan-front-glass {
+    padding: 22px 18px 18px;
+  }
+
+  #landing-redesign-root.vox-landing-redesign .vrplan-back-glass {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  #landing-redesign-root.vox-landing-redesign .vrplan-session-panel,
+  #landing-redesign-root.vox-landing-redesign .vrplan-vault-foot {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  #landing-redesign-root.vox-landing-redesign .vrplan-vault-foot {
+    gap: 12px;
+  }
+
+  #landing-redesign-root.vox-landing-redesign .vrplan-toast {
+    right: 16px;
+  }
+}
+
+/* ---------- Paused / reduced motion ---------- */
+#landing-redesign-root.vox-landing-redesign .vrplan-root.is-paused *,
+#landing-redesign-root.vox-landing-redesign .vrplan-root.is-paused *::before,
+#landing-redesign-root.vox-landing-redesign .vrplan-root.is-paused *::after {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #landing-redesign-root.vox-landing-redesign .vrplan-root *,
+  #landing-redesign-root.vox-landing-redesign .vrplan-root *::before,
+  #landing-redesign-root.vox-landing-redesign .vrplan-root *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

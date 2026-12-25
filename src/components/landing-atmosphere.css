@@ -27,7 +27,7 @@
    canvases of their own. This sheet carries the portal sections. */
 /* background-image only — every section's own background-color is kept. */
 
-#landing-redesign-root.vox-landing-redesign .ep-planning {
+#landing-redesign-root.vox-landing-redesign .vrplan-root {
   background-image:
     radial-gradient(46% 42% at 90% 4%, rgba(var(--vr-atmo-gold), 0.19), transparent 70%),
     radial-gradient(44% 40% at 6% 16%, rgba(var(--vr-atmo-sage), 0.17), transparent 70%),
