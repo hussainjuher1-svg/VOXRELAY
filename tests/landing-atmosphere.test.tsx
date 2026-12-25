@@ -31,6 +31,11 @@ it('gives navbar links a visible hover motion with a reduced-motion still', () =
   expect(css).toContain('.pill .nl:hover');
   expect(css).toContain('transform: translateY(-1px)');
   expect(css).toContain('transform: scale(1.7)');
+  // Unmistakable even with reduced motion: strong fill + ring + underline sweep.
+  expect(css).toContain('rgba(23, 58, 50, 0.15)');
+  expect(css).toContain('box-shadow: inset 0 0 0 1px rgba(23, 58, 50, 0.22)');
+  expect(css).toContain('.pill .nl::after');
+  expect(css).toContain('transform: scaleX(1)');
   expect(css).toContain('.pill .mt:hover');
   expect(css).toContain('@media (prefers-reduced-motion: reduce)');
 });
