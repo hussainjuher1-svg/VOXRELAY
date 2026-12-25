@@ -329,6 +329,34 @@ describe('Interactive landing storytelling stages', () => {
     fireEvent.click(briefsTab);
     expect(briefsTab).toHaveAttribute('aria-selected', 'true');
     expect(within(motionRoot).getByRole('heading', { name: /Cardiology Consent Brief/i })).toBeInTheDocument();
+
+    // Micro-typography lock-in: tabular status counter leads the status line,
+    // and the controls dock keeps its single-glass / gliding-dash system in CSS.
+    // (Preset is now Clinical Briefs, whose cards also number five.)
+    const count = motionRoot.querySelector('.vxms-search__status-count');
+    expect(count?.textContent).toBe('05');
+    expect(motionRoot.querySelector('.vxms-search__status')?.textContent).toContain('entries · Local recall');
+    const deskCss = readFileSync(join(process.cwd(), 'src/components/motion-showcase-sections.css'), 'utf-8');
+    // Loaded-font stacks (no unloaded JetBrains/Inter references inside the cinema)
+    expect(deskCss).toContain("--vxms-sans: 'DM Sans', 'Inter Tight'");
+    expect(deskCss).toContain("--vxms-mono: 'IBM Plex Mono'");
+    // Single glass track: inactive pills are borderless/transparent
+    expect(deskCss).toContain('.vxms-search__ftag {');
+    expect(deskCss).toMatch(/\.vxms-search__ftag \{[^}]*background: transparent;/);
+    expect(deskCss).toMatch(/\.vxms-search__ftag \{[^}]*border: 1px solid transparent;/);
+    expect(deskCss).toMatch(/\.vxms-search__ftag\.is-active \{[^}]*background: #ffffff;/);
+    // Search pill height-matches the filter track (37px)
+    expect(deskCss).toMatch(/\.vxms-search__input-wrap \{[^}]*height: 37px;/);
+    // Tabular counter + quiet label hierarchy
+    expect(deskCss).toMatch(/\.vxms-search__status \{[^}]*font-variant-numeric: tabular-nums;/);
+    expect(deskCss).toMatch(/\.vxms-search__status-count \{[^}]*color: rgba\(255, 255, 255, 0\.96\);/);
+    // Active mode dash glides (scaleX) instead of snapping via border-color
+    expect(deskCss).toContain('.vxms-search__mode::after {');
+    expect(deskCss).toMatch(/\.vxms-search__mode\.is-active::after \{[^}]*transform: scaleX\(1\);/);
+    expect(deskCss).not.toContain('border-bottom-color: #ffffff');
+    // Closing bottom arc merging into the white Bento canvas
+    expect(deskCss).toMatch(/\.vxms-search::after \{[^}]*border-radius: 50% 50% 0 0 \/ 100% 100% 0 0;/);
+    expect(deskCss).toMatch(/\.vxms-search::after \{[^}]*background: #ffffff;/);
   });
 });
 

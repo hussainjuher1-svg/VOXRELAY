@@ -1185,9 +1185,16 @@ function LiveRecallSearchSection() {
     ? displayedCards.length === 1
     : phase === 'matched';
 
-  const activeFilterSummary = isUserFiltering
-    ? `${selectedTag === 'All' ? 'All prepared notes' : selectedTag} · ${String(displayedCards.length).padStart(2, '0')} ${displayedCards.length === 1 ? 'entry' : 'entries'}`
-    : `${String(displayedCards.length).padStart(2, '0')} entries · Local recall`;
+  // Micro-typography: the tabular count leads in both states so the status
+  // reads as one calm, scannable counter ("05 entries · Local recall" /
+  // "05 entries · Cardiology") instead of two different sentence shapes.
+  const statusCount = String(displayedCards.length).padStart(2, '0');
+  const statusEntries = displayedCards.length === 1 ? 'entry' : 'entries';
+  const statusContext = isUserFiltering
+    ? selectedTag === 'All'
+      ? 'All prepared notes'
+      : selectedTag
+    : 'Local recall';
 
   return (
     <section
@@ -1465,7 +1472,9 @@ function LiveRecallSearchSection() {
           </div>
 
           <div className="vxms-search__status-row">
-            <span className="vxms-search__status">{activeFilterSummary}</span>
+            <span className="vxms-search__status">
+              <span className="vxms-search__status-count">{statusCount}</span> {statusEntries} · {statusContext}
+            </span>
             <div className="vxms-search__modes" role="tablist" aria-label="Search recall modes">
               {SEARCH_PRESETS.map((p, idx) => (
                 <button
