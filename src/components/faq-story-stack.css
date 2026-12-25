@@ -1,0 +1,510 @@
+/* ==========================================================================
+   FAQ — Editorial Story Stack. Seamless full-bleed section (zero floating
+   corners): warm sunlit bokeh feathered under an alabaster veil, tactile
+   vellum cards with optical-zoom open state. Plus Jakarta Sans + upright
+   Newsreader only — zero italics, zero monospace caps labels.
+   Scoped under #landing-redesign-root.vox-landing-redesign .vrfaq-root.
+   ========================================================================== */
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-root {
+  --vrfaq-paper: #faf8f3;
+  --vrfaq-ink: #151413;
+  --vrfaq-ink-secondary: #4d4942;
+  --vrfaq-ink-muted: #868075;
+  --vrfaq-accent: #b85438;
+  --vrfaq-sage: #1d6b42;
+  --vrfaq-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --vrfaq-ease-fluid: cubic-bezier(0.16, 1, 0.3, 1);
+
+  position: relative;
+  width: 100%;
+  margin: 0;
+  padding: 56px 32px 68px;
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--vrfaq-paper);
+  border-top: 1px solid rgba(21, 20, 19, 0.065);
+  border-bottom: 1px solid rgba(21, 20, 19, 0.065);
+  color: var(--vrfaq-ink);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-style: normal;
+  letter-spacing: -0.013em;
+  line-height: 1.6;
+  scroll-margin-top: 96px;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-root *,
+#landing-redesign-root.vox-landing-redesign .vrfaq-root *::before,
+#landing-redesign-root.vox-landing-redesign .vrfaq-root *::after {
+  box-sizing: border-box;
+  font-style: normal;
+}
+
+@keyframes vrfaqPrismShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes vrfaqAnsZoomIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.992); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes vrfaqSheenAcross {
+  0% { transform: translateX(-125%); }
+  100% { transform: translateX(130%); }
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-bokeh {
+  position: absolute;
+  inset: -24px;
+  width: calc(100% + 48px);
+  height: calc(100% + 48px);
+  object-fit: cover;
+  filter: blur(30px) saturate(108%) brightness(1.08);
+  opacity: 0.42;
+  z-index: 0;
+  pointer-events: none;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    #faf8f3 0%,
+    rgba(250, 248, 243, 0.46) 14%,
+    rgba(247, 243, 236, 0.42) 52%,
+    rgba(250, 248, 243, 0.56) 86%,
+    #faf8f3 100%
+  );
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-inner {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* ---------- Header & story ticks ---------- */
+#landing-redesign-root.vox-landing-redesign .vrfaq-header {
+  padding: 0 8px 34px;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--vrfaq-ink-muted);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--vrfaq-accent);
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-ticks {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-tick {
+  width: 14px;
+  height: 3px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(21, 20, 19, 0.14);
+  cursor: pointer;
+  padding: 0;
+  transition:
+    width 0.36s var(--vrfaq-ease-spring),
+    background 0.3s ease;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-tick:hover {
+  background: rgba(184, 84, 56, 0.45);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-tick.is-visited {
+  background: rgba(21, 20, 19, 0.34);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-tick.is-active {
+  width: 28px;
+  background: linear-gradient(90deg, #6ec6ff, #b892ff, #ff8e72, #f7c86a);
+  background-size: 200% 100%;
+  animation: vrfaqPrismShift 5s ease infinite;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-headline {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: clamp(3.05rem, 5.1vw, 4.35rem);
+  font-weight: 400;
+  line-height: 1.01;
+  letter-spacing: -0.046em;
+  font-optical-sizing: auto;
+  color: var(--vrfaq-ink);
+  margin: 0 0 14px;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-lead {
+  font-size: 1.03rem;
+  line-height: 1.6;
+  letter-spacing: -0.014em;
+  color: var(--vrfaq-ink-secondary);
+  max-width: 56ch;
+  margin: 0;
+}
+
+/* ---------- Story stack cards ---------- */
+#landing-redesign-root.vox-landing-redesign .vrfaq-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-card {
+  position: relative;
+  border-radius: 18px;
+  background: rgba(255, 253, 249, 0.78);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  border: 1px solid rgba(21, 20, 19, 0.075);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95) inset,
+    0 2px 8px -4px rgba(24, 20, 16, 0.05);
+  overflow: hidden;
+  transform: scale(1);
+  transform-origin: center center;
+  transition:
+    transform 0.44s var(--vrfaq-ease-spring),
+    background 0.32s ease,
+    box-shadow 0.44s var(--vrfaq-ease-spring),
+    opacity 0.34s ease,
+    border-color 0.32s ease;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-stack.has-open .vrfaq-card:not(.is-open) {
+  opacity: 0.84;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-stack.has-open .vrfaq-card:not(.is-open):hover {
+  opacity: 1;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-card:not(.is-open):hover {
+  background: rgba(255, 254, 251, 0.93);
+  border-color: rgba(21, 20, 19, 0.13);
+  transform: translateY(-1px) scale(1.003);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 1) inset,
+    0 10px 24px -14px rgba(24, 20, 16, 0.12);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-card.is-open {
+  z-index: 4;
+  margin: 6px 0;
+  border-radius: 22px;
+  transform: scale(1.008);
+  background:
+    linear-gradient(165deg, rgba(255, 255, 255, 0.97), rgba(252, 250, 245, 0.94)) padding-box,
+    linear-gradient(125deg, #6ec6ff, #b892ff, #ff8e72, #f7c86a, #6ec6ff) border-box;
+  background-size: 100% 100%, 240% 240%;
+  animation: vrfaqPrismShift 6.5s ease infinite;
+  border: 1.5px solid transparent;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 1) inset,
+    0 26px 54px -20px rgba(34, 26, 46, 0.17),
+    0 8px 18px -8px rgba(24, 20, 16, 0.06);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-card.is-open::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 20px;
+  bottom: 20px;
+  width: 2.5px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(180deg, #6ec6ff, #b892ff, #ff8e72, #f7c86a);
+  opacity: 0.72;
+  pointer-events: none;
+  z-index: 3;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(
+    112deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.56) 50%,
+    transparent 70%
+  );
+  transform: translateX(-125%);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-sheen.is-firing {
+  animation: vrfaqSheenAcross 0.78s var(--vrfaq-ease-fluid) both;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-trigger {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 44px 1fr 30px;
+  align-items: center;
+  gap: 16px;
+  padding: 21px 28px;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  position: relative;
+  z-index: 3;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-num {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 1.04rem;
+  font-weight: 500;
+  color: var(--vrfaq-ink-muted);
+  font-variant-numeric: tabular-nums;
+  transition:
+    color 0.24s ease,
+    transform 0.34s var(--vrfaq-ease-spring);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-q {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: clamp(1.24rem, 1.9vw, 1.54rem);
+  font-weight: 400;
+  line-height: 1.22;
+  letter-spacing: -0.026em;
+  color: var(--vrfaq-ink);
+  transition:
+    color 0.24s ease,
+    transform 0.34s var(--vrfaq-ease-spring);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-card:not(.is-open) .vrfaq-trigger:hover .vrfaq-q {
+  color: var(--vrfaq-accent);
+  transform: translateX(3px);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-card:not(.is-open) .vrfaq-trigger:hover .vrfaq-num,
+#landing-redesign-root.vox-landing-redesign .vrfaq-card.is-open .vrfaq-num {
+  color: var(--vrfaq-accent);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-card.is-open .vrfaq-q {
+  font-weight: 500;
+  color: var(--vrfaq-ink);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-plus {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--vrfaq-accent);
+  font-size: 1.32rem;
+  font-weight: 300;
+  line-height: 1;
+  transition:
+    transform 0.38s var(--vrfaq-ease-spring),
+    background 0.24s ease,
+    color 0.24s ease;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-card:not(.is-open) .vrfaq-trigger:hover .vrfaq-plus {
+  background: rgba(184, 84, 56, 0.08);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-card.is-open .vrfaq-plus {
+  transform: rotate(45deg);
+  background: rgba(21, 20, 19, 0.05);
+  color: var(--vrfaq-ink);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-trigger:focus-visible,
+#landing-redesign-root.vox-landing-redesign .vrfaq-tick:focus-visible,
+#landing-redesign-root.vox-landing-redesign .vrfaq-next-btn:focus-visible {
+  outline: 2px solid var(--vrfaq-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Expanded story body ---------- */
+#landing-redesign-root.vox-landing-redesign .vrfaq-body {
+  padding: 0 34px 24px 88px;
+  animation: vrfaqAnsZoomIn 0.44s var(--vrfaq-ease-spring) both;
+  position: relative;
+  z-index: 3;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-chapter {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  color: var(--vrfaq-accent);
+  margin-bottom: 9px;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-ans {
+  font-size: 1.02rem;
+  line-height: 1.72;
+  letter-spacing: -0.012em;
+  color: var(--vrfaq-ink-secondary);
+  max-width: 68ch;
+  margin: 0;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 9px;
+  margin: 0 1px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: -0.014em;
+  color: #243042;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.96)) padding-box,
+    linear-gradient(120deg, #6ec6ff, #b892ff, #ff8e72, #f7c86a, #6ec6ff) border-box;
+  background-size: 100% 100%, 240% 240%;
+  animation: vrfaqPrismShift 5.5s ease infinite;
+  border: 1.15px solid transparent;
+  white-space: nowrap;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-foot {
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid rgba(21, 20, 19, 0.065);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-proof {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--vrfaq-sage);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-proof-check {
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-next-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  padding: 4px 2px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  color: var(--vrfaq-ink-muted);
+  cursor: pointer;
+  transition:
+    color 0.22s ease,
+    transform 0.28s var(--vrfaq-ease-spring);
+}
+
+#landing-redesign-root.vox-landing-redesign .vrfaq-next-btn:hover {
+  color: var(--vrfaq-ink);
+  transform: translateX(3px);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 720px) {
+  #landing-redesign-root.vox-landing-redesign .vrfaq-root {
+    padding: 36px 14px 44px;
+  }
+
+  #landing-redesign-root.vox-landing-redesign .vrfaq-header {
+    padding: 0 6px 22px;
+  }
+
+  #landing-redesign-root.vox-landing-redesign .vrfaq-trigger {
+    grid-template-columns: 30px 1fr 26px;
+    gap: 10px;
+    padding: 16px 14px;
+  }
+
+  #landing-redesign-root.vox-landing-redesign .vrfaq-q {
+    font-size: 1.18rem;
+  }
+
+  #landing-redesign-root.vox-landing-redesign .vrfaq-body {
+    padding: 0 16px 18px 16px;
+  }
+
+  #landing-redesign-root.vox-landing-redesign .vrfaq-card.is-open {
+    transform: scale(1.004);
+  }
+}
+
+/* ---------- Paused / reduced motion ---------- */
+#landing-redesign-root.vox-landing-redesign .vrfaq-root.is-paused *,
+#landing-redesign-root.vox-landing-redesign .vrfaq-root.is-paused *::before,
+#landing-redesign-root.vox-landing-redesign .vrfaq-root.is-paused *::after {
+  animation-play-state: paused !important;
+}
+
+/* Paused must never strand the answer mid-fade: drop the entrance
+   animation entirely so the open card's copy is always fully visible. */
+#landing-redesign-root.vox-landing-redesign .vrfaq-root.is-paused .vrfaq-body {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #landing-redesign-root.vox-landing-redesign .vrfaq-root *,
+  #landing-redesign-root.vox-landing-redesign .vrfaq-root *::before,
+  #landing-redesign-root.vox-landing-redesign .vrfaq-root *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

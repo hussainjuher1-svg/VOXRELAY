@@ -5,6 +5,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { PlanningStage } from '../components/PlanningStage';
 import { BriefingsSanctuary } from '../components/BriefingsSanctuary';
 import { WorkspaceStage } from '../components/WorkspaceStage';
+import { FaqStoryStack } from '../components/FaqStoryStack';
 import { HeidiCapabilityDrum } from '../components/HeidiCapabilityDrum';
 import { MotionShowcase } from '../components/MotionShowcase';
 import { CatchANameStage } from '../components/CatchANameStage';
@@ -255,82 +256,13 @@ function LandingRedesign() {
       });
     }
 
-    // Append additional landing FAQ items (05–07) without editing raw landing HTML.
-    const faqList = root.querySelector<HTMLElement>('#faq .qs');
-    if (faqList && !faqList.querySelector('[data-vr-extra-faq]')) {
-      const extraFaqs = [
-        {
-          num: '05',
-          q: 'Is VoxRelay free for interpreters, and how do organizations get access?',
-          a: 'Personal workspaces are free for independent interpreters. Clinics and language teams request organization access through the contact form so access and confidentiality rules can be configured around their workflow.',
-        },
-        {
-          num: '06',
-          q: 'Where are my glossaries and notes stored, and can I export them?',
-          a: 'Microphone and device checks run strictly in your browser with no audio uploaded. You can export your glossaries and assignment records, inspect active device sessions, sign out everywhere, or remove records cleanly from workspace settings.',
-        },
-        {
-          num: '07',
-          q: 'Does VoxRelay support right-to-left and non-Latin scripts?',
-          a: 'Yes. VoxRelay supports side-by-side Latin and non-Latin typography — including English, French, Spanish, German, Arabic (RTL), and Bengali — with English and Arabic interface switching built into the workspace.',
-        },
-      ];
-      const appended: HTMLElement[] = [];
-      extraFaqs.forEach(({ num, q, a }) => {
-        const row = document.createElement('div');
-        row.className = 'q';
-        row.dataset.vrExtraFaq = num;
-
-        const btn = document.createElement('button');
-        btn.setAttribute('aria-expanded', 'false');
-
-        const n = document.createElement('span');
-        n.className = 'mono';
-        n.textContent = num;
-
-        const qt = document.createElement('span');
-        qt.className = 'qt';
-        qt.textContent = q;
-
-        const icon = document.createElement('i');
-        btn.append(n, qt, icon);
-
-        const ans = document.createElement('div');
-        ans.className = 'a';
-        const inner = document.createElement('div');
-        const p = document.createElement('p');
-        p.textContent = a;
-        inner.append(p);
-        ans.append(inner);
-
-        row.append(btn, ans);
-        faqList.append(row);
-        appended.push(row);
-      });
-      cleanups.push(() => {
-        appended.forEach((node) => node.remove());
-      });
-    }
-
-    // FAQ accordion
-    root.querySelectorAll<HTMLButtonElement>('.q button').forEach((b) => {
-      const onClick = () => {
-        const parent = b.parentElement;
-        if (!parent) return;
-        const o = parent.classList.toggle('open');
-        b.setAttribute('aria-expanded', o ? 'true' : 'false');
-      };
-      b.addEventListener('click', onClick);
-      cleanups.push(() => b.removeEventListener('click', onClick));
-    });
-
     // Scroll reveal
     const reduce = reduceMotion && reduceMotion.matches;
     if (!reduce && typeof IntersectionObserver === 'function') {
       const io = new IntersectionObserver((es) => {
         es.forEach((e) => { if (e.isIntersecting) { (e.target as HTMLElement).classList.add('on'); io.unobserve(e.target); } });
       }, { threshold: 0.12 });
-      root.querySelectorAll('section h2,section .mono,.three>div,.fc,.pane,.q,.fg>div,.two>div').forEach((el) => {
+      root.querySelectorAll('section h2,section .mono,.three>div,.fc,.pane,.fg>div,.two>div').forEach((el) => {
         el.classList.add('rv');
         io.observe(el);
       });
@@ -346,6 +278,7 @@ function LandingRedesign() {
   const [deskSlot, setDeskSlot] = useState<HTMLElement | null>(null);
   const [captureSlot, setCaptureSlot] = useState<HTMLElement | null>(null);
   const [workspaceSlot, setWorkspaceSlot] = useState<HTMLElement | null>(null);
+  const [faqSlot, setFaqSlot] = useState<HTMLElement | null>(null);
 
   const [motionSlot, setMotionSlot] = useState<HTMLElement | null>(null);
   const [heroSlot, setHeroSlot] = useState<HTMLElement | null>(null);
@@ -372,7 +305,7 @@ function LandingRedesign() {
     // (#EEECE6 + ambient washes) defined in landing-redesign-body.html.
     // #showcase is excluded too: WorkspaceStage owns its alabaster canvas.
     const SECTION_MATERIAL = '#FAF9F6';
-    root.querySelectorAll<HTMLElement>('#purpose, #faq, .paper').forEach((el) => {
+    root.querySelectorAll<HTMLElement>('#purpose, .paper').forEach((el) => {
       el.style.background = SECTION_MATERIAL;
       el.style.backgroundColor = SECTION_MATERIAL;
     });
@@ -386,11 +319,8 @@ function LandingRedesign() {
         'radial-gradient(46% 40% at 10% 6%, rgba(158,178,232,0.23), transparent 70%),' +
         'radial-gradient(44% 38% at 92% 18%, rgba(246,198,150,0.2), transparent 70%),' +
         'radial-gradient(52% 44% at 50% 108%, rgba(164,196,178,0.18), transparent 70%)',
-      faq:
-        'radial-gradient(44% 42% at 8% 6%, rgba(158,178,232,0.15), transparent 70%),' +
-        'radial-gradient(44% 42% at 94% 10%, rgba(246,198,150,0.15), transparent 70%)',
     };
-    root.querySelectorAll<HTMLElement>('#purpose, #faq').forEach((el) => {
+    root.querySelectorAll<HTMLElement>('#purpose').forEach((el) => {
       const wash = SECTION_WASHES[el.id];
       if (wash) el.style.backgroundImage = wash;
     });
@@ -433,6 +363,12 @@ function LandingRedesign() {
       if (workspaceHost) {
         setWorkspaceSlot(workspaceHost);
         cleanups.push(() => setWorkspaceSlot(null));
+      }
+
+      const faqHost = root.querySelector<HTMLElement>('[data-vr-faq-slot="true"]');
+      if (faqHost) {
+        setFaqSlot(faqHost);
+        cleanups.push(() => setFaqSlot(null));
       }
 
       const existingDrum = root.querySelector<HTMLElement>('[data-vr-drum-slot="true"]');
@@ -937,6 +873,7 @@ function LandingRedesign() {
         )
       ) : null}
       {workspaceSlot ? createPortal(<WorkspaceStage />, workspaceSlot) : null}
+      {faqSlot ? createPortal(<FaqStoryStack />, faqSlot) : null}
       {drumSlot ? createPortal(<HeidiCapabilityDrum />, drumSlot) : null}
       {deskSlot ? createPortal(<MotionShowcase />, deskSlot) : null}
       {captureSlot ? createPortal(<CatchANameStage />, captureSlot) : null}

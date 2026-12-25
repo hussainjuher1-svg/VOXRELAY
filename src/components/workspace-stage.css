@@ -780,5 +780,5 @@
 
 /* Pin display faces against the landing-wide heading rule (public-mymind.css
    forces every h1–h4 to the site serif at 400). */
-#landing-redesign-root.vox-landing-redesign .vrws-headline { font-family: 'Newsreader', Georgia, serif; font-weight: 400; }
+#landing-redesign-root.vox-landing-redesign .vrws-headline { font-family: 'Newsreader', Georgia, serif; font-weight: 400; margin: 0 auto 16px; text-align: center; }
 #landing-redesign-root.vox-landing-redesign .vrws-card-h2 { font-family: 'Newsreader', Georgia, serif; font-weight: 500; }
