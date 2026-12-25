@@ -374,6 +374,28 @@ function LandingRedesign() {
       el.style.backgroundColor = SECTION_MATERIAL;
     });
 
+    // Translucent atmosphere washes for the inline-painted sections above
+    // (the inline shorthand would otherwise reset background-image away).
+    // Portal sections (.ep-planning, .eb-briefings, …) carry their own
+    // washes in landing-atmosphere.css; colours stay in step with it.
+    const SECTION_WASHES: Record<string, string> = {
+      purpose:
+        'radial-gradient(46% 40% at 10% 6%, rgba(158,178,232,0.23), transparent 70%),' +
+        'radial-gradient(44% 38% at 92% 18%, rgba(246,198,150,0.2), transparent 70%),' +
+        'radial-gradient(52% 44% at 50% 108%, rgba(164,196,178,0.18), transparent 70%)',
+      showcase:
+        'radial-gradient(42% 40% at 90% 6%, rgba(246,198,150,0.2), transparent 70%),' +
+        'radial-gradient(42% 40% at 6% 10%, rgba(158,178,232,0.18), transparent 70%),' +
+        'radial-gradient(54% 42% at 50% 112%, rgba(164,196,178,0.16), transparent 70%)',
+      faq:
+        'radial-gradient(44% 42% at 8% 6%, rgba(158,178,232,0.15), transparent 70%),' +
+        'radial-gradient(44% 42% at 94% 10%, rgba(246,198,150,0.15), transparent 70%)',
+    };
+    root.querySelectorAll<HTMLElement>('#purpose, #showcase, #faq').forEach((el) => {
+      const wash = SECTION_WASHES[el.id];
+      if (wash) el.style.backgroundImage = wash;
+    });
+
     // Page order: #purpose (the belief statement) → Desk Index / cards row
     // (motion showcase) → PlanningBento + BriefingsStage → #showcase → demos.
     // The three featured sections lead in that exact sequence; all other
