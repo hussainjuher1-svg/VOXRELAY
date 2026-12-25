@@ -18,6 +18,12 @@ describe('Landing navigation', () => {
     expect(pill.textContent).toContain('How it works');
     expect(pill.textContent).toContain('For interpreters');
     expect(pill.textContent).toContain('For organizations');
+    // Hovering "How it works" opens the audience dropdown, like the site header.
+    const dropPanel = pill.querySelector('.nav-drop__panel')!;
+    expect(dropPanel).not.toBeNull();
+    expect(dropPanel.querySelector('a[href="/how-it-works"]')).not.toBeNull();
+    expect(dropPanel.querySelector('a[href="/interpreters"]')).not.toBeNull();
+    expect(dropPanel.querySelector('a[href="/organizations"]')).not.toBeNull();
     expect(pill.querySelector('#motionToggle')).not.toBeNull();
     expect(pill.querySelector('a[href="/login"]')).not.toBeNull();
     expect(pill.querySelector('a[href="/login?mode=signup&returnTo=/app"]')).not.toBeNull();
