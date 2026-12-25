@@ -125,18 +125,9 @@
 .vox-landing-redesign .faq, .vox-landing-redesign .final{position:relative;z-index:2;margin-top:-52px;border-radius:56px 56px 0 0;overflow:hidden}.vox-landing-redesign .faq{padding-bottom:130px}
 .vox-landing-redesign .dk{background:#171614;color:#f1efe8}
 .vox-landing-redesign .c{text-align:center}.vox-landing-redesign h2.c{margin:0 auto;color:#f8f6f0}.vox-landing-redesign .mono.c{color:#dcd7cb;opacity:.88}
-.vox-landing-redesign .tabs2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:40px 0 28px}
-.vox-landing-redesign .tabs2 button{display:inline-flex;align-items:center;gap:9px;font:inherit;font-size:15px;padding:11px 20px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:none;color:#cfcac0;cursor:pointer;transition:all .25s}
-.vox-landing-redesign .tabs2 button:hover{border-color:rgba(255,255,255,.5);color:#fff}.vox-landing-redesign .tabs2 button[aria-selected="true"]{background:#f1efe8;color:#171614;border-color:#f1efe8}
-.vox-landing-redesign .tile{display:grid;grid-template-columns:1fr 1.15fr;gap:40px;align-items:center;border-radius:40px;padding:52px;background:var(--tc,#e3d7f3);color:#171614;transition:background .5s ease;min-height:420px}
-.vox-landing-redesign #showcase{container:showcase / inline-size}
-/* Mottled, fine dark grain sits beneath the showcase controls. */
-.vox-landing-redesign #showcase::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.8;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.25' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2' intercept='-.8'/%3E%3CfeFuncG type='linear' slope='2' intercept='-.8'/%3E%3CfeFuncB type='linear' slope='2' intercept='-.8'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23grain)'/%3E%3C/svg%3E");background-size:512px 512px}
 /* A finer version of the same grain keeps the closing background crisp. */
 .vox-landing-redesign .final::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.8;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.45' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2' intercept='-.8'/%3E%3CfeFuncG type='linear' slope='2' intercept='-.8'/%3E%3CfeFuncB type='linear' slope='2' intercept='-.8'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23grain)'/%3E%3C/svg%3E");background-size:512px 512px}
-/* Avoid a second grain layer changing the showcase texture match. */
 .vox-landing-redesign .final.grain::after{content:none}
-@container showcase (max-width:620px){.vox-landing-redesign #showcase .tile{grid-template-columns:minmax(0,1fr);padding:30px 24px}.vox-landing-redesign #showcase h2.c{font-size:clamp(36px,8cqi,50px)}}
 .vox-landing-redesign .tt h3{font-family:var(--serif);font-weight:400;font-size:clamp(32px,4vw,48px);line-height:1.04;letter-spacing:-.02em;margin:0}.vox-landing-redesign .tt p{margin:16px 0 0;font-size:17px;line-height:1.6;max-width:36ch;color:#3b3a36}
 .vox-landing-redesign .mc{background:#fdfcf5;border-radius:26px;padding:24px;box-shadow:0 34px 60px -34px rgba(23,22,20,.6)}.vox-landing-redesign .sw{animation:in .45s cubic-bezier(.2,.7,.2,1) both}
 .vox-landing-redesign .mh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.vox-landing-redesign .mh .mono{margin:0}.vox-landing-redesign .mh b{font-weight:600}
@@ -189,7 +180,7 @@
 @media (prefers-reduced-motion:reduce){.vox-landing-redesign #clear *,.vox-landing-redesign #clear *::before,.vox-landing-redesign #clear *::after{transition:none!important}}
 @media (max-width:960px){.vox-landing-redesign #clear .bounds{padding:36px 28px 40px}.vox-landing-redesign #clear .bounds__grid{grid-template-columns:minmax(0,1fr);gap:36px}.vox-landing-redesign #clear .bounds__copy{order:-1}.vox-landing-redesign #clear .bounds__card--light{width:90%}.vox-landing-redesign #clear .bounds__card--dark{width:88%;margin-top:-32px}}
 @media (max-width:600px){.vox-landing-redesign #clear{padding:88px 0 104px}.vox-landing-redesign #clear .bounds{padding:26px 18px 30px;border-radius:24px}.vox-landing-redesign #clear .bounds__card--light,.vox-landing-redesign #clear .bounds__card--dark{width:100%;padding:26px 20px}.vox-landing-redesign #clear .bounds__card--dark{margin-top:16px}.vox-landing-redesign #clear .bounds__tiles{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:860px){.vox-landing-redesign .tile{grid-template-columns:1fr}.vox-landing-redesign .tile{padding:30px 24px}.vox-landing-redesign .sheet{padding:90px 0 100px;border-radius:40px 40px 0 0}.vox-landing-redesign .faq, .vox-landing-redesign .final{border-radius:40px 40px 0 0}.vox-landing-redesign .mm{grid-template-columns:80px 1fr}}
+@media (max-width:860px){.vox-landing-redesign .sheet{padding:90px 0 100px;border-radius:40px 40px 0 0}.vox-landing-redesign .faq, .vox-landing-redesign .final{border-radius:40px 40px 0 0}.vox-landing-redesign .mm{grid-template-columns:80px 1fr}}
 
 .vox-landing-redesign{--clay:#d9795a;--ink2:#141413}
 .vox-landing-redesign .pill .si{background:none;box-shadow:none;padding:9px 14px;color:var(--muted);font-weight:400}
@@ -294,7 +285,6 @@
 .vox-landing-redesign .nxg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.vox-landing-redesign .nx{display:flex;flex-direction:column;gap:26px;min-height:170px;padding:24px;border-radius:24px;background:var(--tn);text-decoration:none;color:#141413;transition:transform .25s}.vox-landing-redesign .nx:hover{transform:translateY(-4px)}
 .vox-landing-redesign .nx b{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.05}.vox-landing-redesign .nx .mono{margin:0;color:inherit;opacity:.65}.vox-landing-redesign .nx i{font-style:normal;font-size:20px;margin-top:auto}
 .vox-landing-redesign .cta2{border-radius:32px;padding:48px;background:#141413;color:#f4f1ea;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}.vox-landing-redesign .cta2 h2{font-size:clamp(32px,4vw,50px)}
-.vox-landing-redesign .lt .tabs2 button{border-color:rgba(20,19,19,.25);color:#3d3c37}.vox-landing-redesign .lt .tabs2 button:hover{border-color:#141413;color:#141413}.vox-landing-redesign .lt .tabs2 button[aria-selected="true"]{background:#141413;color:#f4f1ea;border-color:#141413}.vox-landing-redesign .lt .tabs2{margin-top:0}
 .vox-landing-redesign .pl{display:flex;gap:6px;flex-wrap:wrap}.vox-landing-redesign .pl i{font-style:normal;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid #141413}.vox-landing-redesign .pl i.on{background:#141413;color:#f4f1ea}
 .vox-landing-redesign .au{max-width:560px;margin:56px auto 0;background:#fdfcf5;border:1px solid #e8e4d4;border-radius:28px;padding:36px;box-shadow:0 30px 56px -36px rgba(20,19,19,.4)}.vox-landing-redesign .au.w{max-width:900px}
 .vox-landing-redesign .atabs{display:flex;gap:4px;padding:5px;background:#eeece2;border-radius:16px;margin-bottom:26px}.vox-landing-redesign .atabs a{flex:1;text-align:center;padding:12px 6px;border-radius:11px;text-decoration:none;color:var(--muted);font-size:15px;transition:background .2s}.vox-landing-redesign .atabs a.on{background:#fffef8;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(20,19,19,.12)}
@@ -521,7 +511,7 @@
 .vox-landing-redesign .ws a:hover{background:#e4e0d2;color:#173a32}
 .vox-landing-redesign .cards a.k{display:block;text-decoration:none}
 .vox-landing-redesign .cards a.k:hover{box-shadow:0 0 0 2px #173a3266}
-.vox-landing-redesign #showcase{scroll-margin-top:90px}
+.vox-landing-redesign .vr-workspace-stage{scroll-margin-top:90px}
 
 /* Keep the full navigation where it fits; compact spacing before switching to Menu. */
 @container landing-nav (min-width:841px) and (max-width:1000px){
@@ -535,28 +525,6 @@
  .vox-landing-redesign .logo::before{content:none}
  .vox-landing-redesign .nav-mobile{display:block;margin-left:auto}
 }
-.vox-landing-redesign .workspace-switcher{position:relative}
-.vox-landing-redesign .workspace-switcher__input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
-.vox-landing-redesign .tabs2 label{display:inline-flex;align-items:center;gap:9px;font:inherit;font-size:15px;padding:11px 20px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:none;color:#cfcac0;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
-.vox-landing-redesign .tabs2 label:hover{border-color:rgba(255,255,255,.5);color:#fff}
-.vox-landing-redesign #workspace-terms:checked ~ #tabs2 label[for="workspace-terms"],
-.vox-landing-redesign #workspace-device:checked ~ #tabs2 label[for="workspace-device"],
-.vox-landing-redesign #workspace-assignments:checked ~ #tabs2 label[for="workspace-assignments"],
-.vox-landing-redesign #workspace-availability:checked ~ #tabs2 label[for="workspace-availability"]{background:#f1efe8;color:#171614;border-color:#f1efe8}
-.vox-landing-redesign #workspace-terms:focus-visible ~ #tabs2 label[for="workspace-terms"],
-.vox-landing-redesign #workspace-device:focus-visible ~ #tabs2 label[for="workspace-device"],
-.vox-landing-redesign #workspace-assignments:focus-visible ~ #tabs2 label[for="workspace-assignments"],
-.vox-landing-redesign #workspace-availability:focus-visible ~ #tabs2 label[for="workspace-availability"]{outline:3px solid #d9795a;outline-offset:4px}
-.vox-landing-redesign .workspace-switcher .tile{display:block}
-.vox-landing-redesign .workspace-panel{display:none;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px;align-items:center;min-height:316px}
-.vox-landing-redesign #workspace-terms:checked ~ .tile .workspace-panel--terms,
-.vox-landing-redesign #workspace-device:checked ~ .tile .workspace-panel--device,
-.vox-landing-redesign #workspace-assignments:checked ~ .tile .workspace-panel--assignments,
-.vox-landing-redesign #workspace-availability:checked ~ .tile .workspace-panel--availability{display:grid;animation:in .35s ease both}
-.vox-landing-redesign #workspace-device:checked ~ .tile{--tc:#f6dccb}
-.vox-landing-redesign #workspace-assignments:checked ~ .tile{--tc:#d3e3f0}
-.vox-landing-redesign #workspace-availability:checked ~ .tile{--tc:#f4e6bd}
-@container showcase (max-width:620px){.vox-landing-redesign .workspace-panel{grid-template-columns:minmax(0,1fr);gap:28px}}
 
 /* === Centered gradient hero: rotating word, inline chips, session preview === */
 .vox-landing-redesign .hero{padding:150px 0 90px;text-align:center}
@@ -641,28 +609,7 @@
 <div class="strip" aria-label="Languages and contexts"><div class="tr" id="tr"></div>
   <p>OPI · VRI · Consecutive · Simultaneous · Medical · Legal and court · Private glossary<br>Interpreting contexts, not integrated calling services.</p></div>
 
-<section class="sheet dk" id="showcase"><div class="in">
-  <p class="mono c">03 / Inside the workspace</p>
-  <h2 class="c">Everything before the call,<br><em>in one calm place.</em></h2>
-  <div class="workspace-switcher" role="radiogroup" aria-label="Workspace feature">
-    <input class="workspace-switcher__input" type="radio" name="workspace-feature" id="workspace-terms" checked>
-    <input class="workspace-switcher__input" type="radio" name="workspace-feature" id="workspace-device">
-    <input class="workspace-switcher__input" type="radio" name="workspace-feature" id="workspace-assignments">
-    <input class="workspace-switcher__input" type="radio" name="workspace-feature" id="workspace-availability">
-    <div class="tabs2" id="tabs2">
-      <label for="workspace-terms"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z"/><path d="M8 17h11"/></svg>Terminology</label>
-      <label for="workspace-device"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Device check</label>
-      <label for="workspace-assignments"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Assignments</label>
-      <label for="workspace-availability"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Availability</label>
-    </div>
-    <div class="tile" id="tile" aria-live="polite">
-      <div class="workspace-panel workspace-panel--terms"><div class="tt"><h3>Terms that stay yours.</h3><p>Build private glossaries by language pair, in your own words. Nothing is shared unless you choose.</p></div><div class="mock"><div class="mc"><div class="mh"><b>English ↔ Spanish</b><span class="mono">4 terms</span></div><div class="mr"><span>informed consent</span><span>consentimiento informado</span></div><div class="mr"><span>blood pressure</span><span>presión arterial</span></div><div class="mr"><span>outpatient</span><span>paciente ambulatorio</span></div><div class="mr"><span>referral</span><span>remisión</span></div><div class="mf"><span>Add a term…</span><i>Add</i></div></div></div></div>
-      <div class="workspace-panel workspace-panel--device"><div class="tt"><h3>Know it works before you join.</h3><p>Test your microphone, speakers and connection in your browser. Nothing is recorded or uploaded.</p></div><div class="mock"><div class="mc"><div class="mh"><b>Device check</b><span class="chip2">Checked locally</span></div><div class="mm"><span>Microphone</span><em><u style="width:82%"></u></em></div><div class="mm"><span>Speakers</span><em><u style="width:68%"></u></em></div><div class="mm"><span>Connection</span><em><u style="width:90%"></u></em></div><p class="mn">Nothing is recorded or uploaded.</p></div></div></div>
-      <div class="workspace-panel workspace-panel--assignments"><div class="tt"><h3>Walk in prepared.</h3><p>See your assignments, the briefing and the terms to review, all before the session starts.</p></div><div class="mock"><div class="mc"><div class="mh"><b>This week</b><span class="mono">3 assignments</span></div><div class="mr"><span><b>Cardiology follow-up</b><br>Tue 09:30 · Video</span><span class="chip2">Arabic ↔ English</span></div><div class="mr"><span><b>Intake interview</b><br>Wed 14:00 · Phone</span><span class="chip2">Bengali ↔ English</span></div><div class="mr"><span><b>Contract review</b><br>Fri 11:15 · Video</span><span class="chip2">French ↔ English</span></div></div></div></div>
-      <div class="workspace-panel workspace-panel--availability"><div class="tt"><h3>Your time, clearly shared.</h3><p>Show when you are free. Teams see it at a glance, without chasing messages.</p></div><div class="mock"><div class="mc"><div class="mh"><b>Availability</b><span class="mono">Next week</span></div><div class="wk"><div><span>Mon</span><i>09–13</i></div><div><span>Tue</span><i>14–18</i></div><div><span>Wed</span><i>09–13</i><i>14–17</i></div><div><span>Thu</span><i class="x">Off</i></div><div><span>Fri</span><i>10–15</i></div></div></div></div></div>
-    </div>
-  </div>
-</div></section>
+<section class="vr-workspace-stage" id="showcase" data-vr-workspace-slot="true"></section>
 
 <section class="sheet" id="clear"><div class="in">
   <div class="bounds">

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import landingHtml from '../src/pages/landing-redesign-body.html?raw';
@@ -9,29 +9,50 @@ import { HomePage } from '../src/pages/Public';
 afterEach(cleanup);
 
 describe('Landing workspace showcase', () => {
-  it('contains all four usable choices and panels before enhancement', () => {
+  it('ships only the new stage slot in the raw markup (old radio switcher removed)', () => {
     const page = new DOMParser().parseFromString(landingHtml, 'text/html');
-    const inputs = [...page.querySelectorAll<HTMLInputElement>('.workspace-switcher__input')];
-    expect(inputs).toHaveLength(4);
-    expect(inputs.every((input) => !input.disabled)).toBe(true);
-    expect(inputs.map((input) => input.checked)).toEqual([true, false, false, false]);
-    expect(page.querySelector('.workspace-panel--terms')?.textContent).toContain('consentimiento informado');
-    expect(page.querySelector('.workspace-panel--device')?.textContent).toContain('Know it works before you join.');
-    expect(page.querySelector('.workspace-panel--assignments')?.textContent).toContain('Walk in prepared.');
-    expect(page.querySelector('.workspace-panel--availability')?.textContent).toContain('Your time, clearly shared.');
+    expect(page.querySelectorAll('.workspace-switcher__input')).toHaveLength(0);
+    expect(page.querySelectorAll('.workspace-panel')).toHaveLength(0);
+    expect(page.querySelector('#showcase[data-vr-workspace-slot="true"]')).not.toBeNull();
   });
 
-  it('lets each feature be selected with native controls', () => {
+  it('mounts the click-driven two-card stage with one active panel at a time', () => {
     render(<StrictMode><HomePage /></StrictMode>);
-    const group = screen.getByRole('radiogroup', { name: 'Workspace feature' });
-    const terms = within(group).getByRole('radio', { name: 'Terminology' });
-    const device = within(group).getByRole('radio', { name: 'Device check' });
-    const assignments = within(group).getByRole('radio', { name: 'Assignments' });
-    const availability = within(group).getByRole('radio', { name: 'Availability' });
-    expect(terms).toBeChecked();
-    fireEvent.click(device); expect(device).toBeChecked();
-    fireEvent.click(assignments); expect(assignments).toBeChecked();
-    fireEvent.click(availability); expect(availability).toBeChecked();
-    fireEvent.click(terms); expect(terms).toBeChecked();
+    const stage = document.getElementById('showcase')!;
+    expect(stage).not.toBeNull();
+    const tablist = within(stage).getByRole('tablist', { name: 'Workspace modules' });
+    for (const name of ['Terminology', 'Device check', 'Assignments', 'Availability']) {
+      expect(within(tablist).getByRole('tab', { name })).toBeInTheDocument();
+    }
+    expect(within(tablist).getByRole('tab', { name: 'Terminology' })).toHaveAttribute('aria-selected', 'true');
+
+    // Terminology: written card + live glossary mounted; other stages absent.
+    expect(within(stage).getByText('Terms that stay yours.')).toBeInTheDocument();
+    expect(within(stage).getAllByText('consentimiento informado').length).toBeGreaterThan(0);
+    expect(within(stage).queryByText('Shure MV7 · USB-C')).toBeNull();
+
+    // Prism pills drive the spotlight summary.
+    fireEvent.click(within(stage).getByRole('button', { name: 'blood pressure' }));
+    expect(within(stage).getAllByText('presión arterial').length).toBeGreaterThan(0);
+
+    // Device check: mic card replaces the glossary; sweep is runnable.
+    fireEvent.click(within(tablist).getByRole('tab', { name: 'Device check' }));
+    expect(within(tablist).getByRole('tab', { name: 'Device check' })).toHaveAttribute('aria-selected', 'true');
+    expect(within(stage).getByText('Shure MV7 · USB-C')).toBeInTheDocument();
+    expect(within(stage).queryByText('Terms that stay yours.')).toBeNull();
+    expect(within(stage).getByRole('button', { name: /Run 3s acoustic sweep/i })).toBeInTheDocument();
+
+    // Assignments: staged brief with Accept/Pass orbs.
+    fireEvent.click(within(tablist).getByRole('tab', { name: 'Assignments' }));
+    expect(within(stage).getByText('Pediatric Neurology Consult')).toBeInTheDocument();
+    fireEvent.click(within(stage).getByRole('button', { name: 'Accept' }));
+    expect(within(stage).getByText(/Accepted: Pediatric Neurology Consult/)).toBeInTheDocument();
+
+    // Availability: clicking a block cycles its guard (Open → Protected).
+    fireEvent.click(within(tablist).getByRole('tab', { name: 'Availability' }));
+    const block = within(stage).getByRole('button', { name: /Morning Clinical Dispatch/ });
+    expect(block.textContent).toContain('Open');
+    fireEvent.click(block);
+    expect(block.textContent).toContain('Protected');
   });
 });

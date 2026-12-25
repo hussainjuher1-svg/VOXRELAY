@@ -9,7 +9,7 @@ const pub = readFileSync(join(process.cwd(), 'src/pages/Public.tsx'), 'utf8');
 it('paints translucent washes into portal section backgrounds only', () => {
   // Scoped to the landing root — never the app/workspace surfaces.
   expect(css).toContain('#landing-redesign-root.vox-landing-redesign');
-  for (const selector of ['.ep-planning', '.eb-briefings', '.ms-root', '.vxms-root', '.hd-stage', '.cn-capture', 'footer.paperx']) {
+  for (const selector of ['.ep-planning', '.vrbs-sanctuary', '.ms-root', '.vxms-root', '.hd-stage', '.cn-capture', 'footer.paperx']) {
     expect(css).toContain(selector);
   }
   expect(css).toContain('background-image:');
