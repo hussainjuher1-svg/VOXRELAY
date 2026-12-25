@@ -9,11 +9,15 @@ import { HomePage } from '../src/pages/Public';
 afterEach(cleanup);
 
 describe('Landing navigation', () => {
-  it('links straight to Planning and Briefings and keeps the create-workspace path', () => {
+  it('links to How it works, For interpreters and For organizations and keeps the create-workspace path', () => {
     const page = new DOMParser().parseFromString(landingHtml, 'text/html');
     const pill = page.querySelector('.pill')!;
-    expect(pill.querySelector('a[href="#planning"]')).not.toBeNull();
-    expect(pill.querySelector('a[href="#briefings"]')).not.toBeNull();
+    expect(pill.querySelector('a[href="/how-it-works"]')).not.toBeNull();
+    expect(pill.querySelector('a[href="/interpreters"]')).not.toBeNull();
+    expect(pill.querySelector('a[href="/organizations"]')).not.toBeNull();
+    expect(pill.textContent).toContain('How it works');
+    expect(pill.textContent).toContain('For interpreters');
+    expect(pill.textContent).toContain('For organizations');
     expect(pill.querySelector('#motionToggle')).not.toBeNull();
     expect(pill.querySelector('a[href="/login"]')).not.toBeNull();
     expect(pill.querySelector('a[href="/login?mode=signup&returnTo=/app"]')).not.toBeNull();
@@ -26,8 +30,9 @@ describe('Landing navigation', () => {
     const menu = page.querySelector<HTMLDetailsElement>('.nav-mobile')!;
     expect(menu).not.toBeNull();
     expect(menu.open).toBe(false);
-    expect(menu.querySelector('a[href="#planning"]')).not.toBeNull();
-    expect(menu.querySelector('a[href="#briefings"]')).not.toBeNull();
+    expect(menu.querySelector('a[href="/how-it-works"]')).not.toBeNull();
+    expect(menu.querySelector('a[href="/interpreters"]')).not.toBeNull();
+    expect(menu.querySelector('a[href="/organizations"]')).not.toBeNull();
     expect(menu.querySelector('#motionToggleMobile')).not.toBeNull();
   });
 

@@ -354,9 +354,9 @@ describe('Interactive landing storytelling stages', () => {
     expect(deskCss).toContain('.vxms-search__mode::after {');
     expect(deskCss).toMatch(/\.vxms-search__mode\.is-active::after \{[^}]*transform: scaleX\(1\);/);
     expect(deskCss).not.toContain('border-bottom-color: #ffffff');
-    // Closing bottom arc merging into the white Bento canvas
-    expect(deskCss).toMatch(/\.vxms-search::after \{[^}]*border-radius: 50% 50% 0 0 \/ 100% 100% 0 0;/);
-    expect(deskCss).toMatch(/\.vxms-search::after \{[^}]*background: #ffffff;/);
+    // Straight bottom edge into the white Bento canvas (no closing curve)
+    expect(deskCss).not.toContain('.vxms-search::after');
+    expect(deskCss).not.toMatch(/border-radius: 50% 50% 0 0 \/ 100% 100% 0 0;/);
   });
 });
 

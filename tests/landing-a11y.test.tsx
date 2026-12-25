@@ -47,8 +47,9 @@ describe('Public homepage layout, accessibility, Radix primitives, and routing',
     expect(container.querySelector('.vox-landing-redesign')).not.toBeNull();
     expect(container.querySelector('.pub-header')).toBeNull();
     expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toBeInTheDocument();
-    expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toHaveTextContent('Planning');
-    expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toHaveTextContent('Briefings');
+    expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toHaveTextContent('How it works');
+    expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toHaveTextContent('For interpreters');
+    expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toHaveTextContent('For organizations');
 
     // Editorial sections rendered by the landing body.
     expect(screen.getByRole('heading', { level: 2, name: /our promise to the desk/i })).toBeInTheDocument();
