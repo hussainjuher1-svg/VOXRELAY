@@ -6,6 +6,7 @@ import { PlanningStage } from '../components/PlanningStage';
 import { BriefingsSanctuary } from '../components/BriefingsSanctuary';
 import { WorkspaceStage } from '../components/WorkspaceStage';
 import { FaqStoryStack } from '../components/FaqStoryStack';
+import { BeforeConversation } from '../components/BeforeConversation';
 import { HeidiCapabilityDrum } from '../components/HeidiCapabilityDrum';
 import { MotionShowcase } from '../components/MotionShowcase';
 import { CatchANameStage } from '../components/CatchANameStage';
@@ -43,99 +44,6 @@ function LandingRedesign() {
   // self-hosted: the families are imported from @fontsource in src/index.css,
   // so no runtime stylesheet is injected from a third-party origin (CSP:
   // style-src 'self').
-
-  // Preview on hover, touch or scroll, while keeping native click and keyboard behavior.
-  useEffect(() => {
-    const workflow = document.querySelector<HTMLElement>('.vox-landing-redesign .workflow');
-    if (!workflow) return;
-    const labels = Array.from(workflow.querySelectorAll<HTMLLabelElement>('.workflow__step'));
-    const list = workflow.querySelector<HTMLElement>('.workflow__list');
-    const art = workflow.querySelector<HTMLElement>('.workflow__art');
-    const selectLabel = (label: HTMLLabelElement | null) => {
-      const input = label?.control;
-      if (input instanceof HTMLInputElement && !input.checked) {
-        input.checked = true;
-        input.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-    };
-    const selectTarget = (event: PointerEvent) => {
-      if (!(event.target instanceof Element) || !workflow.contains(event.target)) return;
-      const label = event.target.closest<HTMLLabelElement>('.workflow__step');
-      if (label) selectLabel(label);
-    };
-    let mousePosition: { x: number; y: number } | null = null;
-    let keyboardActive = false;
-    const onPointerOver = (event: PointerEvent) => {
-      if (event.pointerType === 'mouse' && !keyboardActive) selectTarget(event);
-    };
-    const onPointerMove = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return;
-      if (keyboardActive && !event.movementX && !event.movementY) return;
-      keyboardActive = false;
-      mousePosition = { x: event.clientX, y: event.clientY };
-      selectTarget(event);
-    };
-    const onPointerLeave = () => { mousePosition = null; };
-    const onKeyDown = (event: KeyboardEvent) => {
-      mousePosition = null;
-      if (event.target instanceof HTMLInputElement && workflow.contains(event.target)
-        && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', ' '].includes(event.key)) {
-        keyboardActive = true;
-      } else if (['PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
-        keyboardActive = false;
-      }
-    };
-    const onUserScrollIntent = () => { keyboardActive = false; };
-    const onPointerDown = (event: PointerEvent) => {
-      if (event.pointerType === 'touch' || event.pointerType === 'pen') selectTarget(event);
-    };
-    let frame = 0;
-    const onScroll = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(() => {
-        frame = 0;
-        if (!list || keyboardActive) return;
-        const workflowBounds = workflow.getBoundingClientRect();
-        if (workflowBounds.bottom < 0 || workflowBounds.top > window.innerHeight) return;
-        // The word under the cursor takes priority over the scroll reading line.
-        const underMouse = mousePosition && document.elementFromPoint(mousePosition.x, mousePosition.y);
-        const hoveredLabel = underMouse?.closest<HTMLLabelElement>('.workflow__step');
-        if (hoveredLabel && workflow.contains(hoveredLabel)) {
-          selectLabel(hoveredLabel);
-          return;
-        }
-        const artBottom = art && getComputedStyle(art).getPropertyValue('--workflow-compact').trim() === '1'
-          ? Math.min(window.innerHeight, 84 + art.offsetHeight) : 0;
-        const line = artBottom + (window.innerHeight - artBottom) * 0.5;
-        const bounds = list.getBoundingClientRect();
-        if (line < bounds.top || line > bounds.bottom) return;
-        const label = labels.find((item) => {
-          const rect = item.getBoundingClientRect();
-          return rect.top <= line && rect.bottom >= line;
-        });
-        if (label) selectLabel(label);
-      });
-    };
-    workflow.addEventListener('pointerover', onPointerOver);
-    workflow.addEventListener('pointerdown', onPointerDown);
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('pointerleave', onPointerLeave);
-    window.addEventListener('pointerdown', onUserScrollIntent, { passive: true });
-    window.addEventListener('wheel', onUserScrollIntent, { passive: true });
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      workflow.removeEventListener('pointerover', onPointerOver);
-      workflow.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerleave', onPointerLeave);
-      window.removeEventListener('pointerdown', onUserScrollIntent);
-      window.removeEventListener('wheel', onUserScrollIntent);
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('scroll', onScroll);
-      if (frame) window.cancelAnimationFrame(frame);
-    };
-  }, []);
 
   // The hero cards link to the corresponding real showcase control.
   useEffect(() => {
@@ -279,6 +187,7 @@ function LandingRedesign() {
   const [captureSlot, setCaptureSlot] = useState<HTMLElement | null>(null);
   const [workspaceSlot, setWorkspaceSlot] = useState<HTMLElement | null>(null);
   const [faqSlot, setFaqSlot] = useState<HTMLElement | null>(null);
+  const [beforeSlot, setBeforeSlot] = useState<HTMLElement | null>(null);
 
   const [motionSlot, setMotionSlot] = useState<HTMLElement | null>(null);
   const [heroSlot, setHeroSlot] = useState<HTMLElement | null>(null);
@@ -369,6 +278,12 @@ function LandingRedesign() {
       if (faqHost) {
         setFaqSlot(faqHost);
         cleanups.push(() => setFaqSlot(null));
+      }
+
+      const beforeHost = root.querySelector<HTMLElement>('[data-vr-before-slot="true"]');
+      if (beforeHost) {
+        setBeforeSlot(beforeHost);
+        cleanups.push(() => setBeforeSlot(null));
       }
 
       const existingDrum = root.querySelector<HTMLElement>('[data-vr-drum-slot="true"]');
@@ -874,6 +789,7 @@ function LandingRedesign() {
       ) : null}
       {workspaceSlot ? createPortal(<WorkspaceStage />, workspaceSlot) : null}
       {faqSlot ? createPortal(<FaqStoryStack />, faqSlot) : null}
+      {beforeSlot ? createPortal(<BeforeConversation />, beforeSlot) : null}
       {drumSlot ? createPortal(<HeidiCapabilityDrum />, drumSlot) : null}
       {deskSlot ? createPortal(<MotionShowcase />, deskSlot) : null}
       {captureSlot ? createPortal(<CatchANameStage />, captureSlot) : null}

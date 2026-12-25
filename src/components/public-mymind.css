@@ -2169,60 +2169,6 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
 }
 
 
-/* ---- 06. Workflow (Seamless transparent canvas — ZERO floating box!) ---- */
-#landing-redesign-root.vox-landing-redesign .workflow {
-  background: transparent;
-  margin-top: clamp(72px, 8vw, 112px);
-}
-
-#landing-redesign-root.vox-landing-redesign .workflow__top {
-  border-bottom: 1px solid var(--vx-line);
-  color: var(--vx-ink);
-  font-family: var(--vx-serif);
-  font-weight: 400;
-}
-
-#landing-redesign-root.vox-landing-redesign .workflow__top span:last-child { color: var(--vx-muted); }
-
-#landing-redesign-root.vox-landing-redesign .workflow__top i { color: var(--vx-brass); }
-
-#landing-redesign-root.vox-landing-redesign .workflow__step {
-  border-color: var(--vx-line-soft);
-  border-radius: 16px;
-  padding-inline: 14px;
-  transition: background-color 0.25s ease, transform 0.25s var(--vx-ease);
-}
-
-#landing-redesign-root.vox-landing-redesign .workflow__step:hover {
-  background: var(--vx-ivory);
-  transform: translateX(4px);
-}
-
-#landing-redesign-root.vox-landing-redesign .workflow__head,
-#landing-redesign-root.vox-landing-redesign .workflow__title {
-  font-family: var(--vx-serif);
-  font-weight: 400;
-  color: var(--vx-ink);
-}
-
-#landing-redesign-root.vox-landing-redesign .workflow__head i {
-  background: var(--vx-brass);
-}
-
-#landing-redesign-root.vox-landing-redesign .workflow__art {
-  background: linear-gradient(155deg, var(--vx-pearl) 0%, var(--vx-euca) 100%);
-  border: 0;
-  border-radius: 28px;
-  box-shadow: var(--vx-shadow);
-  transition: transform 0.4s var(--vx-ease), box-shadow 0.4s var(--vx-ease);
-}
-
-#landing-redesign-root.vox-landing-redesign .workflow__art:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--vx-shadow-lg);
-}
-
-
 /* ---- 07. Session Preparation + Paired Spruce Showcase Card ---- */
 #landing-redesign-root.vox-landing-redesign .prep-panel {
   background:
@@ -2594,16 +2540,6 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
 #landing-redesign-root.vox-landing-redesign #purpose .dd circle[fill='#d9795a'] {
   fill: #d97757;
 }
-
-#landing-redesign-root.vox-landing-redesign .workflow__art [fill='#da7757'] { fill: #d97757; }
-
-#landing-redesign-root.vox-landing-redesign .workflow__art [stroke='#da7757'] { stroke: #d97757; }
-
-#landing-redesign-root.vox-landing-redesign .workflow__art [fill='#315747'] { fill: var(--vx-ink); }
-
-#landing-redesign-root.vox-landing-redesign .workflow__art [stroke='#25483b'] { stroke: var(--vx-ink); }
-
-#landing-redesign-root.vox-landing-redesign .workflow__art [fill='#25483b'] { fill: var(--vx-ink); }
 
 
 
