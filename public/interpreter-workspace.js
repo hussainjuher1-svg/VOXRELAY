@@ -58,10 +58,12 @@ var prefs={rate:85,minNotice:"2 hours",buffer:"15 min",currency:"$"};
 
 /* Device preferences — stored only on this device (never session notes). */
 var VXSET_KEY='vx-settings';
-function vxLoadSettings(){try{var v=localStorage.getItem(VXSET_KEY);var p=v?JSON.parse(v):{};return (p&&typeof p==='object')?p:{}}catch(e){return{}}}
+function vxLoadSettings(){try{var v=localStorage.getItem(VXSET_KEY);var p=v?JSON.parse(v):{};if(!p||typeof p!=='object')return{};if(!p.activeB&&p.pairFrom)p.activeB=p.pairFrom;if(!p.passiveC&&p.pairTo)p.passiveC=p.pairTo;return p}catch(e){return{}}}
+var VX_DEFAULT_SYMBOLS=['\u2192','\u2191','\u2193','=','\u2260','\u2713','?','!','Follow-up:','Clarified:','Spelling:'];
+function vxTzLabel(tz){try{var f=function(d){var parts=new Intl.DateTimeFormat('en',{timeZone:tz,timeZoneName:'longOffset'}).formatToParts(d);for(var i=0;i<parts.length;i++)if(parts[i].type==='timeZoneName')return parts[i].value;return ''};var now=f(new Date());var jan=f(new Date(2026,0,15));var jul=f(new Date(2026,6,15));return now+(jan!==jul?' \u00b7 observes daylight saving':' \u00b7 no daylight saving')}catch(e){return ''}}
 function vxSaveSettings(s){try{localStorage.setItem(VXSET_KEY,JSON.stringify(s))}catch(e){}}
 var vxSettings=vxLoadSettings();
-function vxApplySettings(){document.body.classList.toggle('vx-reduced-m',!!vxSettings.reduceMotion);document.body.classList.toggle('vx-compact',!!vxSettings.compact)}
+function vxApplySettings(){document.body.classList.toggle('vx-reduced-m',!!vxSettings.reduceMotion);document.body.classList.toggle('vx-compact',!!vxSettings.compact);document.body.classList.toggle('vx-pad-sm',vxSettings.padSize==='sm');document.body.classList.toggle('vx-pad-lg',vxSettings.padSize==='lg');document.body.classList.toggle('vx-pad-spacious',vxSettings.padLh==='spacious')}
 vxApplySettings();
 
 var LG=`Spanish|Español|C
@@ -334,8 +336,8 @@ var P={
           '<div class="cd t-bu">'+
             '<h2>Live detail radar</h2>'+
             '<p class="sb" style="margin-bottom:14px">Auto-captured as you type — never miss dates, numbers, or spellings.</p>'+
-            '<div class="radar-sec"><p class="radar-lbl">Numbers, times &amp; dates</p><div class="chips" id="radar-nums"><span class="sb">Dates, times, and numbers appear here.</span></div></div>'+
-            '<div class="radar-sec"><p class="radar-lbl">Glossary terms spotted</p><div class="chips" id="sp"></div></div>'+
+            '<div class="radar-sec" id="radar-sec-nums"><p class="radar-lbl">Numbers, times &amp; dates</p><div class="chips" id="radar-nums"><span class="sb">Dates, times, and numbers appear here.</span></div></div>'+
+            '<div class="radar-sec" id="radar-sec-gloss"><p class="radar-lbl">Glossary terms spotted</p><div class="chips" id="sp"></div></div>'+
             '<div class="radar-sec"><p class="radar-lbl">Speakers &amp; languages</p><div id="parts"></div><div class="chips" id="lh2" style="margin-top:8px"></div></div>'+
           '</div>'+
           '<div class="cd"><h2>Quick dictionary</h2><p class="sb" style="margin-bottom:10px">Tap to insert into your pad.</p><div class="chips" id="tc"></div></div>'+
@@ -344,37 +346,154 @@ var P={
   },
   settings:function(){
     var st=vxSettings;
-    var pairFrom=LG.map(function(l){return '<option value="'+esc(l[0])+'"'+(l[0]===st.pairFrom?' selected':'')+'>'+esc(l[0])+'</option>'}).join('');
-    var pairTo=LG.map(function(l){return '<option value="'+esc(l[0])+'"'+(l[0]===st.pairTo?' selected':'')+'>'+esc(l[0])+'</option>'}).join('');
-    return '<header class="ph"><h1 class="pt">Workspace <em>settings.</em></h1><p class="ps" style="margin:0">Preferences for this practice, stored only on this device.</p></header>'+
-    '<div class="gd">'+
-      '<section class="cd c7"><div class="ch2"><div><h2>Profile &amp; defaults</h2><p class="sb">Used to greet you and prefill new assignments.</p></div></div>'+
+    var langOpts=function(sel,allowNone){return (allowNone?'<option value="">None</option>':'')+LG.map(function(l){return '<option value="'+esc(l[0])+'"'+(l[0]===sel?' selected':'')+'>'+esc(l[0])+'</option>'}).join('')};
+    var specs=['Medical','Cardiology','Oncology','Pediatrics','Mental health','Legal','Court','Intake','Conference','Community'];
+    var specChips=specs.map(function(sp){var on=(st.specialties||[]).indexOf(sp)>-1;return '<button type="button" class="st-chip" data-spec="'+esc(sp)+'" aria-pressed="'+on+'">'+esc(sp)+'</button>'}).join('');
+    var certNames=['CCHI','NBCMI','Court Certified','State Licensed','ATA','Other'];
+    var certRows=(st.certs&&st.certs.length?st.certs:[{name:'CCHI',license:'',expiry:''}]).map(function(c,i){
+      var opts=certNames.map(function(n){return '<option value="'+n+'"'+(n===c.name?' selected':'')+'>'+n+'</option>'}).join('');
+      return '<div class="cert-row" data-cert="'+i+'"><div><label for="cert-name-'+i+'">Certification</label><select id="cert-name-'+i+'" class="sel" data-cert-field="name">'+opts+'</select></div><div><label for="cert-lic-'+i+'">License number</label><input id="cert-lic-'+i+'" class="inp" data-cert-field="license" maxlength="40" autocomplete="off" placeholder="e.g. CCHI-2481" value="'+esc(c.license||'')+'"></div><div><label for="cert-exp-'+i+'">Renewal expiry</label><input id="cert-exp-'+i+'" class="inp" data-cert-field="expiry" type="date" value="'+esc(c.expiry||'')+'"></div><div><button type="button" class="bt ol sm cert-rm" data-cert-rm="'+i+'" aria-label="Remove certification '+(i+1)+'">Remove</button></div></div>';
+    }).join('');
+    var zones=[];try{zones=Intl.supportedValuesOf('timeZone')}catch(e){}
+    if(!zones||!zones.length)zones=['UTC','America/New_York','America/Chicago','America/Denver','America/Los_Angeles','Europe/London','Europe/Berlin','Africa/Cairo','Asia/Dubai','Asia/Karachi','Asia/Dhaka','Asia/Kolkata','Asia/Singapore','Australia/Sydney'];
+    var curTz=st.tz||(function(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}catch(e){return 'UTC'}})();
+    var tzOpts=zones.map(function(z){return '<option value="'+esc(z)+'"'+(z===curTz?' selected':'')+'>'+esc(z.replace(/_/g,' '))+'</option>'}).join('');
+    var tg=function(id,label,desc,on){return '<div class="set-row"><div><b>'+label+'</b><small>'+desc+'</small></div><div class="set-ctl"><label class="tg"><input type="checkbox" id="'+id+'" aria-label="'+label+'"'+(on?' checked':'')+'><span></span></label></div></div>'};
+    return '<div class="st-root">'+
+    '<header class="ph"><h1 class="pt st-display">Workspace <em>settings.</em></h1><p class="ps" style="margin:0">Preferences for this practice, stored only on this device.</p></header>'+
+    '<div class="st-tabs" role="tablist" aria-label="Settings sections">'+
+      '<button type="button" class="st-tab" role="tab" id="tab-profile" data-tab="profile" aria-selected="true" aria-controls="panel-profile">Profile &amp; credentials</button>'+
+      '<button type="button" class="st-tab" role="tab" id="tab-audio" data-tab="audio" aria-selected="false" aria-controls="panel-audio" tabindex="-1">Audio &amp; note taker</button>'+
+      '<button type="button" class="st-tab" role="tab" id="tab-practice" data-tab="practice" aria-selected="false" aria-controls="panel-practice" tabindex="-1">Practice defaults</button>'+
+      '<button type="button" class="st-tab" role="tab" id="tab-privacy" data-tab="privacy" aria-selected="false" aria-controls="panel-privacy" tabindex="-1">Privacy &amp; data</button>'+
+      '<button type="button" class="st-tab" role="tab" id="tab-ergo" data-tab="ergonomics" aria-selected="false" aria-controls="panel-ergonomics" tabindex="-1">Notifications &amp; ergonomics</button>'+
+    '</div>'+
+    '<section class="st-panel" id="panel-profile" role="tabpanel" aria-labelledby="tab-profile"><div class="gd">'+
+      '<section class="cd c7"><div class="ch2"><div><h2>Profile</h2><p class="sb">Shown on confirmations for direct client bookings.</p></div></div>'+
         '<div class="f"><label for="set-name">Display name</label><input id="set-name" maxlength="40" autocomplete="off" placeholder="interpreter" value="'+esc(st.name||'')+'"></div>'+
-        '<div class="f"><label for="set-pair-from">Usual language pair — from</label><select id="set-pair-from">'+pairFrom+'</select></div>'+
-        '<div class="f"><label for="set-pair-to">Usual language pair — to</label><select id="set-pair-to">'+pairTo+'</select></div>'+
-        '<p class="set-note">Saved on this device only. New assignments start with this pair.</p>'+
+        '<div class="f"><label for="set-bio">Bio / headline</label><textarea id="set-bio" maxlength="200" placeholder="One line direct clients see when you confirm a booking.">'+esc(st.bio||'')+'</textarea></div>'+
+        '<div class="dgrid" style="margin-top:0">'+
+          '<div class="f"><label for="set-native">Native language (A)</label><select id="set-native">'+langOpts(st.nativeA||'')+'</select></div>'+
+          '<div class="f"><label for="set-active">Active language (B)</label><select id="set-active">'+langOpts(st.activeB||'')+'</select></div>'+
+          '<div class="f"><label for="set-passive">Passive language (C)</label><select id="set-passive">'+langOpts(st.passiveC||'',true)+'</select></div>'+
+        '</div>'+
+        '<div class="f"><label for="set-dialect">Dialect tag (optional)</label><input id="set-dialect" maxlength="40" autocomplete="off" placeholder="e.g. Levantine, Castilian, Mexican" value="'+esc(st.dialect||'')+'"></div>'+
+        '<p class="set-note">Saved on this device only. New assignments start with your Active B + Passive C pair.</p>'+
       '</section>'+
-      '<section class="cd c5"><div class="ch2"><div><h2>Account</h2><p class="sb">Managed by your VoxRelay sign-in.</p></div></div>'+
+      '<section class="cd c5"><div class="ch2"><div><h2>Specialties</h2><p class="sb">Tap to mark the settings you accept.</p></div></div>'+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">'+specChips+'</div>'+
+      '</section>'+
+      '<section class="cd c12"><div class="ch2"><div><h2>Certifications</h2><p class="sb">Keep your credentials current for direct clients and agencies.</p></div></div>'+
+        '<div id="set-certs">'+certRows+'</div>'+
+        '<button type="button" class="bt ol sm" id="set-cert-add" style="margin-top:14px">Add certification</button>'+
+      '</section>'+
+    '</div></section>'+
+    '<section class="st-panel" id="panel-audio" role="tabpanel" aria-labelledby="tab-audio" hidden><div class="gd">'+
+      '<section class="cd c7"><div class="ch2"><div><h2>Devices</h2><p class="sb">Defaults for the Note Taker. Named devices appear after permission is granted once.</p></div></div>'+
+        '<div class="f"><label for="set-mic">Microphone</label><select id="set-mic"></select></div>'+
+        '<div class="f"><label for="set-out">Headphones / output</label><select id="set-out"></select></div>'+
+        '<div class="f"><label for="set-cam">Camera</label><select id="set-cam"></select></div>'+
+        '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button type="button" class="bt ol sm" id="set-dev-refresh">Refresh device list</button><span class="set-save" id="set-device-note" role="status"></span></div>'+
+        '<div class="f" style="margin-top:18px"><label for="set-stt">Default dictation language</label><select id="set-stt">'+
+          '<option value="auto"'+(!st.stt||st.stt==='auto'?' selected':'')+'>Auto-detect</option>'+
+          '<option value="en-US"'+(st.stt==='en-US'?' selected':'')+'>English</option>'+
+          '<option value="ur-PK"'+(st.stt==='ur-PK'?' selected':'')+'>Urdu</option>'+
+          '<option value="bn-BD"'+(st.stt==='bn-BD'?' selected':'')+'>Bengali</option>'+
+          '<option value="hi-IN"'+(st.stt==='hi-IN'?' selected':'')+'>Hindi</option>'+
+          '<option value="ar-SA"'+(st.stt==='ar-SA'?' selected':'')+'>Arabic</option>'+
+          '<option value="es-US"'+(st.stt==='es-US'?' selected':'')+'>Spanish</option>'+
+        '</select></div>'+
+      '</section>'+
+      '<section class="cd c5"><div class="ch2"><div><h2>Live Detail Radar</h2><p class="sb">What the radar surfaces while you type.</p></div></div>'+
+        tg('set-radar-nums','Numbers &amp; dosages','Doses, measurements and vital-style numbers.',st.radarNums!==false)+
+        tg('set-radar-dates','Dates &amp; times','Days, clock times and durations.',st.radarDates!==false)+
+        tg('set-radar-gloss','Glossary matches','Terms from your glossary spotted in the text.',st.radarGloss!==false)+
+        '<div class="ch2" style="margin-top:22px"><div><h2>Shorthand symbols</h2><p class="sb">Quick-insert presets on the pad.</p></div></div>'+
+        '<div class="st-syms" id="set-syms"></div>'+
+        '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><input class="inp" id="set-sym-input" maxlength="24" placeholder="New symbol, e.g. Rx:" aria-label="New shorthand symbol" style="flex:1;min-width:140px"><button type="button" class="bt ol sm" id="set-sym-add">Add symbol</button></div>'+
+      '</section>'+
+    '</div></section>'+
+    '<section class="st-panel" id="panel-practice" role="tabpanel" aria-labelledby="tab-practice" hidden><div class="gd">'+
+      '<section class="cd c7"><div class="ch2"><div><h2>Practice defaults</h2><p class="sb">Applied to new bookings. Weekly hours and rates stay in Schedule &amp; rates.</p></div></div>'+
+        '<div class="f"><label for="set-tz">Practice timezone</label><select id="set-tz">'+tzOpts+'</select></div>'+
+        '<p class="set-note" id="set-tz-note" role="status">'+esc(vxTzLabel(curTz))+'</p>'+
+        '<div class="dgrid" style="margin-top:16px">'+
+          '<div class="f"><label for="set-buffer">Vocal-recovery buffer</label><select id="set-buffer">'+
+            '<option value="0"'+(st.buffer==='0'?' selected':'')+'>None (0 min)</option>'+
+            '<option value="10"'+(st.buffer==='10'?' selected':'')+'>10 minutes</option>'+
+            '<option value="15"'+(!st.buffer||st.buffer==='15'?' selected':'')+'>15 minutes</option>'+
+            '<option value="30"'+(st.buffer==='30'?' selected':'')+'>30 minutes</option>'+
+          '</select></div>'+
+          '<div class="f"><label for="set-block">Minimum billable block</label><select id="set-block">'+
+            '<option value="30"'+(!st.block||st.block==='30'?' selected':'')+'>30 minutes</option>'+
+            '<option value="45"'+(st.block==='45'?' selected':'')+'>45 minutes</option>'+
+            '<option value="60"'+(st.block==='60'?' selected':'')+'>60 minutes</option>'+
+          '</select></div>'+
+          '<div class="f"><label for="set-cancel">Cancellation notice</label><select id="set-cancel">'+
+            '<option value="24h"'+(!st.cancel||st.cancel==='24h'?' selected':'')+'>24 hours</option>'+
+            '<option value="48h"'+(st.cancel==='48h'?' selected':'')+'>48 hours</option>'+
+          '</select></div>'+
+        '</div>'+
+        '<div class="f"><label for="set-currency">Default currency</label><select id="set-currency">'+
+          ['USD|US dollar','EUR|Euro','GBP|Pound sterling','AED|UAE dirham','SAR|Saudi riyal','BDT|Bangladeshi taka','INR|Indian rupee','PKR|Pakistani rupee'].map(function(c){var p=c.split('|');return '<option value="'+p[0]+'"'+((st.currency||'USD')===p[0]?' selected':'')+'>'+p[0]+' — '+p[1]+'</option>'}).join('')+
+        '</select></div>'+
+      '</section>'+
+      '<section class="cd c5"><div class="ch2"><div><h2>Invoicing</h2><p class="sb">Printed in the footer of invoices for direct bookings.</p></div></div>'+
+        '<div class="f"><label for="set-invoice">Payment instructions / footer text</label><textarea id="set-invoice" maxlength="500" placeholder="e.g. Payment due within 14 days. Bank details are on the invoice footer.">'+esc(st.invoice||'')+'</textarea></div>'+
+        '<p class="set-note">Stored on this device. Nothing is sent until you issue an invoice.</p>'+
+      '</section>'+
+    '</div></section>'+
+    '<section class="st-panel" id="panel-privacy" role="tabpanel" aria-labelledby="tab-privacy" hidden><div class="gd">'+
+      '<section class="cd c7"><div class="ch2"><div><h2>Privacy controls</h2><p class="sb">Session audio and notes stay ephemeral by design.</p></div></div>'+
+        tg('set-eph','Ephemeral, zero-retention audio','Audio is processed for speech detection only and is never stored.',true)+
+        '<p class="set-note" id="set-eph-note" role="status"></p>'+
+        '<div class="f" style="margin-top:16px"><label for="set-wipe">Shorthand pad auto-wipe</label><select id="set-wipe">'+
+          '<option value="tab-close"'+(!st.wipe||st.wipe==='tab-close'?' selected':'')+'>On tab close</option>'+
+          '<option value="15"'+(st.wipe==='15'?' selected':'')+'>After 15 minutes idle</option>'+
+          '<option value="30"'+(st.wipe==='30'?' selected':'')+'>After 30 minutes idle</option>'+
+          '<option value="never"'+(st.wipe==='never'?' selected':'')+'>Never (manual clear only)</option>'+
+        '</select></div>'+
+        '<p class="set-note">The pad already lives only in memory; this timer also wipes it after inactivity.</p>'+
+        '<div style="display:flex;gap:12px;align-items:center;margin-top:18px;flex-wrap:wrap"><button type="button" class="bt ol sm" id="set-clear">Clear saved preferences</button><span class="set-save" id="set-status" role="status"></span></div>'+
+      '</section>'+
+      '<section class="cd c5 t-bu"><div class="ch2"><div><h2>Export your data</h2><p class="sb">Downloads from your account records.</p></div></div>'+
+        '<div style="display:grid;gap:10px;justify-items:start">'+
+          '<button type="button" class="bt ol sm" id="set-exp-gloss-csv">Glossaries (CSV)</button>'+
+          '<button type="button" class="bt ol sm" id="set-exp-gloss-json">Glossaries (JSON)</button>'+
+          '<button type="button" class="bt ol sm" id="set-exp-sessions">Session log (CSV)</button>'+
+        '</div>'+
+        '<p class="set-note" id="set-export-status" role="status"></p>'+
+      '</section>'+
+      '<section class="cd c12"><div class="ch2"><div><h2>Account security</h2><p class="sb">Managed by your VoxRelay sign-in.</p></div></div>'+
         '<div class="set-kv"><span>Email</span><b>'+esc(signedInEmail)+'</b></div>'+
         '<div class="set-kv"><span>Signed in as</span><b>'+esc(signedInRole)+'</b></div>'+
         '<div class="set-kv"><span>Workspace</span><b>Independent Practice</b></div>'+
+        '<div class="set-row"><div><b>Change password</b><small>Sends a secure reset link to your sign-in email.</small></div><div class="set-ctl"><button type="button" class="bt ol sm" id="set-chpw">Change password</button></div></div>'+
+        '<div class="set-row"><div><b>Sign out other sessions</b><small>Keeps this session signed in; every other device signs out.</small></div><div class="set-ctl"><button type="button" class="bt ol sm" id="set-signout-others">Sign out elsewhere</button></div></div>'+
+        '<p class="set-note" id="set-sec-status" role="status"></p>'+
       '</section>'+
-      '<section class="cd c7"><div class="ch2"><div><h2>Appearance</h2><p class="sb">Tune motion and density to how you work.</p></div></div>'+
-        '<div class="set-row"><div><b>Reduce motion</b><small>Stops animation across the workspace. Follows your system setting by default.</small></div><div class="set-ctl"><label class="tg"><input type="checkbox" id="set-rm" aria-label="Reduce motion"'+(st.reduceMotion?' checked':'')+'><span></span></label></div></div>'+
-        '<div class="set-row"><div><b>Compact layout</b><small>Tighter spacing so more of your practice fits on one screen.</small></div><div class="set-ctl"><label class="tg"><input type="checkbox" id="set-cp" aria-label="Compact layout"'+(st.compact?' checked':'')+'><span></span></label></div></div>'+
+    '</div></section>'+
+    '<section class="st-panel" id="panel-ergonomics" role="tabpanel" aria-labelledby="tab-ergo" hidden><div class="gd">'+
+      '<section class="cd c7"><div class="ch2"><div><h2>Reminders &amp; prompts</h2><p class="sb">Stored on this device as your preferences.</p></div></div>'+
+        tg('set-remind','15-minute prep reminder','A heads-up before each session so the brief and glossary are open and ready.',!!st.remind)+
+        tg('set-devprompt','Daily device check prompt','Once a day, on first open, the workspace opens Device check.',!!st.devPrompt)+
       '</section>'+
-      '<section class="cd c5 t-bu"><div class="ch2"><div><h2>Notifications</h2><p class="sb">Email reminders are not connected yet.</p></div><span class="ch pl">Preview example</span></div>'+
-        '<div class="set-row"><div><b>Session reminders</b><small>Example only — this switch is not saved and no email is sent.</small></div><div class="set-ctl"><label class="tg"><input type="checkbox" id="set-notif" aria-label="Session reminders (preview example)"><span></span></label></div></div>'+
-        '<p class="set-note" id="set-notif-note" role="status"></p>'+
+      '<section class="cd c5"><div class="ch2"><div><h2>Readability &amp; motion</h2><p class="sb">Pad comfort and animation, applied instantly.</p></div></div>'+
+        '<div class="f"><label for="set-padsize">Pad font size</label><select id="set-padsize">'+
+          '<option value="md"'+(!st.padSize||st.padSize==='md'?' selected':'')+'>Regular (18px)</option>'+
+          '<option value="sm"'+(st.padSize==='sm'?' selected':'')+'>Small (16px)</option>'+
+          '<option value="lg"'+(st.padSize==='lg'?' selected':'')+'>Large (20px)</option>'+
+        '</select></div>'+
+        '<div class="f"><label for="set-padlh">Pad line spacing</label><select id="set-padlh">'+
+          '<option value="comfort"'+(!st.padLh||st.padLh==='comfort'?' selected':'')+'>Comfortable</option>'+
+          '<option value="spacious"'+(st.padLh==='spacious'?' selected':'')+'>Spacious</option>'+
+        '</select></div>'+
+        tg('set-rm','Reduce motion','Stops animation across the workspace. Follows your system setting by default.',!!st.reduceMotion)+
       '</section>'+
-      '<section class="cd c12"><div class="ch2"><div><h2>Privacy &amp; data on this device</h2><p class="sb">What VoxRelay keeps locally, and how to clear it.</p></div></div>'+
-        '<div class="set-kv"><span>Session notes</span><b>Never stored on this device</b></div>'+
-        '<div class="set-kv"><span>Assignments &amp; terminology</span><b>Saved to your account</b></div>'+
-        '<div class="set-kv"><span>Preferences above</span><b>This device only</b></div>'+
-        '<div style="display:flex;gap:12px;align-items:center;margin-top:18px;flex-wrap:wrap"><button type="button" class="bt ol sm" id="set-clear">Clear saved preferences</button><span class="set-save" id="set-status" role="status"></span></div>'+
-      '</section>'+
+    '</div></section>'+
     '</div>';
   }
+
 };
 
 var T={
@@ -423,7 +542,7 @@ function navigateTo(page){
   if(page==='rates')initRates();
   if(page==='terminology')initTerminology();
   if(page==='device')initDevice();
-  if(page==='notes')initNotes();
+  if(page==='notes'){initNotes();applySettingsToNotes()}
   if(page==='settings')initSettings();
 }
 
@@ -987,7 +1106,7 @@ function initNotes(){
     spot();
   }
   RN.forEach(function(n,i){var b=el('button','bt ol sm',n);b.type='button';b.title='Shortcut: Alt+'+(i+1);b.setAttribute('aria-pressed',i===curSpk);b.onclick=function(){selectSpeaker(i)};$('who').appendChild(b)});
-  ['→','↑','↓','=','≠','✓','?','!','Follow-up:','Clarified:','Spelling:'].forEach(function(s){var b=el('button','',s);b.type='button';b.onclick=function(){ins(s+' ')};$('sym').appendChild(b)});
+  (vxSettings.symbols&&vxSettings.symbols.length?vxSettings.symbols:VX_DEFAULT_SYMBOLS).forEach(function(s){var b=el('button','',s);b.type='button';b.onclick=function(){ins(s+' ')};$('sym').appendChild(b)});
   $('tf').onsubmit=function(e){e.preventDefault();var v=$('ti').value.trim();if(!v)return;startClock(false);var parsed=parsePrefixAndText(v);if(!parsed.text)return;turns.push({r:parsed.speaker,l:$('dl').options[$('dl').selectedIndex].text,t:parsed.text,s:sec,a:0});$('ti').value='';turnsOpen=true;syncTurnsWrap();rend();scheduleLiveCapture(320)};
   $('smc').onclick=function(){turns=[];syncTurnsWrap();rend();if(noteLive)scheduleLiveCapture(200)};
   pad.oninput=function(){if(pad.value.trim())startClock(false);sv();scheduleLiveCapture(1100)};$('cl').onclick=function(){pad.value='';sv()};
@@ -1059,17 +1178,278 @@ function initNotes(){
 }
 
 function initSettings(){
-  var status=$('set-status');
-  function note(msg){if(status)status.textContent=msg}
-  function save(){vxSaveSettings(vxSettings);note('Saved on this device.')}
-  var nameEl=$('set-name');if(nameEl)nameEl.addEventListener('input',function(){vxSettings.name=nameEl.value.trim();save()});
-  var pf=$('set-pair-from'),pt=$('set-pair-to');
-  if(pf)pf.addEventListener('change',function(){vxSettings.pairFrom=pf.value;save()});
-  if(pt)pt.addEventListener('change',function(){vxSettings.pairTo=pt.value;save()});
-  var rm=$('set-rm');if(rm)rm.addEventListener('change',function(){vxSettings.reduceMotion=rm.checked;vxApplySettings();save()});
-  var cp=$('set-cp');if(cp)cp.addEventListener('change',function(){vxSettings.compact=cp.checked;vxApplySettings();save()});
-  var nt=$('set-notif');if(nt)nt.addEventListener('change',function(){var n=$('set-notif-note');if(n)n.textContent=nt.checked?'Preview example — reminders are not connected yet.':'Reminders off (preview example — nothing was saved).'});
-  var cl=$('set-clear');if(cl)cl.addEventListener('click',function(){vxSettings={};try{localStorage.removeItem(VXSET_KEY)}catch(e){}vxApplySettings();navigateTo('settings');var s2=$('set-status');if(s2)s2.textContent='Preferences cleared on this device.'});
+  var toastEl=$('set-toast'),toastText=$('set-toast-text'),toastTimer=0,saveTimer=0;
+  function toast(msg){
+    if(!toastEl)return;
+    if(toastText)toastText.textContent=msg;
+    toastEl.hidden=false;
+    if(window.requestAnimationFrame)requestAnimationFrame(function(){toastEl.classList.add('on')});else toastEl.classList.add('on');
+    if(toastTimer)clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toastEl.classList.remove('on');setTimeout(function(){try{toastEl.hidden=true}catch(e){}},300)},2600);
+  }
+  function markDirty(){
+    vxSaveSettings(vxSettings);
+    toast('Saving\u2026');
+    if(saveTimer)clearTimeout(saveTimer);
+    saveTimer=setTimeout(function(){toast('Preferences saved on this device')},450);
+  }
+  function bindText(id,key){var el=$(id);if(el)el.addEventListener('input',function(){vxSettings[key]=el.value;markDirty()})}
+  function bindSelect(id,key){var el=$(id);if(el)el.addEventListener('change',function(){vxSettings[key]=el.value;markDirty()})}
+  function bindToggle(id,key,after){var el=$(id);if(el)el.addEventListener('change',function(){vxSettings[key]=el.checked;if(after)after(el.checked);markDirty()})}
+
+  /* Tabs */
+  var tabs=document.querySelectorAll('.st-tab');
+  function activateTab(name){
+    tabs.forEach(function(t){
+      var on=t.dataset.tab===name;
+      t.setAttribute('aria-selected',on?'true':'false');
+      if(on)t.removeAttribute('tabindex');else t.setAttribute('tabindex','-1');
+      var p=$('panel-'+t.dataset.tab);if(p)p.hidden=!on;
+    });
+  }
+  tabs.forEach(function(t){t.addEventListener('click',function(){activateTab(t.dataset.tab)})});
+  var tablist=document.querySelector('.st-tabs');
+  if(tablist)tablist.addEventListener('keydown',function(e){
+    if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+    var list=[].slice.call(tabs),i=list.indexOf(document.activeElement);if(i<0)return;
+    var n=(i+(e.key==='ArrowRight'?1:-1)+list.length)%list.length;
+    activateTab(list[n].dataset.tab);list[n].focus();e.preventDefault();
+  });
+
+  /* Profile & credentials */
+  bindText('set-name','name');
+  bindText('set-bio','bio');
+  bindText('set-dialect','dialect');
+  bindSelect('set-native','nativeA');
+  bindSelect('set-active','activeB');
+  bindSelect('set-passive','passiveC');
+  document.querySelectorAll('[data-spec]').forEach(function(b){b.addEventListener('click',function(){
+    var sp=b.dataset.spec,arr=(vxSettings.specialties||[]).slice(),i=arr.indexOf(sp);
+    if(i>-1)arr.splice(i,1);else arr.push(sp);
+    vxSettings.specialties=arr;b.setAttribute('aria-pressed',i>-1?'false':'true');markDirty();
+  })});
+  function ensureCerts(){if(!vxSettings.certs||!vxSettings.certs.length)vxSettings.certs=[{name:'CCHI',license:'',expiry:''}];return vxSettings.certs}
+  var certBox=$('set-certs');
+  if(certBox){
+    var certEdit=function(e){
+      var f=e.target.getAttribute&&e.target.getAttribute('data-cert-field');if(!f)return;
+      var row=e.target.closest?e.target.closest('[data-cert]'):null;if(!row)return;
+      ensureCerts()[+row.dataset.cert][f]=e.target.value;markDirty();
+    };
+    certBox.addEventListener('input',certEdit);
+    certBox.addEventListener('change',certEdit);
+    certBox.addEventListener('click',function(e){
+      var rm=e.target.closest&&e.target.closest('[data-cert-rm]');if(!rm)return;
+      ensureCerts().splice(+rm.dataset.certRm,1);
+      if(!vxSettings.certs.length)vxSettings.certs=[{name:'CCHI',license:'',expiry:''}];
+      vxSaveSettings(vxSettings);navigateTo('settings');toast('Preferences saved on this device');
+    });
+  }
+  var certAdd=$('set-cert-add');
+  if(certAdd)certAdd.addEventListener('click',function(){
+    ensureCerts().push({name:'NBCMI',license:'',expiry:''});
+    vxSaveSettings(vxSettings);navigateTo('settings');toast('Preferences saved on this device');
+  });
+
+  /* Audio & note taker defaults */
+  function fillDevices(selId,kind,fallbackLabel,key){
+    var sel=$(selId);if(!sel)return;
+    var finish=function(list){
+      var saved=vxSettings[key]||'';
+      var html='<option value="">System default — '+fallbackLabel+'</option>';
+      var n=0,found=false;
+      (list||[]).filter(function(d){return d.kind===kind}).forEach(function(d){
+        n++;var label=d.label||(fallbackLabel+' '+n);
+        if(saved&&d.deviceId===saved)found=true;
+        html+='<option value="'+esc(d.deviceId||'')+'"'+(saved&&d.deviceId===saved?' selected':'')+'>'+esc(label)+'</option>';
+      });
+      sel.innerHTML=html;
+      if(saved&&!found)vxSettings[key]='';
+    };
+    if(navigator.mediaDevices&&navigator.mediaDevices.enumerateDevices){
+      navigator.mediaDevices.enumerateDevices().then(function(list){
+        finish(list);
+        var note=$('set-device-note');
+        if(note){var unnamed=(list||[]).some(function(d){return !d.label});note.textContent=unnamed?'Grant microphone or camera permission in Device check once to show device names.':''}
+      }).catch(function(){finish([])});
+    }else finish([]);
+  }
+  function loadDevices(){
+    fillDevices('set-mic','audioinput','Microphone','mic');
+    fillDevices('set-out','audiooutput','Output','out');
+    fillDevices('set-cam','videoinput','Camera','cam');
+  }
+  loadDevices();
+  var devRefresh=$('set-dev-refresh');if(devRefresh)devRefresh.addEventListener('click',loadDevices);
+  if(!window.__vxDevListener&&navigator.mediaDevices&&navigator.mediaDevices.addEventListener){window.__vxDevListener=true;navigator.mediaDevices.addEventListener('devicechange',loadDevices)}
+  bindSelect('set-mic','mic');
+  bindSelect('set-out','out');
+  bindSelect('set-cam','cam');
+  bindSelect('set-stt','stt');
+  bindToggle('set-radar-nums','radarNums');
+  bindToggle('set-radar-dates','radarDates');
+  bindToggle('set-radar-gloss','radarGloss');
+  function curSyms(){return (vxSettings.symbols&&vxSettings.symbols.length)?vxSettings.symbols.slice():VX_DEFAULT_SYMBOLS.slice()}
+  function renderSyms(){
+    var box=$('set-syms');if(!box)return;box.innerHTML='';
+    curSyms().forEach(function(sym,i){
+      var chip=document.createElement('span');chip.className='st-sym';
+      var label=document.createElement('span');label.textContent=sym;chip.appendChild(label);
+      var rm=document.createElement('button');rm.type='button';rm.textContent='\u00d7';rm.setAttribute('aria-label','Remove symbol '+sym);rm.dataset.symRm=String(i);
+      chip.appendChild(rm);box.appendChild(chip);
+    });
+  }
+  renderSyms();
+  var symBox=$('set-syms');
+  if(symBox)symBox.addEventListener('click',function(e){
+    var rm=e.target.closest&&e.target.closest('[data-sym-rm]');if(!rm)return;
+    var arr=curSyms();arr.splice(+rm.dataset.symRm,1);
+    vxSettings.symbols=arr;vxSaveSettings(vxSettings);renderSyms();toast('Preferences saved on this device');
+  });
+  var symAdd=$('set-sym-add'),symIn=$('set-sym-input');
+  function addSym(){
+    if(!symIn)return;var v=symIn.value.trim();if(!v)return;
+    var arr=curSyms();if(arr.indexOf(v)===-1&&arr.length<24)arr.push(v);
+    vxSettings.symbols=arr;symIn.value='';vxSaveSettings(vxSettings);renderSyms();toast('Preferences saved on this device');
+  }
+  if(symAdd)symAdd.addEventListener('click',addSym);
+  if(symIn)symIn.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addSym()}});
+
+  /* Practice defaults */
+  bindSelect('set-buffer','buffer');
+  bindSelect('set-block','block');
+  bindSelect('set-cancel','cancel');
+  bindSelect('set-currency','currency');
+  bindText('set-invoice','invoice');
+  var tzSel=$('set-tz');
+  if(tzSel)tzSel.addEventListener('change',function(){
+    vxSettings.tz=tzSel.value;
+    var n=$('set-tz-note');if(n)n.textContent=vxTzLabel(tzSel.value);
+    markDirty();
+  });
+
+  /* Privacy & data */
+  var eph=$('set-eph');
+  if(eph)eph.addEventListener('change',function(){
+    if(!eph.checked){
+      eph.checked=true;vxSettings.ephemeral=true;
+      var n=$('set-eph-note');if(n)n.textContent='Zero-retention stays on \u2014 session audio is never stored in VoxRelay.';
+      toast('Zero-retention audio is always on');
+    }else{vxSettings.ephemeral=true;markDirty()}
+  });
+  bindSelect('set-wipe','wipe');
+  var clearBtn=$('set-clear');
+  if(clearBtn)clearBtn.addEventListener('click',function(){
+    vxSettings={};
+    try{localStorage.removeItem(VXSET_KEY)}catch(e){}
+    vxApplySettings();navigateTo('settings');
+    var st2=$('set-status');if(st2)st2.textContent='Preferences cleared on this device.';
+    toast('Preferences cleared on this device');
+  });
+  function csvEscape(v){var t=String(v==null?'':v);return /[",\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t}
+  function download(name,text,type){
+    var blob=new Blob([text],{type:type});var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url)},4000);
+  }
+  function exportStatus(msg){var n=$('set-export-status');if(n)n.textContent=msg}
+  async function fetchJson(url){
+    var r=await fetch(url,{credentials:'same-origin'});
+    if(!r.ok)throw new Error('Request failed ('+r.status+')');
+    return r.json();
+  }
+  async function exportGlossaries(fmt){
+    exportStatus('Preparing glossary export\u2026');
+    try{
+      var json=await fetchJson('/api/terms');
+      var rows=Array.isArray(json.data)?json.data:[];
+      if(fmt==='json'){download('voxrelay-glossaries.json',JSON.stringify(rows,null,2),'application/json')}
+      else{
+        var lines=[['label','target_term','source_lang','target_lang'].join(',')];
+        rows.forEach(function(t){lines.push([t.label,t.target_term,t.source_lang,t.target_lang].map(csvEscape).join(','))});
+        download('voxrelay-glossaries.csv',lines.join('\n'),'text/csv');
+      }
+      exportStatus('Exported '+rows.length+' glossary term'+(rows.length===1?'':'s')+'.');
+    }catch(err){exportStatus('Export failed \u2014 sign in and try again.')}
+  }
+  async function exportSessions(){
+    exportStatus('Preparing session log\u2026');
+    try{
+      var json=await fetchJson('/api/assignments');
+      var rows=Array.isArray(json.data)?json.data:[];
+      var lines=[['ref','start_at','language_pair','duration_minutes','modality','status'].join(',')];
+      rows.forEach(function(a){lines.push([a.ref,a.start_at,a.language_pair,a.duration_minutes,a.modality,a.status].map(csvEscape).join(','))});
+      download('voxrelay-sessions.csv',lines.join('\n'),'text/csv');
+      exportStatus('Exported '+rows.length+' session'+(rows.length===1?'':'s')+'.');
+    }catch(err){exportStatus('Export failed \u2014 sign in and try again.')}
+  }
+  var egc=$('set-exp-gloss-csv');if(egc)egc.addEventListener('click',function(){exportGlossaries('csv')});
+  var egj=$('set-exp-gloss-json');if(egj)egj.addEventListener('click',function(){exportGlossaries('json')});
+  var esx=$('set-exp-sessions');if(esx)esx.addEventListener('click',function(){exportSessions()});
+  function secStatus(msg){var n=$('set-sec-status');if(n)n.textContent=msg}
+  var chpw=$('set-chpw');
+  if(chpw)chpw.addEventListener('click',function(){
+    if(window.parent!==window){window.parent.postMessage({type:'voxrelay-change-password'},window.location.origin);secStatus('Opening the secure password reset\u2026')}
+    else secStatus('Open this from your signed-in workspace to change your password.');
+  });
+  var soo=$('set-signout-others');
+  if(soo)soo.addEventListener('click',function(){
+    if(window.parent!==window){window.parent.postMessage({type:'voxrelay-signout-others'},window.location.origin);secStatus('Signing out your other sessions\u2026')}
+    else secStatus('Open this from your signed-in workspace to manage sessions.');
+  });
+  if(!window.__vxSecListener){
+    window.__vxSecListener=true;
+    window.addEventListener('message',function(ev){
+      if(ev.source!==window.parent||ev.origin!==window.location.origin||!ev.data||ev.data.type!=='voxrelay-security-result')return;
+      if(ev.data.action!=='signout-others')return;
+      secStatus(ev.data.ok?'Other sessions signed out. This session stays signed in.':'Could not sign out other sessions \u2014 please try again.');
+    });
+  }
+
+  /* Notifications & ergonomics */
+  bindToggle('set-remind','remind');
+  bindToggle('set-devprompt','devPrompt');
+  bindSelect('set-padsize','padSize');
+  bindSelect('set-padlh','padLh');
+  bindToggle('set-rm','reduceMotion',function(){vxApplySettings()});
+  var ps=$('set-padsize');if(ps)ps.addEventListener('change',function(){vxApplySettings()});
+  var pl=$('set-padlh');if(pl)pl.addEventListener('change',function(){vxApplySettings()});
+}
+
+function applySettingsToNotes(){
+  try{
+    var dl=$('dl');
+    if(dl&&vxSettings.stt&&vxSettings.stt!=='auto'){
+      for(var i=0;i<dl.options.length;i++){if(dl.options[i].value===vxSettings.stt){dl.selectedIndex=i;break}}
+    }
+    var nums=$('radar-sec-nums'),gloss=$('radar-sec-gloss');
+    if(nums)nums.hidden=!(vxSettings.radarNums!==false||vxSettings.radarDates!==false);
+    if(gloss)gloss.hidden=vxSettings.radarGloss===false;
+    if(window.__vxWipeTimer){clearTimeout(window.__vxWipeTimer);window.__vxWipeTimer=null}
+    var mins=vxSettings.wipe==='15'?15:vxSettings.wipe==='30'?30:0;
+    var pad=$('pad');
+    if(mins>0&&pad&&!pad.__vxWipeBound){
+      pad.__vxWipeBound=true;
+      var arm=function(){
+        if(window.__vxWipeTimer)clearTimeout(window.__vxWipeTimer);
+        window.__vxWipeTimer=setTimeout(function(){
+          try{pad.value='';turns=[];var smc=$('smc');if(smc)smc.click()}catch(e){}
+        },mins*60000);
+      };
+      pad.addEventListener('input',arm);
+      arm();
+    }
+  }catch(e){}
+}
+
+function maybeDevicePrompt(){
+  try{
+    if(!vxSettings.devPrompt)return;
+    var today=new Date().toISOString().slice(0,10);
+    if(localStorage.getItem('vx-devprompt')===today)return;
+    localStorage.setItem('vx-devprompt',today);
+    navigateTo('device');
+  }catch(e){}
 }
 
 /* Slide-in Drawer (Log New Independent Session & Privacy Help) */
@@ -1085,7 +1465,7 @@ function openDrawer(kind){
         '<button type="submit" class="bt clay">Save assignment</button><p id="log-status" class="sb" role="status"></p>'+
       '</form>';
     DR.classList.add('on');OV.classList.add('on');
-    if(vxSettings.pairFrom&&vxSettings.pairTo)$('lf-lang').value=vxSettings.pairFrom+' \u2194 '+vxSettings.pairTo;
+    if(vxSettings.activeB&&vxSettings.passiveC)$('lf-lang').value=vxSettings.activeB+' \u2194 '+vxSettings.passiveC;else if(vxSettings.activeB)$('lf-lang').value=vxSettings.activeB;
     $('log-form').onsubmit=async function(e){
       e.preventDefault();var form=this,button=form.querySelector('button[type=submit]'),status=$('log-status'),start=new Date($('lf-start').value);
       if(Number.isNaN(start.getTime())){status.textContent='Please enter a valid start time.';return}
@@ -1133,4 +1513,5 @@ window.addEventListener('message',function(ev){if(ev.source!==window.parent||ev.
 function routeHash(){var h=location.hash.slice(1);return ({assignments:'sessions',availability:'rates','device-check':'device','ai-note-taker':'notes'})[h]||h||'overview'}
 window.addEventListener('hashchange',function(){var h=routeHash();if(P[h]&&h!==currentPage)navigateTo(h)});
 navigateTo(routeHash());
+maybeDevicePrompt();
 if(window.parent!==window)window.parent.postMessage({type:'voxrelay-ready'},window.location.origin);

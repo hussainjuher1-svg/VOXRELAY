@@ -13,6 +13,11 @@
 @font-face{font-family:"Noto Sans Hanifi Rohingya";src:url('/fonts/interpreter-workspace/hanifi-rohingya.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:"Noto Nastaliq Urdu";src:url('/fonts/interpreter-workspace/nastaliq-urdu.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:"DM Mono";src:url('/fonts/organization-workspace/mono-regular.woff2') format('woff2');font-weight:400 500;font-display:swap}
+@font-face{font-family:'Newsreader';src:url('/fonts/site/newsreader-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Newsreader';src:url('/fonts/site/newsreader-500.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Plus Jakarta Sans';src:url('/fonts/site/plus-jakarta-sans-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Plus Jakarta Sans';src:url('/fonts/site/plus-jakarta-sans-500.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Plus Jakarta Sans';src:url('/fonts/site/plus-jakarta-sans-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
 .demo-note{font-size:13px;color:var(--mut);line-height:1.5;margin:-12px 0 26px}.demo-note strong{color:var(--ink)}
 .side-close{display:none}.me>div:last-child{min-width:0;overflow-wrap:anywhere}.me button{display:block;margin-top:8px;background:none;border:1px solid var(--line);border-radius:8px;padding:4px 8px;cursor:pointer;font-size:12px}
 </style>
@@ -222,6 +227,38 @@ body.vx-compact{--s4:12px;--s5:18px;--s6:24px;--s7:36px}
 .set-kv b{font-weight:500;text-align:right;overflow-wrap:anywhere}
 .set-note{font-size:var(--xs);color:var(--mut);line-height:1.5;margin-top:var(--s4)}
 .set-save{font-size:var(--sm);color:var(--mut)}
+
+/* Settings view — Newsreader + Plus Jakarta Sans, warm surfaces, no italics, no mono micro-labels */
+.st-root{font-family:'Plus Jakarta Sans',var(--sans)}
+h1.pt.st-display{font-family:'Newsreader',Georgia,serif}
+.st-root .cd h2{font-family:'Newsreader',Georgia,serif}
+.st-tabs{display:flex;gap:2px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:0 0 var(--s6)}
+.st-tab{font-family:'Plus Jakarta Sans',var(--sans);font-size:14px;font-weight:500;color:var(--mut);background:none;border:0;padding:10px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .2s,border-color .2s}
+.st-tab:hover{color:var(--ink)}
+.st-tab:focus-visible{outline:3px solid var(--clay);outline-offset:-3px;border-radius:8px 8px 0 0}
+.st-tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--clay)}
+.st-panel{display:grid;gap:var(--s5)}
+.st-panel[hidden]{display:none!important}
+.st-chip{font-family:'Plus Jakarta Sans',var(--sans);font-size:13px;font-weight:500;height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(253,252,245,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#4a463c;cursor:pointer;transition:all .2s}
+.st-chip:hover{border-color:var(--ink)}
+.st-chip[aria-pressed="true"]{background:var(--ink);color:#f4f1ea;border-color:var(--ink)}
+.st-syms{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.st-sym{display:inline-flex;align-items:center;gap:2px;height:28px;padding:0 5px 0 11px;border-radius:999px;border:1px solid var(--line);background:var(--paper);font-size:13px;font-weight:500}
+.st-sym button{border:0;background:none;cursor:pointer;font-size:14px;line-height:1;color:var(--mut);padding:2px 4px;border-radius:50%}
+.st-sym button:hover{color:var(--red)}
+.cert-row{display:grid;grid-template-columns:1.15fr 1fr 1fr auto;gap:12px;align-items:end;padding:14px 0;border-top:1px solid var(--hair)}
+.cert-row:first-of-type{border-top:0}
+.cert-row label{display:block;font-size:13px;font-weight:500;margin-bottom:6px;font-family:'Plus Jakarta Sans',var(--sans)}
+.cert-rm{height:42px}
+.st-toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,10px);background:var(--ink);color:#f4f1ea;font-family:'Plus Jakarta Sans',var(--sans);font-size:13px;font-weight:500;padding:11px 18px;border-radius:999px;box-shadow:0 16px 36px -12px rgba(26,24,20,.5);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:95;max-width:92vw;text-align:center}
+.st-toast.on{opacity:1;transform:translate(-50%,0)}
+.st-toast .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--clay);margin-right:9px;vertical-align:1px}
+body.vx-pad-sm .pad{font-size:16px;line-height:27px}
+body.vx-pad-lg .pad{font-size:20px;line-height:33px}
+body.vx-pad-lg .turn p{font-size:20px}
+body.vx-pad-spacious .pad{line-height:34px}
+body.vx-pad-spacious .turn p{line-height:1.6}
+@media (max-width:640px){.cert-row{grid-template-columns:1fr}.cert-rm{height:38px}}
 .ll,.convo,.side{scrollbar-width:thin;scrollbar-color:#c9c0a4 transparent}
 .ll::-webkit-scrollbar,.convo::-webkit-scrollbar,.side::-webkit-scrollbar{width:8px;height:8px}
 .ll::-webkit-scrollbar-thumb,.convo::-webkit-scrollbar-thumb,.side::-webkit-scrollbar-thumb{background:#c9c0a4;border:2px solid transparent;background-clip:padding-box;border-radius:99px}
@@ -271,6 +308,7 @@ body.vx-compact{--s4:12px;--s5:18px;--s6:24px;--s7:36px}
   <div id="pl"></div>
 </div>
 
+<div class="st-toast" id="set-toast" role="status" aria-live="polite" hidden><span class="dot" aria-hidden="true"></span><span id="set-toast-text"></span></div>
 <script src="/interpreter-workspace.js" defer></script>
 </body>
 </html>
