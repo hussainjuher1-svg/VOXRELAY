@@ -95,6 +95,16 @@ export function BeforeConversation() {
   const reduced = useReducedMotion();
   const paused = !autoPlay || motionPaused || reduced;
 
+  // Preload all four 35mm plates on mount so scroll/auto transitions
+  // never flicker waiting on a freshly requested photograph.
+  useEffect(() => {
+    if (typeof Image === 'undefined') return;
+    STEPS.forEach((s) => {
+      const img = new Image();
+      img.src = s.img;
+    });
+  }, []);
+
   useEffect(() => {
     const onMotionEvent = (event: Event) => {
       const nextPaused = (event as CustomEvent<{ paused: boolean }>).detail?.paused ?? false;
@@ -227,7 +237,7 @@ export function BeforeConversation() {
                   src={step.img}
                   alt={step.alt}
                   className="vrbefore-img"
-                  loading="lazy"
+                  loading="eager"
                 />
               </div>
               <div className="vrbefore-frame-foot">
