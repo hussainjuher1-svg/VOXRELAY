@@ -4,6 +4,7 @@ import { hashKey } from '../api/_lib/core.js';
 import { isLocalDbAllowed } from '../api/_lib/local-db.js';
 import { notesAudioRequestSchema } from '../api/_lib/validate.js';
 import { runAssistantStream } from '../api/_lib/assistant-engine.js';
+import authHandler from '../api/auth.js';
 import statusHandler from '../api/status.js';
 
 function mockRes() {
@@ -110,5 +111,28 @@ describe('Security & bug-fix audit regressions', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it('omits internal env var names from /api/auth 503 errors in production', async () => {
+    process.env.VERCEL = '1';
+    process.env.NODE_ENV = 'production';
+    delete process.env.SUPABASE_URL;
+    delete process.env.VITE_SUPABASE_URL;
+    delete process.env.SUPABASE_ANON_KEY;
+    delete process.env.VITE_SUPABASE_ANON_KEY;
+
+    const res = mockRes();
+    await authHandler(
+      {
+        method: 'POST',
+        url: '/api/auth',
+        headers: { host: 'app.voxrelay.com', origin: 'https://app.voxrelay.com' },
+        body: { action: 'signin', email: 'test@example.com', password: 'SomePassword123!' },
+      },
+      res
+    );
+    expect(res.statusCode).toBe(503);
+    expect(res.json().error).toBe('Sign-in service is unavailable. Please try again later.');
+    expect(res.json().error).not.toContain('SUPABASE_URL');
   });
 });

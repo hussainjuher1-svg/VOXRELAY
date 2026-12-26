@@ -29,11 +29,21 @@ var lastLoaderRoute=null;
 function route(){var h=location.hash.slice(1);if(!P[h])h='overview';if(lastLoaderRoute!==null&&h!==lastLoaderRoute&&window.parent!==window)window.parent.postMessage({type:'voxrelay-loading-navigation',section:h==='overview'?'organization':h},location.origin);lastLoaderRoute=h;var pg=$('pg');pg.className='up';pg.innerHTML=P[h]();
  pg.querySelectorAll('.up>*:not(.gd),.up .gd>*').forEach(function(c,i){c.style.setProperty('--i',i)});
  document.querySelectorAll('.nv').forEach(function(a){a.dataset.r===h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
- $('bc').innerHTML='Riverside Community Clinic / <b>'+T[h][0]+'</b>';$('ta').innerHTML='<button class="kb" id="kb">Search <span>or jump</span><kbd>Ctrl K</kbd></button>'+(T[h][1]?'<button class="bt" data-d="'+T[h][2]+'">'+T[h][1]+'</button>':'');
+ $('bc').replaceChildren(document.createTextNode('Riverside Community Clinic / '), Object.assign(document.createElement('b'), { textContent: T[h][0] }));
+ var ta=$('ta'); ta.replaceChildren();
+ var kb=document.createElement('button'); kb.className='kb'; kb.id='kb';
+ kb.append(document.createTextNode('Search '), Object.assign(document.createElement('span'), { textContent: 'or jump' }), Object.assign(document.createElement('kbd'), { textContent: 'Ctrl K' }));
+ ta.appendChild(kb);
+ if(T[h][1]){var cta=document.createElement('button');cta.className='bt';cta.dataset.d=T[h][2];cta.textContent=T[h][1];ta.appendChild(cta);}
  document.title='VoxRelay · '+T[h][0];window.scrollTo(0,0);
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)pg.querySelectorAll('[data-n]').forEach(function(e){var n=+e.dataset.n,s=null;function f(t){s=s||t;var p=Math.min(1,(t-s)/900);e.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)}e.textContent='0';requestAnimationFrame(f)});
  if(h==='rules')rules()}
-function rules(){var s=document.querySelectorAll('[data-k]');function u(){var v={};s.forEach(function(x){v[x.dataset.k]=x.checked});$('pvt').innerHTML='<p>AI note taker: <b>'+(v.ai?'allowed':'not allowed')+'</b></p><p>Recording: <b>'+(v.rec?'allowed':'off')+'</b></p><p>Briefing: <b>'+(v.ack?'you must confirm before the session':'optional')+'</b></p><p style="opacity:.6;margin-top:14px;font-size:13px">Shown to interpreters before every session.</p>'}s.forEach(function(x){x.onchange=u});u()}
+function rules(){var s=document.querySelectorAll('[data-k]');function u(){var v={};s.forEach(function(x){v[x.dataset.k]=x.checked});
+  var rows=[['AI note taker: ',v.ai?'allowed':'not allowed'],['Recording: ',v.rec?'allowed':'off'],['Briefing: ',v.ack?'you must confirm before the session':'optional']];
+  var pvt=$('pvt');pvt.replaceChildren();
+  rows.forEach(function(r){var p=document.createElement('p');p.append(document.createTextNode(r[0]),Object.assign(document.createElement('b'),{textContent:r[1]}));pvt.appendChild(p);});
+  var foot=document.createElement('p');foot.style.cssText='opacity:.6;margin-top:14px;font-size:13px';foot.textContent='Shown to interpreters before every session.';pvt.appendChild(foot);
+}s.forEach(function(x){x.onchange=u});u()}
 var DR=$('dr'),OV=$('ov');
 function fld(i,l,t,p){return '<div class="f"><label for="'+i+'">'+l+'</label><input id="'+i+'" type="'+(t||'text')+'" placeholder="'+(p||'')+'"></div>'}
 function sl(i,l,o,v){return '<div class="f"><label for="'+i+'">'+l+'</label><select id="'+i+'">'+o.map(function(x){return '<option'+(x===v?' selected':'')+'>'+x+'</option>'}).join('')+'</select></div>'}
@@ -46,7 +56,7 @@ document.addEventListener('click',function(e){var d=e.target.closest('[data-d]')
  if(e.target.closest('#kb'))pal(true)});
 var PL=[['Overview','#overview','Page'],['Assignments','#assignments','Page'],['Interpreters','#interpreters','Page'],['Availability','#availability','Page'],['Rules','#rules','Page'],['Team','#team','Page'],['Activity','#activity','Page'],['New assignment','as','Action'],['Invite interpreter','iv','Action'],['Invite member','tv','Action']];
 function pal(o){$('pal').classList.toggle('on',o);if(o){OV.classList.add('on');$('pi').value='';pf('');setTimeout(function(){$('pi').focus()},50)}else if(!DR.classList.contains('on'))OV.classList.remove('on')}
-function pf(q){$('pl').innerHTML=PL.filter(function(x){return x[0].toLowerCase().indexOf(q.toLowerCase())>-1}).map(function(x,i){return '<a'+(i?'':' class="on"')+' data-p="'+x[1]+'">'+x[0]+'<span>'+x[2]+'</span></a>'}).join('')}
+function pf(q){var pl=$('pl');pl.replaceChildren();PL.filter(function(x){return x[0].toLowerCase().indexOf(q.toLowerCase())>-1}).forEach(function(x,i){var a=document.createElement('a');if(!i)a.className='on';a.dataset.p=x[1];a.append(document.createTextNode(x[0]),Object.assign(document.createElement('span'),{textContent:x[2]}));pl.appendChild(a);})}
 function go(t){var v=t.dataset.p;pal(false);if(v[0]==='#')location.hash=v;else{OV.classList.remove('on');drawer(v)}}
 $('pi').oninput=function(){pf(this.value)};$('pi').onkeydown=function(e){if(e.key==='Enter'){var a=$('pl').querySelector('a');if(a)go(a)}};$('pl').onclick=function(e){var a=e.target.closest('a');if(a)go(a)};
 document.addEventListener('keydown',function(e){if(e.key==='Escape')close();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pal(true)}});

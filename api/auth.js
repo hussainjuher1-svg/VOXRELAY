@@ -217,8 +217,11 @@ async function handleSupabaseSignin(data, req, res) {
       `[VOXRELAY] Hosted sign-in not configured — missing ${missing}. ` +
         'Set them in .env.local for local dev (see .env.example), or use a local account.'
     );
+    const isProd = process.env.VERCEL === '1' || process.env.NODE_ENV === 'production';
     return sendJson(res, 503, {
-      error: `Sign-in service is unavailable. Please try again later. (Server config missing: ${missing})`,
+      error: isProd
+        ? 'Sign-in service is unavailable. Please try again later.'
+        : `Sign-in service is unavailable. Please try again later. (Server config missing: ${missing})`,
     });
   }
 

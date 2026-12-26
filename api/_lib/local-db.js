@@ -268,28 +268,27 @@ export function getLocalDb() {
   `);
 
   // Safe schema evolution for existing .data/voxrelay.sqlite files
-  const safeAlters = [
-    'ALTER TABLE assignments ADD COLUMN org_id TEXT REFERENCES organizations(id)',
-    'ALTER TABLE assignments ADD COLUMN offer_state TEXT',
-    'ALTER TABLE assignments ADD COLUMN exception_category TEXT',
-    'ALTER TABLE assignments ADD COLUMN started_at TEXT',
-    'ALTER TABLE assignments ADD COLUMN ended_at TEXT',
-    'ALTER TABLE device_checks ADD COLUMN assignment_id TEXT',
-    "ALTER TABLE local_users ADD COLUMN time_zone TEXT NOT NULL DEFAULT 'UTC'",
-    "ALTER TABLE local_users ADD COLUMN language_pairs TEXT NOT NULL DEFAULT ''",
-    'ALTER TABLE local_users ADD COLUMN weekly_hours INTEGER NOT NULL DEFAULT 30',
-    'ALTER TABLE local_users ADD COLUMN org_id TEXT',
-    'ALTER TABLE access_requests ADD COLUMN org_id TEXT',
-    "ALTER TABLE access_requests ADD COLUMN locale TEXT NOT NULL DEFAULT 'en'",
-    'ALTER TABLE billing_records ADD COLUMN paid_at TEXT',
-  ];
-  for (const stmt of safeAlters) {
+  const tryExec = (ddl) => {
     try {
-      db.exec(stmt);
+      // nosemgrep: javascript.lang.security.audit.sqli.node-sqlite-sqli
+      db.exec(ddl);
     } catch {
       // column already exists
     }
-  }
+  };
+  tryExec('ALTER TABLE assignments ADD COLUMN org_id TEXT REFERENCES organizations(id)');
+  tryExec('ALTER TABLE assignments ADD COLUMN offer_state TEXT');
+  tryExec('ALTER TABLE assignments ADD COLUMN exception_category TEXT');
+  tryExec('ALTER TABLE assignments ADD COLUMN started_at TEXT');
+  tryExec('ALTER TABLE assignments ADD COLUMN ended_at TEXT');
+  tryExec('ALTER TABLE device_checks ADD COLUMN assignment_id TEXT');
+  tryExec("ALTER TABLE local_users ADD COLUMN time_zone TEXT NOT NULL DEFAULT 'UTC'");
+  tryExec("ALTER TABLE local_users ADD COLUMN language_pairs TEXT NOT NULL DEFAULT ''");
+  tryExec('ALTER TABLE local_users ADD COLUMN weekly_hours INTEGER NOT NULL DEFAULT 30');
+  tryExec('ALTER TABLE local_users ADD COLUMN org_id TEXT');
+  tryExec('ALTER TABLE access_requests ADD COLUMN org_id TEXT');
+  tryExec("ALTER TABLE access_requests ADD COLUMN locale TEXT NOT NULL DEFAULT 'en'");
+  tryExec('ALTER TABLE billing_records ADD COLUMN paid_at TEXT');
 
   db.exec(`
     INSERT INTO memberships(id,org_id,user_id,role,status,created_at)

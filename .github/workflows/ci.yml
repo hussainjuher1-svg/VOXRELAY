@@ -55,5 +55,6 @@ jobs:
           /tmp/gitleaks git --no-banner --redact
       - name: Semgrep static security scan
         run: |
-          python3 -m pip install --quiet semgrep
-          semgrep scan --config p/javascript --config p/typescript --config p/react --error --metrics=off api src public
+          python3 -m venv /tmp/semgrep-venv
+          /tmp/semgrep-venv/bin/pip install --quiet semgrep
+          /tmp/semgrep-venv/bin/semgrep scan --config p/javascript --config p/typescript --config p/react --error --metrics=off api src public

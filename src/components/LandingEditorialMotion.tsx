@@ -40,10 +40,7 @@ export function LandingEditorialMotion({ rootRef }: { rootRef: RefObject<HTMLDiv
         const rightRule = document.createElement('span');
         rightRule.className = 'vr-ws-eyebrow__rule vr-ws-eyebrow__rule--right';
         rightRule.setAttribute('aria-hidden', 'true');
-        wsEyebrow.innerHTML = '';
-        wsEyebrow.appendChild(leftRule);
-        wsEyebrow.appendChild(textNode);
-        wsEyebrow.appendChild(rightRule);
+        wsEyebrow.replaceChildren(leftRule, textNode, rightRule);
       }
 
       let wsWordEls: HTMLSpanElement[] = [];
@@ -91,9 +88,7 @@ export function LandingEditorialMotion({ rootRef }: { rootRef: RefObject<HTMLDiv
 
         visual.appendChild(line1);
         visual.appendChild(line2);
-        wsHeading.innerHTML = '';
-        wsHeading.appendChild(sr);
-        wsHeading.appendChild(visual);
+        wsHeading.replaceChildren(sr, visual);
       }
 
       showcase.dataset.vrWsEnhanced = 'true';
