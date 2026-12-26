@@ -186,6 +186,7 @@ function sessionStatus(a){return String(a.status||'unknown').replace(/_/g,' ')}
 function sesRow(a){
   return '<div class="rw"><div class="tm"><small>Start</small><b>'+esc(sessionTime(a))+'</b></div><div class="ti"><b>'+esc(a.ref)+'</b><small>'+esc(a.language_pair)+' · '+esc(a.duration_minutes)+' min · '+esc(a.modality)+'</small></div><span class="ch pl">'+esc(sessionStatus(a))+'</span></div>';
 }
+function vxFriendlyErr(err,fallback){var m=err&&err.message?String(err.message):'';if(!m||/unexpected token|not valid json|syntaxerror|failed to fetch|networkerror|load failed/i.test(m))return fallback;return m}
 async function loadSessions(){
   var generation=pageGeneration; sessionsLoading=true;sessionsError='';
   try{
@@ -194,7 +195,7 @@ async function loadSessions(){
     var json=await response.json();if(!Array.isArray(json.data))throw new Error('Invalid sessions response.');
     if(generation!==pageGeneration)return;
     SESSIONS=json.data;sessionsLoading=false;renderSidebar();
-  }catch(err){if(generation!==pageGeneration)return;sessionsLoading=false;sessionsError=err.message||'Could not load your sessions. Please retry.';SESSIONS=[];renderSidebar()}
+  }catch(err){if(generation!==pageGeneration)return;sessionsLoading=false;sessionsError=vxFriendlyErr(err,'Could not load your sessions. Please retry.');SESSIONS=[];renderSidebar()}
   if(currentPage==='overview')renderOverviewSessions();
   if(currentPage==='sessions')initSessions(true);
 }
@@ -645,7 +646,7 @@ function initSessions(){
         if(!response.ok){sessionFeedback=result.error||'Unable to update assignment.';if(response.status===409){await loadSessions();return}throw new Error(sessionFeedback)}
         sessionFeedback=action==='mark_ready'&&result.data&&result.data.status!=='ready'?'Not ready yet. Complete the checklist and pass a device check.':'Assignment updated.';
         await loadSessions();
-      }catch(err){sessionFeedback=err.message||'Unable to update assignment.';if(currentPage==='sessions')render()}
+      }catch(err){sessionFeedback=vxFriendlyErr(err,'Unable to update assignment.');if(currentPage==='sessions')render()}
       finally{controls.forEach(function(c){c.disabled=false})}
     }
     $('adet').querySelectorAll('[data-action]').forEach(function(button){button.onclick=function(){var action=button.dataset.action,extra={};if(action==='close_out'){extra.exception_category=$('close-reason').value;if(!extra.exception_category){$('session-feedback').textContent='Choose a close-out category.';return}}update(action,extra)}});
@@ -763,7 +764,7 @@ function initTerminology(){
   async function load(){
     loading=true;status('Loading your terms…');tr();
     try{var response=await fetch('/api/terms',{credentials:'same-origin'});if(!response.ok)throw new Error('Could not load your terms. Please retry.');var json=await response.json();if(!Array.isArray(json.data))throw new Error('Invalid terminology response.');if(!current())return;records=json.data;loading=false;status('');tr()}
-    catch(err){if(!current())return;loading=true;records=[];tr();status(err.message||'Could not load your terms. Please retry.')}
+    catch(err){if(!current())return;loading=true;records=[];tr();status(vxFriendlyErr(err,'Could not load your terms. Please retry.'))}
   }
   $('lq').oninput=lr;$('tq').oninput=tr;
   $('af').onsubmit=async function(e){
@@ -1462,6 +1463,7 @@ function applySettingsToNotes(){
 function maybeDevicePrompt(){
   try{
     if(!vxSettings.devPrompt)return;
+    var h=location.hash.replace('#','');if(h&&h!=='overview')return;
     var today=new Date().toISOString().slice(0,10);
     if(localStorage.getItem('vx-devprompt')===today)return;
     localStorage.setItem('vx-devprompt',today);
