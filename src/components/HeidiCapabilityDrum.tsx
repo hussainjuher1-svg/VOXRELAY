@@ -262,11 +262,17 @@ export function HeidiCapabilityDrum() {
     stage.addEventListener('pointerdown', onDown);
     stage.addEventListener('pointerleave', onLeave);
     window.addEventListener('pointerup', onUp);
+    // Scrolling away must never strand the fixed lens mid-screen: some
+    // browsers don't fire pointerleave when the stage scrolls out from
+    // under a stationary pointer, which would leave the lens frozen
+    // visible over whatever section scrolls beneath it.
+    window.addEventListener('scroll', hideLens, { passive: true });
     return () => {
       stage.removeEventListener('pointermove', onMove);
       stage.removeEventListener('pointerdown', onDown);
       stage.removeEventListener('pointerleave', onLeave);
       window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('scroll', hideLens);
       cancelAnimationFrame(raf);
     };
   }, [reduced]);
