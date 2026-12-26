@@ -1,5 +1,5 @@
-import { Component, lazy, Suspense, useState, type ReactNode } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { PublicShell } from './components/PublicShell';
 import { RequireWorkspaceSession } from './components/RequireWorkspaceSession';
 import { CommandPalette } from './components/ui/CommandPalette';
@@ -10,20 +10,19 @@ import { WorkspaceGate } from './pages/WorkspaceGate';
 import { CottonLoadingProvider } from './components/CottonLoading';
 import { useCottonPending } from './components/cottonLoadingModel';
 import './workspace.css';
+import { ContactPage, HomePage, HowItWorksPage, NotFoundPage } from './pages/Public';
 import {
-  ContactPage,
+  AiBoundariesPage,
   FaqPage,
-  HomePage,
-  HowItWorksPage,
-  InterpretersPage,
-  NotFoundPage,
-  OrganizationsPage,
-  PrivacyPage,
-  StatusPage,
-} from './pages/Public';
+  FieldNotesPage,
+  PrivacyCharterPage,
+  SecurityCompliancePage,
+  StatusLimitationsPage,
+} from './pages/EditorialSuite';
+import { ForInterpretersPage } from './pages/ForInterpretersPage';
+import { ForOrganizationsPage } from './pages/ForOrganizationsPage';
 
 const CharacterLab = lazy(() => import('./pages/CharacterLab').then((m) => ({ default: m.CharacterLab })));
-const NotesPage = lazy(() => import('./pages/Notes').then((m) => ({ default: m.Notes })));
 const DesignSystemPage = lazy(() => import('./pages/DesignSystem').then((m) => ({ default: m.DesignSystemPage })));
 const LoginPage = lazy(() => import('./pages/Auth').then((m) => ({ default: m.LoginPage })));
 const ResetPasswordPage = lazy(() => import('./pages/Auth').then((m) => ({ default: m.ResetPasswordPage })));
@@ -82,20 +81,11 @@ function RouteFallback() {
 export function AppRoutes() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
-  const [assistantPrompt, setAssistantPrompt] = useState<string | null>(null);
-
-  const openAssistantWith = (q?: string) => {
-    if (q) setAssistantPrompt(q);
-    setAssistantOpen(true);
-  };
-
   const wrapPublic = (node: ReactNode) => (
     <PublicShell
       onOpenCommandPalette={() => setPaletteOpen(true)}
       assistantOpen={assistantOpen}
       onAssistantOpenChange={setAssistantOpen}
-      assistantPrompt={assistantPrompt}
-      onClearAssistantPrompt={() => setAssistantPrompt(null)}
     >
       {node}
     </PublicShell>
@@ -108,19 +98,26 @@ export function AppRoutes() {
         onOpenChange={setPaletteOpen}
         onOpenAssistant={() => setAssistantOpen(true)}
       />
+      <ScrollToTop />
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={wrapPublic(<HomePage />)} />
           <Route path="/character-lab" element={<CharacterLab />} />
-          <Route path="/notes" element={wrapPublic(<NotesPage />)} />
+          <Route path="/for-interpreters" element={wrapPublic(<ForInterpretersPage />)} />
+          <Route path="/for-organizations" element={wrapPublic(<ForOrganizationsPage />)} />
+          <Route path="/interpreters" element={wrapPublic(<ForInterpretersPage />)} />
+          <Route path="/organizations" element={wrapPublic(<ForOrganizationsPage />)} />
+          <Route path="/privacy-charter" element={wrapPublic(<PrivacyCharterPage />)} />
+          <Route path="/privacy" element={wrapPublic(<PrivacyCharterPage />)} />
+          <Route path="/ai-boundaries" element={wrapPublic(<AiBoundariesPage />)} />
+          <Route path="/security" element={wrapPublic(<SecurityCompliancePage />)} />
+          <Route path="/field-notes" element={wrapPublic(<FieldNotesPage />)} />
+          <Route path="/notes" element={wrapPublic(<FieldNotesPage />)} />
           <Route path="/how-it-works" element={wrapPublic(<HowItWorksPage />)} />
-          <Route path="/interpreters" element={wrapPublic(<InterpretersPage />)} />
-          <Route path="/organizations" element={wrapPublic(<OrganizationsPage />)} />
-          <Route path="/privacy" element={wrapPublic(<PrivacyPage />)} />
           <Route path="/about" element={wrapPublic(<HowItWorksPage />)} />
-          <Route path="/faq" element={wrapPublic(<FaqPage onOpenAssistant={openAssistantWith} />)} />
+          <Route path="/faq" element={wrapPublic(<FaqPage />)} />
           <Route path="/contact" element={wrapPublic(<ContactPage />)} />
-          <Route path="/status" element={wrapPublic(<StatusPage />)} />
+          <Route path="/status" element={wrapPublic(<StatusLimitationsPage />)} />
           <Route path="/design" element={wrapPublic(<DesignSystemPage />)} />
 
           <Route path="/login" element={<LoginPage />} />
@@ -152,6 +149,14 @@ export function AppRoutes() {
       </Suspense>
     </CottonLoadingProvider>
   );
+}
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
 }
 
 export function App() {

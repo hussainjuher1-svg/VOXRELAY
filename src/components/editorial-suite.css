@@ -1,0 +1,695 @@
+/* VoxRelay Editorial & Trust Suite — scoped port of the approved suite reference.
+   Upright Newsreader display + Plus Jakarta Sans body. Zero italics, zero mono. */
+
+.vrsuite {
+  --vs-paper: #FAF8F3;
+  --vs-warm: #F4EFE6;
+  --vs-ivory: #FFFDF9;
+  --vs-ink: #151413;
+  --vs-ink-2: #4A463F;
+  --vs-muted: #847E73;
+  --vs-accent: #B85438;
+  --vs-sage: #1D6B42;
+  --vs-espresso: #161514;
+  --vs-hair: rgba(21, 20, 19, 0.088);
+  --vs-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --vs-fluid: cubic-bezier(0.16, 1, 0.3, 1);
+  --vs-serif: 'Newsreader', 'Instrument Serif', Georgia, serif;
+  --vs-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  background: var(--vs-paper);
+  color: var(--vs-ink);
+  font-family: var(--vs-sans);
+  font-style: normal;
+  line-height: 1.64;
+  letter-spacing: -0.013em;
+  min-height: 60vh;
+}
+
+.vrsuite *,
+.vrsuite *::before,
+.vrsuite *::after { box-sizing: border-box; font-style: normal; }
+
+.vrsuite .vs-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0.13;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+@keyframes vsPrism {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes vsReveal {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes vsZoom {
+  from { opacity: 0.2; transform: scale(1.035); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes vsAns {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.vrsuite .vs-wrap {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 20px 28px 72px;
+}
+.vrsuite .vs-page-in { animation: vsReveal 0.52s var(--vs-spring) both; }
+
+/* Hero head */
+.vrsuite .vs-hero-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 36px;
+  align-items: end;
+  padding: 18px 0 30px;
+  border-bottom: 1px solid var(--vs-hair);
+  margin-bottom: 30px;
+}
+.vrsuite .vs-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--vs-muted);
+  margin-bottom: 12px;
+}
+.vrsuite .vs-eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--vs-accent);
+  flex-shrink: 0;
+}
+.vrsuite .vs-title {
+  font-family: var(--vs-serif);
+  font-size: clamp(2.85rem, 4.9vw, 4.35rem);
+  font-weight: 400;
+  line-height: 1.01;
+  letter-spacing: -0.046em;
+  font-optical-sizing: auto;
+  color: var(--vs-ink);
+  margin: 0;
+}
+.vrsuite .vs-deck {
+  font-size: 1.05rem;
+  line-height: 1.68;
+  color: var(--vs-ink-2);
+  max-width: 48ch;
+  justify-self: end;
+  margin: 0;
+}
+.vrsuite .vs-meta-strip {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--vs-muted);
+}
+.vrsuite .vs-meta-strip .vs-sage { color: var(--vs-sage); font-weight: 600; }
+
+/* Cinema hero frame */
+.vrsuite .vs-cinema-frame {
+  position: relative;
+  width: 100%;
+  border-radius: 26px;
+  padding: 14px;
+  margin: 0 0 52px;
+  background:
+    linear-gradient(#FFFDF9, #FFFDF9) padding-box,
+    linear-gradient(125deg, #6EC6FF, #B892FF, #FF8E72, #F7C86A, #6EC6FF) border-box;
+  background-size: 100% 100%, 240% 240%;
+  animation: vsPrism 8s ease infinite;
+  border: 1.5px solid transparent;
+  box-shadow: 0 26px 60px -30px rgba(21, 20, 19, 0.18);
+}
+.vrsuite .vs-cinema-box {
+  width: 100%;
+  aspect-ratio: 21 / 9;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #171513;
+}
+.vrsuite .vs-cinema-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  animation: vsZoom 0.85s var(--vs-fluid) both;
+}
+.vrsuite .vs-cap-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 6px 2px;
+  flex-wrap: wrap;
+}
+.vrsuite .vs-cap {
+  font-family: var(--vs-serif);
+  font-size: 1.04rem;
+  color: var(--vs-ink-2);
+  letter-spacing: -0.016em;
+}
+.vrsuite .vs-tag {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--vs-sage);
+}
+
+/* Sections */
+.vrsuite .vs-section {
+  padding: 40px 0;
+  border-top: 1px solid var(--vs-hair);
+}
+.vrsuite .vs-section:first-of-type { border-top: none; padding-top: 8px; }
+.vrsuite .vs-sec-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.36fr) minmax(0, 0.64fr);
+  gap: 44px;
+  align-items: start;
+}
+.vrsuite .vs-sec-label { position: sticky; top: 92px; }
+.vrsuite .vs-sec-num {
+  font-family: var(--vs-serif);
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: var(--vs-accent);
+  margin-bottom: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.vrsuite .vs-h2 {
+  font-family: var(--vs-serif);
+  font-size: clamp(1.85rem, 2.7vw, 2.45rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.036em;
+  color: var(--vs-ink);
+  margin: 0 0 10px;
+}
+.vrsuite .vs-sec-sub {
+  font-size: 0.94rem;
+  line-height: 1.62;
+  color: var(--vs-muted);
+  max-width: 34ch;
+  margin: 0;
+}
+
+/* Ledger */
+.vrsuite .vs-ledger { border-top: 1px solid var(--vs-hair); }
+.vrsuite .vs-ledger-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1.6fr auto;
+  gap: 20px;
+  align-items: center;
+  padding: 20px 6px;
+  border-bottom: 1px solid var(--vs-hair);
+}
+.vrsuite .vs-ledger-name {
+  font-family: var(--vs-serif);
+  font-size: 1.24rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--vs-ink);
+}
+.vrsuite .vs-ledger-note {
+  font-size: 0.94rem;
+  color: var(--vs-ink-2);
+  line-height: 1.56;
+}
+.vrsuite .vs-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(29, 107, 66, 0.08);
+  color: var(--vs-sage);
+  font-size: 0.80rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.vrsuite .vs-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--vs-sage);
+}
+
+/* Cards */
+.vrsuite .vs-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.vrsuite .vs-card {
+  background: var(--vs-ivory);
+  border: 1px solid rgba(21, 20, 19, 0.085);
+  border-radius: 20px;
+  padding: 26px 28px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 1) inset, 0 10px 26px -20px rgba(21, 20, 19, 0.14);
+}
+.vrsuite .vs-card-num {
+  font-family: var(--vs-serif);
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--vs-accent);
+  margin-bottom: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.vrsuite .vs-card-h3 {
+  font-family: var(--vs-serif);
+  font-size: 1.44rem;
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.026em;
+  color: var(--vs-ink);
+  margin: 0 0 10px;
+}
+.vrsuite .vs-card-p {
+  font-size: 0.96rem;
+  line-height: 1.68;
+  color: var(--vs-ink-2);
+  margin: 0;
+}
+.vrsuite .vs-card-foot {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(21, 20, 19, 0.065);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--vs-sage);
+}
+
+/* Charter blocks */
+.vrsuite .vs-article-stack { display: flex; flex-direction: column; gap: 22px; }
+.vrsuite .vs-charter {
+  background: var(--vs-ivory);
+  border: 1px solid rgba(21, 20, 19, 0.085);
+  border-radius: 22px;
+  padding: 30px 34px;
+  scroll-margin-top: 110px;
+}
+.vrsuite .vs-charter-kicker {
+  font-family: var(--vs-serif);
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: var(--vs-accent);
+  margin-bottom: 6px;
+}
+.vrsuite .vs-charter-title {
+  font-family: var(--vs-serif);
+  font-size: 1.68rem;
+  font-weight: 400;
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+  color: var(--vs-ink);
+  margin: 0 0 14px;
+}
+.vrsuite .vs-charter-prose {
+  font-size: 1rem;
+  line-height: 1.74;
+  color: var(--vs-ink-2);
+  max-width: 68ch;
+  margin: 0;
+}
+.vrsuite .vs-charter-prose + .vs-charter-prose { margin-top: 12px; }
+
+/* Tables */
+.vrsuite .vs-table-scroll { overflow-x: auto; }
+.vrsuite .vs-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  background: var(--vs-ivory);
+  border: 1px solid rgba(21, 20, 19, 0.085);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.vrsuite .vs-table th,
+.vrsuite .vs-table td {
+  text-align: left;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--vs-hair);
+  font-size: 0.93rem;
+  vertical-align: top;
+}
+.vrsuite .vs-table th {
+  background: rgba(244, 239, 230, 0.72);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--vs-muted);
+}
+.vrsuite .vs-table tr:last-child td { border-bottom: none; }
+.vrsuite .vs-table td:first-child {
+  font-family: var(--vs-serif);
+  font-size: 1.08rem;
+  font-weight: 500;
+  color: var(--vs-ink);
+}
+
+/* FAQ story stack */
+.vrsuite .vs-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+.vrsuite .vs-pill {
+  padding: 7px 15px;
+  border-radius: 999px;
+  background: var(--vs-ivory);
+  border: 1px solid rgba(21, 20, 19, 0.09);
+  font-family: inherit;
+  font-size: 0.83rem;
+  font-weight: 500;
+  color: var(--vs-ink-2);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.vrsuite .vs-pill:hover { border-color: rgba(21, 20, 19, 0.22); color: var(--vs-ink); }
+.vrsuite .vs-pill.active {
+  background: var(--vs-espresso);
+  color: #FAF8F3;
+  border-color: var(--vs-espresso);
+  font-weight: 600;
+}
+.vrsuite .vs-faq-stack { display: flex; flex-direction: column; gap: 9px; }
+.vrsuite .vs-faq-card {
+  position: relative;
+  border-radius: 18px;
+  background: var(--vs-ivory);
+  border: 1px solid rgba(21, 20, 19, 0.085);
+  overflow: hidden;
+  transition: transform 0.36s var(--vs-spring), box-shadow 0.36s var(--vs-spring);
+}
+.vrsuite .vs-faq-card.open {
+  transform: scale(1.006);
+  background:
+    linear-gradient(#FFFFFF, #FCF9F4) padding-box,
+    linear-gradient(125deg, #6EC6FF, #B892FF, #FF8E72, #F7C86A, #6EC6FF) border-box;
+  background-size: 100% 100%, 240% 240%;
+  animation: vsPrism 6.5s ease infinite;
+  border: 1.5px solid transparent;
+  box-shadow: 0 22px 46px -22px rgba(34, 26, 46, 0.16);
+}
+.vrsuite .vs-faq-trigger {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 40px 1fr 28px;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 26px;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+.vrsuite .vs-faq-num {
+  font-family: var(--vs-serif);
+  font-size: 1.02rem;
+  font-weight: 500;
+  color: var(--vs-muted);
+  font-variant-numeric: tabular-nums;
+}
+.vrsuite .vs-faq-card.open .vs-faq-num { color: var(--vs-accent); }
+.vrsuite .vs-faq-q {
+  font-family: var(--vs-serif);
+  font-size: clamp(1.22rem, 1.8vw, 1.48rem);
+  font-weight: 400;
+  line-height: 1.24;
+  letter-spacing: -0.024em;
+  color: var(--vs-ink);
+}
+.vrsuite .vs-faq-card.open .vs-faq-q { font-weight: 500; }
+.vrsuite .vs-faq-plus {
+  font-size: 1.32rem;
+  font-weight: 300;
+  color: var(--vs-accent);
+  text-align: center;
+  transition: transform 0.34s var(--vs-spring);
+}
+.vrsuite .vs-faq-card.open .vs-faq-plus { transform: rotate(45deg); color: var(--vs-ink); }
+.vrsuite .vs-faq-body {
+  padding: 0 32px 24px 80px;
+  animation: vsAns 0.36s var(--vs-spring) both;
+}
+.vrsuite .vs-faq-ans {
+  font-size: 1rem;
+  line-height: 1.72;
+  color: var(--vs-ink-2);
+  max-width: 68ch;
+  margin: 0;
+}
+.vrsuite .vs-faq-proof {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(21, 20, 19, 0.065);
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--vs-sage);
+}
+
+/* Field notes */
+.vrsuite .vs-notes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.vrsuite .vs-note-card {
+  text-align: left;
+  background: var(--vs-ivory);
+  border: 1px solid rgba(21, 20, 19, 0.088);
+  border-radius: 22px;
+  padding: 30px 30px 26px;
+  cursor: pointer;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  transition: transform 0.34s var(--vs-spring), border-color 0.24s ease, box-shadow 0.34s var(--vs-spring);
+}
+.vrsuite .vs-note-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(184, 84, 56, 0.34);
+  box-shadow: 0 22px 44px -26px rgba(21, 20, 19, 0.18);
+}
+.vrsuite .vs-note-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--vs-muted);
+}
+.vrsuite .vs-note-meta .vs-ch {
+  color: var(--vs-accent);
+  font-family: var(--vs-serif);
+  font-size: 0.94rem;
+}
+.vrsuite .vs-note-title {
+  font-family: var(--vs-serif);
+  font-size: 1.66rem;
+  font-weight: 400;
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+  color: var(--vs-ink);
+  margin: 10px 0;
+}
+.vrsuite .vs-note-excerpt {
+  font-size: 0.96rem;
+  line-height: 1.66;
+  color: var(--vs-ink-2);
+  margin: 0;
+}
+.vrsuite .vs-note-cta {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--vs-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.vrsuite .vs-reader {
+  background: var(--vs-ivory);
+  border: 1px solid rgba(21, 20, 19, 0.09);
+  border-radius: 24px;
+  padding: 40px 44px;
+  max-width: 860px;
+  margin: 0 auto;
+  animation: vsReveal 0.42s var(--vs-spring) both;
+  scroll-margin-top: 100px;
+}
+.vrsuite .vs-back-btn {
+  background: none;
+  border: 1px solid rgba(21, 20, 19, 0.12);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--vs-ink-2);
+  cursor: pointer;
+  margin-bottom: 24px;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.vrsuite .vs-back-btn:hover { color: var(--vs-ink); border-color: var(--vs-ink); }
+.vrsuite .vs-essay-h1 {
+  font-family: var(--vs-serif);
+  font-size: clamp(2.1rem, 3.6vw, 3rem);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  color: var(--vs-ink);
+  margin: 10px 0 18px;
+}
+.vrsuite .vs-essay-lead {
+  font-size: 1.1rem;
+  line-height: 1.68;
+  color: var(--vs-ink-2);
+  padding-bottom: 24px;
+  margin: 0 0 24px;
+  border-bottom: 1px solid var(--vs-hair);
+}
+.vrsuite .vs-essay-body p {
+  font-size: 1.02rem;
+  line-height: 1.8;
+  color: var(--vs-ink-2);
+  margin: 0 0 18px;
+}
+.vrsuite .vs-pull {
+  margin: 26px 0;
+  padding: 20px 24px;
+  border-left: 3px solid var(--vs-accent);
+  background: rgba(244, 239, 230, 0.65);
+  font-family: var(--vs-serif);
+  font-size: 1.32rem;
+  line-height: 1.38;
+  color: var(--vs-ink);
+}
+.vrsuite .vs-reader-foot {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--vs-hair);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.vrsuite .vs-reader-foot .vs-back-btn { margin-bottom: 0; }
+.vrsuite .vs-next-btn { color: var(--vs-ink); }
+
+/* Cross-link footer bar */
+.vrsuite .vs-footbar {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 28px 28px 56px;
+  border-top: 1px solid var(--vs-hair);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+  color: var(--vs-muted);
+}
+.vrsuite .vs-foot-brand {
+  font-family: var(--vs-serif);
+  font-size: 0.98rem;
+  color: var(--vs-ink-2);
+  letter-spacing: -0.014em;
+}
+.vrsuite .vs-foot-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.vrsuite .vs-foot-link {
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--vs-ink-2);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.vrsuite .vs-foot-link:hover { color: var(--vs-accent); }
+.vrsuite .vs-foot-link.active { color: var(--vs-ink); font-weight: 600; }
+.vrsuite .vs-motion-btn {
+  background: none;
+  border: 1px solid rgba(21, 20, 19, 0.12);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-family: inherit;
+  font-size: 0.80rem;
+  font-weight: 500;
+  color: var(--vs-muted);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.vrsuite .vs-motion-btn:hover { color: var(--vs-ink); border-color: var(--vs-ink); }
+
+.vrsuite a:focus-visible,
+.vrsuite button:focus-visible {
+  outline: 2px solid var(--vs-accent);
+  outline-offset: 2px;
+}
+
+/* Pause motion: entrance animations drop entirely (never strand at opacity 0);
+   infinite prismatic drift freezes in place. */
+.vrsuite.is-paused *,
+.vrsuite.is-paused *::before,
+.vrsuite.is-paused *::after { transition-duration: 0.01ms !important; }
+.vrsuite.is-paused .vs-page-in,
+.vrsuite.is-paused .vs-reader,
+.vrsuite.is-paused .vs-faq-body { animation: none !important; opacity: 1 !important; transform: none !important; }
+.vrsuite.is-paused .vs-cinema-img { animation: none !important; opacity: 1 !important; transform: none !important; }
+.vrsuite.is-paused .vs-cinema-frame,
+.vrsuite.is-paused .vs-faq-card.open { animation-play-state: paused !important; }
+.vrsuite.is-paused .vs-faq-card.open { transform: none !important; }
+.vrsuite.is-paused .vs-note-card:hover { transform: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vrsuite .vs-page-in,
+  .vrsuite .vs-reader,
+  .vrsuite .vs-faq-body,
+  .vrsuite .vs-cinema-img { animation: none !important; opacity: 1 !important; transform: none !important; }
+  .vrsuite .vs-cinema-frame,
+  .vrsuite .vs-faq-card.open { animation-play-state: paused !important; }
+}
+
+@media (max-width: 920px) {
+  .vrsuite .vs-hero-head,
+  .vrsuite .vs-sec-grid,
+  .vrsuite .vs-card-grid,
+  .vrsuite .vs-notes-grid { grid-template-columns: 1fr; gap: 22px; }
+  .vrsuite .vs-deck { justify-self: start; }
+  .vrsuite .vs-sec-label { position: static; }
+  .vrsuite .vs-ledger-row { grid-template-columns: 1fr; gap: 8px; }
+  .vrsuite .vs-cinema-box { aspect-ratio: 16 / 9; }
+  .vrsuite .vs-reader { padding: 26px 22px; }
+  .vrsuite .vs-faq-body { padding: 0 20px 20px 24px; }
+  .vrsuite .vs-wrap { padding: 16px 20px 56px; }
+  .vrsuite .vs-footbar { padding: 24px 20px 44px; }
+  .vrsuite .vs-charter { padding: 24px 22px; }
+  .vrsuite .vs-card { padding: 22px 22px; }
+}

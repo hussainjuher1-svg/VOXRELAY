@@ -60,16 +60,23 @@ describe('Inner public editorial pages', () => {
     expect(screen.getByLabelText(/work email/i)).toBeInTheDocument();
     expect(container.querySelector('form')).toBeInTheDocument();
   });
-  it('retains the interpreter resource destinations in the redesigned index', () => {
-    const { container } = renderAt('/interpreters');
-    expect(container.querySelector('.hero-ink-figure--interpreter img')).toHaveAttribute('src', '/images/editorial-hero/interpreter.webp');
-    expect(container.querySelector('.hero-ink-figure--interpreter .hero-ink-figure__accent path')).toBeInTheDocument();
-    expect(container.querySelector('.reliability-section .section-ink-study img')).toHaveAttribute('src', '/images/editorial-ink/interpreter-at-work.webp');
-    expect(container.querySelectorAll('.reliability-section .ruled-statement-row')).toHaveLength(3);
-    const links = container.querySelectorAll('.explore-tool-row');
-    expect([...links].map(link => link.getAttribute('href'))).toEqual([
-      '/login?returnTo=/app/device-check', '/login?returnTo=/app/terminology', '/how-it-works', '/app', '/privacy',
-    ]);
+  it('renders the interpreter ritual walkthrough with live benches', () => {
+    renderAt('/for-interpreters');
+    expect(screen.getByRole('heading', { level: 1, name: 'A quieter desk for the voice between worlds.' })).toBeInTheDocument();
+    expect(screen.getByText('0 bytes')).toBeInTheDocument();
+    expect(screen.getByText('Free for solo interpreters · 0 bytes audio recorded')).toBeInTheDocument();
+    expect(screen.getByText('consentimiento informado')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'AR' }));
+    expect(screen.getByText('الموافقة المستنيرة')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: /During the call/ }));
+    expect(screen.getByText('48 kHz local monitor · Works beside any call host')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: /Quiet close/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Run quiet close' }));
+    expect(screen.getByText('0 bytes remaining · Wiped cleanly')).toBeInTheDocument();
+  });
+  it('redirects the legacy /interpreters route to the interpreter page', () => {
+    renderAt('/interpreters');
+    expect(screen.getByRole('heading', { level: 1, name: 'A quieter desk for the voice between worlds.' })).toBeInTheDocument();
   });
   it('keeps all three workflow chapters and distinct decorative illustrations', () => {
     const { container } = renderAt('/how-it-works');
@@ -80,18 +87,22 @@ describe('Inner public editorial pages', () => {
     expect(container.querySelector('.chapter-illustration--02 img')).toHaveAttribute('src', '/images/editorial-ink/listen.webp');
     expect(container.querySelector('.chapter-illustration--03 img')).toHaveAttribute('src', '/images/editorial-ink/close.webp');
   });
-  it('keeps the organization principles and access destination', () => {
-    const { container } = renderAt('/organizations');
-    expect(container.querySelector('.hero-ink-figure--organization .supplied-dialogue')).toBeInTheDocument();
-    expect(container.querySelectorAll('.organization-boundaries .index-cell')).toHaveLength(4);
-    expect(container.querySelector('.trust-section .section-ink-study img')).toHaveAttribute('src', '/images/editorial-ink/working-together.webp');
-    expect(screen.getByRole('link', { name: 'Request organization access' })).toHaveAttribute('href', '/contact');
-    const comparison = container.querySelector('.perspectives-section')!;
-    expect(within(comparison).getByRole('heading', { name: /different work.*a clearer view/i })).toBeInTheDocument();
-    expect(within(comparison).getByText(/others using the same browser profile/i)).toBeInTheDocument();
-    expect(within(comparison).getByText(/not live team records/i)).toBeInTheDocument();
-    expect(within(comparison).getByRole('link', { name: 'Ask about access' })).toHaveAttribute('href', '/contact?audience=organization');
-    expect(comparison.querySelector('.supplied-handoff')).toBeInTheDocument();
+  it('renders the organization boundary matrix and opens the access dialog', () => {
+    renderAt('/for-organizations');
+    expect(screen.getByRole('heading', { level: 1, name: 'Shared readiness. Zero clinical exposure.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Stays strictly on the interpreter’s device' })).toBeInTheDocument();
+    expect(screen.getByText('Audit logs for seat provisioning and pack distribution (zero PHI)')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Legal' }));
+    expect(screen.getByText('Voir dire oath')).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Request organization access' })[0]);
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByLabelText('Organization or clinic name')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+  it('redirects the legacy /organizations route to the organization page', () => {
+    renderAt('/organizations');
+    expect(screen.getByRole('heading', { level: 1, name: 'Shared readiness. Zero clinical exposure.' })).toBeInTheDocument();
   });
   it('preselects organization on the request form', () => {
     renderAt('/contact?audience=organization');
@@ -106,27 +117,29 @@ describe('Inner public editorial pages', () => {
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Operations / support partner' }));
     expect(trigger).toHaveTextContent('Operations / support partner');
   });
-  it('keeps the privacy contents linked without the duplicate shortcut list', () => {
-    renderAt('/privacy');
-    expect(screen.queryByRole('navigation', { name: /jump to privacy sections/i })).not.toBeInTheDocument();
-    const contents = screen.getByRole('complementary', { name: /essay contents/i });
-    expect(within(contents).getByRole('link', { name: /cookies & sessions/i })).toHaveAttribute('href', '#cookies-sessions');
-    expect(document.getElementById('cookies-sessions')).toBeInTheDocument();
-    expect(screen.getByText('Privacy, by design.')).toBeInTheDocument();
-    expect(screen.getByText('A clear boundary.')).toBeInTheDocument();
-    const boundary = screen.getByRole('button', { name: 'Animate the boundary illustration' });
-    fireEvent.click(boundary);
-    expect(boundary.querySelector('.supplied-boundary__tap')).toBeInTheDocument();
-    expect(screen.getByText('Thoughtful assistance.')).toBeInTheDocument();
+  it('renders the five charter articles and the lifecycle audit', () => {
+    renderAt('/privacy-charter');
+    expect(screen.queryByRole('complementary', { name: /essay contents/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Privacy charter.' })).toBeInTheDocument();
+    expect(screen.getByText('The Zero-Audio Guarantee')).toBeInTheDocument();
+    expect(document.getElementById('article-5')).toBeInTheDocument();
+    expect(screen.getByText('Microphone & speaker audio')).toBeInTheDocument();
   });
-  it('retains expandable questions and real support links', () => {
+  it('redirects the legacy /privacy route to the charter', () => {
+    renderAt('/privacy');
+    expect(screen.getByRole('heading', { level: 1, name: 'Privacy charter.' })).toBeInTheDocument();
+  });
+  it('filters and expands the ten questions with the first answer open', () => {
     renderAt('/faq');
-    expect(screen.getByText('Questions, answered.')).toBeInTheDocument();
-    const summary = screen.getByText('What can I prepare in VoxRelay?').closest('summary')!;
-    const details = summary.closest('details')!;
-    expect(details).not.toHaveAttribute('open');
-    fireEvent.click(summary);
-    expect(details).toHaveAttribute('open');
-    expect(screen.getByRole('link', { name: 'Contact us' })).toHaveAttribute('href', '/contact');
+    expect(screen.getByRole('heading', { level: 1, name: 'A few things, made clear.' })).toBeInTheDocument();
+    const first = screen.getByRole('button', { name: /Does VoxRelay record or transcribe sessions/ });
+    expect(first).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText(/Zero audio capture/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Workflow' }));
+    const workflowFirst = screen.getByRole('button', { name: /Does VoxRelay provide interpreting jobs or host calls/ });
+    expect(workflowFirst).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText(/Platform-agnostic/)).toBeInTheDocument();
+    fireEvent.click(workflowFirst);
+    expect(workflowFirst).toHaveAttribute('aria-expanded', 'false');
   });
 });

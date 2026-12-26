@@ -113,7 +113,7 @@ export function CottonLoadingProvider({ children }: { children: ReactNode }) {
       const link = event.target.closest<HTMLAnchorElement>('.vox-landing-redesign a[href]');
       if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
       const url = new URL(link.href, window.location.href);
-      if (url.origin !== window.location.origin || !['/','/contact','/faq','/how-it-works','/interpreters','/login','/organizations','/privacy','/status'].includes(url.pathname) || (url.pathname === window.location.pathname && url.search === window.location.search)) return;
+      if (url.origin !== window.location.origin || !['/','/ai-boundaries','/contact','/faq','/field-notes','/for-interpreters','/for-organizations','/how-it-works','/login','/privacy-charter','/security','/status'].includes(url.pathname) || (url.pathname === window.location.pathname && url.search === window.location.search)) return;
       event.preventDefault();
       navigate(url.pathname + url.search + url.hash);
       if (!url.hash) window.scrollTo({ top: 0, behavior: 'instant' });

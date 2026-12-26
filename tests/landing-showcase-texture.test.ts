@@ -41,7 +41,7 @@ describe('landing workspace showcase texture', () => {
     const page = new DOMParser().parseFromString(landingHtml, 'text/html');
     expect(page.querySelectorAll('#clear .bounds__card')).toHaveLength(2);
     expect(page.querySelectorAll('#clear .bounds__row')).toHaveLength(8);
-    expect(page.querySelector('#clear .bounds__cta')?.getAttribute('href')).toBe('/privacy');
+    expect(page.querySelector('#clear .bounds__cta')?.getAttribute('href')).toBe('/privacy-charter');
     const tiles = [...page.querySelectorAll<HTMLAnchorElement>('#clear .bounds__tile')];
     expect(tiles).toHaveLength(4);
     expect(tiles.map((tile) => tile.getAttribute('href'))).toEqual(['/login', '/login', '/login', '/login']);
