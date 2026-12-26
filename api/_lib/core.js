@@ -81,7 +81,16 @@ export function isUuid(value) {
 }
 
 export function hashKey(raw) {
-  const secret = process.env.SESSION_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || 'voxrelay-local-salt';
+  const sessionSecret = String(process.env.SESSION_SECRET || '').trim();
+  const serviceKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  const isProd = process.env.VERCEL === '1' || process.env.NODE_ENV === 'production';
+  const secret = (sessionSecret && !sessionSecret.includes('replace-with-') ? sessionSecret : '') || serviceKey;
+  if (!secret) {
+    if (isProd) {
+      throw new HttpError(503, 'Server secret configuration is missing.');
+    }
+    return crypto.createHmac('sha256', 'voxrelay-local-salt').update(String(raw)).digest('hex');
+  }
   return crypto.createHmac('sha256', secret).update(String(raw)).digest('hex');
 }
 

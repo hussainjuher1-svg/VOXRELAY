@@ -75,9 +75,9 @@ export default async function handler(req, res) {
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
     db.prepare(
-      `INSERT INTO access_requests (id, full_name, work_email, role, organization, country, languages, message, consent, status, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`
-    ).run(id, fullName, email, audience, organization || '', country || '', languages || '', message, consent ? 1 : 0, now);
+      `INSERT INTO access_requests (id, full_name, work_email, role, organization, country, languages, message, consent, status, locale, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`
+    ).run(id, fullName, email, audience, organization || '', country || '', languages || '', message, consent ? 1 : 0, locale || 'en', now);
 
     const confirmation = buildAccessConfirmationEmail({ locale, fullName, email, role: audience });
     enqueueOutboxEmail(db, {

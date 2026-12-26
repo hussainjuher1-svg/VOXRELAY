@@ -47,6 +47,7 @@ describe('Local assignment lifecycle, readiness gating and device-check parity',
   let assignmentsHandler;
   let opsHandler;
   let getLocalDb;
+  let closeLocalDb;
   let cookie = '';
   let userId = '';
 
@@ -63,7 +64,7 @@ describe('Local assignment lifecycle, readiness gating and device-check parity',
     authHandler = (await import('../api/auth.js')).default;
     assignmentsHandler = (await import('../api/assignments.js')).default;
     opsHandler = (await import('../api/ops.js')).default;
-    ({ getLocalDb } = await import('../api/_lib/local-db.js'));
+    ({ getLocalDb, closeLocalDb } = await import('../api/_lib/local-db.js'));
 
     const signup = createMockRes();
     await authHandler(
@@ -80,6 +81,7 @@ describe('Local assignment lifecycle, readiness gating and device-check parity',
   });
 
   afterAll(() => {
+    closeLocalDb?.();
     fs.rmSync(tempDir, { recursive: true, force: true });
     delete process.env.VOXRELAY_LOCAL_DB;
   });

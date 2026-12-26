@@ -765,11 +765,13 @@ function initNotes(){
     audioCtx=new AC();
     var dest=audioCtx.createMediaStreamDestination();
     var analyser=audioCtx.createAnalyser();analyser.fftSize=512;
-    audioCtx.createMediaStreamSource(stream).connect(analyser);
-    audioCtx.createMediaStreamSource(stream).connect(dest);
+    var micSource=audioCtx.createMediaStreamSource(stream);
+    micSource.connect(analyser);
+    micSource.connect(dest);
     if(tabStream&&tabStream.getAudioTracks().length){
-      audioCtx.createMediaStreamSource(tabStream).connect(analyser);
-      audioCtx.createMediaStreamSource(tabStream).connect(dest);
+      var tabSource=audioCtx.createMediaStreamSource(tabStream);
+      tabSource.connect(analyser);
+      tabSource.connect(dest);
     }
     var buf=new Float32Array(analyser.fftSize);
     slicePeakRms=0;

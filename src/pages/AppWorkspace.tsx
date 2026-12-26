@@ -2810,9 +2810,11 @@ export function AdminReviewPage() {
     Array<{ id: number; actor_id: string | null; area: string; type: string; result: string; created_at: string }>
   >([]);
   const [loading, setLoading] = useState(true);
+  const [adminError, setAdminError] = useState<string | null>(null);
   const [inviteBanner, setInviteBanner] = useState<string | null>(null);
 
   const loadAdmin = useCallback(async () => {
+    setAdminError(null);
     const [res, auditRes] = await Promise.all([
       fetch('/api/admin', { headers: buildHeaders(session?.access_token), credentials: 'same-origin' }),
       fetch('/api/ops?resource=audit', { headers: buildHeaders(session?.access_token), credentials: 'same-origin' }),
@@ -2821,6 +2823,15 @@ export function AdminReviewPage() {
       const json = await res.json();
       setRequests(json.requests || []);
       setOutbox(json.outbox || []);
+    } else {
+      const errJson = await res.json().catch(() => ({}));
+      setAdminError(
+        typeof errJson?.error === 'string' && errJson.error
+          ? errJson.error
+          : res.status === 403
+            ? 'Platform administrator permission required.'
+            : `Unable to load admin review queue (${res.status}).`
+      );
     }
     if (auditRes.ok) {
       const aJson = await auditRes.json();
@@ -2832,21 +2843,36 @@ export function AdminReviewPage() {
   useEffect(() => {
     let active = true;
     Promise.all([
-      fetch('/api/admin', { headers: buildHeaders(session?.access_token), credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)),
-      fetch('/api/ops?resource=audit', { headers: buildHeaders(session?.access_token), credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)),
+      fetch('/api/admin', { headers: buildHeaders(session?.access_token), credentials: 'same-origin' }),
+      fetch('/api/ops?resource=audit', { headers: buildHeaders(session?.access_token), credentials: 'same-origin' }),
     ])
-      .then(([json, aJson]) => {
-        if (active && json) {
+      .then(async ([adminRes, auditRes]) => {
+        const json = await adminRes.json().catch(() => null);
+        const aJson = await auditRes.json().catch(() => null);
+        if (!active) return;
+        if (adminRes.ok && json) {
           setRequests(json.requests || []);
           setOutbox(json.outbox || []);
+          setAdminError(null);
+        } else {
+          setAdminError(
+            typeof json?.error === 'string' && json.error
+              ? json.error
+              : adminRes.status === 403
+                ? 'Platform administrator permission required.'
+                : `Unable to load admin review queue (${adminRes.status}).`
+          );
         }
-        if (active && aJson?.data) {
+        if (auditRes.ok && aJson?.data) {
           setAuditEvents(aJson.data);
         }
-        if (active) setLoading(false);
+        setLoading(false);
       })
       .catch(() => {
-        if (active) setLoading(false);
+        if (active) {
+          setAdminError('Unable to reach the admin review service.');
+          setLoading(false);
+        }
       });
     return () => {
       active = false;
@@ -2903,6 +2929,17 @@ export function AdminReviewPage() {
         />
       ) : loading ? (
         <Skeleton height={100} />
+      ) : adminError ? (
+        <EmptyState
+          icon={<ShieldCheck size={20} />}
+          title="Administrator access required"
+          description={adminError}
+          action={
+            <Link className="button-secondary" to="/app">
+              Back to workspace
+            </Link>
+          }
+        />
       ) : (
         <>
           {inviteBanner && (

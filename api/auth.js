@@ -347,8 +347,15 @@ async function handleSupabaseForgotPassword(data, req, res) {
   await enforceRateLimit(service, `forgot:email:${hashKey(email)}`, { maxRequests: 3, windowMs: 3600_000 });
 
   const configuredOrigin = String(process.env.APP_ORIGIN || '').trim().replace(/\/+$/, '');
-  const reqHost = String(req.headers?.host || '').trim();
-  const redirectOrigin = configuredOrigin || (reqHost ? `https://${reqHost}` : '');
+  const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${String(process.env.VERCEL_PROJECT_PRODUCTION_URL).replace(/^https?:\/\//, '')}`
+    : '';
+  const vercelPreview = process.env.VERCEL_URL
+    ? `https://${String(process.env.VERCEL_URL).replace(/^https?:\/\//, '')}`
+    : '';
+  const isProd = process.env.VERCEL === '1' || process.env.NODE_ENV === 'production';
+  const reqHost = !isProd ? String(req.headers?.host || '').trim() : '';
+  const redirectOrigin = configuredOrigin || vercelProd || vercelPreview || (reqHost ? `http://${reqHost}` : '');
   const redirectTo = redirectOrigin ? `${redirectOrigin}/reset-password` : undefined;
 
   const anon = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });

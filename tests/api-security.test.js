@@ -75,6 +75,7 @@ describe('Local SQLite API security, authorization, isolation & concurrency', ()
   let opsHandler;
   let streamRoute;
   let getLocalDb;
+  let closeLocalDb;
   let bootstrapLocalAdmin;
   let hashSecret;
 
@@ -100,7 +101,7 @@ describe('Local SQLite API security, authorization, isolation & concurrency', ()
     termsHandler = (await import('../api/terms.js')).default;
     opsHandler = (await import('../api/ops.js')).default;
     streamRoute = (await import('../api/_lib/core.js')).streamRoute;
-    ({ getLocalDb, bootstrapLocalAdmin, hashSecret } = await import('../api/_lib/local-db.js'));
+    ({ getLocalDb, closeLocalDb, bootstrapLocalAdmin, hashSecret } = await import('../api/_lib/local-db.js'));
 
     // 1. First public signup must NOT receive platform_admin (Priority 3)
     const resFirst = createMockRes();
@@ -174,6 +175,7 @@ describe('Local SQLite API security, authorization, isolation & concurrency', ()
   });
 
   afterAll(() => {
+    closeLocalDb?.();
     fs.rmSync(tempDir, { recursive: true, force: true });
     delete process.env.VOXRELAY_LOCAL_DB;
   });

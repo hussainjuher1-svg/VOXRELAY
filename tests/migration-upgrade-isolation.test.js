@@ -2,10 +2,10 @@ import fs from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { describe, expect, it } from 'vitest';
 
-const schema = fs.readFileSync('db/schema.sql', 'utf8');
-const one = fs.readFileSync('db/migrations/001_access_requests_and_terms_notes.sql', 'utf8');
-const two = fs.readFileSync('db/migrations/002_atomic_invites_and_rate_limits.sql', 'utf8');
-const lockdown = fs.readFileSync('db/lockdown.sql', 'utf8');
+const schema = fs.readFileSync('db/schema.sql', 'utf8').replace(/\r\n/g, '\n');
+const one = fs.readFileSync('db/migrations/001_access_requests_and_terms_notes.sql', 'utf8').replace(/\r\n/g, '\n');
+const two = fs.readFileSync('db/migrations/002_atomic_invites_and_rate_limits.sql', 'utf8').replace(/\r\n/g, '\n');
+const lockdown = fs.readFileSync('db/lockdown.sql', 'utf8').replace(/\r\n/g, '\n');
 const roles = 'CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;';
 // Synthetic old shape, not a dump of customer data. Remove only access-request
 // 002 additions, leaving other tables/relationships intact.

@@ -76,6 +76,16 @@ export function canReviewDoc(doc, ctx) {
   return ['owner', 'admin'].includes(ctx.membership.role);
 }
 
+export function canReopenDoc(doc, ctx) {
+  if (!doc || !ctx?.userId) return false;
+  if (doc.status !== 'approved') {
+    return doc.author_id === ctx.userId || canReviewDoc(doc, ctx);
+  }
+  if (doc.author_id === ctx.userId) return false;
+  if (!doc.org_id || !ctx.membership || ctx.membership.org_id !== doc.org_id) return false;
+  return ['owner', 'admin'].includes(ctx.membership.role);
+}
+
 export function followupInitialStatus(orgId) {
   return orgId ? 'proposed' : 'in_progress';
 }

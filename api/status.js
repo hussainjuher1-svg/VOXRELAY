@@ -1,3 +1,4 @@
+import { getAiAdapter } from './_lib/ai-adapter.js';
 import { logApiError, sendJson } from './_lib/core.js';
 import { getLocalDb } from './_lib/local-db.js';
 import { checkPublicAccessLock, getServiceClient } from './_lib/supabase.js';
@@ -17,7 +18,7 @@ export default async function handler(req, res) {
       storageMode: service ? 'supabase' : localDb ? 'sqlite-local' : 'unconfigured',
       publicKeyConfigured: publicLock.configured,
       directDatabaseAccess: publicLock.locked === null ? (localDb ? 'locked' : 'unknown') : publicLock.locked ? 'locked' : 'open',
-      aiProviderEnabled: Boolean(process.env.ANTHROPIC_API_KEY),
+      aiProviderEnabled: getAiAdapter().enabled,
       assistantGroundedKb: true,
       checkedAt: new Date().toISOString(),
     });

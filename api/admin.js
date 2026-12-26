@@ -118,15 +118,16 @@ export default async function handler(req, res) {
             return sendJson(res, 409, { error: 'Access request has already been reviewed.' });
           }
 
+          const inviteLocale = reqRow.locale === 'ar' ? 'ar' : 'en';
           const inviteEmail = buildInviteEmail({
-            locale: 'en',
+            locale: inviteLocale,
             fullName: reqRow.full_name,
             inviteUrl,
             role: reqRow.role,
           });
           enqueueOutboxEmail(db, {
             toEmail: reqRow.work_email,
-            locale: 'en',
+            locale: inviteLocale,
             kind: 'invite',
             ...inviteEmail,
           });

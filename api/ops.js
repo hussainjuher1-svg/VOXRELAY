@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { enforceSameOrigin, resolveActor } from './_lib/auth-session.js';
 import { evaluateAssistantRequest, matchTopic } from './_lib/assistant.js';
 import { runNotesAudioTranscribe, runNotesFlow } from './_lib/assistant-engine.js';
-import { can, canReadDoc, canReviewDoc, HttpError, isPlatformAdminActor, requireCapability } from './_lib/authz.js';
+import { can, canReadDoc, canReopenDoc, canReviewDoc, HttpError, isPlatformAdminActor, requireCapability } from './_lib/authz.js';
 import { enforceLocalRateLimit, enforceRateLimit, getClientIp, logApiError, readJsonBody, sendJson, streamRoute } from './_lib/core.js';
 import { getLocalDb, writeLocalAudit } from './_lib/local-db.js';
 import { computeBillingAmountCents, computeQualityIndicators, summarizeReports } from './_lib/ops-metrics.js';
@@ -50,6 +50,7 @@ async function handleLocalOps(req, res, actor, resource) {
         `INSERT INTO billing_records (id, user_id, assignment_ref, minutes, rate_cents, currency, amount_cents, status, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, 'invoiced', ?)`
       ).run(id, userId, d.assignment_ref || null, calc.minutes, rateCents, d.currency, calc.amount_cents, now);
+      writeLocalAudit(db, { actorId: userId, area: 'billing', type: 'billing_created', objectRef: id, result: 'ok' });
       const rec = db.prepare('SELECT * FROM billing_records WHERE id = ?').get(id);
       return sendJson(res, 201, { data: rec });
     }
@@ -57,9 +58,15 @@ async function handleLocalOps(req, res, actor, resource) {
       const body = await readJsonBody(req);
       const parsed = billingMarkPaidSchema.safeParse(body);
       if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0]?.message || 'Billing record ID required.' });
-      db.prepare("UPDATE billing_records SET status = 'paid' WHERE id = ? AND user_id = ?").run(parsed.data.id, userId);
+      const paidAt = new Date().toISOString();
+      const upd = db
+        .prepare("UPDATE billing_records SET status = 'paid', paid_at = ? WHERE id = ? AND user_id = ?")
+        .run(paidAt, parsed.data.id, userId);
       const rec = db.prepare('SELECT * FROM billing_records WHERE id = ? AND user_id = ?').get(parsed.data.id, userId);
       if (!rec) return sendJson(res, 404, { error: 'Billing record not found.' });
+      if (upd.changes) {
+        writeLocalAudit(db, { actorId: userId, area: 'billing', type: 'billing_marked_paid', objectRef: parsed.data.id, result: 'ok' });
+      }
       return sendJson(res, 200, { data: rec });
     }
   }
@@ -97,16 +104,22 @@ async function handleLocalOps(req, res, actor, resource) {
 
   if (resource === 'session_event') {
     const assignmentId = req.query?.assignment_id || url.searchParams.get('assignment_id') || 'preview';
-    // 'preview' is the route placeholder for the session-focus screen opened
-    // without an assignment id; real ids must belong to the signed-in user.
     const isRealAssignment = assignmentId !== 'preview';
-    if (isRealAssignment) {
-      const owned = db
-        .prepare('SELECT id FROM assignments WHERE id = ? AND owner_id = ?')
-        .get(assignmentId, userId);
-      if (!owned) return sendJson(res, 404, { error: 'Assignment not found.' });
+    const canAccessLocalAssignment = (targetId) => {
+      const row = db.prepare('SELECT id, owner_id, org_id FROM assignments WHERE id = ?').get(targetId);
+      if (!row) return false;
+      if (row.owner_id === userId) return true;
+      return Boolean(
+        row.org_id &&
+        actor.membership?.org_id === row.org_id &&
+        ['owner', 'admin', 'coordinator'].includes(actor.membership.role)
+      );
+    };
+    if (isRealAssignment && !canAccessLocalAssignment(assignmentId)) {
+      return sendJson(res, 404, { error: 'Assignment not found.' });
     }
     if (req.method === 'GET') {
+      if (!isRealAssignment) return sendJson(res, 200, { data: [] });
       const rows = db
         .prepare('SELECT * FROM session_events WHERE assignment_id = ? AND actor_id = ? ORDER BY id ASC')
         .all(assignmentId, userId);
@@ -117,9 +130,9 @@ async function handleLocalOps(req, res, actor, resource) {
       const parsed = sessionEventCreateSchema.safeParse(body);
       if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0]?.message || 'Invalid session event' });
       const aid = parsed.data.assignment_id || assignmentId;
-      if (aid !== assignmentId) {
-        const owned = db.prepare('SELECT id FROM assignments WHERE id = ? AND owner_id = ?').get(aid, userId);
-        if (!owned && aid !== 'preview') return sendJson(res, 404, { error: 'Assignment not found.' });
+      if (aid === 'preview') return sendJson(res, 400, { error: 'An assignment is required to log a session event.' });
+      if (aid !== assignmentId && !canAccessLocalAssignment(aid)) {
+        return sendJson(res, 404, { error: 'Assignment not found.' });
       }
       const now = new Date().toISOString();
       const info = db
@@ -360,7 +373,22 @@ async function handleLocalOps(req, res, actor, resource) {
     const body = await readJsonBody(req, 2 * 1024 * 1024);
     const parsed = notesAudioRequestSchema.safeParse(body);
     if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0]?.message || 'Invalid audio clip.' });
-    const result = await runNotesAudioTranscribe(parsed.data);
+    let result;
+    try {
+      result = await runNotesAudioTranscribe(parsed.data);
+    } catch (err) {
+      writeLocalAudit(db, { actorId: userId, area: 'notes', type: 'notes_audio_transcribe', result: 'error' });
+      if (err?.code === 'stt_unavailable') {
+        return sendJson(res, 503, { error: 'Audio transcription provider is temporarily unavailable.' });
+      }
+      throw err;
+    }
+    writeLocalAudit(db, {
+      actorId: userId,
+      area: 'notes',
+      type: 'notes_audio_transcribe',
+      result: result.ok ? (result.speechDetected ? 'ok' : 'empty') : 'unavailable',
+    });
     return sendJson(res, 200, result);
   }
 
@@ -530,8 +558,9 @@ export default async function handler(req, res) {
         if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0]?.message || 'Invalid billing entry' });
         const d = parsed.data;
         const { data: settings } = await ctx.supabase.from('billing_settings').select('*').eq('user_id', ctx.userId).maybeSingle();
-        const rateCents = d.rate_cents ?? settings?.rate_cents ?? 0;
-        const currency = d.currency || settings?.currency || 'USD';
+        const isLockedRate = Boolean(settings?.rules?.locked && typeof settings?.rate_cents === 'number');
+        const rateCents = isLockedRate ? settings.rate_cents : (d.rate_cents ?? settings?.rate_cents ?? 0);
+        const currency = isLockedRate && settings?.currency ? settings.currency : (d.currency || settings?.currency || 'USD');
         const calc = computeBillingAmountCents(d.minutes, rateCents, settings?.rules || {
           minimum_minutes: d.minimum_minutes,
           round_to_minutes: d.round_to_minutes,
@@ -971,7 +1000,7 @@ export default async function handler(req, res) {
       if (d.action === 'reopen') {
         if (!existing) return sendJson(res, 404, { error: 'Documentation not found.' });
         const canReopen = existing.status === 'approved'
-          ? canReviewDoc(existing, ctx)
+          ? canReopenDoc(existing, ctx)
           : isAssignmentOwner || canReviewDoc(existing, ctx);
         if (!canReopen) {
           return sendJson(res, 403, { error: 'Cannot reopen this documentation record.' });
@@ -1031,7 +1060,31 @@ export default async function handler(req, res) {
       const body = await readJsonBody(req, 2 * 1024 * 1024);
       const parsed = notesAudioRequestSchema.safeParse(body);
       if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0]?.message || 'Invalid audio clip.' });
-      const result = await runNotesAudioTranscribe(parsed.data);
+      let result;
+      try {
+        result = await runNotesAudioTranscribe(parsed.data);
+      } catch (err) {
+        await ctx.supabase.from('audit_events').insert({
+          actor_id: ctx.userId,
+          org_id: ctx.membership?.org_id || null,
+          area: 'notes',
+          type: 'notes_audio_transcribe',
+          result: 'error',
+          metadata: safeMeta({ code: err?.code || 'stt_error' }),
+        });
+        if (err?.code === 'stt_unavailable') {
+          return sendJson(res, 503, { error: 'Audio transcription provider is temporarily unavailable.' });
+        }
+        throw err;
+      }
+      await ctx.supabase.from('audit_events').insert({
+        actor_id: ctx.userId,
+        org_id: ctx.membership?.org_id || null,
+        area: 'notes',
+        type: 'notes_audio_transcribe',
+        result: result.ok ? (result.speechDetected ? 'ok' : 'empty') : 'unavailable',
+        metadata: safeMeta({ provider: result.provider || 'none' }),
+      });
       return sendJson(res, 200, result);
     }
 
