@@ -127,8 +127,8 @@ describe('welcome sign-in and supplied design', () => {
     expect(html).toContain('prefers-reduced-motion:reduce');
     expect(html).toContain('id="sceneInterpreterLeft"');
     expect(html).toContain('id="sceneOrgLeft"');
-    expect(html).toContain('/images/auth/interpreter-gallery.jpg');
-    expect(html).toContain('/images/auth/organization-hall.jpg');
+    expect(html).toContain('/images/auth/interpreter-gallery.webp');
+    expect(html).toContain('/images/auth/organization-hall.webp');
     expect(html).not.toContain('sceneOrgRight');
   });
 });

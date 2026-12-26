@@ -88,13 +88,13 @@ function useScrollParallax(
    freeze into a composed frame under prefers-reduced-motion. The rail
    keeps the 01–06 counter, arrows, keyboard and mouse drag.
    -------------------------------------------------------------------------- */
-import medicalImg from '../assets/desk-workflows/medical-terminology.jpg';
-import audioImg from '../assets/desk-workflows/pre-session-audio-checks.jpg';
-import glossaryImg from '../assets/desk-workflows/multilingual-glossaries.jpg';
-import courtroomImg from '../assets/desk-workflows/courtroom-legal-prep.jpg';
-import availabilityImg from '../assets/desk-workflows/availability-shift-blocks.jpg';
-import calendarImg from '../assets/desk-workflows/calendar-ics-timing.jpg';
-import notesImg from '../assets/desk-workflows/private-local-notes.jpg';
+import medicalImg from '../assets/desk-workflows/medical-terminology.webp';
+import audioImg from '../assets/desk-workflows/pre-session-audio-checks.webp';
+import glossaryImg from '../assets/desk-workflows/multilingual-glossaries.webp';
+import courtroomImg from '../assets/desk-workflows/courtroom-legal-prep.webp';
+import availabilityImg from '../assets/desk-workflows/availability-shift-blocks.webp';
+import calendarImg from '../assets/desk-workflows/calendar-ics-timing.webp';
+import notesImg from '../assets/desk-workflows/private-local-notes.webp';
 
 /* easing + clamp, matching the reference study */
 const cl = (x: number) => Math.max(0, Math.min(1, x));
@@ -113,8 +113,8 @@ const SCENE_PHOTOS = [
   availabilityImg,
   calendarImg,
   notesImg,
-  '/images/studio-bento/vr-bento-headphones.jpg',
-  '/images/studio-bento/vr-bento-prep-desk.jpg',
+  '/images/studio-bento/vr-bento-headphones.webp',
+  '/images/studio-bento/vr-bento-prep-desk.webp',
 ] as const;
 /* focal points keep each subject framed: [x%, y%, zoom] */
 const FOCAL: readonly (readonly [number, number, number])[] = [
@@ -315,10 +315,10 @@ function StageCard({ reduced }: { reduced: boolean }) {
 type PhiMode = 'show' | 'blur' | 'hide';
 const PHI_CYCLE: readonly PhiMode[] = ['show', 'blur', 'hide'];
 const PHI_PHOTOS = [
-  { src: '/images/studio-bento/vr-bento-privacy-glass.jpg', alt: 'Fluted frosted privacy glass softening a clinical folio', phi: true },
-  { src: '/images/studio-bento/vr-bento-glossary-stack.jpg', alt: 'Archival glossary note cards tied with terracotta ribbon', phi: false },
-  { src: '/images/studio-bento/vr-bento-prep-desk.jpg', alt: 'Quiet sunlit interpreter preparation desk', phi: false },
-  { src: '/images/studio-bento/quiet-room-portrait.jpg', alt: 'Private consultation doorway preview', phi: true },
+  { src: '/images/studio-bento/vr-bento-privacy-glass.webp', alt: 'Fluted frosted privacy glass softening a clinical folio', phi: true },
+  { src: '/images/studio-bento/vr-bento-glossary-stack.webp', alt: 'Archival glossary note cards tied with terracotta ribbon', phi: false },
+  { src: '/images/studio-bento/vr-bento-prep-desk.webp', alt: 'Quiet sunlit interpreter preparation desk', phi: false },
+  { src: '/images/studio-bento/quiet-room-portrait.webp', alt: 'Private consultation doorway preview', phi: true },
 ] as const;
 function ControlsCard({ active }: { active: boolean }) {
   const [phiMode, setPhiMode] = useState<PhiMode>('blur');
@@ -910,7 +910,7 @@ const SEARCH_PRESETS: readonly SearchPreset[] = [
         pair: 'CMI · AR',
         title: 'Arabic oncology prep desk ready before morning clinic.',
         source: 'Prep Room 2A',
-        img: '/images/studio-recall/vr-headphones-chalk.jpg',
+        img: '/images/studio-recall/vr-headphones-chalk.webp',
         caption: 'Interpreter headset · Oncology prep',
       },
       {
@@ -921,7 +921,7 @@ const SEARCH_PRESETS: readonly SearchPreset[] = [
         pair: 'MED · FR',
         title: 'French pediatric consultation desk and glossary set.',
         source: 'Desk Ready',
-        img: '/images/studio-bento/vr-bento-privacy-glass.jpg',
+        img: '/images/studio-bento/vr-bento-privacy-glass.webp',
         caption: 'Fluted privacy screen · French pediatrics',
       },
       {
@@ -932,7 +932,7 @@ const SEARCH_PRESETS: readonly SearchPreset[] = [
         pair: 'CHI · ES',
         title: 'Senior Spanish Lead prepared for informed consent.',
         source: 'Outpatient Clinic',
-        img: '/images/studio-recall/vr-timer-vermilion.jpg',
+        img: '/images/studio-recall/vr-timer-vermilion.webp',
         caption: 'Silent session timer · Informed consent',
       },
       {
@@ -943,7 +943,7 @@ const SEARCH_PRESETS: readonly SearchPreset[] = [
         pair: 'LEAD · ZH',
         title: 'Mandarin discharge coordination and teach-back sheet.',
         source: 'Ward 6C',
-        img: '/images/studio-recall/vr-loupe-porcelain.jpg',
+        img: '/images/studio-recall/vr-loupe-porcelain.webp',
         caption: 'Optical reading dome · Mandarin teach-back',
       },
       {
@@ -954,7 +954,7 @@ const SEARCH_PRESETS: readonly SearchPreset[] = [
         pair: 'COORD · PT',
         title: 'Portuguese scheduling lead aligned on UTC handoff.',
         source: 'Coordination',
-        img: '/images/studio-recall/vr-notebook-alabaster.jpg',
+        img: '/images/studio-recall/vr-notebook-alabaster.webp',
         caption: 'Alabaster glossary notebook · UTC handoff',
       },
     ],

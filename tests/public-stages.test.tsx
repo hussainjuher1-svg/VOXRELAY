@@ -431,7 +431,7 @@ describe('planning liquid glass surfaces', () => {
     expect(css).not.toContain('JetBrains Mono');
     const tsx = readFileSync(join(process.cwd(), 'src/components/PlanningStage.tsx'), 'utf-8');
     expect(tsx).toContain('id="planning"');
-    expect(tsx).toContain("from '../assets/planning-stage/bokeh.jpg'");
+    expect(tsx).toContain("from '../assets/workspace-stage/bokeh.webp'");
     expect(tsx).not.toContain('PlanningBento');
     expect(tsx).not.toContain('ep-scalloped-note');
   });
@@ -474,7 +474,7 @@ describe('faq editorial story stack surfaces', () => {
     expect(css).not.toContain('var(--vx-mono)');
     const tsx = readFileSync(join(process.cwd(), 'src/components/FaqStoryStack.tsx'), 'utf-8');
     expect(tsx).toContain('id="faq"');
-    expect(tsx).toContain("from '../assets/workspace-stage/bokeh.jpg'");
+    expect(tsx).toContain("from '../assets/workspace-stage/bokeh.webp'");
     expect(tsx).not.toContain('05 / FAQ');
     expect(tsx).not.toContain('Promise VIII');
   });
@@ -487,7 +487,7 @@ describe('card footers never inherit the horizon site-footer treatment', () => {
     expect(css).not.toMatch(/#landing-redesign-root\.vox-landing-redesign footer\s*\{/);
     expect(css).toMatch(/#landing-redesign-root\.vox-landing-redesign footer\.paperx\s*\{/);
     // The horizon photograph still belongs to the site footer itself.
-    expect(css).toContain("url('/images/horizon-hills.jpg')");
+    expect(css).toContain("url('/images/horizon-hills.webp')");
   });
 });
 describe('unified section background material (03 / Inside the workspace)', () => {
@@ -658,7 +658,7 @@ describe('twilight hero (HeroDawn)', () => {
     renderHome();
     const hero = document.querySelector<HTMLElement>('.twilight-hero')!;
     const photo = hero.querySelector<HTMLImageElement>('.hero-bg-layer img')!;
-    expect(photo.getAttribute('src')).toBe('/images/hero/twilight-studio.jpg');
+    expect(photo.getAttribute('src')).toBe('/images/hero/twilight-studio.webp');
     expect(photo.getAttribute('fetchpriority')).toBe('high');
     expect(hero.querySelector('.hero-dark-veil')).not.toBeNull();
     expect(hero.querySelector('.hero-light-bloom')).not.toBeNull();

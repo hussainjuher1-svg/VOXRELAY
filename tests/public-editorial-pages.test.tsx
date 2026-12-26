@@ -49,7 +49,7 @@ describe('Inner public editorial pages', () => {
     const { container } = renderAt('/contact');
     expect(container.querySelector('.ra-cinema img')).toHaveAttribute(
       'src',
-      '/images/request-access/interpretation-booth.jpg',
+      '/images/request-access/interpretation-booth.webp',
     );
     expect(screen.getByRole('heading', { name: /request access to voxrelay/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /a little about your work/i })).toBeInTheDocument();

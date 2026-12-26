@@ -74,6 +74,7 @@
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
+  background: linear-gradient(160deg, #241d14 0%, #171310 55%, #100d0b 100%);
 }
 .ra-cinema img {
   width: 100%;

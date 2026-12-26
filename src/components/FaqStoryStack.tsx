@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import bokehUrl from '../assets/workspace-stage/bokeh.jpg';
+import bokehUrl from '../assets/workspace-stage/bokeh.webp';
 import './faq-story-stack.css';
 
 /* ==========================================================================
@@ -179,7 +179,7 @@ export function FaqStoryStack() {
       className={`vrfaq-root${paused ? ' is-paused' : ''}`}
       aria-labelledby="vrfaq-heading"
     >
-      <img src={bokehUrl} alt="" className="vrfaq-bokeh" aria-hidden="true" />
+      <img src={bokehUrl} alt="" className="vrfaq-bokeh" aria-hidden="true" loading="lazy" decoding="async" width={1344} height={756} />
       <div className="vrfaq-veil" aria-hidden="true" />
 
       <div className="vrfaq-inner">

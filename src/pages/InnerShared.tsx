@@ -61,7 +61,7 @@ export function InnerHero({ eyebrow, title, lead, actions, imgSrc, imgAlt, capti
         </div>
         <div className="vi-hero-frame">
           <div className="vi-hero-img-wrap">
-            <img src={imgSrc} alt={imgAlt} className="vi-hero-img" loading="eager" />
+            <img src={imgSrc} alt={imgAlt} className="vi-hero-img" loading="eager" decoding="sync" width={1344} height={756} fetchPriority="high" />
           </div>
           <div className="vi-frame-foot">
             <span className="vi-hero-caption">{caption}</span>

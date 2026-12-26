@@ -3,11 +3,11 @@ import './heidi-drum.css';
 // Imported through Vite (not served from public/) so each file gets a
 // content-hashed URL — a replaced photograph can never be masked by a
 // browser or proxy cache holding the previous version at the same path.
-import medicalImg from '../assets/desk-workflows/sanctuary-medical.jpg';
-import audioImg from '../assets/desk-workflows/sanctuary-audio.jpg';
-import scriptsImg from '../assets/desk-workflows/sanctuary-scripts.jpg';
-import courtroomImg from '../assets/desk-workflows/sanctuary-courtroom.jpg';
-import availabilityImg from '../assets/desk-workflows/sanctuary-availability.jpg';
+import medicalImg from '../assets/desk-workflows/sanctuary-medical.webp';
+import audioImg from '../assets/desk-workflows/sanctuary-audio.webp';
+import scriptsImg from '../assets/desk-workflows/sanctuary-scripts.webp';
+import courtroomImg from '../assets/desk-workflows/sanctuary-courtroom.webp';
+import availabilityImg from '../assets/desk-workflows/sanctuary-availability.webp';
 
 /**
  * Split-Sanctuary showcase ("Handles every prep detail."):
@@ -387,6 +387,8 @@ export function HeidiCapabilityDrum() {
                     draggable={false}
                     loading={idx === 0 ? 'eager' : 'lazy'}
                     decoding="async"
+                    width={1020}
+                    height={765}
                   />
                 ))}
               </div>

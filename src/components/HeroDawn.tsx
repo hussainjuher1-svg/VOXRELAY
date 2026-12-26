@@ -86,8 +86,12 @@ export default function HeroDawn() {
       <div className="hero-bg-layer">
         <img
           className="ambient-photo"
-          src="/images/hero/twilight-studio.jpg"
+          src="/images/hero/twilight-studio.webp"
           alt="Quiet interpreting desk at twilight with warm brass desk lamp, open linen notebook, and studio headphones"
+          loading="eager"
+          decoding="sync"
+          width={1344}
+          height={756}
           fetchPriority="high"
         />
         <div className="hero-dark-veil" />
