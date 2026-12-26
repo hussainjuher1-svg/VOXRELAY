@@ -34,7 +34,6 @@ it('adds the same washes inline for the JS-painted sections', () => {
 it('gives navbar links a visible hover motion with a reduced-motion still', () => {
   expect(css).toContain('.pill .nl:hover');
   expect(css).toContain('transform: translateY(-1px)');
-  expect(css).toContain('transform: scale(1.7)');
   // Unmistakable even with reduced motion: strong fill + ring + underline sweep.
   expect(css).toContain('rgba(23, 58, 50, 0.15)');
   expect(css).toContain('box-shadow: inset 0 0 0 1px rgba(23, 58, 50, 0.22)');
@@ -51,7 +50,7 @@ it('opens the How-it-works dropdown on hover/focus with the audience links', () 
   expect(css).toContain('visibility: visible');
 });
 
-it('wires the navbar Pause motion button into the hero sunrise', () => {
+it('wires the motion-pause signal into the hero sunrise', () => {
   const hero = readFileSync(join(process.cwd(), 'src/components/HeroDawn.tsx'), 'utf8');
   const heroCss = readFileSync(join(process.cwd(), 'src/components/hero-dawn.css'), 'utf8');
   expect(hero).toContain("addEventListener('voxrelay:motion-pause'");

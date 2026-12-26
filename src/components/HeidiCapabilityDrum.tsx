@@ -130,7 +130,7 @@ export function HeidiCapabilityDrum() {
     return () => mq.removeEventListener?.('change', onChange);
   }, []);
 
-  // Navbar "Pause motion" (Public.tsx dispatches voxrelay:motion-pause).
+  // Site-wide motion-pause signal (voxrelay:motion-pause / reduced motion).
   useEffect(() => {
     const onPause = (e: Event) => {
       const detail = (e as CustomEvent<{ paused?: boolean }>).detail;
