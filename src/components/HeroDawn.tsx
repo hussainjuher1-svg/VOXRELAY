@@ -17,7 +17,7 @@ export default function HeroDawn() {
   const tickRef = useRef(0);
   const [navPaused, setNavPaused] = useState(false);
 
-  // Navbar "Pause motion" (Public.tsx dispatches voxrelay:motion-pause) —
+  // Site-wide motion-pause signal (voxrelay:motion-pause / reduced motion) —
   // freezes the sunrise drift and the auto-check/word rotation, like the
   // other landing stages.
   useEffect(() => {

@@ -417,10 +417,10 @@ html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .pill 
 html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .pill .si:hover, html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger:hover, html[data-vr-nav-tone='dark'] .public-shell .pub-nav-choice[open] .pub-nav-trigger, html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger[aria-expanded='true'], html[data-vr-nav-tone='dark'] .public-shell .hdr-signin-link:hover {
   color: #ffffff;
 }
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .pill .si::before, html[data-vr-nav-tone='dark'] .public-shell .pub-nav-dot, html[data-vr-nav-tone='dark'] .public-shell .hdr-signin-link::before {
+html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .pill .si::before, html[data-vr-nav-tone='dark'] .public-shell .hdr-signin-link::before {
   background: rgba(226, 232, 240, 0.45);
 }
-html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .pill .si:hover::before, html[data-vr-nav-tone='dark'] .public-shell .pub-nav-choice:hover .pub-nav-dot, html[data-vr-nav-tone='dark'] .public-shell .pub-nav-choice[open] .pub-nav-dot, html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger[aria-expanded='true'] .pub-nav-dot, html[data-vr-nav-tone='dark'] .public-shell .hdr-signin-link:hover::before {
+html[data-vr-nav-tone='dark'] #landing-redesign-root.vox-landing-redesign .pill .si:hover::before, html[data-vr-nav-tone='dark'] .public-shell .hdr-signin-link:hover::before {
   background: #e48464;
 }
 
@@ -495,18 +495,6 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-menu-btn:hover, html[data-vr
   color: #151413;
   background: rgba(21, 20, 19, 0.045);
 }
-.public-shell .pub-nav-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: rgba(21, 20, 19, 0.25);
-  flex: none;
-  transition: background-color 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.public-shell .pub-nav-choice:hover .pub-nav-dot, .public-shell .pub-nav-choice[open] .pub-nav-dot, .public-shell .pub-nav-trigger[aria-expanded='true'] .pub-nav-dot {
-  transform: scale(1.25);
-  background: #b85438;
-}
 .public-shell .pub-nav-chevron {
   width: 12px;
   height: 12px;
@@ -517,12 +505,6 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-menu-btn:hover, html[data-vr
 .public-shell .pub-nav-trigger[aria-expanded='true'] .pub-nav-chevron {
   transform: rotate(180deg);
   color: #151413;
-}
-html[data-vr-nav-tone='dark'] .public-shell .pub-nav-dot {
-  background: rgba(255, 255, 255, 0.4);
-}
-html[data-vr-nav-tone='dark'] .public-shell .pub-nav-choice:hover .pub-nav-dot, html[data-vr-nav-tone='dark'] .public-shell .pub-nav-trigger[aria-expanded='true'] .pub-nav-dot {
-  background: #e48464;
 }
 html[data-vr-nav-tone='dark'] .public-shell .pub-nav-chevron {
   color: rgba(255, 255, 255, 0.55);

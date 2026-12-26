@@ -116,7 +116,7 @@ export function PublicHeader() {
                   if (event.detail !== 0 && hoverOpened.current === group.key) { hoverOpened.current = null; return; }
                   hoverOpened.current = null; setOpenMenu(current => current === group.key ? null : group.key);
                 }}
-              ><span className="pub-nav-dot" aria-hidden="true" /><span>{group.label}</span><svg className="pub-nav-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 6.5L8 10L11.5 6.5" /></svg></button>
+              ><span>{group.label}</span><svg className="pub-nav-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 6.5L8 10L11.5 6.5" /></svg></button>
               {openMenu === group.key && (
                 <div id={`public-menu-${group.key}`} className="pub-nav-panel" data-menu={group.key}>
                   <div className="mega-body">

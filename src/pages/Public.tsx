@@ -59,23 +59,6 @@ function LandingRedesign() {
     return () => root.removeEventListener('click', onClick);
   }, []);
 
-  // Navbar "Pause motion" toggles the Planning bento's choreographed cursor.
-  useEffect(() => {
-    const btns = Array.from(
-      document.querySelectorAll<HTMLButtonElement>('#motionToggle, #motionToggleMobile'),
-    );
-    if (btns.length === 0) return;
-    let paused = false;
-    const onClick = () => {
-      paused = !paused;
-      btns.forEach((b) => {
-        b.textContent = paused ? 'Resume motion' : 'Pause motion';
-      });
-      window.dispatchEvent(new CustomEvent('voxrelay:motion-pause', { detail: { paused } }));
-    };
-    btns.forEach((b) => b.addEventListener('click', onClick));
-    return () => btns.forEach((b) => b.removeEventListener('click', onClick));
-  }, []);
 
   // #purpose NO-row arcs: arm the staggered draw-in only when the list is
   // offscreen; rows already in view (or reduced motion) stay visible.
