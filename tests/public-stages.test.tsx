@@ -577,8 +577,8 @@ describe('lucid glass material system (floating layers only)', () => {
     expect(html).toContain('data-vr-hero-slot="true"');
     expect(html).not.toContain('chip-inline chip-rose');
     const heroCss = readFileSync(join(process.cwd(), 'src/components/hero-dawn.css'), 'utf-8');
-    expect(heroCss).toContain('.vx .btn {');
-    expect(heroCss).toContain('backdrop-filter: blur(18px)');
+    expect(heroCss).toContain('.twilight-hero');
+    expect(heroCss).toContain('backdrop-filter: blur(26px)');
     expect(html).toContain('rgba(244,181,141,.55)');
     const mymind = readFileSync(join(process.cwd(), 'src/components/public-mymind.css'), 'utf-8');
     expect(mymind).toContain('#landing-redesign-root.vox-landing-redesign .vr-inline-chip');
@@ -640,56 +640,62 @@ describe('quiet editorial workspace spec alignment', () => {
 });
 
 describe('twilight hero (HeroDawn)', () => {
-  it('renders the sunrise headline, rotating word, CTAs and free line', () => {
+  it('renders the Twilight Studio headline, kicker, CTAs and free line', () => {
     renderHome();
-    const hero = document.querySelector<HTMLElement>('.vx')!;
+    const hero = document.querySelector<HTMLElement>('.twilight-hero')!;
     expect(hero).not.toBeNull();
-    expect(within(hero).getByRole('heading', { level: 1, name: /be ready before ?the first word/i })).toBeInTheDocument();
-    expect(hero.querySelector('.sub .word')?.textContent).toBe('languages');
-    expect(within(hero).getByText('Human-led. Never AI-replaced.')).toBeInTheDocument();
-    expect(within(hero).getByText(/infrastructure for the humans between/i)).toBeInTheDocument();
+    expect(within(hero).getByRole('heading', { level: 1, name: /composed before ?the first word\./i })).toBeInTheDocument();
+    expect(within(hero).getByText('Infrastructure for human interpreters')).toBeInTheDocument();
+    expect(within(hero).getByText(/every term, brief, and sound check settled in quiet/i)).toBeInTheDocument();
     const primary = within(hero).getByRole('link', { name: /^create your workspace/i });
     expect(primary).toHaveAttribute('href', '/login?mode=signup&returnTo=/app');
     const secondary = within(hero).getByRole('link', { name: /^request organization access/i });
     expect(secondary).toHaveAttribute('href', '/contact?audience=organization');
-    expect(within(hero).getByText('Free for interpreters. No calls. No recordings.')).toBeInTheDocument();
+    expect(within(hero).getByText('Free for interpreters. Human-led. No calls, no recordings.')).toBeInTheDocument();
   });
 
-  it('renders the dawn scene layers and the four-check readiness bar', () => {
+  it('renders the Twilight photograph and the four-stage illumination dock', () => {
     renderHome();
-    const hero = document.querySelector<HTMLElement>('.vx')!;
-    expect(hero.querySelectorAll('.l.day, .l.stars, .l.sun')).toHaveLength(3);
-    expect(hero.querySelectorAll('img.rg')).toHaveLength(3);
-    expect([...hero.querySelectorAll('img.rg')].map((img) => img.getAttribute('src'))).toEqual([
-      '/images/hero-dawn/ridge-back.webp',
-      '/images/hero-dawn/ridge-mid.webp',
-      '/images/hero-dawn/ridge-front.webp',
+    const hero = document.querySelector<HTMLElement>('.twilight-hero')!;
+    const photo = hero.querySelector<HTMLImageElement>('.hero-bg-layer img')!;
+    expect(photo.getAttribute('src')).toBe('/images/hero/twilight-studio.jpg');
+    expect(photo.getAttribute('fetchpriority')).toBe('high');
+    expect(hero.querySelector('.hero-dark-veil')).not.toBeNull();
+    expect(hero.querySelector('.hero-light-bloom')).not.toBeNull();
+
+    const dock = hero.querySelector<HTMLElement>('.glass-dock')!;
+    const items = [...dock.querySelectorAll<HTMLButtonElement>('.check-pill')];
+    expect(items.map((btn) => btn.textContent?.trim())).toEqual(['Terms', 'Brief', 'Microphone', 'Hours']);
+    const sessions = [...dock.querySelectorAll<HTMLButtonElement>('.session-chip')];
+    expect(sessions.map((btn) => btn.textContent?.trim())).toEqual([
+      'Cardiology intake · 2:00',
+      'Asylum hearing · 4:15',
+      'Board briefing · 9:30',
     ]);
-    expect(hero.querySelector('img.mist')?.getAttribute('src')).toBe('/images/hero-dawn/mist.webp');
-    expect(hero.querySelector('img.rg[alt="An interpreter in headphones standing on a hill at first light"]')).not.toBeNull();
-
-    const bar = hero.querySelector<HTMLElement>('.bar')!;
-    const items = [...bar.querySelectorAll<HTMLButtonElement>('.it')];
-    expect(items.map((btn) => btn.textContent?.trim())).toEqual(['✓Terms', '✓Brief', '✓Microphone', '✓Hours']);
-    expect(bar.querySelector('.st small')?.textContent).toBe('Example: cardiology intake, 2:00');
-    // The test environment stubs prefers-reduced-motion, so the bar starts
-    // settled at 4/4 (the reference's reduced-motion behaviour).
+    // The test environment stubs prefers-reduced-motion, so the dock starts
+    // settled at 4/4 full light (the reference's reduced-motion behaviour).
     expect(items.every((btn) => btn.getAttribute('aria-pressed') === 'true')).toBe(true);
-    expect(hero.style.getPropertyValue('--k')).toBe('1');
-    expect(hero.classList.contains('ready')).toBe(true);
-    expect(bar.querySelector('.st b')?.textContent).toBe("You're ready.");
+    expect(hero.getAttribute('data-light-level')).toBe('4');
+    expect(hero.querySelector('.dock-status')?.textContent).toBe("You're ready.");
+    expect(hero.querySelector('.dock-light-meter')?.textContent).toContain('Full light · Ready');
+    expect(hero.querySelector('.auto-toggle-btn')?.textContent).toBe('Auto: Off');
 
-    // Toggling a check drives --k and the readiness label back down.
+    // Switching session resets the light to pre-dawn quiet (0/4).
+    fireEvent.click(sessions[1]);
+    expect(sessions[1].getAttribute('aria-pressed')).toBe('true');
+    expect(hero.getAttribute('data-light-level')).toBe('0');
+    expect(hero.querySelector('.dock-status')?.textContent).toBe('Preparing session…');
+    expect(hero.querySelector('.dock-light-meter')?.textContent).toContain('Pre-dawn quiet');
+
+    // Toggling a check pill drives the light level immediately.
     fireEvent.click(items[0]);
-    expect(items[0].getAttribute('aria-pressed')).toBe('false');
-    expect(hero.style.getPropertyValue('--k')).toBe('0.75');
-    expect(hero.classList.contains('ready')).toBe(false);
-    expect(bar.querySelector('.st b')?.textContent).toBe('1 thing to go');
+    expect(items[0].getAttribute('aria-pressed')).toBe('true');
+    expect(hero.getAttribute('data-light-level')).toBe('1');
+    expect(hero.querySelector('.dock-status')?.textContent).toBe('1 of 4 settled.');
 
     fireEvent.click(items[0]);
-    expect(hero.style.getPropertyValue('--k')).toBe('1');
-    expect(hero.classList.contains('ready')).toBe(true);
-    expect(bar.querySelector('.st b')?.textContent).toBe("You're ready.");
+    expect(hero.getAttribute('data-light-level')).toBe('0');
+    expect(hero.querySelector('.dock-status')?.textContent).toBe('Preparing session…');
   });
 
   it('has no desk-stage hero: the old two-sheet layout is gone', () => {
@@ -705,6 +711,6 @@ describe('section 01 removed', () => {
   it('renders no #interpreters section and exactly one twilight hero', () => {
     renderHome();
     expect(document.getElementById('interpreters')).toBeNull();
-    expect(document.querySelectorAll('.vx')).toHaveLength(1);
+    expect(document.querySelectorAll('.twilight-hero')).toHaveLength(1);
   });
 });

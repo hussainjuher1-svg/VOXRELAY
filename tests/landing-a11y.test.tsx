@@ -42,7 +42,7 @@ describe('Public homepage layout, accessibility, Radix primitives, and routing',
 
     // The landing redesign owns its typography and navigation (landing body HTML).
     expect(
-      screen.getByRole('heading', { level: 1, name: /be ready before ?the first word/i })
+      screen.getByRole('heading', { level: 1, name: /composed before ?the first word\./i })
     ).toBeInTheDocument();
     expect(container.querySelector('.vox-landing-redesign')).not.toBeNull();
     expect(container.querySelector('.pub-header')).toBeNull();

@@ -7,8 +7,8 @@ import { useLocation } from 'react-router-dom';
  *  - Hairline 2px top progress beam driven via `scaleX(...)` transform
  *  - `data-vr-scrolled="true"` attribute on <html> for glass navbar elevation
  *  - `data-vr-nav-tone="dark"` when the floating navbar sits above a dark
- *    horizon section (`.final`, `footer`, `.editorial-footer`) so the pill
- *    shifts cleanly to smoked glass with high-contrast ivory links.
+ *    section (`.twilight-hero`, `.final`, `footer`, `.editorial-footer`) so
+ *    the pill shifts to frosted dark glass with high-contrast ivory links.
  *
  * Strictly presentational (`aria-hidden`), zero layout reads inside writes,
  * and disabled gracefully when the user prefers reduced motion.
@@ -36,7 +36,7 @@ export function PublicScrollChrome() {
       }
 
       const darkBands = document.querySelectorAll<HTMLElement>(
-        '.vox-landing-redesign .final, .vox-landing-redesign footer, .public-shell .editorial-footer',
+        '.vox-landing-redesign .twilight-hero, .vox-landing-redesign .final, .vox-landing-redesign footer, .public-shell .editorial-footer',
       );
       // Switch to smoked glass as soon as the dark horizon enters behind the floating pill
       // (top ~14px + height ~56px + subtle cushion) so a bright white bar never cuts across dusk sky.
@@ -71,11 +71,38 @@ export function PublicScrollChrome() {
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('load', onScroll);
+
+    // The hero mounts through a React portal after the landing body HTML
+    // lands, so the first update() above can run before `.twilight-hero`
+    // exists and miss the dark tone at page load. Watch for the hero and
+    // re-evaluate as soon as it appears (bounded watch; scroll/load cover
+    // every later state).
+    let observer: MutationObserver | null = null;
+    let observerTimer = 0;
+    if (!document.querySelector('.twilight-hero') && document.body) {
+      observer = new MutationObserver(() => {
+        if (document.querySelector('.twilight-hero')) {
+          observer?.disconnect();
+          observer = null;
+          window.clearTimeout(observerTimer);
+          update();
+        }
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+      observerTimer = window.setTimeout(() => {
+        observer?.disconnect();
+        observer = null;
+      }, 5000);
+    }
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
+      observer?.disconnect();
+      window.clearTimeout(observerTimer);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
+      window.removeEventListener('load', onScroll);
       root.removeAttribute('data-vr-scrolled');
       root.removeAttribute('data-vr-nav-tone');
     };
