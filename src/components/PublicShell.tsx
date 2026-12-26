@@ -95,6 +95,15 @@ export function PublicShell({
           </nav>
         </div>
 
+        <div className={footerStyles.horizonMark} aria-hidden="true">
+          <svg className={footerStyles.horizonEmblem} viewBox="0 0 80 80" fill="none">
+            <circle cx="40" cy="40" r="34" stroke="#f3e6c8" strokeWidth="4.2" />
+            <path d="M22 40c5-12 11-12 18 0s13 12 18 0" stroke="#f3e6c8" strokeWidth="4.5" strokeLinecap="round" />
+            <circle cx="57" cy="23" r="4.8" fill="#f3e6c8" />
+          </svg>
+          <span className={footerStyles.horizonWord}>VoxRelay</span>
+        </div>
+
         <div className={`pub-footer-meta ${footerStyles.meta}`}>
           <span>© {new Date().getUTCFullYear()} VoxRelay</span>
           <nav aria-label={isAr ? 'الخصوصية والدعم' : 'Privacy and support'}>
