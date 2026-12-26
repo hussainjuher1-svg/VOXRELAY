@@ -45,20 +45,21 @@ describe('Public footer and organization illustration', () => {
 });
 
 describe('Inner public editorial pages', () => {
-  it('keeps the contact form alongside the layered request-access artwork', () => {
+  it('renders the request-access vault over the interpretation booth backdrop', () => {
     const { container } = renderAt('/contact');
-    expect(container.querySelector('.public-art--contact')).not.toBeInTheDocument();
-    expect(container.querySelector('.contact-masthead__art')).toHaveAttribute('aria-hidden', 'true');
-    expect(container.querySelector('.request-scene__base')).toHaveAttribute('src', '/images/contact/request-scene/base.webp');
-    for (const layer of ['head', 'chin', 'pen']) {
-      expect(container.querySelector(`.request-scene__${layer}`)).toHaveAttribute('src', `/images/contact/request-scene/${layer}.webp`);
-    }
-    expect(container.querySelector('.request-scene__notes')).toHaveTextContent('Listen and clarify');
+    expect(container.querySelector('.ra-cinema img')).toHaveAttribute(
+      'src',
+      '/images/request-access/interpretation-booth.jpg',
+    );
     expect(screen.getByRole('heading', { name: /request access to voxrelay/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /a little about your work/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/full name/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/work email/i)).toBeInTheDocument();
     expect(container.querySelector('form')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /01 identity/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /02 workflow/i })).toBeInTheDocument();
+    // No native select anywhere on the form (Role is a custom popover).
+    expect(container.querySelector('select')).toBeNull();
   });
   it('renders the interpreter ritual walkthrough with live benches', () => {
     renderAt('/for-interpreters');
@@ -106,16 +107,17 @@ describe('Inner public editorial pages', () => {
   });
   it('preselects organization on the request form', () => {
     renderAt('/contact?audience=organization');
-    expect(screen.getByRole('button', { name: 'Role' })).toHaveTextContent('Clinic or language team');
+    expect(screen.getByRole('button', { name: /role: hospital \/ clinic coordinator/i })).toBeInTheDocument();
   });
-  it('opens the role menu without locking the page and updates the choice', () => {
-    renderAt('/contact?audience=organization');
-    const trigger = screen.getByRole('button', { name: 'Role' });
-    fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false, pointerType: 'mouse' });
-    expect(screen.getByRole('menu')).toBeInTheDocument();
-    expect(document.body).not.toHaveAttribute('data-scroll-locked');
-    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Operations / support partner' }));
-    expect(trigger).toHaveTextContent('Operations / support partner');
+  it('opens the role popover and updates the choice', () => {
+    renderAt('/contact');
+    const trigger = screen.getByRole('button', { name: /role: independent interpreter/i });
+    fireEvent.click(trigger);
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('option', { name: /enterprise operations/i }));
+    expect(trigger).toHaveTextContent('Enterprise operations');
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(document.getElementById('ra-role-pop')).not.toHaveClass('ra-open');
   });
   it('renders the five charter articles and the lifecycle audit', () => {
     renderAt('/privacy-charter');
