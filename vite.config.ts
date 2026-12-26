@@ -56,12 +56,17 @@ const devApiPlugin = () => ({
       res.setHeader('Pragma', 'no-cache');
       next();
     });
-    const env = loadEnv(server.config.mode || 'development', process.cwd(), '');
-    for (const [key, value] of Object.entries(env)) {
-      if (process.env[key] === undefined) {
+    // Apply .env* values to process.env for the serverless-style handlers.
+    // Re-run on every /api request so editing .env.local (e.g. adding the
+    // Supabase keys) fixes sign-in without a dev-server restart; env-file
+    // values win over the shell in dev, shell-only vars are untouched.
+    const applyDevEnv = () => {
+      const env = loadEnv(server.config.mode || 'development', process.cwd(), '');
+      for (const [key, value] of Object.entries(env)) {
         process.env[key] = value;
       }
-    }
+    };
+    applyDevEnv();
     server.middlewares.use('/api', async (req, res, next) => {
       const rawUrl = req.url || '/';
       const parsed = new URL(rawUrl, 'http://localhost');
@@ -69,6 +74,7 @@ const devApiPlugin = () => ({
       if (!ALLOWED_API_ROUTES.has(segment)) {
         return next();
       }
+      applyDevEnv();
       try {
         const apiFile = path.resolve(process.cwd(), 'api', `${segment}.js`);
         const mod = (await server.ssrLoadModule(apiFile)) as {
