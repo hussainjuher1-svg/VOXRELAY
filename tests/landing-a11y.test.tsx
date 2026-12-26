@@ -83,7 +83,7 @@ describe('Public homepage layout, accessibility, Radix primitives, and routing',
 
   it('prefills organization requests through the hero CTA destination', () => {
     renderAt('/contact?audience=organization');
-    expect(screen.getByRole('button', { name: /role/i })).toHaveTextContent('Clinic or language team');
+    expect(screen.getByRole('button', { name: /role/i })).toHaveTextContent('Hospital / clinic coordinator');
   });
 
   it('routes /privacy, /faq, /design, and unknown routes cleanly', async () => {

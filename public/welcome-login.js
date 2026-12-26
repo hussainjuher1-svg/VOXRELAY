@@ -15,15 +15,9 @@
   const params = new URLSearchParams(location.search);
   const config = {
     interpreter: {
-      main: 'A little preparation.', em: 'More room for the human conversation.',
-      eyebrow: 'YOUR CRAFT. YOUR JUDGMENT. YOUR WORKSPACE.', kicker: 'YOUR INTERPRETING WORKSPACE',
-      left: 'Acoustic clarity · Live readiness', right: 'Preparation · Human warmth',
       tabs: [['signin', 'Sign in'], ['signup', 'Create account'], ['forgot', 'Forgot password']]
     },
     organization: {
-      main: 'Clear coordination.', em: 'Every session staffed with care.',
-      eyebrow: 'YOUR CLINIC. YOUR TEAM. YOUR WORKSPACE.', kicker: "YOUR ORGANIZATION'S WORKSPACE",
-      left: 'Coverage grid · Team scheduling', right: 'Coordinated care · Seamless handoffs',
       tabs: [['request', 'Request access'], ['signin', 'Sign in']]
     }
   };
@@ -34,12 +28,128 @@
     mode: params.get('mode') === 'signup' && location.hash !== '#organization' ? 'signup' : 'signin',
     showPassword: false, busy: false
   };
-  const right = $('rightStage');
-  right.append($('sceneInterpreterRight'), $('sceneOrgRight'));
   const form = $('authForm');
   const error = $('formError');
-  const emailField = (label = 'Work email') => `<div class="field-group"><label class="field-label" for="emailInput">${label}</label><input class="field-input" id="emailInput" type="email" placeholder="you@domain.com" autocomplete="email" required></div>`;
-  const passwordField = signup => `<div class="field-group"><label class="field-label" for="passwordInput">${signup ? 'Create password' : 'Password'}</label><div class="input-wrap"><input class="field-input has-toggle" id="passwordInput" type="${state.showPassword ? 'text' : 'password'}" placeholder="${signup ? 'At least 12 characters' : 'Enter your password'}" autocomplete="${signup ? 'new-password' : 'current-password'}" required><button type="button" class="pw-toggle" id="pwToggleBtn" aria-label="${state.showPassword ? 'Hide password' : 'Show password'}">${state.showPassword ? 'Hide' : 'Show'}</button></div></div>`;
+
+  // Living typewriter placeholders ("auto-fill" ghosts): curiosity-curated
+  // example text animates into empty fields and yields the moment a field is
+  // focused or filled. Reduced motion / app Pause motion freezes the first
+  // phrase in place.
+  const TYPEWRITER_PHRASES = {
+    orgName: [
+      'Riverside Health Clinic',
+      'Mercy Regional Medical Center',
+      'Geneva Legal Aid Society',
+      'Pacific Resettlement Council'
+    ],
+    coordEmail: [
+      'elena@riversidehealth.org',
+      'intake@mercyregional.org',
+      'coord@genevalegalaid.ch'
+    ],
+    languages: [
+      'Arabic, French, Spanish',
+      'Mandarin, Cantonese, Vietnamese',
+      'Somali, Amharic, Tigrinya'
+    ],
+    region: [
+      'United States',
+      'United Kingdom',
+      'Canada · Ontario',
+      'Switzerland'
+    ],
+    bookingWorkflow: [
+      'We schedule 30+ clinic intakes weekly through email and shared spreadsheets…',
+      'Our legal coordinators assign court-certified interpreters 48 hours ahead…',
+      'Department leads request coverage by phone and confirm glossaries manually…'
+    ],
+    email: [
+      'nadia.mansoor@interpreters.org',
+      'kenji.takahashi@studio.jp',
+      'claire.moreau@voxrelay.org'
+    ],
+    fullName: [
+      'Nadia Al-Mansoor',
+      'Kenji Takahashi',
+      'Claire Moreau'
+    ]
+  };
+  let activeTimers = [];
+  let motionPaused = false;
+  const clearTypewriters = () => {
+    activeTimers.forEach(id => clearTimeout(id));
+    activeTimers = [];
+  };
+  function initTypewriters() {
+    clearTypewriters();
+    const paused = motionPaused || Boolean(reduced?.matches);
+    document.querySelectorAll('[data-tw-field]').forEach((input, idx) => {
+      const fieldKey = input.dataset.twField;
+      const phrases = TYPEWRITER_PHRASES[fieldKey];
+      const ghost = input.parentElement?.querySelector('[data-tw-ghost]');
+      if (!phrases || !ghost) return;
+      const textSpan = ghost.querySelector('[data-tw-text]');
+      if (!textSpan) return;
+      const isFocusedOrFilled = () => document.activeElement === input || input.value.length > 0;
+
+      if (paused) {
+        textSpan.textContent = phrases[0];
+        ghost.classList.toggle('is-hidden', isFocusedOrFilled());
+        return;
+      }
+
+      let phraseIndex = 0;
+      let charIndex = 0;
+      let deleting = false;
+      let stopped = false;
+      const syncVisibility = () => {
+        const hide = isFocusedOrFilled();
+        ghost.classList.toggle('is-hidden', hide);
+        stopped = hide;
+      };
+      function step() {
+        if (stopped) return;
+        const current = phrases[phraseIndex];
+        if (!deleting) {
+          charIndex++;
+          textSpan.textContent = current.slice(0, charIndex);
+          if (charIndex >= current.length) {
+            deleting = true;
+            activeTimers.push(setTimeout(step, 2200));
+            return;
+          }
+          activeTimers.push(setTimeout(step, 46 + Math.random() * 28));
+        } else {
+          charIndex--;
+          textSpan.textContent = current.slice(0, charIndex);
+          if (charIndex <= 0) {
+            deleting = false;
+            phraseIndex = (phraseIndex + 1) % phrases.length;
+            activeTimers.push(setTimeout(step, 420));
+            return;
+          }
+          activeTimers.push(setTimeout(step, 24));
+        }
+      }
+      input.addEventListener('focus', syncVisibility);
+      input.addEventListener('input', syncVisibility);
+      input.addEventListener('blur', () => {
+        syncVisibility();
+        if (!stopped) activeTimers.push(setTimeout(step, 600));
+      });
+      syncVisibility();
+      if (!stopped) activeTimers.push(setTimeout(step, 180 + idx * 420));
+    });
+  }
+
+  const ghostField = ({ id, label, field, type = 'text', autocomplete = '', area = false }) => {
+    const control = area
+      ? `<textarea class="field-textarea" id="${id}" data-tw-field="${field}" autocomplete="${autocomplete}" rows="3"></textarea>`
+      : `<input class="field-input" id="${id}" type="${type}" data-tw-field="${field}" autocomplete="${autocomplete}" required>`;
+    return `<div class="field-group"><label class="field-label" for="${id}">${label}</label><div class="input-wrap">${control}<div class="ghost-typewriter${area ? ' ghost-typewriter--area' : ''}" data-tw-ghost aria-hidden="true"><span data-tw-text></span><span class="ghost-caret"></span></div></div>`;
+  };
+  const emailField = (label = 'Work email') => ghostField({ id: 'emailInput', label, field: 'email', type: 'email', autocomplete: 'email' }) + '</div>';
+  const passwordField = signup => `<div class="field-group"><label class="field-label" for="passwordInput">${signup ? 'Create password' : 'Password'}</label><div class="input-wrap"><input class="field-input field-input--pw has-toggle" id="passwordInput" type="${state.showPassword ? 'text' : 'password'}" placeholder="${signup ? 'At least 12 characters' : 'Enter your password'}" autocomplete="${signup ? 'new-password' : 'current-password'}" required><button type="button" class="pw-toggle" id="pwToggleBtn" aria-label="${state.showPassword ? 'Hide password' : 'Show password'}">${state.showPassword ? 'Hide' : 'Show'}</button></div></div>`;
   const value = id => $(id)?.value.trim() || '';
   function message(text, info = false) {
     error.textContent = text;
@@ -51,24 +161,25 @@
     state.busy = busy;
     $('submitBtn').disabled = busy;
     $('submitBtnText').textContent = busy ? 'Please wait…' : ({signin:'Sign in',signup:'Create workspace',forgot:'Send reset link',request:'Submit request',sso:'Continue with SSO'}[state.mode]);
-    document.querySelectorAll('.role-btn,.mode-tab,#ssoBtn').forEach(button => { button.disabled = busy; });
+    document.querySelectorAll('.role-btn,.mode-tab,#ssoBtn,#resetPasswordLink,#backFromSsoBtn').forEach(button => { button.disabled = busy; });
   }
   function renderCopy() {
-    const c = config[state.role], isInterpreter = state.role === 'interpreter';
+    const isInterpreter = state.role === 'interpreter';
     document.body.classList.toggle('org-mode', !isInterpreter);
     for (const [id, active] of [['roleInterpreterBtn', isInterpreter], ['roleOrgBtn', !isInterpreter]]) {
-      $(id).classList.toggle('active', active); $(id).setAttribute('aria-selected', String(active));
+      $(id).classList.toggle('is-active', active);
+      $(id).classList.toggle('active', active);
+      $(id).setAttribute('aria-selected', String(active));
     }
-    $('heroTitle').replaceChildren(document.createTextNode(c.main), Object.assign(document.createElement('em'), {textContent:c.em}));
-    $('heroEyebrow').textContent = c.eyebrow;
-    $('cardKicker').textContent = c.kicker;
-    $('leftIllusCaption').textContent = c.left;
-    $('rightIllusCaption').textContent = c.right;
-    $('trustLine').textContent = 'A workspace for preparation and coordination';
-    $('sceneInterpreterLeft').classList.toggle('active', isInterpreter);
-    $('sceneInterpreterRight').classList.toggle('active', isInterpreter);
-    $('sceneOrgLeft').classList.toggle('active', !isInterpreter);
-    $('sceneOrgRight').classList.toggle('active', !isInterpreter);
+    document.querySelectorAll('[data-bg-role]').forEach(img => {
+      const active = img.dataset.bgRole === state.role;
+      img.classList.toggle('is-active', active);
+      img.classList.toggle('active', active);
+    });
+    $('vault-center-wrap').classList.toggle('is-wide', state.role === 'organization' && state.mode === 'request');
+    $('vault-footer').textContent = state.role === 'organization'
+      ? 'Quiet infrastructure for language teams · Reviewed access · SSO ready'
+      : 'Infrastructure for human interpreters · Private by default · No calls, no recordings';
   }
   function renderTabs() {
     const tabs = $('modeTabs');
@@ -76,9 +187,12 @@
     tabs.replaceChildren();
     for (const [id, label] of config[state.role].tabs) {
       const button = document.createElement('button');
-      button.type = 'button'; button.className = 'mode-tab' + (state.mode === id ? ' active' : '');
-      button.textContent = label; button.setAttribute('role', 'tab'); button.setAttribute('aria-selected', String(state.mode === id));
-      button.addEventListener('click', () => { if (!state.busy) {state.mode = id; state.showPassword = false; renderForm();} });
+      button.type = 'button';
+      button.className = 'mode-tab' + (state.mode === id ? ' is-active active' : '');
+      button.textContent = label;
+      button.setAttribute('role', 'tab');
+      button.setAttribute('aria-selected', String(state.mode === id));
+      button.addEventListener('click', () => { if (!state.busy) {state.mode = id; state.showPassword = false; renderCopy(); renderForm();} });
       tabs.append(button);
     }
   }
@@ -89,28 +203,31 @@
     if (state.mode === 'signin') {
       $('cardTitle').textContent = 'Welcome back';
       $('cardSub').textContent = state.role === 'interpreter' ? 'Sign in to review your terms, check your audio, and enter your session.' : 'Sign in to manage requests and your team.';
-      fields.innerHTML = emailField() + passwordField(false) + '<div class="remember-row"><label class="checkbox-label"><input type="checkbox" id="rememberInput"><span>Remember me on this device</span></label></div>';
+      fields.innerHTML = emailField() + passwordField(false) + '<div class="options-row"><label class="check-label"><input type="checkbox" id="rememberInput"><span>Remember me on this device</span></label>' + (state.role === 'interpreter' ? '<button type="button" class="text-link-btn" id="resetPasswordLink">Reset password</button>' : '') + '</div>';
     } else if (state.mode === 'signup') {
       $('cardTitle').textContent = 'Create your workspace';
-      $('cardSub').textContent = 'Set up your independent interpreter profile.';
-      fields.innerHTML = '<div class="field-group"><label class="field-label" for="nameInput">Full name</label><input class="field-input" id="nameInput" autocomplete="name" placeholder="Your name" required></div>' + emailField() +
-        '<div class="field-row-2"><div class="field-group"><label class="field-label" for="languageFrom">First language</label><input class="field-input" id="languageFrom" list="languageOptions" placeholder="Choose or type" autocomplete="off" required></div><div class="field-group"><label class="field-label" for="languageTo">Second language</label><input class="field-input" id="languageTo" list="languageOptions" placeholder="Choose or type" autocomplete="off" required></div></div><datalist id="languageOptions"></datalist><div class="field-group"><label class="field-label" for="specialtyInput">Primary focus</label><select class="field-select" id="specialtyInput"><option>Medical</option><option>Legal</option><option>Executive</option><option>Community</option></select></div><p class="form-note">Language and focus selections are a design preview and are not saved yet.</p>' + passwordField(true) + '<p class="form-note">Use at least 12 characters. Common breached passwords are blocked.</p>';
+      $('cardSub').textContent = 'Set up your personal glossary, session briefs, and audio checks in under a minute.';
+      fields.innerHTML = ghostField({ id: 'nameInput', label: 'Full name', field: 'fullName', autocomplete: 'name' }) + '</div>' + emailField() +
+        '<div class="form-grid-2"><div class="field-group"><label class="field-label" for="languageFrom">First language</label><input class="field-input" id="languageFrom" list="languageOptions" placeholder="Choose or type" autocomplete="off" required></div><div class="field-group"><label class="field-label" for="languageTo">Second language</label><input class="field-input" id="languageTo" list="languageOptions" placeholder="Choose or type" autocomplete="off" required></div></div><datalist id="languageOptions"></datalist><div class="field-group"><label class="field-label" for="specialtyInput">Primary focus</label><select class="field-select" id="specialtyInput"><option>Medical</option><option>Legal</option><option>Executive</option><option>Community</option></select></div><p class="field-helper">Language and focus selections are a design preview and are not saved yet.</p>' + passwordField(true) + '<p class="field-helper">Use at least 12 characters. Common breached passwords are blocked.</p>';
       const options = $('languageOptions');
       languages.forEach(language => { const option=document.createElement('option'); option.value=language; options.append(option); });
     } else if (state.mode === 'forgot') {
       $('cardTitle').textContent = 'Reset your password';
-      $('cardSub').textContent = 'Enter your work email and we will send a password reset link if an account exists.';
+      $('cardSub').textContent = 'Enter the email linked to your workspace and we will send a recovery link.';
       fields.innerHTML = emailField();
     } else if (state.mode === 'request') {
       $('cardTitle').textContent = 'Request organization access';
       $('cardSub').textContent = 'Tell us about your team. We review every request.';
-      fields.innerHTML = '<div class="field-group"><label class="field-label" for="orgNameInput">Organization name</label><input class="field-input" id="orgNameInput" autocomplete="organization" placeholder="Riverside Health Clinic" required></div>' + emailField('Coordinator email') +
-        '<div class="field-row-2"><div class="field-group"><label class="field-label" for="typeInput">Type of organization</label><select class="field-select" id="typeInput"><option>Clinic or hospital</option><option>Language team</option><option>Agency</option><option>Court or public service</option></select></div><div class="field-group"><label class="field-label" for="volumeInput">Monthly interpreting sessions</label><select class="field-select" id="volumeInput"><option>1–10</option><option>11–50</option><option>51–200</option><option>200+</option></select></div></div><div class="field-row-2"><div class="field-group"><label class="field-label" for="languagesInput">Main languages you need</label><input class="field-input" id="languagesInput" placeholder="e.g. Arabic, French"></div><div class="field-group"><label class="field-label" for="countryInput">Country / region</label><input class="field-input" id="countryInput" autocomplete="country-name"></div></div><div class="field-group"><label class="field-label" for="howInput">How do you book interpreters today?</label><textarea class="field-input" id="howInput" rows="3"></textarea><p class="form-note">Please leave out patient or client identifiers.</p></div><div class="remember-row"><label class="checkbox-label"><input type="checkbox" id="org-consent" required><span>I consent to VOXRELAY storing this access request to review and follow up (<a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy notice</a>).</span></label></div>';
+      fields.innerHTML = '<div class="form-grid-2">' + ghostField({ id: 'orgNameInput', label: 'Organization name', field: 'orgName', autocomplete: 'organization' }) + '</div>' + ghostField({ id: 'emailInput', label: 'Coordinator email', field: 'coordEmail', type: 'email', autocomplete: 'email' }) + '</div></div>' +
+        '<div class="form-grid-2"><div class="field-group"><label class="field-label" for="typeInput">Type of organization</label><select class="field-select" id="typeInput"><option>Clinic or hospital</option><option>Legal or court services</option><option>Government or municipal</option><option>NGO or resettlement</option><option>Enterprise / conference</option><option>Other</option></select></div><div class="field-group"><label class="field-label" for="volumeInput">Monthly interpreting sessions</label><select class="field-select" id="volumeInput"><option>1–10</option><option>11–50</option><option>51–200</option><option>200+</option></select></div></div>' +
+        '<div class="form-grid-2">' + ghostField({ id: 'languagesInput', label: 'Main languages you need', field: 'languages' }) + '</div>' + ghostField({ id: 'countryInput', label: 'Country / region', field: 'region', autocomplete: 'country-name' }) + '</div></div>' +
+        ghostField({ id: 'howInput', label: 'How do you book interpreters today?', field: 'bookingWorkflow', area: true }) + '<div class="field-helper">Please leave out patient or client identifiers.</div></div>' +
+        '<div class="field-group"><label class="check-label"><input type="checkbox" id="org-consent" required><span>I consent to VOXRELAY storing this access request to review and follow up <span class="nowrap-link">(<button type="button" class="inline-link" id="privacyOpenBtn">Privacy notice</button>).</span></span></label></div>';
     } else {
       $('cardTitle').textContent = 'Organization SSO';
       $('cardSub').textContent = 'Single sign-on is not enabled for this workspace yet.';
-      fields.innerHTML = '<div class="field-group"><label class="field-label" for="ssoDomainInput">Organization domain</label><input class="field-input" id="ssoDomainInput" placeholder="riversidehealth.org"></div><p class="form-note">Please use email and password for now.</p><button type="button" class="btn-ghost" id="backFromSsoBtn">← Use email &amp; password instead</button>';
-      $('backFromSsoBtn').onclick = () => {state.mode='signin'; renderForm();};
+      fields.innerHTML = '<div class="field-group"><label class="field-label" for="ssoDomainInput">Organization domain</label><input class="field-input" id="ssoDomainInput" placeholder="riversidehealth.org"></div><p class="field-helper">Please use email and password for now.</p><button type="button" class="btn-ghost" id="backFromSsoBtn">← Use email &amp; password instead</button>';
+      $('backFromSsoBtn').onclick = () => {state.mode='signin'; renderCopy(); renderForm();};
     }
     $('pwToggleBtn')?.addEventListener('click', () => {
       state.showPassword = !state.showPassword;
@@ -118,7 +235,11 @@
       $('pwToggleBtn').textContent = state.showPassword ? 'Hide' : 'Show';
       $('pwToggleBtn').setAttribute('aria-label', state.showPassword ? 'Hide password' : 'Show password');
     });
+    $('resetPasswordLink')?.addEventListener('click', () => {
+      if (!state.busy) { state.mode = 'forgot'; state.showPassword = false; renderCopy(); renderForm(); }
+    });
     setBusy(false);
+    initTypewriters();
   }
   function safeReturnTo() {
     const raw = params.get('returnTo');
@@ -203,11 +324,12 @@
         const fallback=state.mode==='signin' && response.status===401 ? 'Invalid email or password.' : state.mode==='signin' && response.status>=500 ? 'Sign-in service unavailable. Please try again later.' : 'Unable to complete the request. Please try again.';
         let msg = typeof data.error === 'string' ? data.error : fallback;
         if (data.hint === 'local_only_no_supabase') {
-          msg = 'No local account matched, and Supabase is not configured in .env.local on this PC. Click "Create account" for a local test login, or add your Supabase keys to .env.local.';
+          msg = 'We could not sign you in: no local account matched that email, and hosted sign-in is unavailable right now. Try creating an account, or contact support if this keeps happening.';
         }
         message(msg); return;
       }
-      if (state.mode === 'request') {message('Request received. We’ll review it and follow up by email.', true); form.reset(); return;}
+      if (state.mode === 'request') {message('Request received. We’ll review it and follow up by email.', true); form.reset(); initTypewriters(); return;}
+      if (state.mode === 'forgot') {message(typeof data.message === 'string' && data.message ? data.message : 'If an account matches that email, a password reset link has been sent.', true); form.reset(); initTypewriters(); return;}
       if (data.requiresConfirmation) {message('Please confirm your email before signing in. Check your inbox and spam folder.', true); return;}
       if (!data.user?.id) {message('The service did not return a signed-in account. Please try again.'); return;}
       entered(data.user);
@@ -226,21 +348,48 @@
   }
   $('roleInterpreterBtn').addEventListener('click', () => changeRole('interpreter'));
   $('roleOrgBtn').addEventListener('click', () => changeRole('organization'));
-  $('ssoBtn').addEventListener('click', () => {if (!state.busy) {state.mode='sso'; renderForm();}});
+  $('ssoBtn').addEventListener('click', () => {if (!state.busy) {state.mode='sso'; renderCopy(); renderForm();}});
   window.addEventListener('hashchange', () => {
     const role=location.hash === '#organization' ? 'organization' : 'interpreter';
     if (!state.busy && role !== state.role) {state.role=role; state.mode='signin'; renderCopy(); renderForm();}
   });
-  for (const stage of [$('leftStage'), $('rightStage')]) stage.addEventListener('click', () => {
-    stage.classList.add('boost'); setTimeout(() => stage.classList.remove('boost'), 1400);
+  // Privacy notice modal
+  const privacyModal = $('privacy-modal');
+  const closePrivacy = () => privacyModal.classList.remove('is-open');
+  document.addEventListener('click', event => {
+    if (event.target.closest('#privacyOpenBtn')) {
+      privacyModal.classList.add('is-open');
+      return;
+    }
+    if (event.target.closest('#close-privacy-btn') || event.target === privacyModal) closePrivacy();
   });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closePrivacy();
+  });
+  // Back-to-home ghost button (the wordmark anchor keeps its guarded handler
+  // above; standalone it is a plain link to "/").
+  $('backHomeBtn').addEventListener('click', () => {
+    if (window.parent !== window) window.parent.postMessage({ type: 'voxrelay-auth-home' }, location.origin);
+    else location.href = '/';
+  });
+  // Motion: honor the OS setting and the host app's Pause motion signal
+  // (forwarded by the parent frame as a voxrelay-auth-motion message).
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-  function updateMotion() {
-    document.querySelectorAll('.scene-svg').forEach(svg => {
-      if (reduced?.matches) svg.pauseAnimations?.(); else svg.unpauseAnimations?.();
-    });
+  function applyMotionPause() {
+    const paused = motionPaused || Boolean(reduced?.matches);
+    document.body.classList.toggle('vr-auth-paused', paused);
+    if (paused) clearTypewriters();
+    else initTypewriters();
   }
-  reduced?.addEventListener?.('change', updateMotion); updateMotion();
+  reduced?.addEventListener?.('change', applyMotionPause);
+  window.addEventListener('message', ev => {
+    if (ev.origin !== window.location.origin) return;
+    const d = ev.data;
+    if (!d || d.type !== 'voxrelay-auth-motion') return;
+    motionPaused = Boolean(d.paused);
+    applyMotionPause();
+  });
   renderCopy(); renderForm();
+  applyMotionPause();
   if (window.parent !== window) window.parent.postMessage({type:'voxrelay-auth-ready'}, location.origin);
 })();

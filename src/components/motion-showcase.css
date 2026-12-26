@@ -81,7 +81,7 @@ html {
 .ms-stage {
   position: relative;
   width: 100%;
-  height: 438px;
+  height: clamp(340px, 52vh, 438px);
   border-radius: 28px;
   overflow: hidden;
   display: flex;
@@ -96,7 +96,7 @@ html {
 }
 
 .ms-card--wide .ms-stage {
-  height: 468px;
+  height: clamp(372px, 56vh, 468px);
 }
 
 .ms-stage:hover {

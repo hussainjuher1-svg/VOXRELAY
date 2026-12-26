@@ -186,6 +186,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setWorkspace(null);
           setSession(null);
         },
+        signOutEverywhereElse: async () => {
+          if (supabase) {
+            const { error } = await supabase.auth.signOut({ scope: 'others' });
+            if (error) throw new Error('Could not sign out other sessions. Please retry.');
+            return;
+          }
+          // Local/dev auth keeps a single server session; ending it signs out everywhere.
+          authRequest.current += 1;
+          const response = await fetch('/api/auth', {
+            credentials: 'include', method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'signout' }),
+          });
+          if (!response.ok && response.status !== 401) {
+            throw new Error('Sign out failed. Please retry.');
+          }
+          try { window.localStorage.removeItem('vx-notes'); } catch { /* ignore storage errors */ }
+          markSignOutIntent();
+          setLocalUser(null);
+          setMembership(null);
+          setWorkspace(null);
+          setSession(null);
+        },
       }}
     >
       {children}

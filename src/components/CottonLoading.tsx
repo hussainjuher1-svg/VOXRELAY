@@ -25,7 +25,7 @@ function CottonOverlay({ purpose }: { purpose: LoadingPurpose }) {
       <div className="cotton-loader__content" aria-hidden="true">
         <svg className="cotton-loader__plate" viewBox="0 0 210 124" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <pattern id="wovenGreenLinen" patternUnits="userSpaceOnUse" width="120" height="120"><image href="/images/loader/woven-green-linen.jpg" width="120" height="120" preserveAspectRatio="xMidYMid slice" /></pattern>
+            <pattern id="wovenGreenLinen" patternUnits="userSpaceOnUse" width="120" height="120"><image href="/images/loader/woven-green-linen.webp" width="120" height="120" preserveAspectRatio="xMidYMid slice" /></pattern>
             <filter id="inkEtch" x="-6%" y="-6%" width="112%" height="112%"><feTurbulence type="fractalNoise" baseFrequency="0.042" numOctaves="2" seed="5" result="noise" /><feDisplacementMap in="SourceGraphic" in2="noise" scale="1.3" /></filter>
             <filter id="linenDepth" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" floodColor="#141413" floodOpacity="0.16" /></filter>
           </defs>

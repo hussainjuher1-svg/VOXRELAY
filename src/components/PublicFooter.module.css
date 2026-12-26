@@ -12,7 +12,7 @@
       rgba(22, 42, 54, 0.34) 84%,
       rgba(12, 22, 28, 0.56) 100%
     ),
-    url('/images/horizon-hills.jpg');
+    url('/images/horizon-hills.webp');
   background-size: cover;
   background-position: center 88%;
   background-repeat: no-repeat;

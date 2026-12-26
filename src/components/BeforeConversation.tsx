@@ -3,10 +3,10 @@ import './before-conversation.css';
 
 // The four bespoke 35mm plates extracted from the Final Version 1
 // reference HTML (byte-identical), served statically from public/.
-const prepareImg = '/images/before/prepare.jpg';
-const checkImg = '/images/before/check.jpg';
-const coordinateImg = '/images/before/coordinate.jpg';
-const debriefImg = '/images/before/debrief.jpg';
+const prepareImg = '/images/before/prepare.webp';
+const checkImg = '/images/before/check.webp';
+const coordinateImg = '/images/before/coordinate.webp';
+const debriefImg = '/images/before/debrief.webp';
 
 /* ==========================================================================
    Before the conversation — Sunlit Diptych (Final Version 1) ported from
@@ -240,7 +240,10 @@ export function BeforeConversation() {
                   src={step.img}
                   alt={step.alt}
                   className="vrbefore-img"
-                  loading="eager"
+                  loading="lazy"
+                  decoding="async"
+                  width={1152}
+                  height={864}
                 />
               </div>
               <div className="vrbefore-frame-foot">

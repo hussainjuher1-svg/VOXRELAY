@@ -201,6 +201,21 @@ export function LoginPage() {
     return () => { window.removeEventListener('message', onMessage); releaseLoading.current?.(); releaseLoading.current = null; };
   }, [completeSignIn, refreshSession, navigate, returnTo, cotton]);
 
+  useEffect(() => {
+    // Forward the app-wide Pause motion signal into the login iframe so the
+    // vault's prismatic hairline and ambient motion freeze with the rest of
+    // the site (the iframe also honors prefers-reduced-motion itself).
+    function onPause(ev: Event) {
+      const paused = Boolean((ev as CustomEvent<{ paused?: boolean }>).detail?.paused);
+      frameRef.current?.contentWindow?.postMessage(
+        { type: 'voxrelay-auth-motion', paused },
+        window.location.origin,
+      );
+    }
+    window.addEventListener('voxrelay:motion-pause', onPause);
+    return () => { window.removeEventListener('voxrelay:motion-pause', onPause); };
+  }, []);
+
   // Pass through search params + hash to the welcome page.
   const src = `/welcome-login.html${location.search || ''}${location.hash || ''}`;
 

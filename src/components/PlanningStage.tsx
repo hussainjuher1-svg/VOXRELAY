@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import bokehUrl from '../assets/planning-stage/bokeh.jpg';
+import bokehUrl from '../assets/workspace-stage/bokeh.webp';
 import './planning-stage.css';
 
 /* ==========================================================================
@@ -382,7 +382,7 @@ export function PlanningStage() {
         </div>
 
         <div className="vrplan-viewport noise-layer">
-          <img src={bokehUrl} alt="" className="vrplan-bokeh-bg" aria-hidden="true" />
+          <img src={bokehUrl} alt="" className="vrplan-bokeh-bg" aria-hidden="true" loading="lazy" decoding="async" width={1344} height={756} />
           <div
             key={sheenKey}
             className={`vrplan-sheen${sheenKey > 0 && !paused ? ' is-firing' : ''}`}

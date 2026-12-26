@@ -122,19 +122,29 @@
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  padding: 8px 18px 8px 10px;
+  padding: 9px 20px 9px 11px;
   border-radius: 999px;
   background:
-    linear-gradient(#FFFDF9, #FFFDF9) padding-box,
+    linear-gradient(180deg, #FFFFFF, #FFFDF9) padding-box,
     linear-gradient(125deg, #6EC6FF, #B892FF, #FF8E72, #F7C86A) border-box;
   border: 1.4px solid transparent;
-  box-shadow: 0 18px 40px -14px rgba(21, 20, 19, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 4px 10px -4px rgba(21, 20, 19, 0.12),
+    0 22px 44px -16px rgba(21, 20, 19, 0.28);
   cursor: pointer;
   font-family: var(--vrluma-sans);
-  transition: transform 0.3s var(--vrluma-ease-spring);
+  transition: transform 0.3s var(--vrluma-ease-spring), box-shadow 0.3s var(--vrluma-ease-spring);
   animation: vrlumaMsgReveal 0.5s var(--vrluma-ease-spring) both;
 }
-.vrluma-launcher:hover { transform: translateY(-2px) scale(1.02); }
+.vrluma-launcher:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 6px 14px -6px rgba(21, 20, 19, 0.14),
+    0 30px 56px -18px rgba(21, 20, 19, 0.34);
+}
+.vrluma-launcher:active { transform: translateY(0) scale(0.985); }
 .vrluma-launcher:focus-visible {
   outline: 2px solid rgba(184, 84, 56, 0.55);
   outline-offset: 3px;

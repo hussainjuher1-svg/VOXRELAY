@@ -4,9 +4,9 @@ import { motionScrollBehavior, useMotionPaused } from '../components/useMotionPa
 import { ClosingBox, InnerHero, InnerSecHead, InnerShell, Walkthrough, type WalkTab } from './InnerShared';
 import { useToast } from './useToast';
 import { OrgAccessModal } from './OrgAccessModal';
-import prepareImg from '../assets/before-conversation/prepare.jpg';
-import coordinateImg from '../assets/before-conversation/coordinate.jpg';
-import debriefImg from '../assets/before-conversation/debrief.jpg';
+const prepareImg = '/images/before/prepare.webp';
+const coordinateImg = '/images/before/coordinate.webp';
+const debriefImg = '/images/before/debrief.webp';
 
 const TABS: WalkTab[] = [
   {
@@ -128,7 +128,7 @@ export function ForOrganizationsPage() {
             <button type="button" className="vi-btn-secondary" onClick={scrollToArch}>Review security boundary</button>
           </>
         )}
-        imgSrc="/images/inner/hero-organizations.jpg"
+        imgSrc="/images/inner/hero-organizations.webp"
         imgAlt="Modern glass-and-timber conference coordination studio at twilight with warm amber light"
         caption="Built for healthcare networks, legal dispatch teams, and multilingual institutions."
         proof="Zero-PHI architecture · Per-seat team governance"

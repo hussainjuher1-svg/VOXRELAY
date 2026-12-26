@@ -184,7 +184,7 @@ export function HandoffStudy() {
     >
       <img
         className="supplied-handoff__plate"
-        src="/images/editorial-ink/handoff-study.png"
+        src="/images/editorial-ink/handoff-study.webp"
         alt=""
         loading="lazy"
         decoding="async"
