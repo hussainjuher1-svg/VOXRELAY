@@ -1,19 +1,23 @@
 .footer {
   position: relative;
   background-color: #0f1820;
+  /* Mirrors the landing footer treatment exactly (public-mymind.css
+     `#landing-redesign-root footer.paperx`): same horizon photo, same
+     midnight gradient stack, same 88% crop. */
   background-image:
     linear-gradient(
       180deg,
-      rgba(15, 24, 32, 0.72) 0%,
-      rgba(15, 24, 32, 0.54) 54%,
-      rgba(9, 15, 21, 0.86) 100%
+      rgba(15, 24, 32, 0.92) 0%,
+      rgba(22, 42, 62, 0.62) 48%,
+      rgba(22, 42, 54, 0.34) 84%,
+      rgba(12, 22, 28, 0.56) 100%
     ),
     url('/images/horizon-hills.jpg');
   background-size: cover;
-  background-position: center 90%;
+  background-position: center 88%;
   background-repeat: no-repeat;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 72px 0 28px;
+  padding: clamp(56px, 6vw, 84px) 0 32px;
   color: #f4f7f8;
 }
 
@@ -85,9 +89,42 @@
   color: #ffffff;
 }
 
+/* Monumental horizon wordmark — same emblem + word lockup the landing
+   footer mounts (.vr-horizon-mark in public-mymind.css), so every page
+   ends with the same mark. Decorative; the brand name already appears
+   in the brand column above. */
+.horizonMark {
+  width: min(1152px, calc(100% - 64px));
+  margin: clamp(32px, 5vw, 56px) auto clamp(14px, 2vw, 24px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 2.4vw, 32px);
+  pointer-events: none;
+  user-select: none;
+  line-height: 0.9;
+}
+
+.horizonEmblem {
+  width: clamp(52px, 10vw, 128px);
+  height: clamp(52px, 10vw, 128px);
+  flex-shrink: 0;
+  opacity: 0.92;
+  filter: drop-shadow(0 18px 42px rgba(5, 10, 16, 0.38));
+}
+
+.horizonWord {
+  font-family: 'Newsreader', 'Instrument Serif', 'Amiri', 'Noto Serif Bengali', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(4.1rem, 15.5vw, 12.6rem);
+  letter-spacing: -0.045em;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 22px 60px rgba(5, 10, 16, 0.42);
+}
+
 .meta {
   width: min(1152px, calc(100% - 64px));
-  margin: 44px auto 0;
+  margin: 0 auto;
   padding-top: 22px;
   padding-inline-end: 58px;
   border-top: 1px solid rgba(255, 255, 255, 0.18);
@@ -148,9 +185,12 @@
     font-size: 24px;
     margin-bottom: 10px;
   }
+  .horizonMark {
+    width: min(1152px, calc(100% - 40px));
+  }
   .meta {
     width: min(1152px, calc(100% - 40px));
-    margin-top: 32px;
+    margin-top: 0;
     flex-direction: column;
     align-items: flex-start;
   }
