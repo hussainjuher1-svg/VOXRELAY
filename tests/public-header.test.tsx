@@ -38,7 +38,7 @@ it('starts the mobile menu closed, keeps trust and account links, and closes on 
   expect(menu).toHaveAttribute('aria-expanded', 'false');
   fireEvent.click(menu);
   const nav = screen.getByRole('navigation', { name: 'Mobile navigation' });
-  expect(within(nav).getByRole('link', { name: 'Trust' })).toHaveAttribute('href', '/privacy');
+  expect(within(nav).getByRole('link', { name: 'Trust' })).toHaveAttribute('href', '/privacy-charter');
   expect(within(nav).getByRole('link', { name: 'Create workspace' })).toHaveAttribute('href', '/login?mode=signup&returnTo=/app');
   fireEvent.click(within(nav).getByRole('link', { name: 'Trust' }));
   expect(menu).toHaveAttribute('aria-expanded', 'false');

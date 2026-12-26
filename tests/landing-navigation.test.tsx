@@ -13,8 +13,8 @@ describe('Landing navigation', () => {
     const page = new DOMParser().parseFromString(landingHtml, 'text/html');
     const pill = page.querySelector('.pill')!;
     expect(pill.querySelector('a[href="/how-it-works"]')).not.toBeNull();
-    expect(pill.querySelector('a[href="/interpreters"]')).not.toBeNull();
-    expect(pill.querySelector('a[href="/organizations"]')).not.toBeNull();
+    expect(pill.querySelector('a[href="/for-interpreters"]')).not.toBeNull();
+    expect(pill.querySelector('a[href="/for-organizations"]')).not.toBeNull();
     expect(pill.textContent).toContain('How it works');
     expect(pill.textContent).toContain('For interpreters');
     expect(pill.textContent).toContain('For organizations');
@@ -22,8 +22,8 @@ describe('Landing navigation', () => {
     const dropPanel = pill.querySelector('.nav-drop__panel')!;
     expect(dropPanel).not.toBeNull();
     expect(dropPanel.querySelector('a[href="/how-it-works"]')).not.toBeNull();
-    expect(dropPanel.querySelector('a[href="/interpreters"]')).not.toBeNull();
-    expect(dropPanel.querySelector('a[href="/organizations"]')).not.toBeNull();
+    expect(dropPanel.querySelector('a[href="/for-interpreters"]')).not.toBeNull();
+    expect(dropPanel.querySelector('a[href="/for-organizations"]')).not.toBeNull();
     expect(pill.querySelector('#motionToggle')).not.toBeNull();
     expect(pill.querySelector('a[href="/login"]')).not.toBeNull();
     expect(pill.querySelector('a[href="/login?mode=signup&returnTo=/app"]')).not.toBeNull();
@@ -37,8 +37,8 @@ describe('Landing navigation', () => {
     expect(menu).not.toBeNull();
     expect(menu.open).toBe(false);
     expect(menu.querySelector('a[href="/how-it-works"]')).not.toBeNull();
-    expect(menu.querySelector('a[href="/interpreters"]')).not.toBeNull();
-    expect(menu.querySelector('a[href="/organizations"]')).not.toBeNull();
+    expect(menu.querySelector('a[href="/for-interpreters"]')).not.toBeNull();
+    expect(menu.querySelector('a[href="/for-organizations"]')).not.toBeNull();
     expect(menu.querySelector('#motionToggleMobile')).not.toBeNull();
   });
 

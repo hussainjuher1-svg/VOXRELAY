@@ -88,13 +88,13 @@ describe('Public homepage layout, accessibility, Radix primitives, and routing',
 
   it('routes /privacy, /faq, /design, and unknown routes cleanly', async () => {
     renderAt('/privacy');
-    expect(screen.getByRole('heading', { level: 1, name: /what we refuse to store/i })).toBeInTheDocument();
-    expect(document.getElementById('cookies-sessions')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /privacy charter/i })).toBeInTheDocument();
+    expect(document.getElementById('article-5')).toBeInTheDocument();
     cleanup();
 
     renderAt('/faq');
-    expect(screen.getByRole('heading', { level: 1, name: /a little\s*clarity/i })).toBeInTheDocument();
-    expect(screen.getByText('What can I prepare in VoxRelay?')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /a few things, made clear/i })).toBeInTheDocument();
+    expect(screen.getByText('Does VoxRelay record or transcribe sessions?')).toBeInTheDocument();
     expect(screen.getByText(/does voxrelay provide interpreting jobs or host calls/i)).toBeInTheDocument();
     cleanup();
 
@@ -112,10 +112,10 @@ it('provides a quieter footer row with only real destinations', () => {
   const footer = screen.getByRole('contentinfo');
   expect(footer).toHaveTextContent('©');
   expect(footer).toHaveTextContent('Privacy charter');
-  expect(within(footer).getByRole('link', { name: 'Privacy charter' })).toHaveAttribute('href', '/privacy');
+  expect(within(footer).getByRole('link', { name: 'Privacy charter' })).toHaveAttribute('href', '/privacy-charter');
   expect(within(footer).getByRole('link', { name: 'Contact support' })).toHaveAttribute('href', '/contact');
   const cookies = within(footer).getByRole('link', { name: /cookies & sessions/i });
-  expect(cookies.getAttribute('href')).toMatch(/^\/privacy(#cookies-sessions)?$/);
+  expect(cookies.getAttribute('href')).toMatch(/^\/privacy-charter(#article-5)?$/);
   expect(within(footer).queryByRole('link', { name: 'Product' })).not.toBeInTheDocument();
   expect(within(footer).getByRole('link', { name: 'How it works' })).toHaveAttribute('href', '/how-it-works');
 });

@@ -38,49 +38,49 @@ export function PublicHeader() {
   const groups: { key: MenuKey; label: string; links: MenuLink[] }[] = isAr ? [
     { key: 'how', label: 'آلية العمل', links: [
       { to: '/how-it-works', title: 'استكشف آلية العمل', description: 'تعرّف على خطوات التحضير والتنسيق.' },
-      { to: '/interpreters', title: 'للمترجمين', description: 'مساحة للتحضير لعملك.' },
-      { to: '/organizations', title: 'للمؤسسات', description: 'أدوات لتنسيق فرق اللغة.' },
-      { to: '/privacy', title: 'الخصوصية والثقة', description: 'تعرّف على حدود المنصة.' },
+      { to: '/for-interpreters', title: 'للمترجمين', description: 'مساحة للتحضير لعملك.' },
+      { to: '/for-organizations', title: 'للمؤسسات', description: 'أدوات لتنسيق فرق اللغة.' },
+      { to: '/privacy-charter', title: 'الخصوصية والثقة', description: 'تعرّف على حدود المنصة.' },
     ] },
     { key: 'interpreters', label: 'للمترجمين', links: [
       { to: '/login?returnTo=/app', title: 'فحص الجهاز', description: 'تحقق من الميكروفون ومكبر الصوت.' },
       { to: '/login?returnTo=/app', title: 'التحضير والمصطلحات', description: 'استكشف أدوات التحضير والمصطلحات.' },
-      { to: '/interpreters', title: 'مساحة المترجم', description: 'اكتشف أدوات المترجمين المحترفين.' },
+      { to: '/for-interpreters', title: 'مساحة المترجم', description: 'اكتشف أدوات المترجمين المحترفين.' },
       { to: '/login?mode=signup&returnTo=/app', title: 'أنشئ مساحة عملك', description: 'أنشئ حساباً لمساحة التحضير.' },
     ] },
     { key: 'organizations', label: 'للمؤسسات', links: [
       { to: '/contact?audience=organization', title: 'طلب وصول للمؤسسة', description: 'تواصل معنا بشأن وصول فريقك.' },
-      { to: '/privacy', title: 'قواعد السرية', description: 'اطّلع على حدود المنصة والخصوصية.' },
-      { to: '/organizations', title: 'دليل التنسيق', description: 'تعرّف على أدوات تنسيق الفريق.' },
+      { to: '/privacy-charter', title: 'قواعد السرية', description: 'اطّلع على حدود المنصة والخصوصية.' },
+      { to: '/for-organizations', title: 'دليل التنسيق', description: 'تعرّف على أدوات تنسيق الفريق.' },
       { to: '/contact', title: 'تحدث معنا', description: 'اطرح سؤالاً عن البدء.' },
     ] },
   ] : [
     { key: 'how', label: 'How it works', links: [
       { to: '/how-it-works', title: 'Explore how it works', description: 'See how preparation and coordination fit together.' },
-      { to: '/interpreters', title: 'For interpreters', description: 'A space to prepare for your work.' },
-      { to: '/organizations', title: 'For organizations', description: 'Tools for coordinating language teams.' },
-      { to: '/privacy', title: 'Privacy & trust', description: 'Understand the platform’s boundaries.' },
+      { to: '/for-interpreters', title: 'For interpreters', description: 'A space to prepare for your work.' },
+      { to: '/for-organizations', title: 'For organizations', description: 'Tools for coordinating language teams.' },
+      { to: '/privacy-charter', title: 'Privacy & trust', description: 'Understand the platform’s boundaries.' },
     ] },
     { key: 'interpreters', label: 'For interpreters', links: [
       { to: '/login?returnTo=/app', title: 'Try a device check', description: 'Check your microphone and speakers.' },
       { to: '/login?returnTo=/app', title: 'Prep & sample glossary', description: 'Read-only checklists and bilingual examples.' },
-      { to: '/interpreters', title: 'Your interpreting workspace', description: 'Glossaries, briefings, and device checks in one calm desk.' },
+      { to: '/for-interpreters', title: 'Your interpreting workspace', description: 'Glossaries, briefings, and device checks in one calm desk.' },
       { to: '/login?mode=signup&returnTo=/app', title: 'Create your workspace', description: 'Create an account for your preparation workspace.' },
     ] },
     { key: 'organizations', label: 'For organizations', links: [
       { to: '/contact?audience=organization', title: 'Request organization access', description: 'Talk to us about access for your team.' },
-      { to: '/privacy', title: 'Confidentiality rules', description: 'Read about privacy and platform boundaries.' },
-      { to: '/organizations', title: 'Coordination guide', description: 'Learn about tools for coordinating your team.' },
+      { to: '/privacy-charter', title: 'Confidentiality rules', description: 'Read about privacy and platform boundaries.' },
+      { to: '/for-organizations', title: 'Coordination guide', description: 'Learn about tools for coordinating your team.' },
       { to: '/contact', title: 'Talk to us', description: 'Ask a question about getting started.' },
     ] },
   ];
   const menuFoot: Record<MenuKey, { note: string; to: string; cta: string }> = isAr ? {
     how: { note: 'بنية يقودها الإنسان · مجانية للمترجمين', to: '/how-it-works', cta: 'دليل آلية العمل ←' },
-    interpreters: { note: 'مساحة شخصية مجانية · تحضير وفحص جهاز', to: '/privacy', cta: 'الثقة والخصوصية ←' },
+    interpreters: { note: 'مساحة شخصية مجانية · تحضير وفحص جهاز', to: '/privacy-charter', cta: 'الثقة والخصوصية ←' },
     organizations: { note: 'وصول فرق بعد المراجعة · دعوات أحادية الاستخدام', to: '/contact', cta: 'تواصل مع الفريق ←' },
   } : {
     how: { note: 'Human-led, never AI-replaced · Free for interpreters', to: '/how-it-works', cta: 'How it works guide →' },
-    interpreters: { note: 'Free personal workspace · Prep & device check', to: '/privacy', cta: 'Trust & privacy →' },
+    interpreters: { note: 'Free personal workspace · Prep & device check', to: '/privacy-charter', cta: 'Trust & privacy →' },
     organizations: { note: 'Reviewed team access · Single-use invites', to: '/contact', cta: 'Contact our team →' },
   };
   const closeAll = () => { cancelClose(); setOpenMenu(null); setMobileOpen(false); hoverOpened.current = null; };
@@ -139,9 +139,12 @@ export function PublicHeader() {
             <summary>{group.label}</summary>
             <div>{group.links.map(link => <Link key={link.title} to={link.to} onClick={closeAll}>{link.title}</Link>)}</div>
           </details>)}
-          <Link to="/privacy" className="mobile-nav-item" onClick={closeAll}>{isAr ? 'الثقة' : 'Trust'}</Link>
+          <Link to="/privacy-charter" className="mobile-nav-item" onClick={closeAll}>{isAr ? 'الثقة' : 'Trust'}</Link>
           <Link to="/faq" className="mobile-nav-item" onClick={closeAll}>{isAr ? 'الأسئلة الشائعة' : 'FAQ'}</Link>
           <Link to="/status" className="mobile-nav-item" onClick={closeAll}>{isAr ? 'حالة النظام' : 'System status'}</Link>
+          <Link to="/ai-boundaries" className="mobile-nav-item" onClick={closeAll}>{isAr ? 'حدود الذكاء الاصطناعي' : 'AI boundaries'}</Link>
+          <Link to="/security" className="mobile-nav-item" onClick={closeAll}>{isAr ? 'الأمن' : 'Security'}</Link>
+          <Link to="/field-notes" className="mobile-nav-item" onClick={closeAll}>{isAr ? 'ملاحظات الممارسة' : 'Field notes'}</Link>
           <Link to="/contact" className="mobile-nav-item" onClick={closeAll}>{isAr ? 'تواصل معنا' : 'Contact'}</Link>
           {!user && <Link to="/login" className="mobile-nav-item" onClick={closeAll}>{isAr ? 'تسجيل الدخول' : 'Sign in'}</Link>}
           <Link to={user ? '/app' : '/login?mode=signup&returnTo=/app'} className="mobile-nav-cta" onClick={closeAll}>{user ? (isAr ? 'مساحة العمل' : 'Workspace') : (isAr ? 'أنشئ مساحة عمل' : 'Create workspace')}</Link>

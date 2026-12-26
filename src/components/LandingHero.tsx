@@ -49,7 +49,7 @@ export function LandingHero() {
         </Link>
         <div className={styles.navLinks}>
           <Link to="/how-it-works" className={styles.ulink}>How it works</Link>
-          <Link to="/organizations" className={styles.ulink}>For organizations</Link>
+          <Link to="/for-organizations" className={styles.ulink}>For organizations</Link>
           <Link to="/login" className={`${styles.ulink} ${styles.signin}`}>Sign in</Link>
         </div>
       </nav>

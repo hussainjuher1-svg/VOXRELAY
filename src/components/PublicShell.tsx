@@ -40,7 +40,7 @@ export function PublicShell({
   }
 
   return (
-    <div className={`public-shell${['/privacy', '/faq'].includes(pathname) ? ' public-shell--trust' : ''}${pathname === '/status' ? ' public-shell--status' : ''}`}>
+    <div className={`public-shell${['/privacy-charter', '/privacy', '/faq'].includes(pathname) ? ' public-shell--trust' : ''}${pathname === '/status' ? ' public-shell--status' : ''}`}>
       <PublicScrollChrome />
       <a href="#main-content" className="skip-link">
         {isAr ? 'تخطي إلى المحتوى الرئيسي' : 'Skip to main content'}
@@ -71,18 +71,19 @@ export function PublicShell({
           <nav className={`pub-footer-col ${footerStyles.col}`} aria-label={isAr ? 'استكشف' : 'Explore'}>
             <h3 className={`pub-footer-heading ${footerStyles.colTitle}`}>{isAr ? 'استكشف' : 'Explore'}</h3>
             <Link to="/how-it-works">{isAr ? 'كيف يعمل' : 'How it works'}</Link>
-            <Link to="/interpreters">{isAr ? 'للمترجمين' : 'For interpreters'}</Link>
-            <Link to="/notes">{isAr ? 'ملاحظات الممارسة' : 'Field notes'}</Link>
+            <Link to="/for-interpreters">{isAr ? 'للمترجمين' : 'For interpreters'}</Link>
+            <Link to="/field-notes">{isAr ? 'ملاحظات الممارسة' : 'Field notes'}</Link>
             <Link to="/faq">{isAr ? 'الأسئلة الشائعة' : 'FAQ'}</Link>
             <Link to="/contact">{isAr ? 'تواصل معنا' : 'Contact'}</Link>
           </nav>
 
           <nav className={`pub-footer-col ${footerStyles.col}`} aria-label={isAr ? 'الحدود والثقة' : 'Boundaries & trust'}>
             <h3 className={`pub-footer-heading ${footerStyles.colTitle}`}>{isAr ? 'الحدود والثقة' : 'Boundaries & trust'}</h3>
-            <Link to="/privacy">{isAr ? 'نظرة على الخصوصية' : 'Privacy overview'}</Link>
-            <Link to="/privacy">{isAr ? 'حدود المنصة' : 'Platform boundaries'}</Link>
-            <Link to="/privacy">{isAr ? 'حدود الذكاء الاصطناعي' : 'AI boundaries'}</Link>
+            <Link to="/privacy-charter">{isAr ? 'نظرة على الخصوصية' : 'Privacy overview'}</Link>
+            <Link to="/privacy-charter">{isAr ? 'حدود المنصة' : 'Platform boundaries'}</Link>
+            <Link to="/ai-boundaries">{isAr ? 'حدود الذكاء الاصطناعي' : 'AI boundaries'}</Link>
             <Link to="/status">{isAr ? 'الحالة والقيود' : 'Status & limitations'}</Link>
+            <Link to="/security">{isAr ? 'الأمن' : 'Security'}</Link>
           </nav>
 
           <nav className={`pub-footer-col ${footerStyles.col}`} aria-label={isAr ? 'ابدأ هنا' : 'Start here'}>
@@ -97,8 +98,8 @@ export function PublicShell({
         <div className={`pub-footer-meta ${footerStyles.meta}`}>
           <span>© {new Date().getUTCFullYear()} VoxRelay</span>
           <nav aria-label={isAr ? 'الخصوصية والدعم' : 'Privacy and support'}>
-            <Link to="/privacy">{isAr ? 'ميثاق الخصوصية' : 'Privacy charter'}</Link>
-            <a href="/privacy#cookies-sessions">{isAr ? 'ملفات تعريف الارتباط والجلسات' : 'Cookies & sessions'}</a>
+            <Link to="/privacy-charter">{isAr ? 'ميثاق الخصوصية' : 'Privacy charter'}</Link>
+            <a href="/privacy-charter#article-5">{isAr ? 'ملفات تعريف الارتباط والجلسات' : 'Cookies & sessions'}</a>
             <Link to="/contact">{isAr ? 'تواصل الدعم' : 'Contact support'}</Link>
           </nav>
         </div>
