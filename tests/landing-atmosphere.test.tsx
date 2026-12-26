@@ -50,12 +50,12 @@ it('opens the How-it-works dropdown on hover/focus with the audience links', () 
   expect(css).toContain('visibility: visible');
 });
 
-it('wires the motion-pause signal into the hero sunrise', () => {
+it('wires the motion-pause signal into the Twilight hero', () => {
   const hero = readFileSync(join(process.cwd(), 'src/components/HeroDawn.tsx'), 'utf8');
   const heroCss = readFileSync(join(process.cwd(), 'src/components/hero-dawn.css'), 'utf8');
   expect(hero).toContain("addEventListener('voxrelay:motion-pause'");
   expect(hero).toContain('is-paused');
-  expect(heroCss).toContain('.vx.is-paused');
+  expect(heroCss).toContain('.twilight-hero.is-paused');
   expect(heroCss).toContain('animation-play-state: paused');
 });
 

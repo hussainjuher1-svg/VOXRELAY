@@ -1,25 +1,46 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import './hero-dawn.css';
 
-const CHECKS = ['Terms', 'Brief', 'Microphone', 'Hours'] as const;
-const WORDS = ['languages', 'idiomas', 'langues', '言語'];
+const CHECK_ORDER = ['Terms', 'Brief', 'Microphone', 'Hours'] as const;
+const SESSIONS = [
+  { id: 'cardiology', label: 'Cardiology intake · 2:00' },
+  { id: 'asylum', label: 'Asylum hearing · 4:15' },
+  { id: 'board', label: 'Board briefing · 9:30' },
+] as const;
+const LIGHT_LABELS = [
+  'Pre-dawn quiet',
+  'First light · 25%',
+  'Warming · 50%',
+  'Almost there · 75%',
+  'Full light · Ready',
+] as const;
+type SessionId = (typeof SESSIONS)[number]['id'];
 
+/**
+ * Twilight Studio hero: full-bleed 35mm photograph with the 4-step
+ * progressive tungsten illumination engine driven by the readiness dock.
+ * Auto-cycles 0/4 → 1/4 → 2/4 → 3/4 → 4/4 (2900ms hold at full light);
+ * clicking a check pill pauses the cycle and toggles that stage; the
+ * Auto toggle resumes/pauses. Honors the site-wide motion-pause signal
+ * (voxrelay:motion-pause) and prefers-reduced-motion (defaults to 4/4).
+ */
 export default function HeroDawn() {
-  const rootRef = useRef<HTMLElement | null>(null);
   const reducedMotion =
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const [state, setState] = useState<boolean[]>(() =>
-    new Array<boolean>(CHECKS.length).fill(reducedMotion),
+  const [checks, setChecks] = useState<boolean[]>(() =>
+    reducedMotion ? [true, true, true, true] : [true, false, false, false],
   );
-  const autoRef = useRef(!reducedMotion);
-  const tickRef = useRef(0);
+  const [autoCycle, setAutoCycle] = useState(!reducedMotion);
+  const [sessionId, setSessionId] = useState<SessionId>('cardiology');
   const [navPaused, setNavPaused] = useState(false);
+  const done = checks.filter(Boolean).length;
+  const effectivePaused = navPaused || reducedMotion;
 
   // Site-wide motion-pause signal (voxrelay:motion-pause / reduced motion) —
-  // freezes the sunrise drift and the auto-check/word rotation, like the
-  // other landing stages.
+  // freezes the auto-cycle and ambient/prismatic animation, like the other
+  // landing stages.
   useEffect(() => {
     const onPause = (e: Event) => {
       const detail = (e as CustomEvent<{ paused?: boolean }>).detail;
@@ -29,102 +50,136 @@ export default function HeroDawn() {
     return () => window.removeEventListener('voxrelay:motion-pause', onPause);
   }, []);
 
-  // Auto-check one item every 1.5s (stopping after Hours) and rotate the
-  // word. Clicking any check stops the auto-check permanently.
+  // Auto-cycle: step every 1350ms (1050ms from 0/4), hold 2900ms at 4/4.
   useEffect(() => {
-    if (reducedMotion || navPaused) return;
-    const timer = window.setInterval(() => {
-      setState((prev) => {
-        if (!autoRef.current) return prev;
-        const i = prev.indexOf(false);
-        if (i < 0 || tickRef.current === 0) return prev;
-        const next = [...prev];
-        next[i] = true;
-        if (i === CHECKS.length - 1) autoRef.current = false;
-        return next;
-      });
-      tickRef.current++;
-      if (tickRef.current % 2 === 0) {
-        const wordEl = rootRef.current?.querySelector<HTMLElement>('.word');
-        if (wordEl) {
-          wordEl.textContent = WORDS[(tickRef.current / 2) % WORDS.length];
-          wordEl.style.animation = 'none';
-          void wordEl.offsetWidth;
-          wordEl.style.animation = '';
-        }
-      }
-    }, 1500);
-    return () => window.clearInterval(timer);
-  }, [reducedMotion, navPaused]);
+    if (!autoCycle || effectivePaused) return;
+    const delay = done === 4 ? 2900 : done === 0 ? 1050 : 1350;
+    const timer = window.setTimeout(() => {
+      const next = (done + 1) % 5;
+      setChecks(CHECK_ORDER.map((_, i) => i < next));
+    }, delay);
+    return () => window.clearTimeout(timer);
+  }, [autoCycle, effectivePaused, checks, done]);
 
-  // Reflect the checks in --k, the .ready state, and the status label.
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    const n = state.filter(Boolean).length;
-    root.style.setProperty('--k', String(n / CHECKS.length));
-    root.classList.toggle('ready', n === CHECKS.length);
-    const label = root.querySelector('.st b');
-    if (label) {
-      label.textContent =
-        n === CHECKS.length ? "You're ready." : `${CHECKS.length - n}${n === 3 ? ' thing to go' : ' things to go'}`;
-    }
-  }, [state]);
+  const stepTo = (n: number) => setChecks(CHECK_ORDER.map((_, i) => i < n));
 
-  const toggle = (idx: number) => {
-    autoRef.current = false;
-    setState((prev) => {
-      const next = [...prev];
-      next[idx] = !next[idx];
-      return next;
-    });
+  const toggleCheck = (idx: number) => {
+    setAutoCycle(false);
+    setChecks((prev) => prev.map((v, i) => (i === idx ? !v : v)));
   };
 
+  const selectSession = (id: SessionId) => {
+    setSessionId(id);
+    stepTo(0);
+  };
+
+  const status =
+    done === 4 ? "You're ready." : done === 0 ? 'Preparing session…' : `${done} of 4 settled.`;
+
   return (
-    <section className={`vx${navPaused ? ' is-paused' : ''}`} ref={rootRef} aria-label="VoxRelay">
-      <div className="l day" />
-      <div className="l stars" />
-      <div className="l sun" />
-      <img className="l rg" src="/images/hero-dawn/ridge-back.webp" alt="" />
-      <img className="l mist" src="/images/hero-dawn/mist.webp" alt="" />
-      <img className="l rg" style={{ '--n': '.42' } as React.CSSProperties} src="/images/hero-dawn/ridge-mid.webp" alt="" />
-      <img
-        className="l rg"
-        style={{ '--n': '.6' } as React.CSSProperties}
-        src="/images/hero-dawn/ridge-front.webp"
-        alt="An interpreter in headphones standing on a hill at first light"
-      />
-      <main>
-        <div className="tag">Human-led. Never AI-replaced.</div>
-        <h1>
-          Be ready before
+    <section
+      id="voxrelay-hero"
+      className={`twilight-hero${navPaused ? ' is-paused' : ''}`}
+      data-light-level={done}
+      aria-label="VoxRelay Hero"
+    >
+      <div className="hero-bg-layer">
+        <img
+          className="ambient-photo"
+          src="/images/hero/twilight-studio.jpg"
+          alt="Quiet interpreting desk at twilight with warm brass desk lamp, open linen notebook, and studio headphones"
+          fetchPriority="high"
+        />
+        <div className="hero-dark-veil" />
+        <div className="hero-light-bloom" />
+        <div className="hero-readability-scrim" />
+      </div>
+
+      <main className="hero-center">
+        <div className="kicker-line">Infrastructure for human interpreters</div>
+        <h1 className="hero-h1">
+          Composed before
           <br />
           the first word.
         </h1>
-        <p className="sub">
-          Infrastructure for the humans between <span className="word">languages</span>.
+        <p className="hero-sub">
+          Every term, brief, and sound check settled in quiet — so when human voices meet, nothing
+          stands between them.
         </p>
-        <div className="row">
-          <a className="btn main-cta" href="/login?mode=signup&returnTo=/app">
+        <div className="cta-row">
+          <a className="btn-primary-ivory" href="/login?mode=signup&returnTo=/app">
             Create your workspace
           </a>
-          <a className="btn" href="/contact?audience=organization">
+          <a className="btn-glass-dark" href="/contact?audience=organization">
             Request organization access
           </a>
         </div>
-        <div className="free">Free for interpreters. No calls. No recordings.</div>
+        <p className="reassurance">Free for interpreters. Human-led. No calls, no recordings.</p>
       </main>
-      <div className="bar" aria-label="Session readiness">
-        <div className="st">
-          <small>Example: cardiology intake, 2:00</small>
-          <b aria-live="polite" />
+
+      <div className="dock-wrap">
+        <div className="glass-dock prismatic-frame">
+          <div className="dock-top-row">
+            <div className="dock-session-select" role="group" aria-label="Session examples">
+              {SESSIONS.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={`session-chip${s.id === sessionId ? ' is-active' : ''}`}
+                  aria-pressed={s.id === sessionId}
+                  onClick={() => selectSession(s.id)}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+            <div className="dock-light-meter">
+              <span>{LIGHT_LABELS[done]}</span>
+              <span className="light-pips" aria-hidden="true">
+                {[1, 2, 3, 4].map((n) => (
+                  <span key={n} className={`light-pip${n <= done ? ' is-lit' : ''}`} />
+                ))}
+              </span>
+              <button type="button" className="auto-toggle-btn" onClick={() => setAutoCycle((v) => !v)}>
+                {`Auto: ${autoCycle && !effectivePaused ? 'On' : 'Off'}`}
+              </button>
+            </div>
+          </div>
+          <div className="dock-main-row">
+            <div className="dock-status" aria-live="polite">
+              {status}
+            </div>
+            <div className="dock-checks" aria-label="Session readiness">
+              {CHECK_ORDER.map((label, idx) => (
+                <button
+                  key={label}
+                  type="button"
+                  className={`check-pill${checks[idx] ? ' is-done' : ''}`}
+                  aria-pressed={checks[idx]}
+                  onClick={() => toggleCheck(idx)}
+                >
+                  <span className="check-circle" aria-hidden="true">
+                    {checks[idx] ? (
+                      <svg
+                        width="11"
+                        height="11"
+                        viewBox="0 0 12 12"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        <path d="M2.2 6.2l2.5 2.5 5.1-5.4" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    ) : null}
+                  </span>
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
-        {CHECKS.map((label, idx) => (
-          <button key={label} className="it" type="button" aria-pressed={state[idx]} onClick={() => toggle(idx)}>
-            <i aria-hidden="true">✓</i>
-            {label}
-          </button>
-        ))}
       </div>
     </section>
   );
