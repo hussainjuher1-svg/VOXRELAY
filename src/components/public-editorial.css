@@ -59,29 +59,8 @@
 }
 .public-shell .pub-nav-trigger:hover,
 .public-shell .pub-nav-trigger[aria-expanded='true'] { color: #a23624; background: rgba(23,58,50,.07); }
-.public-shell .pub-nav-panel {
-  position: absolute;
-  z-index: 1;
-  top: calc(100% + 10px);
-  inset-inline: 0;
-  width: min(840px, 100%);
-  max-height: calc(100dvh - 96px);
-  margin-inline: auto;
-  overflow-y: auto;
-  padding: 14px;
-  border: 1px solid rgba(20, 20, 19, .085);
-  border-radius: 22px;
-  background-color: #ffffff;
-  box-shadow: 0 28px 64px -22px rgba(20, 20, 19, .24), inset 0 1px 0 rgba(255, 255, 255, .95);
-  animation: public-menu-fade .18s ease-out both;
-}
-@keyframes public-menu-fade { from { opacity: 0; transform: translateY(-6px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
-@media (prefers-reduced-motion: reduce) { .public-shell .pub-nav-panel { animation: none; } }
-.public-shell .pub-nav-panel-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
-.public-shell .pub-nav-panel-grid a { display: block; padding-block: 15px; padding-inline: 62px 36px; border-radius: 14px; color: #141413; text-decoration: none; background: #faf9f5; border: 1px solid rgba(20,20,19,.065); transition: background .2s ease, transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
-.public-shell .pub-nav-panel-grid a:hover { background: #fff; transform: translateY(-1.5px); box-shadow: 0 12px 28px -16px rgba(20,20,19,.18); }
-.public-shell .pub-nav-panel-grid b { display: block; font-size: 14.75px; font-weight: 550; }
-.public-shell .pub-nav-panel-grid span { display: block; margin-top: 3px; color: #5d5b54; font-size: 13px; line-height: 1.42; }
+/* Mega menu panel styles live with the landing panel in public-mymind.css
+   (cream prism panel: directory list + feature plate + sentence-case foot). */
 .public-shell .pub-actions { display: flex; align-items: center; gap: 4px; flex: none; }
 .public-shell .hdr-lang-btn { padding: 9px 7px; white-space: nowrap; }
 .public-shell .hdr-signin-link { display: inline-flex; padding: 9px 10px; color: #4e5d50; font-size: 15px; font-weight: 400; white-space: nowrap; }

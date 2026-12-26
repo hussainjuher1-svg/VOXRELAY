@@ -158,45 +158,45 @@
   }
 }
 
-/* ---- "How it works" hover dropdown ---------------------------------------
-   Like the site header on other pages: hovering (or tabbing to) How it
-   works opens a frosted panel with the guide + audience links, easing
-   down into place. Clicking the top link still navigates directly. */
+/* ---- Mega menu dropdowns (all three pill triggers) -------------------
+   Hovering (or tabbing to) a pill trigger opens the cream prism panel
+   whose structural styles live in public-mymind.css; clicking the
+   trigger still navigates directly. The panel anchors to .navw
+   (position:relative) so it centers under the whole pill, like the
+   reference .mega-anchor. */
 #landing-redesign-root.vox-landing-redesign .pill .nav-drop {
-  position: relative;
+  position: static;
   display: inline-flex;
 }
 
 #landing-redesign-root.vox-landing-redesign .pill .nav-drop__panel {
   position: absolute;
-  top: calc(100% + 10px);
+  top: calc(100% + 12px);
   left: 50%;
-  transform: translate(-50%, 6px);
-  min-width: 272px;
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  border-radius: 18px;
-  background: var(--glass-light-bg);
-  backdrop-filter: var(--glass-light-blur);
-  -webkit-backdrop-filter: var(--glass-light-blur);
-  border: var(--glass-light-border);
-  box-shadow: var(--glass-light-shadow);
+  transform: translate(-50%, 8px);
+  width: min(860px, calc(100vw - 24px));
+  max-height: calc(100dvh - 110px);
+  overflow-x: hidden;
+  overflow-y: auto;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.22s;
   z-index: 70;
 }
 
-/* Invisible bridge so the mouse can cross the gap without the panel closing. */
-#landing-redesign-root.vox-landing-redesign .pill .nav-drop__panel::before {
+/* Invisible bridge across the 12px gap so the mouse can reach the panel
+   without the hover (and therefore the panel) dropping. Rendered only
+   while the trigger itself is hovered/focused. */
+#landing-redesign-root.vox-landing-redesign .pill .nav-drop::after {
   content: "";
+  display: none;
   position: absolute;
-  left: 0;
-  right: 0;
-  top: -14px;
-  height: 14px;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(860px, calc(100vw - 24px));
+  height: 16px;
 }
 
 #landing-redesign-root.vox-landing-redesign .pill .nav-drop:hover .nav-drop__panel,
@@ -207,30 +207,28 @@
   transform: translate(-50%, 0);
 }
 
-#landing-redesign-root.vox-landing-redesign .pill .nav-drop__panel a {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  padding: 9px 12px;
-  border-radius: 12px;
-  text-decoration: none;
-  color: var(--ink);
-  transition: background-color 0.15s ease;
+#landing-redesign-root.vox-landing-redesign .pill .nav-drop:hover::after,
+#landing-redesign-root.vox-landing-redesign .pill .nav-drop:focus-within::after {
+  display: block;
 }
 
-#landing-redesign-root.vox-landing-redesign .pill .nav-drop__panel a:hover,
-#landing-redesign-root.vox-landing-redesign .pill .nav-drop__panel a:focus-visible {
-  background: rgba(23, 58, 50, 0.08);
-}
-
-#landing-redesign-root.vox-landing-redesign .pill .nav-drop__panel b {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-#landing-redesign-root.vox-landing-redesign .pill .nav-drop__panel small {
-  font-size: 12.5px;
+#landing-redesign-root.vox-landing-redesign .pill .nav-chevron {
+  width: 12px;
+  height: 12px;
+  flex: none;
   color: var(--muted);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+}
+
+#landing-redesign-root.vox-landing-redesign .pill .nav-drop:hover .nav-chevron,
+#landing-redesign-root.vox-landing-redesign .pill .nav-drop:focus-within .nav-chevron {
+  transform: rotate(180deg);
+  color: var(--ink);
+}
+
+#landing-redesign-root.vox-landing-redesign .pill .nav-drop:hover .nl,
+#landing-redesign-root.vox-landing-redesign .pill .nav-drop:focus-within .nl {
+  font-weight: 600;
 }
 
 @media (prefers-reduced-motion: reduce) {
