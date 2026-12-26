@@ -13,12 +13,13 @@ it('paints translucent washes into portal section backgrounds only', () => {
     expect(css).toContain(selector);
   }
   expect(css).toContain('background-image:');
-  // Atmosphere washes stay blur-free; the only backdrop-filter in the file
-  // is the frosted How-it-works dropdown panel (standard + -webkit pair).
+  // Atmosphere washes stay blur-free in this file; the frosted panel blur
+  // lives on the shared .mega-panel rule in public-mymind.css (both navs).
   expect(css).not.toContain('blur(');
   expect((css.match(/backdrop-filter/g) || []).length).toBeLessThanOrEqual(2);
-  const dropBlock = css.slice(css.indexOf('.nav-drop__panel {'));
-  expect(dropBlock).toContain('backdrop-filter');
+  const sharedCss = readFileSync(join(process.cwd(), 'src/components/public-mymind.css'), 'utf8');
+  const panelBlock = sharedCss.slice(sharedCss.indexOf('#landing-redesign-root.vox-landing-redesign .mega-panel'));
+  expect(panelBlock).toContain('backdrop-filter: blur(24px) saturate(160%)');
 });
 
 it('adds the same washes inline for the JS-painted sections', () => {
