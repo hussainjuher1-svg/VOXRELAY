@@ -135,6 +135,7 @@ export function AppRoutes() {
             <Route path="/app/terminology" element={<WorkspaceGate />} />
             <Route path="/app/device-check" element={<WorkspaceGate />} />
             <Route path="/app/notes" element={<WorkspaceGate />} />
+            <Route path="/app/settings" element={<WorkspaceGate />} />
             <Route path="/app/billing" element={<WorkspaceGate />} />
             <Route path="/app/assistant" element={<RecordsAssistantPage />} />
             <Route path="/app/support" element={<WorkspaceGate />} />
