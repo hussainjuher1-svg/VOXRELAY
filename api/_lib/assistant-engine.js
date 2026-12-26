@@ -459,14 +459,14 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
         `CONVERSATION STATE: ${isFirstTurn ? 'First turn of conversation.' : `Ongoing conversation (${safeHistory.length} prior turns in history — DO NOT re-greet or act like a stranger).`}`,
         authStateLine,
         snapshotContext,
-        `RETRIEVED KNOWLEDGE BASE:\n${kbContext || 'No VOXRELAY KB article matched (general conversation or open topic — answer naturally and helpfully in context!).'}`,
+        `RETRIEVED KNOWLEDGE BASE:\n${kbContext || 'No VOXRELAY KB article matched. If the message is unrelated to VOXRELAY or interpreter preparation, politely decline in 1-2 warm sentences (no external links, no off-topic answers) and offer 2-3 crisp VOXRELAY bullets.'}`,
       ].join('\n\n');
       const aiRes = await adapter.complete({
         systemPrompt: buildAgentSystemPrompt({ locale: lang, mode: 'ask', role, route }),
         userPrompt,
         history: safeHistory,
-        temperature: 0.48,
-        maxTokens: 560,
+        temperature: 0.2,
+        maxTokens: 520,
       });
       const { cleanText, navTo } = extractNavDirective(aiRes.text);
       const rawNavTarget = navTo || navIntent?.route || null;

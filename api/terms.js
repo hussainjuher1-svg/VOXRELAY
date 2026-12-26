@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { enforceSameOrigin, resolveActor } from './_lib/auth-session.js';
 import { HttpError } from './_lib/authz.js';
-import { isUuid, logApiError, readJsonBody, sendJson } from './_lib/core.js';
+import { enforceLocalRateLimit, enforceRateLimit, isUuid, logApiError, readJsonBody, sendJson } from './_lib/core.js';
 import { getLocalDb } from './_lib/local-db.js';
 import { authenticateRequest, getServiceClient } from './_lib/supabase.js';
 import { termCreateSchema } from './_lib/validate.js';
@@ -20,6 +20,7 @@ export default async function handler(req, res) {
       }
 
       if (req.method === 'POST') {
+        enforceLocalRateLimit(db, `terms:user:${actor.user.id}`, { maxRequests: 30, windowMs: 900_000 });
         const body = await readJsonBody(req);
         const items = Array.isArray(body?.terms) ? body.terms : [body];
         const created = [];
@@ -74,6 +75,7 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
+      await enforceRateLimit(ctx.supabase, `terms:user:${ctx.userId}`, { maxRequests: 30, windowMs: 900_000 });
       const body = await readJsonBody(req);
       const items = Array.isArray(body?.terms) ? body.terms : [body];
       const rowsToInsert = [];

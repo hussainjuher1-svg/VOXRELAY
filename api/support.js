@@ -116,11 +116,19 @@ export default async function handler(req, res) {
         .single();
       if (error) throw new Error(error.message);
 
-      await ctx.supabase.from('support_messages').insert({
+      const { error: msgErr } = await ctx.supabase.from('support_messages').insert({
         request_id: created.id,
         author_id: ctx.userId,
         body: `${parsed.data.subject}\n\n${parsed.data.body}`,
       });
+      if (msgErr) {
+        try {
+          await ctx.supabase.from('support_requests').delete().eq('id', created.id).eq('requester_id', ctx.userId);
+        } catch {
+          // best-effort rollback
+        }
+        throw new Error(msgErr.message);
+      }
 
       return sendJson(res, 201, {
         ok: true,

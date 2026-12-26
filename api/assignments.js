@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { enforceSameOrigin, resolveActor } from './_lib/auth-session.js';
 import { HttpError, requireCapability, serializeAssignment } from './_lib/authz.js';
-import { readJsonBody, sendJson } from './_lib/core.js';
+import { enforceLocalRateLimit, enforceRateLimit, isUuid, readJsonBody, sendJson } from './_lib/core.js';
 import { getLocalDb, writeLocalAudit } from './_lib/local-db.js';
 import { computeReadiness } from './_lib/readiness.js';
 import { authenticateRequest } from './_lib/supabase.js';
@@ -83,6 +83,7 @@ async function handleLocal(req, res, actor) {
   }
 
   if (req.method === 'POST') {
+    enforceLocalRateLimit(db, `assignments:user:${actor.user.id}`, { maxRequests: 60, windowMs: 900_000 });
     const body = await readJsonBody(req);
     const parsed = assignmentCreateSchema.safeParse(body);
     if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0].message });
@@ -288,10 +289,14 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
+      await enforceRateLimit(ctx.supabase, `assignments:user:${ctx.userId}`, { maxRequests: 60, windowMs: 900_000 });
       const body = await readJsonBody(req);
       const parsed = assignmentCreateSchema.safeParse(body);
       if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0].message });
       const d = parsed.data;
+      if (d.assignee_user_id && !d.org_id) {
+        return sendJson(res, 400, { error: 'Organization is required for an assignee.' });
+      }
       const key = creationKey(req, d);
 
       let ownerId = ctx.userId;
@@ -337,6 +342,7 @@ export default async function handler(req, res) {
     }
 
     if (!id) return sendJson(res, 400, { error: 'Assignment ID is required.' });
+    if (!isUuid(id)) return sendJson(res, 400, { error: 'Invalid assignment ID.' });
 
     const { data: assignment, error: assignmentError } = await ctx.supabase.from('assignments').select('*').eq('id', id).maybeSingle();
     if (assignmentError) throw new Error(assignmentError.message);

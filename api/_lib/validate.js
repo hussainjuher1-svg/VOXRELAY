@@ -107,7 +107,12 @@ export const sessionDocSchema = z.object({
   assignment_id: z.string().uuid(),
   encounter_type: z.string().min(1).max(80),
   mode: z.enum(['consecutive', 'simultaneous', 'sight_translation', 'mixed']),
-  intervention_counts: z.record(z.string(), z.number().int().min(0).max(999)).default({}),
+  intervention_counts: z
+    .record(z.string().min(1).max(64), z.number().int().min(0).max(999))
+    .refine((obj) => Object.keys(obj).length <= 30, {
+      message: 'Intervention counts cannot exceed 30 entries.',
+    })
+    .default({}),
   flags: z.array(z.string().max(64)).max(10).default([]),
   process_note: maxCodePoints(400, 'Process note').default(''),
   action: z.enum(['save_draft', 'submit', 'approve', 'reopen']).default('save_draft'),

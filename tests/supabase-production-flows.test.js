@@ -643,6 +643,7 @@ describe('Production Supabase mode (VERCEL=1): reliability, two-phase invites, r
 
   beforeAll(async () => {
     process.env.VERCEL = '1';
+    process.env.APP_ORIGIN = 'https://voxrelay-test.example';
     process.env.SUPABASE_URL = 'https://prod-test.supabase.co';
     process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role-secret-not-real';
     process.env.VITE_SUPABASE_ANON_KEY = 'test-anon-key-not-real';
@@ -656,12 +657,14 @@ describe('Production Supabase mode (VERCEL=1): reliability, two-phase invites, r
 
   afterAll(() => {
     delete process.env.VERCEL;
+    delete process.env.APP_ORIGIN;
     delete process.env.SUPABASE_URL;
     delete process.env.SUPABASE_SERVICE_ROLE_KEY;
     delete process.env.VITE_SUPABASE_ANON_KEY;
   });
 
   beforeEach(() => {
+    process.env.APP_ORIGIN = 'https://voxrelay-test.example';
     resetHarness();
   });
 

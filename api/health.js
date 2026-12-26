@@ -35,12 +35,12 @@ export default async function handler(req, res) {
       if (!error) {
         const configIssues = isProd ? getProductionConfigIssues() : [];
         if (configIssues.length > 0) {
+          console.error('[VOXRELAY] /api/health production config validation failed:', configIssues);
           return sendJson(res, 503, {
             ok: false,
             service: 'voxrelay-api',
             db: 'supabase',
             error: 'Production configuration validation failed.',
-            issues: configIssues,
           });
         }
         return sendJson(res, 200, { ok: true, service: 'voxrelay-api', db: 'supabase' });

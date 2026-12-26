@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { enforceSameOrigin } from './_lib/auth-session.js';
 import { HttpError } from './_lib/authz.js';
-import { enforceLocalRateLimit, enforceRateLimit, escapeHtml, getClientIp, logApiError, readJsonBody, sendJson } from './_lib/core.js';
+import { enforceLocalRateLimit, enforceRateLimit, escapeHtml, getClientIp, hashKey, logApiError, readJsonBody, sendJson } from './_lib/core.js';
 import { sendTransactionalEmail } from './_lib/email.js';
 import { buildAccessConfirmationEmail } from './_lib/email-templates.js';
 import { enqueueOutboxEmail, getLocalDb, writeLocalAudit } from './_lib/local-db.js';
@@ -33,6 +33,7 @@ export default async function handler(req, res) {
     const service = getServiceClient();
     if (service) {
       await enforceRateLimit(service, `contact:${ip}`, { maxRequests: 6, windowMs: 3600_000 });
+      await enforceRateLimit(service, `contact:email:${hashKey(email)}`, { maxRequests: 3, windowMs: 3600_000 });
       const { error } = await service.from('access_requests').insert({
         name: fullName,
         email,
@@ -69,8 +70,9 @@ export default async function handler(req, res) {
       return sendJson(res, 503, { error: 'Contact service is not configured yet.' });
     }
 
-    // Atomic local SQLite rate limit (6 per hour per IP)
+    // Atomic local SQLite rate limit (6 per hour per IP, 3 per hour per email)
     enforceLocalRateLimit(db, `contact:${ip}`, { maxRequests: 6, windowMs: 3600_000 });
+    enforceLocalRateLimit(db, `contact:email:${hashKey(email)}`, { maxRequests: 3, windowMs: 3600_000 });
 
     const id = crypto.randomUUID();
     const now = new Date().toISOString();

@@ -41,11 +41,15 @@ export function getClientIp(req) {
     const realIp = String(headers['x-real-ip'] || '').trim();
     if (realIp) return realIp;
   }
-  const realIp = String(headers['x-real-ip'] || '').trim();
-  if (realIp) return realIp;
+  const trustProxy = process.env.TRUST_PROXY === '1';
+  if (trustProxy) {
+    const realIp = String(headers['x-real-ip'] || '').trim();
+    if (realIp) return realIp;
+    const xff = String(headers['x-forwarded-for'] || '').split(',')[0].trim();
+    if (xff) return xff;
+  }
   if (req?.socket?.remoteAddress) return String(req.socket.remoteAddress).trim();
-  const xff = String(headers['x-forwarded-for'] || '').split(',')[0].trim();
-  return xff || 'unknown';
+  return 'unknown';
 }
 
 export function logApiError(area, req, err) {

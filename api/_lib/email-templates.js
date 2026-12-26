@@ -1,3 +1,5 @@
+import { escapeHtml } from './core.js';
+
 export function buildAccessConfirmationEmail({ locale = 'en', fullName, email, role }) {
   const greeting = fullName ? fullName : email;
   if (locale === 'ar') {
@@ -28,12 +30,4 @@ export function buildInviteEmail({ locale = 'en', fullName, inviteUrl, role }) {
     textBody: `Hello ${greeting},\n\nYour VOXRELAY access request (${role}) was approved. Use this one-time link (valid for 7 days) to activate your account:\n${inviteUrl}\n\n— VOXRELAY`,
     htmlBody: `<div style="font-family:sans-serif;line-height:1.6;color:#17171a"><h2>Your VOXRELAY invite is ready</h2><p>Hello ${escapeHtml(greeting)},</p><p>Your access request (${escapeHtml(role)}) was approved. Use this one-time link to activate your account:</p><p><a href="${escapeHtml(inviteUrl)}">${escapeHtml(inviteUrl)}</a></p></div>`,
   };
-}
-
-function escapeHtml(str) {
-  return String(str || '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
 }

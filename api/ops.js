@@ -3,7 +3,7 @@ import { enforceSameOrigin, resolveActor } from './_lib/auth-session.js';
 import { evaluateAssistantRequest, matchTopic } from './_lib/assistant.js';
 import { runNotesAudioTranscribe, runNotesFlow } from './_lib/assistant-engine.js';
 import { can, canReadDoc, canReopenDoc, canReviewDoc, HttpError, isPlatformAdminActor, requireCapability } from './_lib/authz.js';
-import { enforceLocalRateLimit, enforceRateLimit, getClientIp, logApiError, readJsonBody, sendJson, streamRoute } from './_lib/core.js';
+import { enforceLocalRateLimit, enforceRateLimit, getClientIp, isUuid, logApiError, readJsonBody, sendJson, streamRoute } from './_lib/core.js';
 import { getLocalDb, writeLocalAudit } from './_lib/local-db.js';
 import { computeBillingAmountCents, computeQualityIndicators, summarizeReports } from './_lib/ops-metrics.js';
 import { authenticateRequest } from './_lib/supabase.js';
@@ -324,6 +324,7 @@ async function handleLocalOps(req, res, actor, resource) {
   }
 
   if (resource === 'assistant' && req.method === 'POST') {
+    enforceLocalRateLimit(db, `assistant:${userId}`, { maxRequests: 20, windowMs: 60_000 });
     const body = await readJsonBody(req);
     const parsed = assistantRequestSchema.safeParse(body);
     if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0].message });
@@ -429,7 +430,12 @@ export default async function handler(req, res) {
         }
       }
       if (req.method === 'GET') {
-        const size = Math.min(262144, Math.max(1024, Number(url.searchParams.get('bytes') || 65536)));
+        const rawBytesParam = url.searchParams.get('bytes');
+        const parsedBytes = rawBytesParam === null || rawBytesParam === '' ? 65536 : Number(rawBytesParam);
+        if (!Number.isFinite(parsedBytes)) {
+          return sendJson(res, 400, { error: 'Invalid bytes parameter.' });
+        }
+        const size = Math.min(262144, Math.max(1024, Math.trunc(parsedBytes)));
         res.statusCode = 200;
         res.setHeader('Content-Type', 'text/plain; charset=utf-8');
         res.setHeader('Cache-Control', 'no-store');
@@ -553,6 +559,7 @@ export default async function handler(req, res) {
         return sendJson(res, 200, { settings: settings || null, records: records || [] });
       }
       if (req.method === 'POST') {
+        await enforceRateLimit(ctx.supabase, `billing:user:${ctx.userId}`, { maxRequests: 60, windowMs: 900_000 });
         const body = await readJsonBody(req);
         const parsed = billingRecordCreateSchema.safeParse(body);
         if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0]?.message || 'Invalid billing entry' });
@@ -610,6 +617,7 @@ export default async function handler(req, res) {
         return sendJson(res, 200, { data: data || [] });
       }
       if (req.method === 'POST') {
+        await enforceRateLimit(ctx.supabase, `device_check:user:${ctx.userId}`, { maxRequests: 60, windowMs: 900_000 });
         const body = await readJsonBody(req);
         const parsed = deviceCheckCreateSchema.safeParse(body);
         if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0]?.message || 'Invalid device check' });
@@ -651,6 +659,9 @@ export default async function handler(req, res) {
           (data.org_id && ctx.membership?.org_id === data.org_id &&
            ['owner', 'admin', 'coordinator'].includes(ctx.membership.role))));
       };
+      if (isRealAssignment && !isUuid(assignmentId)) {
+        return sendJson(res, 400, { error: 'Invalid assignment ID.' });
+      }
       if (isRealAssignment && !(await canAccessAssignment(assignmentId))) {
         return sendJson(res, 404, { error: 'Assignment not found.' });
       }
@@ -672,6 +683,9 @@ export default async function handler(req, res) {
         const parsed = sessionEventCreateSchema.safeParse(body);
         if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0]?.message || 'Invalid session event' });
         const aid = parsed.data.assignment_id || assignmentId;
+        if (aid !== 'preview' && !isUuid(aid)) {
+          return sendJson(res, 400, { error: 'Invalid assignment ID.' });
+        }
         if (aid !== 'preview' && aid !== assignmentId && !(await canAccessAssignment(aid))) {
           return sendJson(res, 404, { error: 'Assignment not found.' });
         }
@@ -783,6 +797,7 @@ export default async function handler(req, res) {
         });
       }
       if (req.method === 'POST') {
+        await enforceRateLimit(ctx.supabase, `diagnostics:user:${ctx.userId}`, { maxRequests: 60, windowMs: 900_000 });
         const body = await readJsonBody(req);
         const parsed = diagnosticsRunSchema.safeParse(body);
         if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0]?.message || 'Invalid diagnostics run' });
@@ -830,6 +845,7 @@ export default async function handler(req, res) {
         });
       }
       if (req.method === 'POST') {
+        await enforceRateLimit(ctx.supabase, `availability:user:${ctx.userId}`, { maxRequests: 60, windowMs: 900_000 });
         const body = await readJsonBody(req);
         const parsed = availabilityCreateSchema.safeParse(body);
         if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0]?.message || 'Valid YYYY-MM-DD date is required.' });
@@ -853,6 +869,7 @@ export default async function handler(req, res) {
         const url = new URL(req.url, 'http://localhost');
         const id = req.query?.id || url.searchParams.get('id');
         if (!id) return sendJson(res, 400, { error: 'Override ID is required.' });
+        if (!isUuid(id)) return sendJson(res, 400, { error: 'Invalid override ID.' });
         const { error } = await ctx.supabase.from('availability_overrides').delete().eq('id', id).eq('user_id', ctx.userId);
         if (error) throw new Error(error.message);
         return sendJson(res, 200, { ok: true });

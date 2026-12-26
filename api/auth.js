@@ -46,7 +46,7 @@ const authActionSchema = z.discriminatedUnion('action', [
   }),
   z.object({
     action: z.literal('forgot_password'),
-    email: z.string().trim().email().max(160),
+    email: emailAddressSchema,
   }),
   z.object({
     action: z.literal('signout'),
@@ -185,10 +185,16 @@ async function resolveMembershipRole(service, userId) {
   if (!service || !userId) return null;
   try {
     const result = await withTimeout(
-      service.from('memberships').select('org_id, role, status').eq('user_id', userId).eq('status', 'active').maybeSingle()
+      service
+        .from('memberships')
+        .select('org_id, role, status')
+        .eq('user_id', userId)
+        .eq('status', 'active')
+        .order('created_at', { ascending: true })
+        .limit(1)
     );
     if (result.error) return null;
-    return result.data || null;
+    return Array.isArray(result.data) ? (result.data[0] || null) : (result.data || null);
   } catch {
     return null;
   }
@@ -226,10 +232,15 @@ async function handleSupabaseSignin(data, req, res) {
   }
 
   // Local-mode sign-ins are rate limited by the SQLite branch before lookup.
-  // Serverless sign-ins need the database-backed limiter here.
-  if (!db && service) {
-    await enforceRateLimit(service, `signin:ip:${ip}`, { maxRequests: 30, windowMs: 900_000 });
-    await enforceRateLimit(service, `signin:email:${hashKey(email)}`, { maxRequests: 15, windowMs: 900_000 });
+  // Serverless sign-ins need the database-backed limiter here (fail closed in prod).
+  if (!db) {
+    if (service) {
+      await enforceRateLimit(service, `signin:ip:${ip}`, { maxRequests: 30, windowMs: 900_000 });
+      await enforceRateLimit(service, `signin:email:${hashKey(email)}`, { maxRequests: 15, windowMs: 900_000 });
+    } else if (process.env.VERCEL === '1' || process.env.NODE_ENV === 'production') {
+      console.error('[VOXRELAY] Hosted sign-in unavailable: SUPABASE_SERVICE_ROLE_KEY missing for rate limiting.');
+      return sendJson(res, 503, { error: 'Sign-in service is unavailable. Please try again later.' });
+    }
   }
 
   const client = createSupabaseCookieClient(req, res, { rememberMe: Boolean(data.rememberMe) });
