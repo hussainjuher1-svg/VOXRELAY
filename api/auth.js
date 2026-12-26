@@ -207,7 +207,19 @@ async function handleSupabaseSignin(data, req, res) {
   const email = data.email.toLowerCase();
 
   if (!url || !anonKey) {
-    return sendJson(res, 503, { error: 'Sign-in service is unavailable. Please try again later.' });
+    const missing = [
+      !url && 'SUPABASE_URL (or VITE_SUPABASE_URL)',
+      !anonKey && 'SUPABASE_ANON_KEY (or VITE_SUPABASE_ANON_KEY)',
+    ]
+      .filter(Boolean)
+      .join(', ');
+    console.error(
+      `[VOXRELAY] Hosted sign-in not configured — missing ${missing}. ` +
+        'Set them in .env.local for local dev (see .env.example), or use a local account.'
+    );
+    return sendJson(res, 503, {
+      error: `Sign-in service is unavailable. Please try again later. (Server config missing: ${missing})`,
+    });
   }
 
   // Local-mode sign-ins are rate limited by the SQLite branch before lookup.
@@ -219,13 +231,18 @@ async function handleSupabaseSignin(data, req, res) {
 
   const client = createSupabaseCookieClient(req, res, { rememberMe: Boolean(data.rememberMe) });
   if (!client) {
+    console.error('[VOXRELAY] Hosted sign-in unavailable: Supabase cookie client could not be created (check SUPABASE_URL / SUPABASE_ANON_KEY).');
     return sendJson(res, 503, { error: 'Sign-in service is unavailable. Please try again later.' });
   }
 
   let result;
   try {
     result = await withTimeout(client.auth.signInWithPassword({ email, password: data.password }));
-  } catch {
+  } catch (err) {
+    // Never swallow the cause: on a misconfigured/unreachable Supabase
+    // project this is the only place the real failure (network, invalid
+    // URL, timeout) surfaces — the client only sees the generic 503.
+    logApiError('auth', req, err instanceof Error ? err : new Error(String(err)));
     return sendJson(res, 503, { error: 'Sign-in service is unavailable. Please try again later.' });
   }
 
@@ -244,6 +261,9 @@ async function handleSupabaseSignin(data, req, res) {
       return sendJson(res, 429, { error: 'Too many sign-in attempts. Please wait a moment and try again.' });
     }
     if (status === 0 || status >= 500) {
+      console.error(
+        `[VOXRELAY] Hosted sign-in upstream failure (status=${status || 'network'}, code=${code || 'n/a'}): ${message}`
+      );
       return sendJson(res, 503, { error: 'Sign-in service is unavailable. Please try again later.' });
     }
     return sendJson(res, 401, { error: 'Invalid email or password.' });

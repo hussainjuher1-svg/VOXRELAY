@@ -6,6 +6,7 @@ import path from 'node:path';
 const require = createRequire(import.meta.url);
 let dbInstance = null;
 let dbInstancePath = '';
+let sqliteUnavailableWarned = false;
 
 export function isLocalDbAllowed() {
   return process.env.VERCEL !== '1';
@@ -21,6 +22,13 @@ export function getLocalDb() {
   try {
     ({ DatabaseSync } = require('node:sqlite'));
   } catch {
+    if (!sqliteUnavailableWarned) {
+      sqliteUnavailableWarned = true;
+      console.warn(
+        '[VOXRELAY] node:sqlite is unavailable — local SQLite accounts are disabled in this Node runtime ' +
+          '(requires Node >= 22.5). Only hosted Supabase sign-in will work; without Supabase env vars the API returns 503.'
+      );
+    }
     return null;
   }
 
