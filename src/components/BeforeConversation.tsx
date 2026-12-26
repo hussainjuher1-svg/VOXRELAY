@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import prepareImg from '../assets/before-conversation/prepare.jpg';
-import checkImg from '../assets/before-conversation/check.jpg';
-import coordinateImg from '../assets/before-conversation/coordinate.jpg';
-import debriefImg from '../assets/before-conversation/debrief.jpg';
 import './before-conversation.css';
+
+// The four bespoke 35mm plates extracted from the Final Version 1
+// reference HTML (byte-identical), served statically from public/.
+const prepareImg = '/images/before/prepare.jpg';
+const checkImg = '/images/before/check.jpg';
+const coordinateImg = '/images/before/coordinate.jpg';
+const debriefImg = '/images/before/debrief.jpg';
 
 /* ==========================================================================
    Before the conversation — Sunlit Diptych (Final Version 1) ported from
