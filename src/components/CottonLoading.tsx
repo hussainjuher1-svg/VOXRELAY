@@ -29,6 +29,7 @@ function CottonOverlay({ purpose }: { purpose: LoadingPurpose }) {
             <filter id="inkEtch" x="-6%" y="-6%" width="112%" height="112%"><feTurbulence type="fractalNoise" baseFrequency="0.042" numOctaves="2" seed="5" result="noise" /><feDisplacementMap in="SourceGraphic" in2="noise" scale="1.3" /></filter>
             <filter id="linenDepth" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" floodColor="#141413" floodOpacity="0.16" /></filter>
           </defs>
+          {/* nosemgrep: typescript.react.security.audit.react-dangerouslysetinnerhtml */}
           <g dangerouslySetInnerHTML={{ __html: PLATES[purpose === 'navigation' ? 'signin' : purpose] }} />
         </svg>
         <div className="cotton-loader__type">

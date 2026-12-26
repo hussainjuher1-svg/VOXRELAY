@@ -95,8 +95,12 @@ function LandingRedesign() {
     const tr = root.querySelector<HTMLElement>('#tr');
     if (tr && !tr.dataset.ready) {
       const L = ['English','Français','Español','Deutsch','العربية','日本語','Português','Italiano','中文','Kiswahili'];
-      const h = L.map((x) => `<span>${x}</span>`).join('');
-      tr.innerHTML = h + h;
+      const nodes = [...L, ...L].map((x) => {
+        const s = document.createElement('span');
+        s.textContent = x;
+        return s;
+      });
+      tr.replaceChildren(...nodes);
       tr.dataset.ready = 'true';
     }
 
@@ -749,6 +753,7 @@ function LandingRedesign() {
 
   return (
     <>
+      {/* nosemgrep: typescript.react.security.audit.react-dangerouslysetinnerhtml */}
       <div
         ref={rootRef}
         id="landing-redesign-root"

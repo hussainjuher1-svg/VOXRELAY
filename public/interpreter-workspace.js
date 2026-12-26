@@ -355,11 +355,14 @@ function navigateTo(page){
   renderSidebar();
   var pg=$('pg');pg.className='up';pg.innerHTML=P[page]();
   pg.querySelectorAll('.up>*:not(.gd),.up .gd>*').forEach(function(c,i){c.style.setProperty('--i',i)});
-  $('bc').innerHTML='Independent Practice / <b>'+T[page][0]+'</b>';
-  var act=T[page][2]==='log'
-    ?'<button type="button" class="bt" data-d="log">+ '+T[page][1]+'</button>'
-    :'<button type="button" class="bt" data-go="'+T[page][2]+'">'+T[page][1]+'</button>';
-  $('ta').innerHTML='<button type="button" class="kb" id="kb">Search <span>or jump</span><kbd>Ctrl K</kbd></button>'+act;
+  $('bc').replaceChildren(document.createTextNode('Independent Practice / '), Object.assign(document.createElement('b'), { textContent: T[page][0] }));
+  var ta=$('ta');ta.replaceChildren();
+  var kb=document.createElement('button');kb.type='button';kb.className='kb';kb.id='kb';
+  kb.append(document.createTextNode('Search '), Object.assign(document.createElement('span'), { textContent: 'or jump' }), Object.assign(document.createElement('kbd'), { textContent: 'Ctrl K' }));
+  var actBtn=document.createElement('button');actBtn.type='button';actBtn.className='bt';
+  if(T[page][2]==='log'){actBtn.dataset.d='log';actBtn.textContent='+ '+T[page][1];}
+  else{actBtn.dataset.go=T[page][2];actBtn.textContent=T[page][1];}
+  ta.append(kb, actBtn);
   document.title='VoxRelay · '+T[page][0];
   document.body.classList.remove('open');
   window.scrollTo(0,0);
@@ -1058,7 +1061,7 @@ $('burger').onclick=function(){document.body.classList.toggle('open')};
 
 var PL=[['Overview','overview','Page'],['My sessions','sessions','Page'],['Schedule & rates','rates','Page'],['Terminology','terminology','Page'],['Device check','device','Page'],['Private notes','notes','Page'],['Log a session','drawer:log','Action'],['Privacy & help','drawer:sup','Drawer']];
 function pal(o){$('pal').classList.toggle('on',o);if(o){OV.classList.add('on');$('pi').value='';pf('');setTimeout(function(){$('pi').focus()},50)}else if(!DR.classList.contains('on'))OV.classList.remove('on')}
-function pf(q){$('pl').innerHTML=PL.filter(function(x){return x[0].toLowerCase().indexOf(q.toLowerCase())>-1}).map(function(x,i){return '<a'+(i?'':' class="on"')+' data-p="'+x[1]+'">'+x[0]+'<span>'+x[2]+'</span></a>'}).join('')}
+function pf(q){var pl=$('pl');pl.replaceChildren();PL.filter(function(x){return x[0].toLowerCase().indexOf(q.toLowerCase())>-1}).forEach(function(x,i){var a=document.createElement('a');if(!i)a.className='on';a.dataset.p=x[1];a.append(document.createTextNode(x[0]),Object.assign(document.createElement('span'),{textContent:x[2]}));pl.appendChild(a);})}
 function goPal(t){var v=t.dataset.p;pal(false);if(v.indexOf('drawer:')===0)openDrawer(v.split(':')[1]);else navigateTo(v)}
 $('pi').oninput=function(){pf(this.value)};
 $('pi').onkeydown=function(e){if(e.key==='Enter'){var a=$('pl').querySelector('a');if(a)goPal(a)}};
