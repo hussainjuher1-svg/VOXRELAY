@@ -23,7 +23,7 @@ const PATH_TO_HASH: Record<string, string> = {
   '/app/ai-note-taker': '#notes',
   '/app/support': '#overview',
   '/app/billing': '#overview',
-  '/app/settings': '#overview',
+  '/app/settings': '#settings',
   '/app/ops': '#overview',
   '/app/admin': '#overview',
   '/app/reports': '#overview',

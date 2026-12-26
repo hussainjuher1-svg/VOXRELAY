@@ -5,6 +5,7 @@ var I={
   tm:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
   dv:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/>',
   nt:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>',
+  sg:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
   hl:'<path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H4zM17 14h3v5h-3z"/>',
   cam:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>',
   net:'<path d="M4 18h2M9 18h2v-4M14 18h2V9M19 18V5"/>',
@@ -19,7 +20,9 @@ var NAV=[
   'Personal toolkit',
   ['terminology','Terminology','tm'],
   ['device','Device check','dv'],
-  ['notes','Private notes','nt']
+  ['notes','Private notes','nt'],
+  'Preferences',
+  ['settings','Settings','sg']
 ];
 
 var $=function(x){return document.getElementById(x)};
@@ -52,6 +55,14 @@ var sesSel=0,sesFlt="",sessionFeedback="";
 var D=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 var avail=[{on:1,s:"09:00",e:"17:00"},{on:1,s:"09:00",e:"17:00"},{on:1,s:"09:00",e:"17:00"},{on:0,s:"09:00",e:"17:00"},{on:1,s:"09:00",e:"17:00"},{on:0,s:"10:00",e:"14:00"},{on:0,s:"10:00",e:"14:00"}];
 var prefs={rate:85,minNotice:"2 hours",buffer:"15 min",currency:"$"};
+
+/* Device preferences — stored only on this device (never session notes). */
+var VXSET_KEY='vx-settings';
+function vxLoadSettings(){try{var v=localStorage.getItem(VXSET_KEY);var p=v?JSON.parse(v):{};return (p&&typeof p==='object')?p:{}}catch(e){return{}}}
+function vxSaveSettings(s){try{localStorage.setItem(VXSET_KEY,JSON.stringify(s))}catch(e){}}
+var vxSettings=vxLoadSettings();
+function vxApplySettings(){document.body.classList.toggle('vx-reduced-m',!!vxSettings.reduceMotion);document.body.classList.toggle('vx-compact',!!vxSettings.compact)}
+vxApplySettings();
 
 var LG=`Spanish|Español|C
 Mandarin Chinese|普通话|C
@@ -194,7 +205,7 @@ function renderOverviewSessions(){
 
 var P={
   overview:function(){
-    return '<header class="ph"><h1 class="pt">Welcome back, <em>interpreter.</em></h1>'+
+    return '<header class="ph"><h1 class="pt">Welcome back, <em>'+esc(vxSettings.name||'interpreter')+'.</em></h1>'+
       '<p class="lead">Your practice has '+ic('se','sky','<b id="overview-count">—</b> assignments')+'. Review your schedule and prepare for upcoming work.</p></header>'+
       '<div class="gd">'+
         '<section class="cd c7"><div class="ch2"><div><h2>Upcoming sessions</h2><p class="sb">Direct client bookings and clinic invitations.</p></div><button type="button" class="bt ol sm" data-go="sessions">View all</button></div>'+
@@ -330,6 +341,39 @@ var P={
           '<div class="cd"><h2>Quick dictionary</h2><p class="sb" style="margin-bottom:10px">Tap to insert into your pad.</p><div class="chips" id="tc"></div></div>'+
         '</div>'+
       '</div>';
+  },
+  settings:function(){
+    var st=vxSettings;
+    var pairFrom=LG.map(function(l){return '<option value="'+esc(l[0])+'"'+(l[0]===st.pairFrom?' selected':'')+'>'+esc(l[0])+'</option>'}).join('');
+    var pairTo=LG.map(function(l){return '<option value="'+esc(l[0])+'"'+(l[0]===st.pairTo?' selected':'')+'>'+esc(l[0])+'</option>'}).join('');
+    return '<header class="ph"><h1 class="pt">Workspace <em>settings.</em></h1><p class="ps" style="margin:0">Preferences for this practice, stored only on this device.</p></header>'+
+    '<div class="gd">'+
+      '<section class="cd c7"><div class="ch2"><div><h2>Profile &amp; defaults</h2><p class="sb">Used to greet you and prefill new assignments.</p></div></div>'+
+        '<div class="f"><label for="set-name">Display name</label><input id="set-name" maxlength="40" autocomplete="off" placeholder="interpreter" value="'+esc(st.name||'')+'"></div>'+
+        '<div class="f"><label for="set-pair-from">Usual language pair — from</label><select id="set-pair-from">'+pairFrom+'</select></div>'+
+        '<div class="f"><label for="set-pair-to">Usual language pair — to</label><select id="set-pair-to">'+pairTo+'</select></div>'+
+        '<p class="set-note">Saved on this device only. New assignments start with this pair.</p>'+
+      '</section>'+
+      '<section class="cd c5"><div class="ch2"><div><h2>Account</h2><p class="sb">Managed by your VoxRelay sign-in.</p></div></div>'+
+        '<div class="set-kv"><span>Email</span><b>'+esc(signedInEmail)+'</b></div>'+
+        '<div class="set-kv"><span>Signed in as</span><b>'+esc(signedInRole)+'</b></div>'+
+        '<div class="set-kv"><span>Workspace</span><b>Independent Practice</b></div>'+
+      '</section>'+
+      '<section class="cd c7"><div class="ch2"><div><h2>Appearance</h2><p class="sb">Tune motion and density to how you work.</p></div></div>'+
+        '<div class="set-row"><div><b>Reduce motion</b><small>Stops animation across the workspace. Follows your system setting by default.</small></div><div class="set-ctl"><label class="tg"><input type="checkbox" id="set-rm" aria-label="Reduce motion"'+(st.reduceMotion?' checked':'')+'><span></span></label></div></div>'+
+        '<div class="set-row"><div><b>Compact layout</b><small>Tighter spacing so more of your practice fits on one screen.</small></div><div class="set-ctl"><label class="tg"><input type="checkbox" id="set-cp" aria-label="Compact layout"'+(st.compact?' checked':'')+'><span></span></label></div></div>'+
+      '</section>'+
+      '<section class="cd c5 t-bu"><div class="ch2"><div><h2>Notifications</h2><p class="sb">Email reminders are not connected yet.</p></div><span class="ch pl">Preview example</span></div>'+
+        '<div class="set-row"><div><b>Session reminders</b><small>Example only — this switch is not saved and no email is sent.</small></div><div class="set-ctl"><label class="tg"><input type="checkbox" id="set-notif" aria-label="Session reminders (preview example)"><span></span></label></div></div>'+
+        '<p class="set-note" id="set-notif-note" role="status"></p>'+
+      '</section>'+
+      '<section class="cd c12"><div class="ch2"><div><h2>Privacy &amp; data on this device</h2><p class="sb">What VoxRelay keeps locally, and how to clear it.</p></div></div>'+
+        '<div class="set-kv"><span>Session notes</span><b>Never stored on this device</b></div>'+
+        '<div class="set-kv"><span>Assignments &amp; terminology</span><b>Saved to your account</b></div>'+
+        '<div class="set-kv"><span>Preferences above</span><b>This device only</b></div>'+
+        '<div style="display:flex;gap:12px;align-items:center;margin-top:18px;flex-wrap:wrap"><button type="button" class="bt ol sm" id="set-clear">Clear saved preferences</button><span class="set-save" id="set-status" role="status"></span></div>'+
+      '</section>'+
+    '</div>';
   }
 };
 
@@ -339,7 +383,8 @@ var T={
   rates:['Schedule & rates','Log session','log'],
   terminology:['Terminology','Private notes','notes'],
   device:['Device check','Overview','overview'],
-  notes:['Private notes','Terminology','terminology']
+  notes:['Private notes','Terminology','terminology'],
+  settings:['Settings','Overview','overview']
 };
 
 function navigateTo(page){
@@ -379,6 +424,7 @@ function navigateTo(page){
   if(page==='terminology')initTerminology();
   if(page==='device')initDevice();
   if(page==='notes')initNotes();
+  if(page==='settings')initSettings();
 }
 
 function parseIcsDateVal(raw){
@@ -1012,6 +1058,20 @@ function initNotes(){
   rend();
 }
 
+function initSettings(){
+  var status=$('set-status');
+  function note(msg){if(status)status.textContent=msg}
+  function save(){vxSaveSettings(vxSettings);note('Saved on this device.')}
+  var nameEl=$('set-name');if(nameEl)nameEl.addEventListener('input',function(){vxSettings.name=nameEl.value.trim();save()});
+  var pf=$('set-pair-from'),pt=$('set-pair-to');
+  if(pf)pf.addEventListener('change',function(){vxSettings.pairFrom=pf.value;save()});
+  if(pt)pt.addEventListener('change',function(){vxSettings.pairTo=pt.value;save()});
+  var rm=$('set-rm');if(rm)rm.addEventListener('change',function(){vxSettings.reduceMotion=rm.checked;vxApplySettings();save()});
+  var cp=$('set-cp');if(cp)cp.addEventListener('change',function(){vxSettings.compact=cp.checked;vxApplySettings();save()});
+  var nt=$('set-notif');if(nt)nt.addEventListener('change',function(){var n=$('set-notif-note');if(n)n.textContent=nt.checked?'Preview example — reminders are not connected yet.':'Reminders off (preview example — nothing was saved).'});
+  var cl=$('set-clear');if(cl)cl.addEventListener('click',function(){vxSettings={};try{localStorage.removeItem(VXSET_KEY)}catch(e){}vxApplySettings();navigateTo('settings');var s2=$('set-status');if(s2)s2.textContent='Preferences cleared on this device.'});
+}
+
 /* Slide-in Drawer (Log New Independent Session & Privacy Help) */
 var DR=$('dr'),OV=$('ov'),pendingAssignmentCreation=null;
 function openDrawer(kind){
@@ -1025,6 +1085,7 @@ function openDrawer(kind){
         '<button type="submit" class="bt clay">Save assignment</button><p id="log-status" class="sb" role="status"></p>'+
       '</form>';
     DR.classList.add('on');OV.classList.add('on');
+    if(vxSettings.pairFrom&&vxSettings.pairTo)$('lf-lang').value=vxSettings.pairFrom+' \u2194 '+vxSettings.pairTo;
     $('log-form').onsubmit=async function(e){
       e.preventDefault();var form=this,button=form.querySelector('button[type=submit]'),status=$('log-status'),start=new Date($('lf-start').value);
       if(Number.isNaN(start.getTime())){status.textContent='Please enter a valid start time.';return}
@@ -1059,7 +1120,7 @@ document.addEventListener('click',function(e){
 });
 $('burger').onclick=function(){document.body.classList.toggle('open')};
 
-var PL=[['Overview','overview','Page'],['My sessions','sessions','Page'],['Schedule & rates','rates','Page'],['Terminology','terminology','Page'],['Device check','device','Page'],['Private notes','notes','Page'],['Log a session','drawer:log','Action'],['Privacy & help','drawer:sup','Drawer']];
+var PL=[['Overview','overview','Page'],['My sessions','sessions','Page'],['Schedule & rates','rates','Page'],['Terminology','terminology','Page'],['Device check','device','Page'],['Private notes','notes','Page'],['Settings','settings','Page'],['Log a session','drawer:log','Action'],['Privacy & help','drawer:sup','Drawer']];
 function pal(o){$('pal').classList.toggle('on',o);if(o){OV.classList.add('on');$('pi').value='';pf('');setTimeout(function(){$('pi').focus()},50)}else if(!DR.classList.contains('on'))OV.classList.remove('on')}
 function pf(q){var pl=$('pl');pl.replaceChildren();PL.filter(function(x){return x[0].toLowerCase().indexOf(q.toLowerCase())>-1}).forEach(function(x,i){var a=document.createElement('a');if(!i)a.className='on';a.dataset.p=x[1];a.append(document.createTextNode(x[0]),Object.assign(document.createElement('span'),{textContent:x[2]}));pl.appendChild(a);})}
 function goPal(t){var v=t.dataset.p;pal(false);if(v.indexOf('drawer:')===0)openDrawer(v.split(':')[1]);else navigateTo(v)}
