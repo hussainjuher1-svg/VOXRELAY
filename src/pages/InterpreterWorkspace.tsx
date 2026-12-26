@@ -32,7 +32,7 @@ const PATH_TO_HASH: Record<string, string> = {
 };
 
 export function InterpreterWorkspacePage() {
-  const { user, signOut } = useAuth();
+  const { user, signOut, signOutEverywhereElse } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const frameRef = useRef<HTMLIFrameElement | null>(null);
@@ -87,6 +87,23 @@ export function InterpreterWorkspacePage() {
           }
         })();
       }
+      if (data.type === 'voxrelay-change-password') {
+        navigate('/login?mode=forgot', { replace: true });
+      }
+      if (data.type === 'voxrelay-signout-others') {
+        void (async () => {
+          let ok = true;
+          try {
+            await signOutEverywhereElse();
+          } catch {
+            ok = false;
+          }
+          frameRef.current?.contentWindow?.postMessage(
+            { type: 'voxrelay-security-result', action: 'signout-others', ok },
+            window.location.origin,
+          );
+        })();
+      }
     }
 
     window.addEventListener('message', onMessage);
@@ -97,7 +114,7 @@ export function InterpreterWorkspacePage() {
       window.clearTimeout(t);
       window.clearTimeout(t2);
     };
-  }, [email, role, signOut, navigate, desiredHash]);
+  }, [email, role, signOut, signOutEverywhereElse, navigate, desiredHash]);
 
   // When landing on /app/assignments etc., also push the hash so the iframe picks it up on load
   const initialSrc = desiredHash

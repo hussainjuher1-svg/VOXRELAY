@@ -28,6 +28,7 @@ export interface AuthContextValue {
   completeSignIn: (user: User | AuthUser, session?: Session | null) => void;
   refreshSession: () => Promise<void>;
   signOut: () => Promise<void>;
+  signOutEverywhereElse: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

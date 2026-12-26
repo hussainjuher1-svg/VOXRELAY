@@ -33,6 +33,7 @@ function renderLogin(completeSignIn = vi.fn()) {
     completeSignIn,
     refreshSession: vi.fn(),
     signOut: vi.fn(),
+    signOutEverywhereElse: vi.fn(),
   };
 
   const view = render(
