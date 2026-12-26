@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowUp, Mic, X } from 'lucide-react';
+import { ArrowUp, Check, Copy, Mic, X } from 'lucide-react';
 import { useAuth, useLocale } from '../../context/hooks';
 import { publicAssistantReply } from '../publicAssistantReply';
 import { LumaAvatar, type LumaMood } from './LumaAvatar';
@@ -36,25 +36,70 @@ const STARTER_CHIPS = [
 
 const HAPPY_MS = 2200;
 
-/** Split a plain answer into the editorial heading (first sentence) + prose. */
+/** Split a plain answer into a concise editorial heading + structured prose body. */
 function splitEditorial(text: string): { heading: string; prose: string } {
   const trimmed = text.trim();
   if (!trimmed) return { heading: '', prose: '' };
   const lines = trimmed.split('\n');
   const firstLine = lines[0].trim();
-  if (/^#{2,3}\s+/.test(firstLine)) {
-    return { heading: firstLine.replace(/^#{2,3}\s+/, '').trim(), prose: lines.slice(1).join('\n').trim() };
+
+  // Explicit markdown heading line -> split cleanly from body.
+  if (/^#{2,4}\s+/.test(firstLine)) {
+    return {
+      heading: firstLine.replace(/^#{2,4}\s+/, '').trim(),
+      prose: lines.slice(1).join('\n').trim(),
+    };
   }
-  const sentence = trimmed.slice(0, 140).match(/^[\s\S]{2,120}?[.!?](?=\s|$)/);
+
+  // Multi-line or structured answers (lists, code blocks, callouts, tables):
+  // keep everything in prose unless the first line is a short standalone title.
+  const hasStructure = /(^|\n)\s*([-•*]\s+|\d+[.)]\s+|```|>\s*|\|)/.test(trimmed) || /\s[-•*]\s+\*\*/.test(trimmed);
+  if (hasStructure) {
+    const firstIsPlainShort =
+      lines.length > 1 &&
+      firstLine.length <= 76 &&
+      !/^([-•*]\s+|\d+[.)]\s+|```|>\s*|\|)/.test(firstLine);
+    if (firstIsPlainShort) {
+      return { heading: firstLine, prose: lines.slice(1).join('\n').trim() };
+    }
+    return { heading: '', prose: trimmed };
+  }
+
+  // Single short sentence -> crisp heading only.
+  const sentence = trimmed.slice(0, 96).match(/^[\s\S]{2,76}?[.!?](?=\s|$)/);
   if (sentence) {
     const heading = sentence[0].trim();
     const prose = trimmed.slice(sentence[0].length).trim();
-    if (prose) return { heading, prose };
-    return { heading, prose: '' };
+    return { heading, prose };
   }
-  // No sentence boundary yet (still revealing, or one long sentence):
-  // the whole text reads as the heading.
-  return { heading: trimmed, prose: '' };
+  if (trimmed.length <= 80) {
+    return { heading: trimmed, prose: '' };
+  }
+  return { heading: '', prose: trimmed };
+}
+
+function CodeExtractBlock({ code, language }: { code: string; language?: string }) {
+  const [copied, setCopied] = useState(false);
+  const handleCopy = () => {
+    void navigator.clipboard?.writeText(code).then(() => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    }).catch(() => {});
+  };
+  return (
+    <div className="vrluma-code-card">
+      <div className="vrluma-code-head">
+        <span className="vrluma-code-lang">{language || 'extract'}</span>
+        <button type="button" className="vrluma-code-copy" onClick={handleCopy} aria-label="Copy code block">
+          {copied ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
+          <span>{copied ? 'Copied' : 'Copy'}</span>
+        </button>
+      </div>
+      <pre className="vrluma-code-pre">
+        <code>{code}</code>
+      </pre>
+    </div>
+  );
 }
 
 function renderInline(text: string): ReactNode[] {
@@ -78,31 +123,140 @@ function renderInline(text: string): ReactNode[] {
   });
 }
 
+function isTableRow(line: string): boolean {
+  return /^\|.+\|$/.test(line.trim());
+}
+
+function isTableDivider(line: string): boolean {
+  return /^\|[\s:-]+(?:\|[\s:-]+)+\|$/.test(line.trim());
+}
+
+function splitTableCells(line: string): string[] {
+  return line.trim().slice(1, -1).split('|').map((c) => c.trim());
+}
+
 function renderProse(text: string): ReactNode {
+  // Normalize accidental inline bold-label bullets ("...setup - **Session prep:**") outside code fences.
+  const segments = text.split(/(```[\s\S]*?```)/g);
+  const normalized = segments
+    .map((seg) => (seg.startsWith('```') ? seg : seg.replace(/([^\n])\s+-\s+(?=\*\*[^*\n]+:\*\*)/g, '$1\n- ')))
+    .join('');
+  const lines = normalized.split('\n');
   const blocks: ReactNode[] = [];
-  let listItems: string[] = [];
-  const flushList = (key: string) => {
-    if (listItems.length === 0) return;
-    const items = listItems;
-    listItems = [];
-    blocks.push(
-      <ul key={key}>
-        {items.map((item, j) => (
-          <li key={j}>{renderInline(item)}</li>
-        ))}
-      </ul>,
-    );
-  };
-  text.split('\n').forEach((raw, i) => {
+
+  let i = 0;
+  let keyCounter = 0;
+  const nextKey = (prefix: string) => `${prefix}-${keyCounter++}`;
+
+  while (i < lines.length) {
+    const raw = lines[i];
     const line = raw.trim();
-    if (/^[-•*]\s+/.test(line)) {
-      listItems.push(line.replace(/^[-•*]\s+/, ''));
-      return;
+
+    if (!line) {
+      i += 1;
+      continue;
     }
-    flushList(`list-${i}`);
-    if (line) blocks.push(<p key={`p-${i}`}>{renderInline(line)}</p>);
-  });
-  flushList('list-end');
+
+    // Fenced code / extract block
+    if (line.startsWith('```')) {
+      const language = line.slice(3).trim();
+      const codeLines: string[] = [];
+      i += 1;
+      while (i < lines.length && !lines[i].trim().startsWith('```')) {
+        codeLines.push(lines[i]);
+        i += 1;
+      }
+      if (i < lines.length) i += 1;
+      blocks.push(<CodeExtractBlock key={nextKey('code')} code={codeLines.join('\n')} language={language} />);
+      continue;
+    }
+
+    // Markdown table
+    if (isTableRow(line) && i + 1 < lines.length && isTableDivider(lines[i + 1])) {
+      const headers = splitTableCells(line);
+      const rows: string[][] = [];
+      i += 2;
+      while (i < lines.length && isTableRow(lines[i])) {
+        rows.push(splitTableCells(lines[i]));
+        i += 1;
+      }
+      blocks.push(
+        <div key={nextKey('tbl')} className="vrluma-table-wrap">
+          <table>
+            <thead>
+              <tr>{headers.map((h, j) => <th key={j}>{renderInline(h)}</th>)}</tr>
+            </thead>
+            <tbody>
+              {rows.map((r, rIdx) => (
+                <tr key={rIdx}>{r.map((c, j) => <td key={j}>{renderInline(c)}</td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+        </div>,
+      );
+      continue;
+    }
+
+    // Horizontal rule
+    if (/^(-{3,}|\*{3,})$/.test(line)) {
+      blocks.push(<hr key={nextKey('hr')} className="vrluma-divider" />);
+      i += 1;
+      continue;
+    }
+
+    // Headings
+    if (/^#{2,4}\s+/.test(line)) {
+      blocks.push(<h4 key={nextKey('h')}>{renderInline(line.replace(/^#{2,4}\s+/, ''))}</h4>);
+      i += 1;
+      continue;
+    }
+
+    // Blockquote / callout
+    if (/^>\s?/.test(line)) {
+      const quoteLines: string[] = [];
+      while (i < lines.length && /^>\s?/.test(lines[i].trim())) {
+        quoteLines.push(lines[i].trim().replace(/^>\s?/, ''));
+        i += 1;
+      }
+      blocks.push(<blockquote key={nextKey('q')}>{renderInline(quoteLines.join(' '))}</blockquote>);
+      continue;
+    }
+
+    // Unordered list
+    if (/^[-•*]\s+/.test(line)) {
+      const items: string[] = [];
+      while (i < lines.length && /^[-•*]\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^[-•*]\s+/, ''));
+        i += 1;
+      }
+      blocks.push(
+        <ul key={nextKey('ul')} className="vrluma-list">
+          {items.map((item, j) => <li key={j}>{renderInline(item)}</li>)}
+        </ul>,
+      );
+      continue;
+    }
+
+    // Ordered list
+    if (/^\d+[.)]\s+/.test(line)) {
+      const items: string[] = [];
+      while (i < lines.length && /^\d+[.)]\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^\d+[.)]\s+/, ''));
+        i += 1;
+      }
+      blocks.push(
+        <ol key={nextKey('ol')} className="vrluma-olist">
+          {items.map((item, j) => <li key={j}>{renderInline(item)}</li>)}
+        </ol>,
+      );
+      continue;
+    }
+
+    // Plain paragraph
+    blocks.push(<p key={nextKey('p')}>{renderInline(line)}</p>);
+    i += 1;
+  }
+
   return <>{blocks}</>;
 }
 
@@ -143,6 +297,7 @@ export function LumaSanctuary({
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
+  const [thinkingSteps, setThinkingSteps] = useState<string[]>([]);
   const [motionPaused, setMotionPaused] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const streamRef = useRef<HTMLDivElement>(null);
@@ -217,6 +372,7 @@ export function LumaSanctuary({
       if (!q || busyRef.current) return;
       busyRef.current = true;
       setBusy(true);
+      setThinkingSteps([]);
       clearHappy();
       onMoodChange('thinking');
 
@@ -295,6 +451,9 @@ export function LumaSanctuary({
             const evt = JSON.parse(jsonStr);
             if (evt.type === 'meta' && (evt.provider === 'gemini' || evt.provider === 'groq' || evt.direct === true)) {
               publicUsedAi = true;
+            } else if (evt.type === 'step' && typeof evt.label === 'string' && evt.label.trim()) {
+              const label = evt.label.trim();
+              setThinkingSteps((prev) => (prev[prev.length - 1] === label ? prev : [...prev.slice(-2), label]));
             } else if (evt.type === 'delta') {
               streamedAnswer += evt.text;
             } else if (evt.type === 'navigate' && typeof evt.to === 'string' && evt.to.startsWith('/') && !evt.to.startsWith('//')) {
@@ -528,13 +687,31 @@ export function LumaSanctuary({
           })
         )}
         {showThinking ? (
-          <div className="vrluma-thinking" role="status" aria-label="Thinking">
-            <span className="vrluma-thinking-dots" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </span>
-            <span>Luma is preparing your note…</span>
+          <div className="vrluma-think-card" role="status" aria-label="Thinking">
+            <div className="vrluma-think-head">
+              <span className="vrluma-think-orb" aria-hidden="true">
+                <span className="vrluma-think-ring" />
+                <span className="vrluma-think-core" />
+              </span>
+              <span className="vrluma-think-title">
+                {thinkingSteps.length > 0 ? thinkingSteps[thinkingSteps.length - 1] : 'Luma is thinking through your note…'}
+              </span>
+            </div>
+            {thinkingSteps.length > 1 ? (
+              <ul className="vrluma-think-steps" aria-hidden="true">
+                {thinkingSteps.slice(0, -1).map((step, idx) => (
+                  <li key={idx}>
+                    <span className="vrluma-think-check" />
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            <div className="vrluma-think-skel" aria-hidden="true">
+              <span style={{ width: '68%' }} />
+              <span style={{ width: '92%' }} />
+              <span style={{ width: '54%' }} />
+            </div>
           </div>
         ) : null}
       </div>

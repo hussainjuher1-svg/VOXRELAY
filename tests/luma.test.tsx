@@ -47,3 +47,32 @@ it('reflects a live request in Luma moods: idle → thinking → happy → idle'
   await waitFor(() => expect(dialog.querySelector('.vrluma-stage')).toHaveAttribute('data-mood', 'happy'));
   await waitFor(() => expect(dialog.querySelector('.vrluma-stage')).toHaveAttribute('data-mood', 'idle'), { timeout: 4000 });
 });
+
+it('renders long answers with inline bullets as real list items and fenced code blocks with Copy button', async () => {
+  const sample = [
+    'I’m built specifically for **VoxRelay**, so I can’t help with Google or general web searches — happy to help with anything inside your workspace though! 😊 - **Workspace & access:** Sign-in and setup - **Session prep:** Assignments and `.ics` import',
+    '',
+    '```text',
+    'GET /api/status',
+    '```',
+  ].join('\n');
+  const encoded = new TextEncoder().encode(
+    `data: ${JSON.stringify({ type: 'meta', provider: 'gemini' })}\n\n` +
+    `data: ${JSON.stringify({ type: 'step', label: 'Checking VoxRelay knowledge…' })}\n\n` +
+    `data: ${JSON.stringify({ type: 'delta', text: sample })}\n\n` +
+    'data: {"type":"done"}\n\n',
+  );
+  const read = vi.fn().mockResolvedValueOnce({ done: false, value: encoded }).mockResolvedValueOnce({ done: true });
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, body: { getReader: () => ({ read }) } }));
+  render(<ThemeProvider><LocaleProvider><AuthProvider><MemoryRouter initialEntries={['/']}><AppRoutes /></MemoryRouter></AuthProvider></LocaleProvider></ThemeProvider>);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Open Luma' }));
+  const dialog = screen.getByRole('dialog', { name: 'Luma conversation' });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Run a silent mic check' }));
+
+  expect(await within(dialog).findByText('Workspace & access:')).toBeInTheDocument();
+  expect(dialog.querySelectorAll('.vrluma-list li').length).toBe(2);
+  expect(dialog.querySelector('.vrluma-msg-heading')).toBeNull();
+  expect(within(dialog).getByRole('button', { name: 'Copy code block' })).toBeInTheDocument();
+  expect(within(dialog).getByText('GET /api/status')).toBeInTheDocument();
+});
