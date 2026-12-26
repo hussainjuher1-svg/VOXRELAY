@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { z } from 'zod';
 import { enforceSameOrigin, resolveActor } from './_lib/auth-session.js';
 import { HttpError, isPlatformAdminActor } from './_lib/authz.js';
-import { logApiError, readJsonBody, sendJson } from './_lib/core.js';
+import { getCanonicalOrigin, logApiError, readJsonBody, sendJson } from './_lib/core.js';
 import { sendTransactionalEmail } from './_lib/email.js';
 import { buildInviteEmail } from './_lib/email-templates.js';
 import { enqueueOutboxEmail, getLocalDb, hashSecret, writeLocalAudit } from './_lib/local-db.js';
@@ -212,14 +212,7 @@ export default async function handler(req, res) {
       const rawInvite = parsed.data.decision === 'approve' ? crypto.randomBytes(24).toString('base64url') : null;
       const inviteHash = rawInvite ? hashSecret(rawInvite) : null;
       const expiresAt = rawInvite ? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() : null;
-      const configuredOrigin = String(process.env.APP_ORIGIN || '').trim().replace(/\/+$/, '');
-      const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL
-        ? `https://${String(process.env.VERCEL_PROJECT_PRODUCTION_URL).replace(/^https?:\/\//, '').replace(/\/+$/, '')}`
-        : '';
-      const vercelPreview = process.env.VERCEL_URL
-        ? `https://${String(process.env.VERCEL_URL).replace(/^https?:\/\//, '').replace(/\/+$/, '')}`
-        : '';
-      const origin = configuredOrigin || vercelProd || vercelPreview;
+      const origin = getCanonicalOrigin(req);
       if (parsed.data.decision === 'approve' && !origin) {
         return sendJson(res, 503, { error: 'APP_ORIGIN must be configured before issuing invitation links.' });
       }

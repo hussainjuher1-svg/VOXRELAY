@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { clearSessionCookie, clearWorkspaceCookie, createLocalSession, createSupabaseCookieClient, effectiveAppRole, enforceSameOrigin, getRememberMeFromRequest, getWorkspaceFromRequest, resolveActor, setSessionCookie, setWorkspaceCookie } from './_lib/auth-session.js';
 import { HttpError } from './_lib/authz.js';
-import { enforceLocalRateLimit, enforceRateLimit, getClientIp, hashKey, logApiError, readJsonBody, sendJson } from './_lib/core.js';
+import { enforceLocalRateLimit, enforceRateLimit, getCanonicalOrigin, getClientIp, hashKey, logApiError, readJsonBody, sendJson } from './_lib/core.js';
 import { enqueueOutboxEmail, getLocalDb, hashPassword, hashSecret, verifyPassword, writeLocalAudit } from './_lib/local-db.js';
 import { getServiceClient, getSupabaseConfig } from './_lib/supabase.js';
 import { emailAddressSchema } from './_lib/validate.js';
@@ -151,7 +151,7 @@ async function cleanupProvisioning({ service, userId, reserved }) {
   }
 }
 
-async function dispatchConfirmationEmail(email) {
+async function dispatchConfirmationEmail(email, req) {
   const { url, anonKey } = getSupabaseConfig();
   if (!url || !anonKey) {
     return {
@@ -160,8 +160,10 @@ async function dispatchConfirmationEmail(email) {
     };
   }
   const anon = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const origin = getCanonicalOrigin(req, { allowRequestHostInDev: true });
+  const options = origin ? { emailRedirectTo: `${origin}/login` } : undefined;
   try {
-    const { error } = await anon.auth.resend({ type: 'signup', email });
+    const { error } = await anon.auth.resend(options ? { type: 'signup', email, options } : { type: 'signup', email });
     if (error) {
       return { sent: false, reason: 'Confirmation email could not be dispatched right now.' };
     }
@@ -333,7 +335,7 @@ async function handleSupabaseResend(data, req, res) {
   await enforceRateLimit(service, `resend:ip:${ip}`, { maxRequests: 5, windowMs: 3600_000 });
   await enforceRateLimit(service, `resend:email:${hashKey(email)}`, { maxRequests: 3, windowMs: 3600_000 });
 
-  const delivery = await dispatchConfirmationEmail(email);
+  const delivery = await dispatchConfirmationEmail(email, req);
   if (!delivery.sent) {
     return sendJson(res, 502, {
       ok: false,
@@ -360,16 +362,7 @@ async function handleSupabaseForgotPassword(data, req, res) {
   await enforceRateLimit(service, `forgot:ip:${ip}`, { maxRequests: 5, windowMs: 3600_000 });
   await enforceRateLimit(service, `forgot:email:${hashKey(email)}`, { maxRequests: 3, windowMs: 3600_000 });
 
-  const configuredOrigin = String(process.env.APP_ORIGIN || '').trim().replace(/\/+$/, '');
-  const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${String(process.env.VERCEL_PROJECT_PRODUCTION_URL).replace(/^https?:\/\//, '')}`
-    : '';
-  const vercelPreview = process.env.VERCEL_URL
-    ? `https://${String(process.env.VERCEL_URL).replace(/^https?:\/\//, '')}`
-    : '';
-  const isProd = process.env.VERCEL === '1' || process.env.NODE_ENV === 'production';
-  const reqHost = !isProd ? String(req.headers?.host || '').trim() : '';
-  const redirectOrigin = configuredOrigin || vercelProd || vercelPreview || (reqHost ? `http://${reqHost}` : '');
+  const redirectOrigin = getCanonicalOrigin(req, { allowRequestHostInDev: true });
   const redirectTo = redirectOrigin ? `${redirectOrigin}/reset-password` : undefined;
 
   const anon = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -505,7 +498,7 @@ async function handleSupabaseSignup(data, req, res) {
     }
 
     if (reserved) {
-      const delivery = await dispatchConfirmationEmail(email);
+      const delivery = await dispatchConfirmationEmail(email, req);
       if (!delivery.sent) {
         await cleanupProvisioning({
           service,
@@ -623,7 +616,7 @@ async function handleSupabaseSignup(data, req, res) {
       throw new Error(auditErr.message);
     }
 
-    const delivery = await dispatchConfirmationEmail(email);
+    const delivery = await dispatchConfirmationEmail(email, req);
     return sendJson(res, 201, {
       ok: true,
       accountCreated: true,

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { canReopenDoc } from '../api/_lib/authz.js';
-import { getClientIp, hashKey } from '../api/_lib/core.js';
+import { Readable } from 'node:stream';
+import { getCanonicalOrigin, getClientIp, hashKey, readJsonBody, sendJson } from '../api/_lib/core.js';
 import { buildAccessConfirmationEmail } from '../api/_lib/email-templates.js';
 import { isLocalDbAllowed } from '../api/_lib/local-db.js';
 import { notesAudioRequestSchema, sessionDocSchema } from '../api/_lib/validate.js';
@@ -250,5 +251,50 @@ describe('Security & bug-fix audit regressions', () => {
     expect(prompt).toContain('DO NOT ANSWER OFF-TOPIC QUESTIONS');
     expect(prompt).not.toContain('UNRESTRICTED HELPFULNESS');
     expect(prompt).not.toContain('Answer freely, creatively, and helpfully on ANY safe topic');
+  });
+
+  it('strips prototype-pollution keys in readJsonBody for raw streams and pre-parsed objects', async () => {
+    const rawStream = Readable.from([
+      '{"ok":true,"__proto__":{"polluted":true},"nested":{"constructor":{"x":1},"prototype":{"y":2},"keep":"yes"}}',
+    ]);
+    const parsedRaw = await readJsonBody(rawStream);
+    expect(Object.hasOwn(parsedRaw, '__proto__')).toBe(false);
+    expect(Object.hasOwn(parsedRaw.nested, 'constructor')).toBe(false);
+    expect(Object.hasOwn(parsedRaw.nested, 'prototype')).toBe(false);
+    expect(parsedRaw.nested.keep).toBe('yes');
+    expect(({}).polluted).toBeUndefined();
+
+    const preParsed = Object.create(null);
+    preParsed.safe = 1;
+    preParsed.constructor = { bad: true };
+    const cleaned = await readJsonBody({ body: preParsed });
+    expect(Object.hasOwn(cleaned, 'constructor')).toBe(false);
+    expect(cleaned.safe).toBe(1);
+  });
+
+  it('resolves canonical origin safely and never trusts Host header in production', () => {
+    process.env.VERCEL = '1';
+    process.env.NODE_ENV = 'production';
+    delete process.env.APP_ORIGIN;
+    delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    delete process.env.VERCEL_URL;
+    expect(getCanonicalOrigin({ headers: { host: 'evil.example' } }, { allowRequestHostInDev: true })).toBe('');
+
+    process.env.VERCEL_URL = 'preview-vox.vercel.app';
+    expect(getCanonicalOrigin({ headers: { host: 'evil.example' } })).toBe('https://preview-vox.vercel.app');
+
+    process.env.VERCEL_PROJECT_PRODUCTION_URL = 'prod-vox.vercel.app';
+    expect(getCanonicalOrigin({ headers: { host: 'evil.example' } })).toBe('https://prod-vox.vercel.app');
+
+    process.env.APP_ORIGIN = 'https://voxrelay-ten.vercel.app/';
+    expect(getCanonicalOrigin({ headers: { host: 'evil.example' } })).toBe('https://voxrelay-ten.vercel.app');
+  });
+
+  it('emits X-Request-Id, CORP, and Cache-Control: no-store on API JSON responses', () => {
+    const res = mockRes();
+    sendJson(res, 200, { ok: true });
+    expect(res.getHeader('x-request-id')).toMatch(/^[0-9a-f-]{36}$/i);
+    expect(res.getHeader('cross-origin-resource-policy')).toBe('same-origin');
+    expect(res.getHeader('cache-control')).toBe('no-store');
   });
 });

@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { HttpError } from './authz.js';
+import { withTimeout } from './core.js';
 
 export function getSupabaseConfig() {
   const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
@@ -37,12 +38,20 @@ export async function checkPublicAccessLock() {
     auth: { persistSession: false, autoRefreshToken: false },
     db: { schema: 'voxrelay' },
   });
-  const { error } = await anon.from('assignments').select('id').limit(1);
-  // Only explicit PostgreSQL permission denial establishes this probe result.
-  // Schema exclusion, network and credential failures are not proof of lockdown.
-  return {
-    configured: true,
-    locked: error ? (error.code === '42501' ? true : null) : false,
-    reason: error ? (error.code === '42501' ? 'permission_denied' : 'probe_unavailable') : 'query_allowed',
-  };
+  try {
+    const { error } = await withTimeout(
+      anon.from('assignments').select('id').limit(1),
+      4_000,
+      'probe_timeout'
+    );
+    // Only explicit PostgreSQL permission denial establishes this probe result.
+    // Schema exclusion, network and credential failures are not proof of lockdown.
+    return {
+      configured: true,
+      locked: error ? (error.code === '42501' ? true : null) : false,
+      reason: error ? (error.code === '42501' ? 'permission_denied' : 'probe_unavailable') : 'query_allowed',
+    };
+  } catch {
+    return { configured: true, locked: null, reason: 'probe_timeout' };
+  }
 }
