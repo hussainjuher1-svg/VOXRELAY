@@ -19,6 +19,7 @@ import landingRedesignHtml from './landing-redesign-body.html?raw';
 import {
   NotFoundIllustration,
 } from '../components/EditorialIllustrations';
+import { AppWalkthroughPlayer } from '../components/AppWalkthroughPlayer';
 import { RequestAccessPage } from '../components/RequestAccessPage';
 import { EditorialChapter, EditorialHero } from '../components/EditorialDesk';
 import { useEditorialReveals } from '../components/useEditorialReveals';
@@ -851,6 +852,8 @@ export function HowItWorksPage() {
           <EditorialHero kind="workflow" />
         </div>
       </section>
+
+      <AppWalkthroughPlayer isAr={isAr} />
 
       <section className="band-vellum">
         <div className="pub-container chapters-stack">
