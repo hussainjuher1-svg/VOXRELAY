@@ -40,8 +40,9 @@ describe('welcome sign-in and supplied design', () => {
     const { doc, fetch } = loginPage(200);
     (doc.querySelector('#roleOrgBtn') as HTMLElement).click();
     expect(doc.body.classList.contains('org-mode')).toBe(true);
+    expect(doc.querySelector('#sceneOrgLeft')?.classList.contains('is-active')).toBe(true);
     expect(doc.querySelector('#sceneOrgLeft')?.classList.contains('active')).toBe(true);
-    expect(doc.querySelector('#sceneOrgRight')?.parentElement?.id).toBe('rightStage');
+    expect(doc.querySelector('#sceneInterpreterLeft')?.classList.contains('is-active')).toBe(false);
     expect(doc.querySelector('#modeTabs')?.textContent).toContain('Request access');
     (doc.querySelector('#ssoBtn') as HTMLElement).click();
     expect(doc.querySelector('#cardSub')?.textContent).toMatch(/not enabled/i);
@@ -96,7 +97,7 @@ describe('welcome sign-in and supplied design', () => {
     expect(home?.getAttribute('target')).toBeNull();
     expect(home?.getAttribute('aria-label')).toBe('VoxRelay home');
     expect(doc.querySelector('#demoFillBtn')).toBeNull();
-    expect(doc.querySelector('.masthead')?.textContent).not.toContain('Fill sample');
+    expect(doc.querySelector('.masthead')?.textContent || '').not.toContain('Fill sample');
   });
   it('asks the app frame to navigate home, while preserving modified link clicks', () => {
     const { doc, parent } = loginPage(200, '', true);
@@ -125,6 +126,9 @@ describe('welcome sign-in and supplied design', () => {
     expect(html).not.toContain('fonts.googleapis.com');
     expect(html).toContain('prefers-reduced-motion:reduce');
     expect(html).toContain('id="sceneInterpreterLeft"');
-    expect(html).toContain('id="sceneOrgRight"');
+    expect(html).toContain('id="sceneOrgLeft"');
+    expect(html).toContain('/images/auth/interpreter-gallery.jpg');
+    expect(html).toContain('/images/auth/organization-hall.jpg');
+    expect(html).not.toContain('sceneOrgRight');
   });
 });
