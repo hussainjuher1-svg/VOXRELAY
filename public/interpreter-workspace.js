@@ -200,7 +200,7 @@ async function loadSessions(){
 }
 function renderOverviewSessions(){
   if(!$('overview-sessions'))return;
-  $('overview-sessions').innerHTML=sessionsLoading?'<p class="sb">Loading sessions…</p>':sessionsError?'<p class="sb" role="alert">'+esc(sessionsError)+'</p><button type="button" class="bt ol sm" id="retry-sessions">Retry</button>':SESSIONS.length?SESSIONS.slice(0,3).map(sesRow).join(''):'<p class="sb">No assignments scheduled yet.</p>';
+  $('overview-sessions').innerHTML=sessionsLoading?'<p class="sb">Loading sessions…</p>':sessionsError?'<p class="sb" role="alert">'+esc(sessionsError)+' <button type="button" class="bt ol sm" id="retry-sessions">Retry</button></p>':SESSIONS.length?SESSIONS.slice(0,3).map(sesRow).join(''):'<p class="sb">No assignments scheduled yet.</p>';
   if($('retry-sessions'))$('retry-sessions').onclick=loadSessions;
   if($('overview-count'))$('overview-count').textContent=sessionsLoading?'—':sessionsError?'Unavailable':String(SESSIONS.length);
 }
@@ -580,10 +580,10 @@ function initSessions(){
   var sessionEvents={};
   function render(){
     if(currentPage!=='sessions')return;
-    if(sessionsLoading){$('alist').innerHTML='<div class="cd" role="status">Loading sessions…</div>';$('adet').innerHTML='';return}
-    if(sessionsError){$('alist').innerHTML='<div class="cd" role="alert">'+esc(sessionsError)+' <button type="button" class="bt ol sm" id="retry-sessions">Retry</button></div>';$('adet').innerHTML='';$('retry-sessions').onclick=loadSessions;return}
+    if(sessionsLoading){$('alist').innerHTML='<div class="cd" role="status">Loading sessions…</div>';$('adet').innerHTML='<div class="adet-empty"><span class="adet-empty-t">Session details</span><p class="sb" style="margin:0">Loading session details…</p></div>';return}
+    if(sessionsError){$('alist').innerHTML='<div class="cd se-card" role="alert"><span>'+esc(sessionsError)+'</span><button type="button" class="bt ol sm" id="retry-sessions">Retry</button></div>';$('adet').innerHTML='<div class="adet-empty"><span class="adet-empty-t">Session details</span><p class="sb" style="margin:0">Details appear here once your sessions load.</p></div>';$('retry-sessions').onclick=loadSessions;return}
     var list=SESSIONS.map(function(a,i){return[a,i]}).filter(function(x){return !sesFlt||x[0].status===sesFlt});
-    if(!list.length){$('alist').innerHTML='<div class="cd">No sessions match this filter.</div>';$('adet').innerHTML='';return}
+    if(!list.length){$('alist').innerHTML='<div class="cd">No sessions match this filter.</div>';$('adet').innerHTML='<div class="adet-empty"><span class="adet-empty-t">Session details</span><p class="sb" style="margin:0">Pick a session to see its details here.</p></div>';return}
     if(!list.some(function(x){return x[1]===sesSel}))sesSel=list[0][1];
     $('alist').innerHTML=list.map(function(x){var a=x[0];return '<button type="button" class="pick" data-i="'+x[1]+'" aria-pressed="'+(x[1]===sesSel)+'"><div><b>'+esc(a.ref)+'</b><small>'+esc(sessionTime(a))+' · '+esc(a.language_pair)+'</small></div><span class="ch pl">'+esc(sessionStatus(a))+'</span></button>'}).join('');
     var a=SESSIONS[sesSel], items=Array.isArray(a.checklist)?a.checklist:[], editable=['scheduled','rescheduled','preparation_required','ready'].indexOf(a.status)>=0;
@@ -785,8 +785,8 @@ function initDevice(){
   function sum(){var n=0,w=[],m=[];Object.keys(DS).forEach(function(k){if(DS[k])n++;else m.push(DN[k]);if(DS[k]===2)w.push(DN[k])});
     $('sh').textContent=!n?'Not checked yet':w.length?'Needs attention':n===6?'Ready to join':n+' of 6 checked';
     $('ss').textContent=w.length?w.join(', ')+' needs a look.':n===6?'Everything looks steady.':n?'Remaining: '+m.join(', '):'Run all six checks or test individual hardware below.'}
-  var w=$('wave'),mt=null;for(var i=0;i<24;i++)w.appendChild(document.createElement('i'));var bars=w.children;
-  function idle(){for(var i=0;i<bars.length;i++)bars[i].style.height=(6+Math.abs(Math.sin(i*.6))*8)+'px'}idle();
+  var w=$('wave'),mt=null;for(var i=0;i<32;i++)w.appendChild(document.createElement('i'));var bars=w.children;
+  function idle(){for(var i=0;i<bars.length;i++)bars[i].style.height=(7+Math.abs(Math.sin(i*.55))*20+Math.abs(Math.sin(i*.16+1.2))*9)+'px'}idle();
   var gum=function(c){return navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?navigator.mediaDevices.getUserMedia(c):Promise.reject()};
   function micTest(){return new Promise(function(res){var b=$('b-mic');b.disabled=true;$('r-mic').textContent='Listening for 3 seconds…';
     function saveDeviceCheck(good,peak){
