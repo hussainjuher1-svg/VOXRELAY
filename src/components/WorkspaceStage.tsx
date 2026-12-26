@@ -1,8 +1,8 @@
 import '@fontsource/plus-jakarta-sans/600.css';
 import '@fontsource/plus-jakarta-sans/700.css';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import bokehUrl from '../assets/workspace-stage/bokeh.jpg';
-import micUrl from '../assets/workspace-stage/mic.jpg';
+import bokehUrl from '../assets/workspace-stage/bokeh.webp';
+import micUrl from '../assets/workspace-stage/mic.webp';
 import './workspace-stage.css';
 
 /*
@@ -574,6 +574,10 @@ export function WorkspaceStage() {
             alt=""
             aria-hidden="true"
             className="vrws-stage-photo blurred"
+            loading="lazy"
+            decoding="async"
+            width={1344}
+            height={756}
             style={{ opacity: tab === 'device' ? 0 : tab === 'terminology' ? 0.44 : 0.32 }}
           />
           <img
@@ -581,6 +585,10 @@ export function WorkspaceStage() {
             alt=""
             aria-hidden="true"
             className="vrws-stage-photo sharp-mic"
+            loading="lazy"
+            decoding="async"
+            width={1152}
+            height={864}
             style={{ opacity: tab === 'device' ? 1 : 0 }}
           />
           <div className="vrws-aurora-field" aria-hidden="true">

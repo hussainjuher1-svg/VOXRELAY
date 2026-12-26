@@ -120,10 +120,10 @@ export function EditorialMotionArtwork({ src, layers, paths, svgClassName, lazy 
 
   return (
     <span ref={root} className={`motion-art${inkOnTop ? ' motion-art--ink-on-top' : ''}`} data-motion-kind={layers} data-motion-ready={loaded === 3 && !failed} data-motion-active="true">
-      <img className="motion-art__original" src={src} alt="" width="1200" height="896" loading={lazy ? 'lazy' : 'eager'} />
+      <img className="motion-art__original" src={src} alt="" width="1200" height="896" loading={lazy ? 'lazy' : 'eager'} decoding="async" />
       {(['center', 'outer-a', 'outer-b'] as const).map(part => (
         <img key={part} className={`motion-art__layer motion-art__${part}`} src={`/images/editorial-motion/${layers}/${part}.webp`}
-          alt="" width="1200" height="896" loading={lazy ? 'lazy' : 'eager'} onLoad={() => setLoaded(count => count + 1)} onError={() => setFailed(true)}
+          alt="" width="1200" height="896" loading={lazy ? 'lazy' : 'eager'} decoding="async" onLoad={() => setLoaded(count => count + 1)} onError={() => setFailed(true)}
           style={part === 'center' ? { filter: `url(#${boilId})` } : undefined} />
       ))}
       <svg className={`motion-art__svg${svgClassName ? ` ${svgClassName}` : ''}`} viewBox="0 0 1200 896" fill="none" focusable="false" aria-hidden="true" style={{ color }}>

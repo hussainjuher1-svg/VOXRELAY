@@ -1,7 +1,7 @@
 import '@fontsource/plus-jakarta-sans/600.css';
 import '@fontsource/plus-jakarta-sans/700.css';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import deskArtUrl from '../assets/briefings-sanctuary/desk-art.jpg';
+import deskArtUrl from '../assets/briefings-sanctuary/desk-art.webp';
 import './briefings-sanctuary.css';
 
 /*
@@ -232,6 +232,10 @@ export function BriefingsSanctuary() {
                 src={deskArtUrl}
                 alt="Interpreter writing calmly at a wooden desk with headphones and a warm ceramic mug"
                 className="vrbs-watercolor-art"
+                loading="lazy"
+                decoding="async"
+                width={1152}
+                height={864}
               />
             </div>
 

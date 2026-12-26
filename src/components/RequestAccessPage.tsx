@@ -422,10 +422,13 @@ export function RequestAccessPage({
     <div className="ra-root" data-ra-paused={paused || undefined} dir={isAr ? 'rtl' : 'ltr'}>
       <div className={`ra-cinema${step === 2 ? ' ra-illuminated' : ''}`} aria-hidden="true">
         <img
-          src="/images/request-access/interpretation-booth.jpg"
+          src="/images/request-access/interpretation-booth.webp"
           alt=""
+          loading="eager"
+          decoding="sync"
+          width={1344}
+          height={756}
           fetchPriority="high"
-          decoding="async"
         />
       </div>
 

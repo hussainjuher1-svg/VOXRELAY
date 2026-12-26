@@ -71,7 +71,7 @@ function CinemaFrame({ src, alt, caption, tag }: { src: string; alt: string; cap
   return (
     <figure className="vs-cinema-frame">
       <div className="vs-cinema-box">
-        <img src={src} alt={alt} className="vs-cinema-img" loading="eager" />
+        <img src={src} alt={alt} className="vs-cinema-img" loading="eager" decoding="sync" width={1344} height={756} fetchPriority="high" />
       </div>
       <figcaption className="vs-cap-bar">
         <span className="vs-cap">{caption}</span>
@@ -166,7 +166,7 @@ export function StatusLimitationsPage() {
         metaPlain="Updated December 2026"
       />
       <CinemaFrame
-        src="/images/pages/hero-status.jpg"
+        src="/images/pages/hero-status.webp"
         alt="Precision brass barometer and glass hourglass on a dark walnut studio desk in warm amber and twilight teal 35mm photography"
         caption="Measured craft: knowing exactly where a tool begins and ends."
         tag="Zero-audio architecture · 100% browser-isolated check"
@@ -220,7 +220,7 @@ export function AiBoundariesPage() {
         metaPlain="Zero live AI interception"
       />
       <CinemaFrame
-        src="/images/pages/hero-ai-boundaries.jpg"
+        src="/images/pages/hero-ai-boundaries.webp"
         alt="Brushed brass acoustic tuning fork beside a crisp golden beam of light and subtle motion-blurred human hand on a dark oak desk"
         caption="Tools should tune the room—never speak over the human inside it."
         tag="Zero model training on your glossaries"
@@ -273,7 +273,7 @@ export function PrivacyCharterPage() {
         metaPlain="Full export sovereignty"
       />
       <CinemaFrame
-        src="/images/pages/hero-privacy-charter.jpg"
+        src="/images/pages/hero-privacy-charter.webp"
         alt="Fluted frosted glass sanctuary door opening onto a warm amber study room with a closed linen ledger at twilight"
         caption="What never leaves your desk can never be leaked from a server."
         tag="5 binding architectural articles"
@@ -344,7 +344,7 @@ export function FaqPage() {
         metaPlain="Filter by topic below"
       />
       <CinemaFrame
-        src="/images/pages/hero-faq.jpg"
+        src="/images/pages/hero-faq.webp"
         alt="Warm brass desk lamp casting golden light across cream linen reference books and reading glasses at twilight"
         caption="Clear expectations build calmer rooms."
         tag="Privacy · Workflow · Teams · Scripts"
@@ -481,7 +481,7 @@ export function FieldNotesPage() {
         metaPlain="Click any note to read in full"
       />
       <CinemaFrame
-        src="/images/pages/hero-field-notes.jpg"
+        src="/images/pages/hero-field-notes.webp"
         alt="Rain-kissed twilight window wooden study table with an open pocket field journal and stoneware espresso cup"
         caption="Notes from the quiet minutes before and after the line opens."
         tag="Essays on interpreting craft"
@@ -560,7 +560,7 @@ export function SecurityCompliancePage() {
         metaPlain="HIPAA-aligned zero-PHI design"
       />
       <CinemaFrame
-        src="/images/pages/hero-security.jpg"
+        src="/images/pages/hero-security.webp"
         alt="Minimalist travertine stone wall and brushed brass sanctuary door handle bathed in warm golden evening light against twilight teal shadows"
         caption="Quiet structural integrity, verified from browser memory to vault storage."
         tag="Enterprise & clinic ready"

@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom';
 import { motionScrollBehavior, useMotionPaused } from '../components/useMotionPaused';
 import { ClosingBox, InnerHero, InnerSecHead, InnerShell, Walkthrough, type WalkTab } from './InnerShared';
 import { useToast } from './useToast';
-import prepareImg from '../assets/before-conversation/prepare.jpg';
-import checkImg from '../assets/before-conversation/check.jpg';
-import debriefImg from '../assets/before-conversation/debrief.jpg';
+const prepareImg = '/images/before/prepare.webp';
+const checkImg = '/images/before/check.webp';
+const debriefImg = '/images/before/debrief.webp';
 
 const SIGNUP_URL = '/login?mode=signup&returnTo=/app';
 
@@ -148,7 +148,7 @@ export function ForInterpretersPage() {
             <button type="button" className="vi-btn-secondary" onClick={scrollToRitual}>Explore the ritual</button>
           </>
         )}
-        imgSrc="/images/inner/hero-interpreters.jpg"
+        imgSrc="/images/inner/hero-interpreters.webp"
         imgAlt="Interpreter desk at dusk with open linen notebook, studio headphones, brass fountain pen, and warm amber light"
         caption="Built to sit calmly beside Zoom, Teams, Doximity, or any agency dispatch portal."
         proof="Free for solo interpreters · 0 bytes audio recorded"
