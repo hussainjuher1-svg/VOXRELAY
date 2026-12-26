@@ -282,6 +282,8 @@ describe('server-side hosted sign-in (synthetic provider)', () => {
     const cookies = res.headers['set-cookie'];
     const listed = Array.isArray(cookies) ? cookies : [String(cookies)];
     expect(listed.some((c) => c.startsWith('sb-127-auth-token='))).toBe(true);
+    const { closeLocalDb } = await import('../api/_lib/local-db.js');
+    closeLocalDb();
     fs.rmSync(dir, { recursive: true, force: true });
   });
 
@@ -355,6 +357,8 @@ describe('server-side hosted sign-in (synthetic provider)', () => {
     );
     expect(res.statusCode).toBe(401);
     expect(res.json().error).toBe('Invalid email or password.');
+    const { closeLocalDb } = await import('../api/_lib/local-db.js');
+    closeLocalDb();
     fs.rmSync(dir, { recursive: true, force: true });
   });
 });

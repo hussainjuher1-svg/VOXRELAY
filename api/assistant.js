@@ -62,6 +62,17 @@ export default async function handler(req, res) {
       db.prepare(
         'INSERT INTO assistant_feedback (id, mode, rating, question_hash, created_at) VALUES (?, ?, ?, ?, ?)'
       ).run(crypto.randomUUID(), mode, rating, hashQuestion(String(raw.question || raw.messageId || '').slice(0, 400)), new Date().toISOString());
+    } else if (service) {
+      try {
+        await service.from('assistant_feedback').insert({
+          id: crypto.randomUUID(),
+          mode,
+          rating,
+          question_hash: hashQuestion(String(raw.question || raw.messageId || '').slice(0, 400)),
+        });
+      } catch {
+        // Best-effort if migration 011 has not been applied yet.
+      }
     }
     return sendJson(res, 200, { ok: true });
   }

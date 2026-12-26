@@ -260,7 +260,21 @@ export const notesAiRequestSchema = z.object({
 });
 
 export const notesAudioRequestSchema = z.object({
-  audio_base64: z.string().min(64, 'Audio clip is empty').max(2_200_000, 'Audio clip too large'),
-  mime_type: z.string().trim().max(80).optional().default('audio/webm'),
+  audio_base64: z
+    .string()
+    .trim()
+    .min(64, 'Audio clip is empty')
+    .max(2_200_000, 'Audio clip too large')
+    .regex(/^[A-Za-z0-9+/]+={0,2}$/, 'Invalid base64 audio payload'),
+  mime_type: z
+    .string()
+    .trim()
+    .max(80)
+    .regex(
+      /^audio\/(?:webm|ogg|wav|wave|x-wav|mp4|mpeg|aac|flac)(?:\s*;\s*[a-z0-9._-]+=[^;\s]+)*$/i,
+      'Unsupported audio MIME type'
+    )
+    .optional()
+    .default('audio/webm'),
   glossary: z.array(z.string().max(120)).max(30).optional().default([]),
 });

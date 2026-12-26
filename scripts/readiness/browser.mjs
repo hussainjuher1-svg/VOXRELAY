@@ -50,14 +50,17 @@ try{for(const width of [390,1440]){
     const r=await fetch(url,{method,headers,body:body?JSON.stringify(body):undefined});statuses.push(r.status);if(!r.ok)throw Error(`Browser CRUD ${method}: ${r.status}`);
   }return statuses;
  },{base:process.env.SUPABASE_URL,key:process.env.SUPABASE_ANON_KEY,email,password});
- const signout=page.getByRole('button',{name:'Sign out',exact:true});
+ const appFrame=page.frameLocator('iframe[title="VOXRELAY Interpreter Workspace"]');
+ const signout=appFrame.getByRole('button',{name:'Sign out',exact:true});
  if(width<720){
-  const menu=page.getByRole('button',{name:'Open workspace menu',exact:true});await menu.click();
-  await page.locator('.app-sidebar.is-open').waitFor();await page.getByRole('button',{name:'Close navigation',exact:true}).click();
-  await menu.click();await page.locator('.app-sidebar.is-open').waitFor();
+  const menu=appFrame.getByRole('button',{name:'Open menu',exact:true});await menu.click();
+  await appFrame.locator('body.open').waitFor();await appFrame.getByRole('button',{name:'Close menu',exact:true}).click();
+  await menu.click();await appFrame.locator('body.open').waitFor();
  }
  await signout.click();await page.waitForURL(/\/(login)?$/);
  validFlow=false;await page.goto(origin+'/app/assignments');await page.waitForURL(/\/login/);
- validFlow=true;await page.getByLabel('Work email',{exact:true}).fill(email);await page.getByLabel('Password',{exact:true}).fill(password);await page.locator('form').getByRole('button',{name:'Sign in',exact:true}).click();await page.waitForURL(/\/app(?:\/|$)/);await page.reload();
+ validFlow=true;
+ const reSigninFrame=page.frameLocator('[data-voxrelay-login-frame]');
+ await reSigninFrame.getByLabel('Work email',{exact:true}).fill(email);await reSigninFrame.getByLabel('Password',{exact:true}).fill(password);await reSigninFrame.locator('form').getByRole('button',{name:'Sign in',exact:true}).click();await page.waitForURL(/\/app(?:\/|$)/);await page.reload();
  await page.screenshot({path:`evidence/browser-${width}.png`});assert.deepEqual(errors,[]);results.push({width,crud,errors,status:'PASS'});await context.close();
 }}finally{await browser.close();fs.writeFileSync('evidence/browser.json',JSON.stringify(results,null,2));}

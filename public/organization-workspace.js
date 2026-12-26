@@ -1,11 +1,12 @@
 var I={ov:'<path d="M4 11l8-7 8 7v9H4z"/>',as:'<rect x="5" y="4" width="14" height="16" rx="3"/><path d="M9 9h6M9 13h6"/>',in:'<circle cx="9" cy="9" r="3"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5M16 7a3 3 0 0 1 0 6M18 19c0-2-1-3.5-3-4.3"/>',av:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',ru:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>',tm:'<circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/>',ac:'<path d="M3 12h4l3-7 4 14 3-7h4"/>'};
 var NAV=[['overview','Overview','ov'],['assignments','Assignments','as',6],['interpreters','Interpreters','in',6],['availability','Availability','av'],'Organization',['rules','Rules','ru'],['team','Team','tm',4],['activity','Activity','ac']];
 var $=function(x){return document.getElementById(x)};
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 $('side').innerHTML='<div class="lg">“ Vox<b>Relay</b></div><div class="org"><i>R</i><div><b>Riverside Community Clinic</b><span>Admin · Dana W.</span></div></div>'+NAV.map(function(n){return typeof n==='string'?'<div class="gl">'+n+'</div>':'<a class="nv" href="#'+n[0]+'" data-r="'+n[0]+'"><svg viewBox="0 0 24 24">'+I[n[2]]+'</svg>'+n[1]+(n[3]?'<span class="ct">'+n[3]+'</span>':'')+'</a>'}).join('')+'<div class="me"><div class="av">DW</div><div><b>Dana W.</b><span id="who-email">admin@riverside-clinic.org</span>'+(window.parent!==window?'<button id="signout-btn" type="button">Sign out</button>':'')+'</div></div>';
 var AS=[['Today 09:30','Cardiology follow-up','Arabic ↔ English','Amira K.','AK','ok','Briefing confirmed'],['Today 11:00','Pediatrics','Spanish ↔ English','Carla P.','CP','wr','Awaiting reply'],['Today 14:00','Intake','Bengali ↔ English','Samira R.','SR','bd','Briefing needed'],['Tomorrow 10:15','Radiology','Mandarin ↔ English','Lin W.','LW','ok','Briefing confirmed'],['Fri 11:15','Oncology consult','French ↔ English','Luc M.','LM','wr','Awaiting reply'],['Mon 09:00','Discharge planning','Portuguese ↔ English','Tomás V.','TV','dfd','Draft']];
 var IN=[['Amira K.','AK',['Arabic','English'],'ok','Available today','Verified'],['Samira R.','SR',['Bengali','English'],'wr','On assignment','Verified'],['Luc M.','LM',['French','English'],'ok','Available today','Verified'],['Carla P.','CP',['Spanish','English'],'ok','Available today','Verified'],['Tomás V.','TV',['Portuguese','Spanish','English'],'pl','Off today','Verified'],['Lin W.','LW',['Mandarin','English'],'ok','Available today','Verified']];
 function ic(k,c,t){return '<span class="pc"><i style="background:var(--'+c+')"><svg viewBox="0 0 24 24">'+I[k]+'</svg></i>'+t+'</span>'}
-function ar(a){var t=a[0].split(' ');return '<div class="rw"><div class="tm"><small>'+t[0]+'</small><b>'+t.slice(1).join(' ')+'</b></div><div class="ti"><b>'+a[1]+'</b><small><span class="av xs">'+a[4]+'</span>'+a[3]+' · '+a[2]+'</small></div><span class="ch '+a[5]+'">'+a[6]+'</span></div>'}
+function ar(a){var t=a[0].split(' ');return '<div class="rw"><div class="tm"><small>'+esc(t[0])+'</small><b>'+esc(t.slice(1).join(' '))+'</b></div><div class="ti"><b>'+esc(a[1])+'</b><small><span class="av xs">'+esc(a[4])+'</span>'+esc(a[3])+' · '+esc(a[2])+'</small></div><span class="ch '+esc(a[5])+'">'+esc(a[6])+'</span></div>'}
 function cvr(c){var n=c[1],f=c[2],m=Math.max(n,f),q='';for(var i=0;i<m;i++)q+='<i class="'+(i<n?(i<f?'':'miss'):'sp')+'"></i>';var sh=f<n;return '<div class="cv'+(sh?' gp':'')+'"><span>'+c[0]+'</span><div class="sg">'+q+'</div><span class="st">'+(sh?(n-f)+' short':'Covered')+'</span></div>'}
 var P={
 overview:function(){return '<header class="ph"><h1 class="pt">Good morning, <em>Riverside.</em></h1><p class="lead">Today you have '+ic('as','sky','<b data-n="3">3</b> sessions')+', '+ic('ru','peach','<b data-n="2">2</b> briefings')+' to confirm and '+ic('in','butter','<b data-n="5">5</b> interpreters')+' ready to work.</p></header>'+
@@ -61,4 +62,23 @@ window.addEventListener('hashchange',route);route();
     if(typeof ev.data.email==='string'&&ev.data.email){var e=$('who-email');if(e)e.textContent=ev.data.email}
   });
   if(window.parent!==window)try{window.parent.postMessage({type:'voxrelay-ready'},window.location.origin)}catch(e){}
+  if(typeof fetch==='function'){
+    Promise.all([
+      fetch('/api/assignments?scope=org',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}),
+      fetch('/api/ops?resource=audit',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})
+    ]).then(function(results){
+      var aRes=results[0];
+      if(aRes&&Array.isArray(aRes.data)&&aRes.data.length){
+        AS=aRes.data.map(function(row){
+          var dt=new Date(row.start_at);
+          var when=Number.isNaN(dt.getTime())?'Scheduled':dt.toLocaleDateString([], {month:'short',day:'numeric'})+' '+dt.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+          var st=String(row.status||'scheduled');
+          var tone=st==='ready'||st==='completed'?'ok':st==='offered'?'wr':st==='cancelled'?'dfd':'bd';
+          return [when,row.ref||'Assignment',row.language_pair||'—',row.modality||'video_remote','OR',tone,st.replace(/_/g,' ')];
+        });
+        var cur=location.hash.slice(1)||'overview';
+        if(cur==='overview'||cur==='assignments')route();
+      }
+    }).catch(function(){});
+  }
 })();

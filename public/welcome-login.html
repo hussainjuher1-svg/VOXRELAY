@@ -352,6 +352,7 @@
     }
 
     .field-input, .field-select, .field-textarea {
+      appearance: none;
       width: 100%;
       border-radius: 12px;
       border: 1px solid rgba(255, 253, 249, 0.16);
@@ -401,7 +402,12 @@
       box-shadow: 0 0 0 3px rgba(246, 201, 120, 0.13);
     }
 
-    .field-input--pw { padding-right: 60px; }
+    .field-input--pw { padding-right: 68px; }
+
+    .field-input::-ms-reveal,
+    .field-input::-ms-clear {
+      display: none;
+    }
 
     /* Animated Ghost Typewriter Placeholder Overlay */
     .ghost-typewriter {

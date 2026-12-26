@@ -146,12 +146,16 @@ export function detectNavigationIntent(question, history = []) {
   return null;
 }
 
+function stripNavDirectives(text) {
+  return String(text || '').replace(/\[\[\s*NAV\s*:[^\]]*\]\]/gi, '').trim();
+}
+
 function normalizeConversationHistory(history) {
   if (!Array.isArray(history)) return [];
   const cleaned = [];
   for (const item of history.slice(-12)) {
     const role = item?.role === 'assistant' ? 'assistant' : item?.role === 'user' ? 'user' : null;
-    const text = redactPii(item?.text || '').trim().slice(0, 1000);
+    const text = stripNavDirectives(redactPii(item?.text || '')).slice(0, 1000);
     if (role && text) {
       cleaned.push({ role, text });
     }
@@ -247,7 +251,7 @@ export async function buildWorkspaceSnapshotAsync({ db, supabase, userId }) {
 }
 
 export async function runAssistantStream({ mode = 'ask', question, locale = 'en', role = 'visitor', route = '/', history = [], db, supabase = null, userId, emit }) {
-  const sanitized = redactPii(question).trim();
+  const sanitized = stripNavDirectives(redactPii(question));
   const safeHistory = normalizeConversationHistory(history);
   const lang = locale === 'ar' ? 'ar' : locale === 'bn' ? 'bn' : 'en';
 

@@ -15,8 +15,8 @@ function getProductionConfigIssues() {
     issues.push('EMAIL_FROM uses a placeholder .example domain.');
   }
   const sessionSecret = String(process.env.SESSION_SECRET || '').trim();
-  if (sessionSecret && sessionSecret.includes('replace-with-')) {
-    issues.push('SESSION_SECRET uses a placeholder value.');
+  if (!sessionSecret || sessionSecret.includes('replace-with-')) {
+    issues.push('SESSION_SECRET must be set to a strong production secret.');
   }
   return issues;
 }

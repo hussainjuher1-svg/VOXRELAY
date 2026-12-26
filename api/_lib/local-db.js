@@ -9,7 +9,21 @@ let dbInstancePath = '';
 let sqliteUnavailableWarned = false;
 
 export function isLocalDbAllowed() {
-  return process.env.VERCEL !== '1';
+  if (process.env.VERCEL === '1') return false;
+  if (process.env.NODE_ENV === 'production' && !process.env.VOXRELAY_LOCAL_DB) return false;
+  return true;
+}
+
+export function closeLocalDb() {
+  if (!dbInstance) return;
+  try {
+    dbInstance.close();
+  } catch {
+    // ignore close error
+  } finally {
+    dbInstance = null;
+    dbInstancePath = '';
+  }
 }
 
 export function getLocalDb() {
@@ -17,6 +31,7 @@ export function getLocalDb() {
   const dbPath = process.env.VOXRELAY_LOCAL_DB || path.join(process.cwd(), '.data', 'voxrelay.sqlite');
   const dataDir = path.dirname(dbPath);
   if (dbInstance && dbInstancePath === dbPath && fs.existsSync(dbPath)) return dbInstance;
+  if (dbInstance) closeLocalDb();
 
   let DatabaseSync;
   try {
@@ -265,6 +280,8 @@ export function getLocalDb() {
     'ALTER TABLE local_users ADD COLUMN weekly_hours INTEGER NOT NULL DEFAULT 30',
     'ALTER TABLE local_users ADD COLUMN org_id TEXT',
     'ALTER TABLE access_requests ADD COLUMN org_id TEXT',
+    "ALTER TABLE access_requests ADD COLUMN locale TEXT NOT NULL DEFAULT 'en'",
+    'ALTER TABLE billing_records ADD COLUMN paid_at TEXT',
   ];
   for (const stmt of safeAlters) {
     try {
@@ -310,7 +327,16 @@ export function bootstrapLocalAdmin(db, { email, password, fullName = 'Platform 
 }
 
 export function hashSecret(raw) {
-  const secret = process.env.SESSION_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || 'voxrelay-dev-secret-change-me';
+  const sessionSecret = String(process.env.SESSION_SECRET || '').trim();
+  const serviceKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  const isProd = process.env.VERCEL === '1' || process.env.NODE_ENV === 'production';
+  const secret = (sessionSecret && !sessionSecret.includes('replace-with-') ? sessionSecret : '') || serviceKey;
+  if (!secret) {
+    if (isProd) {
+      throw new Error('SESSION_SECRET or SUPABASE_SERVICE_ROLE_KEY must be configured in production.');
+    }
+    return crypto.createHmac('sha256', 'voxrelay-dev-secret-change-me').update(String(raw)).digest('hex');
+  }
   return crypto.createHmac('sha256', secret).update(String(raw)).digest('hex');
 }
 
