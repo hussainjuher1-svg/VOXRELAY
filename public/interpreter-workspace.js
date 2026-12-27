@@ -1,3 +1,4 @@
+try{if(localStorage.getItem('vx-theme')==='light')document.documentElement.setAttribute('data-vx-theme','light');}catch(e){}
 var I={
   ov:'<path d="M4 11l8-7 8 7v9H4z"/>',
   se:'<rect x="5" y="4" width="14" height="16" rx="3"/><path d="M9 9h6M9 13h6"/>',
@@ -527,7 +528,7 @@ function navigateTo(page){
   var actBtn=document.createElement('button');actBtn.type='button';actBtn.className='bt';
   if(T[page][2]==='log'){actBtn.dataset.d='log';actBtn.textContent='+ '+T[page][1];}
   else{actBtn.dataset.go=T[page][2];actBtn.textContent=T[page][1];}
-  ta.append(kb, actBtn);
+  var thBtn=document.createElement('button');thBtn.type='button';thBtn.className='th';thBtn.id='vx-theme-btn';var thLight=document.documentElement.getAttribute('data-vx-theme')==='light';thBtn.setAttribute('aria-pressed',thLight?'true':'false');thBtn.setAttribute('aria-label',thLight?'Switch to dark theme':'Switch to light theme');thBtn.innerHTML='<svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg><span class="th-for-dark">Light</span><span class="th-for-light">Dark</span>';ta.append(kb, thBtn, actBtn);
   document.title='VoxRelay · '+T[page][0];
   document.body.classList.remove('open');
   window.scrollTo(0,0);
@@ -1562,6 +1563,7 @@ document.addEventListener('click',function(e){
   var d=e.target.closest('[data-d]');if(d){e.preventDefault();openDrawer(d.dataset.d);return}
   var g=e.target.closest('[data-go]');if(g){e.preventDefault();navigateTo(g.dataset.go);return}
   if(e.target.closest('[data-x]')||e.target===OV){closeAll();return}
+  var thb=e.target.closest('#vx-theme-btn');if(thb){var nowLight=document.documentElement.getAttribute('data-vx-theme')==='light';if(nowLight){document.documentElement.removeAttribute('data-vx-theme');try{localStorage.setItem('vx-theme','dark');}catch(err){}}else{document.documentElement.setAttribute('data-vx-theme','light');try{localStorage.setItem('vx-theme','light');}catch(err){}}thb.setAttribute('aria-pressed',String(!nowLight));thb.setAttribute('aria-label',nowLight?'Switch to dark theme':'Switch to light theme');return}
   if(e.target.closest('#kb')){pal(true);return}
 });
 $('burger').onclick=function(){document.body.classList.toggle('open')};
