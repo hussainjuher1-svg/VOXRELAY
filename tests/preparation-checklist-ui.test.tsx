@@ -130,3 +130,25 @@ it('reuses ICS import idempotency keys across retry after remount and clears on 
   expect(keys[1]).toBe(keys[0]);
   expect(window.sessionStorage.getItem('voxrelay:ics-import-keys')).toBeNull();
 });
+
+it('loads the next page of assignments using nextCursor and hides Load more when exhausted', async () => {
+  const row1 = { id: 'p1', ref: 'VR-P1', status: 'scheduled', language_pair: 'EN-AR', modality: 'video_remote',
+    start_at: '2027-01-01T10:00:00Z', duration_minutes: 30, updated_at: '2026-01-01T00:00:00Z', checklist: [] };
+  const row2 = { id: 'p2', ref: 'VR-P2', status: 'scheduled', language_pair: 'EN-BN', modality: 'video_remote',
+    start_at: '2027-01-02T10:00:00Z', duration_minutes: 30, updated_at: '2026-01-01T00:00:00Z', checklist: [] };
+  const fetchMock = vi.fn(async (url: string) => {
+    if (url.includes('cursor=cur-1')) {
+      return { ok: true, json: async () => ({ data: [row2], pagination: { limit: 50, hasMore: false, nextCursor: null } }) };
+    }
+    return { ok: true, json: async () => ({ data: [row1], pagination: { limit: 50, hasMore: true, nextCursor: 'cur-1' } }) };
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  render(<MemoryRouter><AssignmentsPage /></MemoryRouter>);
+  expect(await screen.findByText('VR-P1')).toBeInTheDocument();
+  const moreBtn = await screen.findByRole('button', { name: 'Load more assignments' });
+  fireEvent.click(moreBtn);
+  expect(await screen.findByText('VR-P2')).toBeInTheDocument();
+  expect(screen.getByText('VR-P1')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Load more assignments' })).not.toBeInTheDocument();
+  expect(fetchMock).toHaveBeenCalledWith('/api/assignments?cursor=cur-1', expect.anything());
+});

@@ -59,6 +59,79 @@ function creationKey(req, data) {
   return { key: digest(raw), payload: digest(JSON.stringify(data)) };
 }
 
+const DEFAULT_LIST_LIMIT = 50;
+const MAX_LIST_LIMIT = 100;
+const ISO_CURSOR_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
+const LOCAL_CURSOR_ID_RE = /^[A-Za-z0-9._:-]{1,80}$/;
+
+const BASE_ASSIGNMENT_COLUMNS = [
+  'id', 'ref', 'owner_id', 'org_id', 'start_at', 'duration_minutes',
+  'time_zone', 'language_pair', 'modality', 'category', 'status',
+  'offer_state', 'personal_note', 'exception_category',
+  'started_at', 'ended_at', 'created_at', 'updated_at',
+];
+const HOSTED_ASSIGNMENT_LIST_COLUMNS = [...BASE_ASSIGNMENT_COLUMNS, 'checklist'].join(', ');
+const LOCAL_ASSIGNMENT_LIST_COLUMNS = [...BASE_ASSIGNMENT_COLUMNS, 'checklist_json'].join(', ');
+
+function parseListOptions(req, url, { requireUuidCursor = false } = {}) {
+  const rawLimit = req.query?.limit ?? url.searchParams.get('limit');
+  let limit = DEFAULT_LIST_LIMIT;
+  if (rawLimit !== undefined && rawLimit !== null && rawLimit !== '') {
+    const str = String(rawLimit);
+    if (!/^\d+$/.test(str)) throw new HttpError(400, 'Invalid limit.');
+    const num = Number(str);
+    if (!Number.isSafeInteger(num) || num < 1 || num > MAX_LIST_LIMIT) {
+      throw new HttpError(400, `Limit must be between 1 and ${MAX_LIST_LIMIT}.`);
+    }
+    limit = num;
+  }
+
+  const rawCursor = req.query?.cursor ?? url.searchParams.get('cursor');
+  let cursor = null;
+  if (rawCursor !== undefined && rawCursor !== null && rawCursor !== '') {
+    if (typeof rawCursor !== 'string' || rawCursor.length > 256 || !/^[A-Za-z0-9_-]+$/.test(rawCursor)) {
+      throw new HttpError(400, 'Invalid cursor.');
+    }
+    let decoded;
+    try {
+      decoded = JSON.parse(Buffer.from(rawCursor, 'base64url').toString('utf8'));
+    } catch {
+      throw new HttpError(400, 'Invalid cursor.');
+    }
+    const startAt = typeof decoded?.s === 'string' ? decoded.s : '';
+    const cursorId = typeof decoded?.i === 'string' ? decoded.i : '';
+    if (!ISO_CURSOR_RE.test(startAt) || !Number.isFinite(Date.parse(startAt))) {
+      throw new HttpError(400, 'Invalid cursor.');
+    }
+    if (requireUuidCursor ? !isUuid(cursorId) : !LOCAL_CURSOR_ID_RE.test(cursorId)) {
+      throw new HttpError(400, 'Invalid cursor.');
+    }
+    cursor = { s: startAt, i: cursorId };
+  }
+
+  return { limit, cursor };
+}
+
+function encodeCursor(row) {
+  if (!row || typeof row.start_at !== 'string' || typeof row.id !== 'string') return null;
+  if (!ISO_CURSOR_RE.test(row.start_at) || !Number.isFinite(Date.parse(row.start_at))) return null;
+  return Buffer.from(JSON.stringify({ s: row.start_at, i: row.id }), 'utf8').toString('base64url');
+}
+
+function paginateRows(rows, limit) {
+  const hasMore = rows.length > limit;
+  const page = hasMore ? rows.slice(0, limit) : rows;
+  const nextCursor = hasMore ? encodeCursor(page[page.length - 1]) : null;
+  return {
+    page,
+    pagination: {
+      limit,
+      hasMore: Boolean(nextCursor),
+      nextCursor,
+    },
+  };
+}
+
 function localAssignment(row, viewer) {
   const data = { ...row, checklist: JSON.parse(row.checklist_json || '[]') };
   delete data.checklist_json;
@@ -74,12 +147,24 @@ async function handleLocal(req, res, actor) {
   const id = req.query?.id || url.searchParams.get('id');
 
   if (req.method === 'GET' && !id) {
+    const { limit, cursor } = parseListOptions(req, url, { requireUuidCursor: false });
     const scope = req.query?.scope || url.searchParams.get('scope');
     const orgView = scope === 'org' && localStaff(actor, actor.membership?.org_id);
-    const rows = orgView
-      ? db.prepare('SELECT * FROM assignments WHERE org_id = ? ORDER BY start_at ASC').all(actor.membership.org_id)
-      : db.prepare('SELECT * FROM assignments WHERE owner_id = ? ORDER BY start_at ASC').all(actor.user.id);
-    return sendJson(res, 200, { data: rows.map((row) => localAssignment(row, actor.user.id)) });
+    const scopeCol = orgView ? 'org_id' : 'owner_id';
+    const scopeVal = orgView ? actor.membership.org_id : actor.user.id;
+    const rows = cursor
+      ? db.prepare(
+          `SELECT ${LOCAL_ASSIGNMENT_LIST_COLUMNS} FROM assignments
+           WHERE ${scopeCol} = ? AND (start_at > ? OR (start_at = ? AND id > ?))
+           ORDER BY start_at ASC, id ASC LIMIT ?`
+        ).all(scopeVal, cursor.s, cursor.s, cursor.i, limit + 1)
+      : db.prepare(
+          `SELECT ${LOCAL_ASSIGNMENT_LIST_COLUMNS} FROM assignments
+           WHERE ${scopeCol} = ?
+           ORDER BY start_at ASC, id ASC LIMIT ?`
+        ).all(scopeVal, limit + 1);
+    const { page, pagination } = paginateRows(rows, limit);
+    return sendJson(res, 200, { data: page.map((row) => localAssignment(row, actor.user.id)), pagination });
   }
 
   if (req.method === 'POST') {
@@ -276,16 +361,27 @@ export default async function handler(req, res) {
     const id = req.query?.id || url.searchParams.get('id');
 
     if (req.method === 'GET' && !id) {
+      const { limit, cursor } = parseListOptions(req, url, { requireUuidCursor: true });
       const scope = req.query?.scope || url.searchParams.get('scope');
-      let query = ctx.supabase.from('assignments').select('*').order('start_at', { ascending: true });
+      let query = ctx.supabase
+        .from('assignments')
+        .select(HOSTED_ASSIGNMENT_LIST_COLUMNS)
+        .order('start_at', { ascending: true })
+        .order('id', { ascending: true })
+        .limit(limit + 1);
       if (scope === 'org' && ctx.membership && ['owner', 'admin', 'coordinator'].includes(ctx.membership.role)) {
         query = query.eq('org_id', ctx.membership.org_id);
       } else {
         query = query.eq('owner_id', ctx.userId);
       }
+      if (cursor) {
+        const iso = new Date(cursor.s).toISOString();
+        query = query.or(`start_at.gt.${iso},and(start_at.eq.${iso},id.gt.${cursor.i})`);
+      }
       const { data, error } = await query;
       if (error) throw new Error(error.message);
-      return sendJson(res, 200, { data: (data || []).map((row) => serializeAssignment(row, ctx.userId)) });
+      const { page, pagination } = paginateRows(data || [], limit);
+      return sendJson(res, 200, { data: page.map((row) => serializeAssignment(row, ctx.userId)), pagination });
     }
 
     if (req.method === 'POST') {

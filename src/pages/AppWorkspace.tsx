@@ -369,6 +369,8 @@ export function AssignmentsPage() {
   const accessToken = session?.access_token;
   const { id: routeAssignmentId } = useParams();
   const [items, setItems] = useState<AssignmentItem[]>([]);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [icsSlots, setIcsSlots] = useState<Array<{ startAt: string; durationMinutes: number }>>([]);
@@ -391,10 +393,36 @@ export function AssignmentsPage() {
       if (!res.ok) throw new Error('load failed');
       const json = await res.json();
       if (!Array.isArray(json.data)) throw new Error('invalid response');
-      setItems(json.data); setLoadError(false);
+      setItems(json.data);
+      setNextCursor(typeof json.pagination?.nextCursor === 'string' ? json.pagination.nextCursor : null);
+      setLoadError(false);
     } catch { setLoadError(true); }
     finally { setLoading(false); }
   }, [accessToken]);
+
+  async function loadMore() {
+    if (!nextCursor || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const res = await fetch(`/api/assignments?cursor=${encodeURIComponent(nextCursor)}`, {
+        headers: buildHeaders(accessToken),
+        credentials: 'same-origin',
+      });
+      if (!res.ok) throw new Error('load failed');
+      const json = await res.json();
+      if (!Array.isArray(json.data)) throw new Error('invalid response');
+      setItems((prev) => {
+        const seen = new Set(prev.map((row) => row.id));
+        return [...prev, ...(json.data as AssignmentItem[]).filter((row) => !seen.has(row.id))];
+      });
+      setNextCursor(typeof json.pagination?.nextCursor === 'string' ? json.pagination.nextCursor : null);
+      setLoadError(false);
+    } catch {
+      setFeedback({ kind: 'error', text: 'Could not load more assignments. Please try again.' });
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -407,6 +435,7 @@ export function AssignmentsPage() {
         if (active) {
           if (!Array.isArray(json.data)) throw new Error('invalid response');
           setItems(json.data);
+          setNextCursor(typeof json.pagination?.nextCursor === 'string' ? json.pagination.nextCursor : null);
           setLoadError(false);
           setLoading(false);
         }
@@ -837,6 +866,13 @@ export function AssignmentsPage() {
                 </div>
               </article>
             ))}
+          </div>
+        )}
+        {nextCursor && (
+          <div style={{ display: 'flex', justifyContent: 'center', marginTop: 18 }}>
+            <Button size="sm" variant="secondary" loading={loadingMore} onClick={() => void loadMore()}>
+              Load more assignments
+            </Button>
           </div>
         )}
       </div>

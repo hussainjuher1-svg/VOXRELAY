@@ -281,6 +281,8 @@ export function getLocalDb() {
   tryExec('ALTER TABLE assignments ADD COLUMN exception_category TEXT');
   tryExec('ALTER TABLE assignments ADD COLUMN started_at TEXT');
   tryExec('ALTER TABLE assignments ADD COLUMN ended_at TEXT');
+  tryExec('CREATE INDEX IF NOT EXISTS idx_local_assignments_owner_start_id ON assignments(owner_id, start_at ASC, id ASC)');
+  tryExec('CREATE INDEX IF NOT EXISTS idx_local_assignments_org_start_id ON assignments(org_id, start_at ASC, id ASC) WHERE org_id IS NOT NULL');
   tryExec('ALTER TABLE device_checks ADD COLUMN assignment_id TEXT');
   tryExec("ALTER TABLE local_users ADD COLUMN time_zone TEXT NOT NULL DEFAULT 'UTC'");
   tryExec("ALTER TABLE local_users ADD COLUMN language_pairs TEXT NOT NULL DEFAULT ''");

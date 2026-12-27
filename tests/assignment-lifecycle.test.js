@@ -469,4 +469,45 @@ describe('Local assignment lifecycle, readiness gating and device-check parity',
     } finally { db.exec('DROP TRIGGER reject_delete'); }
   });
 
+  it('paginates assignments deterministically with keyset cursors and rejects invalid limit/cursor', async () => {
+    const first = await createAssignment({ start_at: '2027-04-01T10:00:00.000Z' });
+    const second = await createAssignment({ start_at: '2027-04-01T10:00:00.000Z' });
+    const third = await createAssignment({ start_at: '2027-04-02T10:00:00.000Z' });
+
+    const page1 = createMockRes();
+    await assignmentsHandler(createMockReq({ method: 'GET', url: '/api/assignments?limit=2', headers: { cookie } }), page1);
+    expect(page1.statusCode).toBe(200);
+    expect(page1.json().data).toHaveLength(2);
+    expect(page1.json().pagination).toMatchObject({ limit: 2, hasMore: true });
+    expect(page1.json().pagination.nextCursor).toBeTruthy();
+
+    const page2 = createMockRes();
+    await assignmentsHandler(
+      createMockReq({
+        method: 'GET',
+        url: `/api/assignments?limit=2&cursor=${encodeURIComponent(page1.json().pagination.nextCursor)}`,
+        headers: { cookie },
+      }),
+      page2
+    );
+    expect(page2.statusCode).toBe(200);
+    expect(page2.json().data).toHaveLength(1);
+    expect(page2.json().pagination).toEqual({ limit: 2, hasMore: false, nextCursor: null });
+
+    const seenIds = [...page1.json().data, ...page2.json().data].map((row) => row.id).sort();
+    expect(seenIds).toEqual([first.id, second.id, third.id].sort());
+
+    const badLimit = createMockRes();
+    await assignmentsHandler(createMockReq({ method: 'GET', url: '/api/assignments?limit=500', headers: { cookie } }), badLimit);
+    expect(badLimit.statusCode).toBe(400);
+
+    const zeroLimit = createMockRes();
+    await assignmentsHandler(createMockReq({ method: 'GET', url: '/api/assignments?limit=0', headers: { cookie } }), zeroLimit);
+    expect(zeroLimit.statusCode).toBe(400);
+
+    const badCursor = createMockRes();
+    await assignmentsHandler(createMockReq({ method: 'GET', url: '/api/assignments?cursor=not-valid!!!', headers: { cookie } }), badCursor);
+    expect(badCursor.statusCode).toBe(400);
+  });
+
 });
