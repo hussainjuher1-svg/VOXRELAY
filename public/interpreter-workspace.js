@@ -668,8 +668,9 @@ function initSessions(){
         var tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',imported=0;
         for(var idx=0;idx<slots.length;idx++){
           var sl=slots[idx],body=JSON.stringify({start_at:sl.start_at,duration_minutes:sl.duration_minutes,language_pair:'Interpreter session',modality:'video_remote',time_zone:tz});
-          var res=await fetch('/api/assignments',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Idempotency-Key':crypto.randomUUID()},body:body});
-          if(res.ok)imported++;
+          var ik=vrGetIcsKey(body);
+          var res=await fetch('/api/assignments',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Idempotency-Key':ik},body:body});
+          if(res.ok){vrClearIcsKey(body);imported++;}
         }
         $('ics-status').textContent='Imported '+imported+' timing-only session'+(imported===1?'':'s')+' (event titles and attendees discarded).';
         await loadSessions();
@@ -1473,6 +1474,52 @@ function maybeDevicePrompt(){
 
 /* Slide-in Drawer (Log New Independent Session & Privacy Help) */
 var DR=$('dr'),OV=$('ov'),pendingAssignmentCreation=null;
+var VR_CREATE_KEY='voxrelay:assignment-create-key',VR_ICS_KEYS='voxrelay:ics-import-keys';
+function vrDigest(payload){
+  var h1=0x811c9dc5,h2=0x9e3779b9;
+  for(var i=0;i<payload.length;i++){
+    var ch=payload.charCodeAt(i);
+    h1=Math.imul(h1^ch,0x01000193)>>>0;
+    h2=Math.imul(h2^(ch+i),0x85ebca6b)>>>0;
+  }
+  return h1.toString(16).padStart(8,'0')+h2.toString(16).padStart(8,'0')+'-'+payload.length;
+}
+function vrGetCreateKey(payload){
+  var digest=vrDigest(payload);
+  try{
+    var raw=window.sessionStorage.getItem(VR_CREATE_KEY);
+    if(raw){var saved=JSON.parse(raw);if(saved&&saved.digest===digest&&typeof saved.key==='string'&&saved.key)return saved.key;}
+  }catch(_){}
+  var key=crypto.randomUUID();
+  try{window.sessionStorage.setItem(VR_CREATE_KEY,JSON.stringify({digest:digest,key:key}));}catch(_){}
+  return key;
+}
+function vrClearCreateKey(){try{window.sessionStorage.removeItem(VR_CREATE_KEY);}catch(_){}}
+function vrReadIcsKeys(){
+  try{
+    var raw=window.sessionStorage.getItem(VR_ICS_KEYS);
+    if(!raw)return {};
+    var parsed=JSON.parse(raw);
+    return parsed&&typeof parsed==='object'&&!Array.isArray(parsed)?parsed:{};
+  }catch(_){return {};}
+}
+function vrGetIcsKey(payload){
+  var digest=vrDigest(payload),map=vrReadIcsKeys();
+  if(typeof map[digest]==='string'&&map[digest])return map[digest];
+  var key=crypto.randomUUID();
+  map[digest]=key;
+  try{window.sessionStorage.setItem(VR_ICS_KEYS,JSON.stringify(map));}catch(_){}
+  return key;
+}
+function vrClearIcsKey(payload){
+  var digest=vrDigest(payload),map=vrReadIcsKeys();
+  if(!(digest in map))return;
+  delete map[digest];
+  try{
+    if(!Object.keys(map).length)window.sessionStorage.removeItem(VR_ICS_KEYS);
+    else window.sessionStorage.setItem(VR_ICS_KEYS,JSON.stringify(map));
+  }catch(_){}
+}
 function openDrawer(kind){
   if(kind==='log'){
     DR.innerHTML='<button type="button" class="x" data-x aria-label="Close">✕</button><h2>Create an assignment</h2><p class="sb" style="margin:0 0 20px">Add timing and language details only. Do not enter patient or client identifiers.</p>'+
@@ -1491,11 +1538,11 @@ function openDrawer(kind){
       button.disabled=true;status.textContent='Saving…';
       try{
         var payload=JSON.stringify({start_at:start.toISOString(),duration_minutes:Number($('lf-dur').value),language_pair:$('lf-lang').value.trim(),modality:$('lf-mode').value,time_zone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'});
-        if(!pendingAssignmentCreation||pendingAssignmentCreation.payload!==payload)pendingAssignmentCreation={payload:payload,key:crypto.randomUUID()};
+        if(!pendingAssignmentCreation||pendingAssignmentCreation.payload!==payload)pendingAssignmentCreation={payload:payload,key:vrGetCreateKey(payload)};
         var response=await fetch('/api/assignments',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Idempotency-Key':pendingAssignmentCreation.key},body:payload});
         var json=await response.json().catch(function(){return {}});
         if(!response.ok)throw new Error(json.error||'Unable to save assignment.');
-        pendingAssignmentCreation=null;status.textContent='Assignment saved.';form.reset();
+        pendingAssignmentCreation=null;vrClearCreateKey();status.textContent='Assignment saved.';form.reset();
         if(currentPage==='overview'||currentPage==='sessions')loadSessions();
       }catch(err){status.textContent=err.message||'Could not confirm creation. Retry with the same details.'}finally{button.disabled=false}
     };

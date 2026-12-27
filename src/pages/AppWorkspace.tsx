@@ -286,6 +286,84 @@ function PreparationChecklist({ assignment, saving, onSave }: {
   );
 }
 
+const CREATE_KEY_STORAGE = 'voxrelay:assignment-create-key';
+const ICS_KEYS_STORAGE = 'voxrelay:ics-import-keys';
+
+function payloadDigest(payload: string): string {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < payload.length; i += 1) {
+    const ch = payload.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ (ch + i), 0x85ebca6b) >>> 0;
+  }
+  return `${h1.toString(16).padStart(8, '0')}${h2.toString(16).padStart(8, '0')}-${payload.length}`;
+}
+
+function getPendingCreateKey(payload: string): string {
+  const digest = payloadDigest(payload);
+  try {
+    const raw = window.sessionStorage.getItem(CREATE_KEY_STORAGE);
+    if (raw) {
+      const parsed = JSON.parse(raw) as { digest?: string; key?: string };
+      if (parsed.digest === digest && typeof parsed.key === 'string' && parsed.key) return parsed.key;
+    }
+  } catch {
+    // Ignore storage access errors in restricted browsing contexts.
+  }
+  const key = crypto.randomUUID();
+  try {
+    window.sessionStorage.setItem(CREATE_KEY_STORAGE, JSON.stringify({ digest, key }));
+  } catch {
+    // Fall back to in-memory key only.
+  }
+  return key;
+}
+
+function clearPendingCreateKey(): void {
+  try {
+    window.sessionStorage.removeItem(CREATE_KEY_STORAGE);
+  } catch {
+    // Ignore storage access errors.
+  }
+}
+
+function readIcsKeyMap(): Record<string, string> {
+  try {
+    const raw = window.sessionStorage.getItem(ICS_KEYS_STORAGE);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function getPendingIcsKey(digest: string): string {
+  const map = readIcsKeyMap();
+  if (typeof map[digest] === 'string' && map[digest]) return map[digest];
+  const key = crypto.randomUUID();
+  map[digest] = key;
+  try {
+    window.sessionStorage.setItem(ICS_KEYS_STORAGE, JSON.stringify(map));
+  } catch {
+    // Fall back to in-memory key only.
+  }
+  return key;
+}
+
+function clearPendingIcsKey(digest: string): void {
+  const map = readIcsKeyMap();
+  if (!(digest in map)) return;
+  delete map[digest];
+  try {
+    if (Object.keys(map).length === 0) window.sessionStorage.removeItem(ICS_KEYS_STORAGE);
+    else window.sessionStorage.setItem(ICS_KEYS_STORAGE, JSON.stringify(map));
+  } catch {
+    // Ignore storage access errors.
+  }
+}
+
 export function AssignmentsPage() {
   const { session, user } = useAuth();
   const accessToken = session?.access_token;
@@ -295,7 +373,7 @@ export function AssignmentsPage() {
   const [loadError, setLoadError] = useState(false);
   const [icsSlots, setIcsSlots] = useState<Array<{ startAt: string; durationMinutes: number }>>([]);
   const createAttempt = useRef<{ payload: string; key: string } | null>(null);
-  const importAttempts = useRef(new Map<object, { payload: string; key: string }>());
+  const importAttempts = useRef(new Map<string, string>());
   const [pair, setPair] = useState('EN-AR');
   const [modality, setModality] = useState('video_remote');
   const [duration, setDuration] = useState(45);
@@ -359,7 +437,9 @@ export function AssignmentsPage() {
       const startIso = parsedDate.toISOString();
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
       const payload = JSON.stringify({ start_at: startIso, duration_minutes: duration, time_zone: tz, language_pair: pair, modality });
-      if (!createAttempt.current || createAttempt.current.payload !== payload) createAttempt.current = { payload, key: crypto.randomUUID() };
+      if (!createAttempt.current || createAttempt.current.payload !== payload) {
+        createAttempt.current = { payload, key: getPendingCreateKey(payload) };
+      }
       const res = await fetch('/api/assignments', {
         method: 'POST',
         headers: { ...buildHeaders(session?.access_token, true), 'Idempotency-Key': createAttempt.current.key },
@@ -371,6 +451,7 @@ export function AssignmentsPage() {
         return;
       }
       createAttempt.current = null;
+      clearPendingCreateKey();
       setFeedback({ kind: 'success', text: `Created ${data.data?.ref || 'assignment'}.` });
       await refresh();
     } catch {
@@ -482,11 +563,12 @@ export function AssignmentsPage() {
       const remaining = [...icsSlots];
       for (const slot of icsSlots.slice(0, 20)) {
         const payload = JSON.stringify({ start_at: slot.startAt, duration_minutes: slot.durationMinutes, time_zone: tz, language_pair: pair, modality });
-        let attempt = importAttempts.current.get(slot);
-        if (!attempt || attempt.payload !== payload) { attempt = { payload, key: crypto.randomUUID() }; importAttempts.current.set(slot, attempt); }
+        const digest = payloadDigest(payload);
+        let key = importAttempts.current.get(digest);
+        if (!key) { key = getPendingIcsKey(digest); importAttempts.current.set(digest, key); }
         let res: Response;
         try {
-          res = await fetch('/api/assignments', { method: 'POST', headers: { ...buildHeaders(session?.access_token, true), 'Idempotency-Key': attempt.key }, credentials: 'same-origin', body: payload });
+          res = await fetch('/api/assignments', { method: 'POST', headers: { ...buildHeaders(session?.access_token, true), 'Idempotency-Key': key }, credentials: 'same-origin', body: payload });
         } catch {
           setIcsSlots(remaining);
           setFeedback({ kind: 'error', text: `Imported ${savedCount}; could not confirm the next slot. Retry with the same details.` });
@@ -499,7 +581,9 @@ export function AssignmentsPage() {
           await refresh(); return;
         }
         savedCount += 1;
-        remaining.shift(); importAttempts.current.delete(slot);
+        remaining.shift();
+        importAttempts.current.delete(digest);
+        clearPendingIcsKey(digest);
       }
       setIcsSlots(remaining);
       setFeedback({ kind: 'success', text: `Imported ${savedCount} timing slot(s) into schedule.${remaining.length ? ' More slots remain.' : ''}` });

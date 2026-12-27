@@ -99,3 +99,38 @@ it('reuses a creation key after an uncertain response and exposes a conflict', a
   submit(); await eventually(() => page.querySelector('#log-status')?.textContent === 'Assignment saved.');
   expect(keys[2]).toBe(keys[0]);
 });
+
+it('reuses a pending creation key across iframe reload using sessionStorage', async () => {
+  const keys: string[] = [];
+  const mock = vi.fn(async (_url: string, init?: RequestInit) => {
+    if (init?.method === 'POST') {
+      keys.push((init.headers as Record<string, string>)['Idempotency-Key']);
+      if (keys.length === 1) throw new Error('Network error');
+      return { ok: true, json: async () => ({ data: {} }) };
+    }
+    return { ok: true, json: async () => ({ data: [] }) };
+  });
+  let page = open(mock);
+  await eventually(() => page.querySelector('#alist')?.textContent?.includes('No sessions') === true);
+  (page.querySelector('[data-d="log"]') as HTMLElement).click();
+  (page.querySelector('#lf-lang') as HTMLInputElement).value = 'en-bn';
+  (page.querySelector('#lf-start') as HTMLInputElement).value = '2027-01-01T10:00';
+  page.querySelector('#log-form')!.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
+  await eventually(() => page.querySelector('#log-status')?.textContent === 'Network error');
+  const savedCreateKey = dom.window.sessionStorage.getItem('voxrelay:assignment-create-key');
+  expect(savedCreateKey).toBeTruthy();
+  dom.window.close();
+
+  page = open(mock);
+  dom.window.sessionStorage.setItem('voxrelay:assignment-create-key', savedCreateKey!);
+  await eventually(() => page.querySelector('#alist')?.textContent?.includes('No sessions') === true);
+  (page.querySelector('[data-d="log"]') as HTMLElement).click();
+  (page.querySelector('#lf-lang') as HTMLInputElement).value = 'en-bn';
+  (page.querySelector('#lf-start') as HTMLInputElement).value = '2027-01-01T10:00';
+  page.querySelector('#log-form')!.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
+  await eventually(() => page.querySelector('#log-status')?.textContent === 'Assignment saved.');
+  expect(keys).toHaveLength(2);
+  expect(keys[0]).toBeTruthy();
+  expect(keys[1]).toBe(keys[0]);
+  expect(dom.window.sessionStorage.getItem('voxrelay:assignment-create-key')).toBeNull();
+});
