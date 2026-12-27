@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth, useLocale } from '../context/hooks';
+import { WalkthroughModal } from './WalkthroughModal';
 
 type MenuKey = 'how' | 'interpreters' | 'organizations';
-type NavIcon = 'compass' | 'mic' | 'building' | 'shield' | 'book' | 'desk' | 'plusBox' | 'chat';
-type MenuLink = { to: string; title: string; description: string; icon: NavIcon; tag?: string; featured?: boolean; tone?: 'org' };
+type NavIcon = 'compass' | 'mic' | 'building' | 'shield' | 'book' | 'desk' | 'plusBox' | 'chat' | 'play';
+type MenuLink = { title: string; description: string; icon: NavIcon; tag?: string; featured?: boolean; tone?: 'org' } & ({ to: string; action?: never } | { action: 'walkthrough'; to?: never });
 type MenuFeature = { to: string; image: string; alt: string; title: string; description: string; cta: string };
 type MenuGroup = { key: MenuKey; label: string; kicker: string; links: MenuLink[]; feature: MenuFeature; footLeft: string; footRight: string };
 
@@ -17,6 +18,7 @@ const NAV_ICONS: Record<NavIcon, React.ReactNode> = {
   desk: (<><rect x="3" y="4" width="18" height="16" rx="2" /><line x1="9" y1="4" x2="9" y2="20" /><line x1="13" y1="9" x2="17" y2="9" /><line x1="13" y1="13" x2="17" y2="13" /></>),
   plusBox: (<><rect x="4" y="4" width="16" height="16" rx="3" /><line x1="12" y1="8.5" x2="12" y2="15.5" /><line x1="8.5" y1="12" x2="15.5" y2="12" /></>),
   chat: (<path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z" />),
+  play: (<><circle cx="12" cy="12" r="9" /><polygon points="10 8.5 16 12 10 15.5 10 8.5" /></>),
 };
 
 /** Shared public header, aligned with the landing navigation. */
@@ -26,6 +28,7 @@ export function PublicHeader() {
   const isAr = locale === 'ar';
   const [openMenu, setOpenMenu] = useState<MenuKey | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [walkthroughOpen, setWalkthroughOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const hoverOpened = useRef<MenuKey | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -55,6 +58,7 @@ export function PublicHeader() {
       { to: '/for-interpreters', title: 'للمترجمين', description: 'مساحة للتحضير لعملك.', icon: 'mic' },
       { to: '/for-organizations', title: 'للمؤسسات', description: 'أدوات لتنسيق فرق اللغة.', icon: 'building', tone: 'org' },
       { to: '/privacy-charter', title: 'الخصوصية والثقة', description: 'تعرّف على حدود المنصة.', icon: 'shield', tone: 'org' },
+      { action: 'walkthrough', title: 'شاهد جولة الفيديو', description: 'تعرّف على آلية عمل VOXRELAY في دقيقتين و54 ثانية.', icon: 'play', tag: '2:54' },
     ], feature: { to: '/how-it-works', image: '/images/before/prepare.webp', alt: 'دفتر كتان مفتوح مع قلم حبر نحاسي في ضوء كهرماني دافئ', title: 'التحضير ممارسةٌ هادئة.', description: 'مصمم ليجلس بهدوء بجانب أي مكالمة فيديو أو هاتف — دون أي تسجيل أو استبدال للمترجم.', cta: 'دليل آلية العمل' }, footLeft: 'يقوده الإنسان، ولا يستبدله الذكاء الاصطناعي', footRight: 'مجانية للمترجمين المنفردين' },
     { key: 'interpreters', label: 'للمترجمين', kicker: 'مكتب المترجم الشخصي', links: [
       { to: '/login?returnTo=/app', title: 'فحص الجهاز', description: 'تحقق من الميكروفون ومكبر الصوت.', icon: 'mic' },
@@ -74,6 +78,7 @@ export function PublicHeader() {
       { to: '/for-interpreters', title: 'For interpreters', description: 'A calm space to prepare for your work.', icon: 'mic' },
       { to: '/for-organizations', title: 'For organizations', description: 'Tools for coordinating language teams.', icon: 'building', tone: 'org' },
       { to: '/privacy-charter', title: 'Privacy & trust', description: 'Understand the platform’s boundaries.', icon: 'shield', tone: 'org' },
+      { action: 'walkthrough', title: 'Watch walkthrough', description: 'See how VOXRELAY works in 2 minutes 54 seconds.', icon: 'play', tag: '2:54' },
     ], feature: { to: '/how-it-works', image: '/images/before/prepare.webp', alt: 'Open linen notebook with brass fountain pen in warm amber light', title: 'Preparation is a practice.', description: 'Built to sit quietly beside any video or phone call—never recording, never replacing the interpreter.', cta: 'How it works guide' }, footLeft: 'Human-led, never AI-replaced', footRight: 'Free for solo interpreters' },
     { key: 'interpreters', label: 'For interpreters', kicker: 'Personal interpreter desk', links: [
       { to: '/login?returnTo=/app', title: 'Try a device check', description: 'Check your microphone and speakers locally.', icon: 'mic' },
@@ -95,7 +100,10 @@ export function PublicHeader() {
     closeTimer.current = setTimeout(() => { setOpenMenu(null); hoverOpened.current = null; }, 220);
   };
 
+  const openWalkthrough = () => { closeAll(); setWalkthroughOpen(true); };
+
   return (
+    <>
     <header className="pub-header" ref={headerRef} onBlur={event => {
       if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) {
         setOpenMenu(null); setMobileOpen(false); hoverOpened.current = null;
@@ -123,21 +131,32 @@ export function PublicHeader() {
                     <div className="mega-dir">
                       <div className="dir-kicker">{group.kicker}</div>
                       <div className="dir-list">
-                        {group.links.map((link) => (
-                          <Link key={link.title} to={link.to} onClick={closeAll} className={`dir-item${link.featured ? ' featured' : ''}`}>
-                            <span className={`dir-icon${link.tone === 'org' ? ' org' : ''}`} aria-hidden="true">
-                              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{NAV_ICONS[link.icon]}</svg>
-                            </span>
-                            <span className="dir-text">
-                              <span className="dir-title-row">
-                                <span className="dir-title">{link.title}</span>
-                                {link.tag && <span className={`dir-tag${link.tone === 'org' ? ' org' : ''}`}>{link.tag}</span>}
+                        {group.links.map((link) => {
+                          const content = (
+                            <>
+                              <span className={`dir-icon${link.tone === 'org' ? ' org' : ''}`} aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{NAV_ICONS[link.icon]}</svg>
                               </span>
-                              <span className="dir-desc">{link.description}</span>
-                            </span>
-                            <span className={`dir-arrow${link.tone === 'org' ? ' org' : ''}`} aria-hidden="true">→</span>
-                          </Link>
-                        ))}
+                              <span className="dir-text">
+                                <span className="dir-title-row">
+                                  <span className="dir-title">{link.title}</span>
+                                  {link.tag && <span className={`dir-tag${link.tone === 'org' ? ' org' : ''}`}>{link.tag}</span>}
+                                </span>
+                                <span className="dir-desc">{link.description}</span>
+                              </span>
+                              <span className={`dir-arrow${link.tone === 'org' ? ' org' : ''}`} aria-hidden="true">→</span>
+                            </>
+                          );
+                          return link.action === 'walkthrough' ? (
+                            <button key={link.title} type="button" onClick={openWalkthrough} className={`dir-item${link.featured ? ' featured' : ''}`}>
+                              {content}
+                            </button>
+                          ) : (
+                            <Link key={link.title} to={link.to} onClick={closeAll} className={`dir-item${link.featured ? ' featured' : ''}`}>
+                              {content}
+                            </Link>
+                          );
+                        })}
                       </div>
                     </div>
                     <div className="mega-feature">
@@ -173,7 +192,9 @@ export function PublicHeader() {
         <nav aria-label={isAr ? 'قائمة الجوال' : 'Mobile navigation'}>
           {groups.map(group => <details className="pub-mobile-group" key={group.key}>
             <summary>{group.label}</summary>
-            <div>{group.links.map(link => <Link key={link.title} to={link.to} onClick={closeAll}>{link.title}</Link>)}</div>
+            <div>{group.links.map(link => link.action === 'walkthrough'
+              ? <button key={link.title} type="button" onClick={openWalkthrough}>{link.title}</button>
+              : <Link key={link.title} to={link.to} onClick={closeAll}>{link.title}</Link>)}</div>
           </details>)}
           <Link to="/privacy-charter" className="mobile-nav-item" onClick={closeAll}>{isAr ? 'الثقة' : 'Trust'}</Link>
           <Link to="/faq" className="mobile-nav-item" onClick={closeAll}>{isAr ? 'الأسئلة الشائعة' : 'FAQ'}</Link>
@@ -187,5 +208,7 @@ export function PublicHeader() {
         </nav>
       </div>}
     </header>
+    <WalkthroughModal open={walkthroughOpen} onClose={() => setWalkthroughOpen(false)} />
+    </>
   );
 }

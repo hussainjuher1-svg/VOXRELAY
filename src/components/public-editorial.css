@@ -86,7 +86,8 @@
 .public-shell .pub-mobile-group > summary::after { content: '⌄'; float: inline-end; }
 .public-shell .pub-mobile-group[open] > summary { color: #a23624; }
 .public-shell .pub-mobile-group > div { display: grid; gap: 2px; padding: 2px 12px 8px; }
-.public-shell .pub-mobile-group > div a { padding: 9px 4px; color: #4e5d50; font-size: 14px; text-decoration: none; }
+.public-shell .pub-mobile-group > div a,
+.public-shell .pub-mobile-group > div button { padding: 9px 4px; color: #4e5d50; font-size: 14px; text-decoration: none; text-align: start; background: transparent; border: none; font-family: inherit; cursor: pointer; }
 .public-shell .mobile-nav-item { text-decoration: none; color: #173a32; }
 .public-shell .mobile-nav-cta { text-decoration: none; }
 .public-shell .pub-header a:focus-visible,
