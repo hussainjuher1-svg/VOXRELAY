@@ -1,12 +1,11 @@
 import crypto from 'node:crypto';
 import { currentSupabaseSession, expireSupabaseCookies, revokeSupabaseSessions } from './_lib/supabase-sessions.js';
-import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { clearSessionCookie, clearWorkspaceCookie, createLocalSession, createSupabaseCookieClient, effectiveAppRole, enforceSameOrigin, getRememberMeFromRequest, getWorkspaceFromRequest, resolveActor, setSessionCookie, setWorkspaceCookie } from './_lib/auth-session.js';
 import { HttpError } from './_lib/authz.js';
 import { enforceLocalRateLimit, enforceRateLimit, getCanonicalOrigin, getClientIp, hashKey, logApiError, readJsonBody, sendJson } from './_lib/core.js';
 import { enqueueOutboxEmail, getLocalDb, hashPassword, hashSecret, verifyPassword, writeLocalAudit } from './_lib/local-db.js';
-import { getServiceClient, getSupabaseConfig } from './_lib/supabase.js';
+import { getAnonClient, getServiceClient, getSupabaseConfig } from './_lib/supabase.js';
 import { emailAddressSchema } from './_lib/validate.js';
 
 const BREACHED_PASSWORDS = new Set([
@@ -159,7 +158,7 @@ async function dispatchConfirmationEmail(email, req) {
       reason: 'Confirmation email delivery is unavailable because Supabase public client credentials are missing.',
     };
   }
-  const anon = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const anon = getAnonClient();
   const origin = getCanonicalOrigin(req, { allowRequestHostInDev: true });
   const options = origin ? { emailRedirectTo: `${origin}/login` } : undefined;
   try {
@@ -365,7 +364,7 @@ async function handleSupabaseForgotPassword(data, req, res) {
   const redirectOrigin = getCanonicalOrigin(req, { allowRequestHostInDev: true });
   const redirectTo = redirectOrigin ? `${redirectOrigin}/reset-password` : undefined;
 
-  const anon = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const anon = getAnonClient();
   try {
     const { error } = await anon.auth.resetPasswordForEmail(email, redirectTo ? { redirectTo } : undefined);
     if (error) {

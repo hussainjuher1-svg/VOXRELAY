@@ -1,16 +1,16 @@
 import { getAiAdapter } from './_lib/ai-adapter.js';
 import { logApiError, sendJson } from './_lib/core.js';
 import { getLocalDb } from './_lib/local-db.js';
-import { checkPublicAccessLock, getServiceClient } from './_lib/supabase.js';
+import { checkPublicAccessLock, hasServiceConfig } from './_lib/supabase.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return sendJson(res, 405, { error: 'Method not allowed.' });
   }
   try {
-    const service = Boolean(getServiceClient());
+    const service = hasServiceConfig();
     const localDb = Boolean(getLocalDb());
-    const publicLock = await checkPublicAccessLock();
+    const publicLock = await checkPublicAccessLock({ maxAgeMs: 30_000 });
 
     return sendJson(res, 200, {
       ok: true,

@@ -1,9 +1,8 @@
 import crypto from 'node:crypto';
 import { createServerClient } from '@supabase/ssr';
-import { createClient } from '@supabase/supabase-js';
 import { HttpError } from './authz.js';
 import { getLocalDb, hashSecret } from './local-db.js';
-import { getServiceClient, getSupabaseConfig } from './supabase.js';
+import { getAnonClient, getServiceClient, getSupabaseConfig } from './supabase.js';
 
 export const SESSION_COOKIE_NAME = 'voxrelay_session';
 export const REMEMBER_ME_COOKIE_NAME = 'voxrelay_remember_me';
@@ -341,14 +340,14 @@ export async function resolveActor(req, res, { skipMembership = false } = {}) {
 
   // One verified token/actor per request. Never mix a cookie identity with a
   // different Bearer token when displaying or revoking a session.
-  const { url, anonKey } = getSupabaseConfig();
+  const { anonKey } = getSupabaseConfig();
   const authHeader = req.headers?.authorization || req.headers?.Authorization || '';
   const bearer = authHeader.match(/^Bearer (.+)$/i)?.[1]?.trim();
   const cookieCredentials = hasSupabaseAuthCookies(req);
   if (bearer || cookieCredentials) {
     const service = getServiceClient();
     const verifier = bearer
-      ? service || (url && anonKey ? createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } }) : null)
+      ? service || getAnonClient()
       : createSupabaseCookieClient(req, res);
     if (!verifier) {
       // In local-only mode a Bearer string is not a supported credential.
