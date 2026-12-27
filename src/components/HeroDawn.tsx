@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { Play } from 'lucide-react';
+import { WalkthroughModal } from './WalkthroughModal';
 import './hero-dawn.css';
 
 const CHECK_ORDER = ['Terms', 'Brief', 'Microphone', 'Hours'] as const;
@@ -35,6 +37,7 @@ export default function HeroDawn() {
   const [autoCycle, setAutoCycle] = useState(!reducedMotion);
   const [sessionId, setSessionId] = useState<SessionId>('cardiology');
   const [navPaused, setNavPaused] = useState(false);
+  const [walkthroughOpen, setWalkthroughOpen] = useState(false);
   const done = checks.filter(Boolean).length;
   const effectivePaused = navPaused || reducedMotion;
 
@@ -118,6 +121,18 @@ export default function HeroDawn() {
             Request organization access
           </a>
         </div>
+        <div className="hero-walkthrough-wrap">
+          <button
+            type="button"
+            className="btn-walkthrough-ghost"
+            onClick={() => setWalkthroughOpen(true)}
+          >
+            <span className="btn-walkthrough-play" aria-hidden="true">
+              <Play size={10} fill="currentColor" strokeWidth={0} />
+            </span>
+            <span>Watch walkthrough (2:54)</span>
+          </button>
+        </div>
         <p className="reassurance">Free for interpreters. Human-led. No calls, no recordings.</p>
       </main>
 
@@ -185,6 +200,7 @@ export default function HeroDawn() {
           </div>
         </div>
       </div>
+      <WalkthroughModal open={walkthroughOpen} onClose={() => setWalkthroughOpen(false)} />
     </section>
   );
 }

@@ -1,0 +1,267 @@
+/* =====================================================================
+   Velvety Frosted-Glass Walkthrough Video Modal
+   Native <dialog closedby="any"> with top-layer transitions, scroll
+   containment, upright Newsreader + Plus Jakarta Sans (zero italics,
+   zero monospace), and terracotta (#E07253) focus/close accents.
+   ===================================================================== */
+
+.vr-wm-dialog {
+  width: min(1040px, calc(100vw - 32px));
+  max-width: 1040px;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgba(255, 253, 249, 0.16);
+  border-radius: 22px;
+  background: rgba(18, 17, 16, 0.72);
+  backdrop-filter: blur(32px) saturate(145%);
+  -webkit-backdrop-filter: blur(32px) saturate(145%);
+  color: #FFFDF9;
+  box-shadow:
+    0 36px 90px -28px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 253, 249, 0.12);
+  overflow: auto;
+  overscroll-behavior: contain;
+
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.34s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vr-wm-dialog {
+    transform: translateY(10px) scale(0.975);
+  }
+}
+
+.vr-wm-dialog::backdrop {
+  background-color: rgba(10, 9, 8, 0);
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.34s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+
+:is(.vr-wm-dialog[open]):where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(0) scale(1);
+
+    @starting-style {
+      transform: translateY(10px) scale(0.975);
+    }
+  }
+
+  &::backdrop {
+    background-color: rgba(10, 9, 8, 0.68);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+
+    @starting-style {
+      background-color: rgba(10, 9, 8, 0);
+      backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: blur(0px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vr-wm-dialog,
+  .vr-wm-dialog::backdrop {
+    transition-duration: 0.12s;
+  }
+}
+
+.vr-wm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px 16px;
+  border-bottom: 1px solid rgba(255, 253, 249, 0.1);
+}
+
+.vr-wm-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.vr-wm-heading {
+  margin: 0;
+  font-family: 'Newsreader', Georgia, serif;
+  font-style: normal;
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #FFFDF9;
+}
+
+.vr-wm-sub {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-style: normal;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: rgba(255, 253, 249, 0.72);
+}
+
+.vr-wm-close {
+  appearance: none;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 253, 249, 0.18);
+  background: rgba(255, 253, 249, 0.08);
+  color: #FFFDF9;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vr-wm-close:hover {
+  background: rgba(224, 114, 83, 0.22);
+  border-color: #E07253;
+  color: #FFFDF9;
+}
+
+.vr-wm-close:focus-visible {
+  outline: 2px solid #E07253;
+  outline-offset: 2px;
+}
+
+.vr-wm-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #0D0C0B;
+}
+
+.vr-wm-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #0D0C0B;
+}
+
+.vr-wm-video:focus-visible {
+  outline: 2px solid #E07253;
+  outline-offset: -2px;
+}
+
+.vr-wm-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-style: normal;
+  color: rgba(255, 253, 249, 0.86);
+}
+
+.vr-wm-fallback strong {
+  font-family: 'Newsreader', Georgia, serif;
+  font-style: normal;
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: #FFFDF9;
+}
+
+.vr-wm-fallback p {
+  margin: 0;
+  max-width: 42ch;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: rgba(255, 253, 249, 0.72);
+}
+
+/* Subtle Hero trigger button */
+.twilight-hero .hero-walkthrough-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.twilight-hero .btn-walkthrough-ghost {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px 8px 12px;
+  border-radius: 999px;
+  background: rgba(18, 17, 16, 0.42);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 253, 249, 0.24);
+  color: rgba(255, 253, 249, 0.96);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-style: normal;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.twilight-hero .btn-walkthrough-ghost:hover {
+  transform: translateY(-1px);
+  background: rgba(18, 17, 16, 0.62);
+  border-color: rgba(224, 114, 83, 0.72);
+}
+
+.twilight-hero .btn-walkthrough-ghost:focus-visible {
+  outline: 2px solid #E07253;
+  outline-offset: 2px;
+}
+
+.btn-walkthrough-play {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(224, 114, 83, 0.22);
+  border: 1px solid rgba(224, 114, 83, 0.65);
+  color: #FFFDF9;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 640px) {
+  .vr-wm-dialog {
+    width: calc(100vw - 20px);
+    border-radius: 16px;
+  }
+  .vr-wm-head {
+    padding: 14px 16px;
+  }
+}
