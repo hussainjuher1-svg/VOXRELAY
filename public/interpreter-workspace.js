@@ -748,7 +748,7 @@ function initTerminology(){
     });
     $('cnt').textContent=LG.length+' languages';if(!tot)box.innerHTML='<p class="sb">No language found.</p>';
   }
-  var generation=pageGeneration, records=[], loading=true;
+  var generation=pageGeneration, records=[], loading=true, loadError='';
   function current(){return currentPage==='terminology'&&pageGeneration===generation}
   function status(message){if(current())$('term-status').textContent=message}
   function tr(){
@@ -761,12 +761,13 @@ function initTerminology(){
       del.onclick=async function(){del.disabled=true;status('Removing term…');try{var response=await fetch('/api/terms?id='+encodeURIComponent(t.id),{method:'DELETE',credentials:'same-origin'});if(!response.ok)throw new Error('Could not remove term.');await load()}catch(err){status(err.message||'Could not remove term.')}finally{del.disabled=false}};
       r.appendChild(b);r.appendChild(v);r.appendChild(del);$('tl').appendChild(r);
     });
-    if(!loading&&!f.length){var p=document.createElement('p');p.className='sb';p.textContent=all.length?'No terms match your search.':'No terms yet for '+curLang+'. Add your first below.';$('tl').appendChild(p)}
+    if(!loading&&loadError){var er=document.createElement('div');er.className='trm';var em=document.createElement('span');em.textContent=loadError;var rb=document.createElement('button');rb.type='button';rb.className='bt ol sm';rb.textContent='Retry';rb.onclick=function(){load()};er.appendChild(em);er.appendChild(rb);$('tl').appendChild(er)}
+    else if(!loading&&!f.length){var p=document.createElement('p');p.className='sb';p.textContent=all.length?'No terms match your search.':'No terms yet for '+curLang+'. Add your first below.';$('tl').appendChild(p)}
   }
   async function load(){
-    loading=true;status('Loading your terms…');tr();
-    try{var response=await fetch('/api/terms',{credentials:'same-origin'});if(!response.ok)throw new Error('Could not load your terms. Please retry.');var json=await response.json();if(!Array.isArray(json.data))throw new Error('Invalid terminology response.');if(!current())return;records=json.data;loading=false;status('');tr()}
-    catch(err){if(!current())return;loading=true;records=[];tr();status(vxFriendlyErr(err,'Could not load your terms. Please retry.'))}
+    loading=true;loadError='';status('Loading your terms…');tr();
+    try{var response=await fetch('/api/terms',{credentials:'same-origin'});if(!response.ok)throw new Error('Could not load your terms. Please retry.');var json=await response.json();if(!Array.isArray(json.data))throw new Error('Invalid terminology response.');if(!current())return;records=json.data;loading=false;loadError='';status('');tr()}
+    catch(err){if(!current())return;loading=false;loadError=vxFriendlyErr(err,'Could not load your terms. Please retry.');tr();status(loadError)}
   }
   $('lq').oninput=lr;$('tq').oninput=tr;
   $('af').onsubmit=async function(e){
