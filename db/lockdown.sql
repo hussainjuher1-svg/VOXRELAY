@@ -30,7 +30,9 @@ BEGIN
     FOR pol IN
       SELECT policyname
       FROM pg_policies
-      WHERE schemaname = 'voxrelay' AND tablename = rec.tablename
+      WHERE schemaname = 'voxrelay'
+        AND tablename = rec.tablename
+        AND policyname NOT LIKE 'org_tenant_%'
     LOOP
       EXECUTE format('DROP POLICY IF EXISTS %I ON voxrelay.%I', pol.policyname, rec.tablename);
     END LOOP;

@@ -25,6 +25,7 @@ const PATH_TO_HASH: Record<string, string> = {
   '/app/organization': '#overview',
   '/app/settings': '#rules',
   '/app/admin': '#team',
+  '/app/audit': '#activity',
 };
 
 export function OrgWorkspacePage() {
@@ -41,7 +42,7 @@ export function OrgWorkspacePage() {
   const email =
     userRecord?.email ||
     userRecord?.user_metadata?.email ||
-    'admin@organization.com';
+    '';
   const role = resolveAppRole(user);
 
   const desiredHash = PATH_TO_HASH[location.pathname] || null;
@@ -76,13 +77,26 @@ export function OrgWorkspacePage() {
           }
         }
       }
+      if (data.type === 'voxrelay-auth-expired') {
+        void (async () => {
+          try {
+            await signOut();
+          } catch {
+            // Even if server sign-out fails, send the user back to /login.
+          }
+          navigate('/login', { replace: true, state: { cottonPurpose: 'signout' } });
+        })();
+      }
       if (data.type === 'voxrelay-signout') {
         void (async () => {
           try {
             await signOut();
             navigate('/login', { replace: true, state: { cottonPurpose: 'signout' } });
           } catch {
-            // Sign-out failed: keep the session and stay signed in rather than bouncing.
+            frameRef.current?.contentWindow?.postMessage(
+              { type: 'voxrelay-signout-failed' },
+              window.location.origin
+            );
           }
         })();
       }
@@ -99,12 +113,14 @@ export function OrgWorkspacePage() {
   }, [email, role, signOut, navigate, desiredHash]);
 
   return (
-    <div style={{ position: 'fixed', inset: 0, background: '#f4f1ea' }}>
+    <div style={{ position: 'fixed', inset: 0, background: 'var(--bg, #0a0a0a)' }}>
       <iframe
         ref={frameRef}
         onLoad={() => setFrameLoading(false)}
         src={initialSrc}
         title="VOXRELAY Organization Workspace"
+        allow=""
+        referrerPolicy="same-origin"
         style={{ width: '100%', height: '100%', border: 0, display: 'block' }}
       />
     </div>

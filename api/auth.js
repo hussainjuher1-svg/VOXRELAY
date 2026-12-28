@@ -26,7 +26,12 @@ const authActionSchema = z.discriminatedUnion('action', [
     password: z.string().min(12, 'Use at least 12 characters for your password.').max(128),
     fullName: z.string().trim().max(120).optional().default(''),
     inviteToken: z.string().max(160).optional(),
+    orgInviteToken: z.string().trim().min(1).max(160).optional(),
     rememberMe: z.boolean().optional().default(false),
+  }),
+  z.object({
+    action: z.literal('accept_org_invite'),
+    orgInviteToken: z.string().trim().min(1).max(160),
   }),
   z.object({
     action: z.literal('signin'),
@@ -291,6 +296,18 @@ async function handleSupabaseSignin(data, req, res) {
   }
 
   const membership = await resolveMembershipRole(service, supaUser.id);
+  if (service && membership?.org_id && supaUser.email) {
+    try {
+      await service
+        .from('memberships')
+        .update({ contact_email: supaUser.email.toLowerCase() })
+        .eq('org_id', membership.org_id)
+        .eq('user_id', supaUser.id)
+        .eq('contact_email', '');
+    } catch {
+      // Best-effort cache backfill; never block sign-in.
+    }
+  }
   const baseRole = supaUser.app_metadata?.role || 'interpreter';
   const role = effectiveAppRole(baseRole, membership);
 
@@ -392,28 +409,57 @@ async function handleSupabaseSignup(data, req, res) {
   const ip = getClientIp(req);
 
   // Enforce atomic rate limits BEFORE any invite reservation or Auth Admin call
-  const ipBucket = data.inviteToken ? `signup:invite:ip:${ip}` : `signup:public:ip:${ip}`;
-  const ipLimit = data.inviteToken ? 10 : 5;
+  if (data.inviteToken && data.orgInviteToken) {
+    return sendJson(res, 400, { error: 'Provide only one invitation token.' });
+  }
+  const hasAnyInvite = Boolean(data.inviteToken || data.orgInviteToken);
+  const ipBucket = hasAnyInvite ? `signup:invite:ip:${ip}` : `signup:public:ip:${ip}`;
+  const ipLimit = hasAnyInvite ? 10 : 5;
   await enforceRateLimit(service, ipBucket, { maxRequests: ipLimit, windowMs: 3600_000 });
   await enforceRateLimit(service, `signup:email:${hashKey(email)}`, { maxRequests: 5, windowMs: 3600_000 });
 
   let reserved = null;
+  let reservedOrgInvite = null;
 
-  // RT-05 / P0 #6: Fail-closed, case-insensitive check blocking public signup from squatting on active invites
-  if (!data.inviteToken) {
+  // RT-05 / P0 #6: Fail-closed, case-insensitive check blocking public signup from squatting on active access_requests or org invitations
+  if (!hasAnyInvite) {
     const escapedEmail = email.replace(/[\\%_]/g, '\\$&');
-    const { data: activeInvites, error: inviteLookupErr } = await service
-      .from('access_requests')
-      .select('id')
-      .ilike('email', escapedEmail)
-      .in('status', ['approved', 'reserved'])
-      .limit(1);
-    if (inviteLookupErr) {
-      throw new Error(inviteLookupErr.message);
-    }
-    if (Array.isArray(activeInvites) && activeInvites.length > 0) {
+    const [reqCheck, orgInvCheck] = await Promise.all([
+      service
+        .from('access_requests')
+        .select('id')
+        .ilike('email', escapedEmail)
+        .in('status', ['approved', 'reserved'])
+        .limit(1),
+      service
+        .from('invitations')
+        .select('id')
+        .ilike('email', escapedEmail)
+        .in('status', ['pending', 'reserved'])
+        .gt('expires_at', new Date().toISOString())
+        .limit(1),
+    ]);
+    const inviteLookupErr = reqCheck.error || orgInvCheck.error;
+    if (inviteLookupErr) throw new Error(inviteLookupErr.message);
+    if ((reqCheck.data?.length || 0) > 0 || (orgInvCheck.data?.length || 0) > 0) {
       return sendJson(res, 409, { error: 'Unable to complete signup with this email address.' });
     }
+  }
+
+  if (data.orgInviteToken) {
+    const { data: orgRes, error: orgResErr } = await service.rpc('reserve_org_invite', {
+      p_token_hash: hashSecret(data.orgInviteToken),
+      p_email: email,
+      p_lease_seconds: 120,
+    });
+    if (orgResErr) throw new Error(orgResErr.message);
+    if (!orgRes?.ok) {
+      if (orgRes?.code === 'email_mismatch') return sendJson(res, 403, { error: 'This invitation was issued for a different email address.' });
+      if (orgRes?.code === 'expired') return sendJson(res, 400, { error: 'Invite link has expired.' });
+      if (orgRes?.code === 'in_progress') return sendJson(res, 409, { error: 'This invitation is currently being processed. Please retry shortly.' });
+      return sendJson(res, 400, { error: 'Invite link is invalid, expired, or already used.' });
+    }
+    reservedOrgInvite = orgRes;
   }
 
   if (data.inviteToken) {
@@ -457,6 +503,16 @@ async function handleSupabaseSignup(data, req, res) {
       if (reserved) {
         await cleanupProvisioning({ service, userId: null, reserved });
       }
+      if (reservedOrgInvite) {
+        try {
+          await service.rpc('release_org_invite', {
+            p_invitation_id: reservedOrgInvite.id,
+            p_claim_token: reservedOrgInvite.claim_token,
+          });
+        } catch {
+          // lease expires automatically
+        }
+      }
       if (/already.*registered|already.*exists|duplicate/i.test(msg)) {
         return sendJson(res, 409, { error: 'Unable to complete signup with this email address.' });
       }
@@ -465,6 +521,57 @@ async function handleSupabaseSignup(data, req, res) {
 
     createdUserId = created.user.id;
     let assignedOrgRole = 'interpreter';
+
+    if (reservedOrgInvite) {
+      const delivery = await dispatchConfirmationEmail(email, req);
+      if (!delivery.sent) {
+        try { await service.auth.admin.deleteUser(createdUserId); } catch { /* best-effort */ }
+        try {
+          await service.rpc('release_org_invite', {
+            p_invitation_id: reservedOrgInvite.id,
+            p_claim_token: reservedOrgInvite.claim_token,
+          });
+        } catch { /* lease expires */ }
+        return sendJson(res, 503, {
+          ok: false,
+          accountCreated: false,
+          confirmationEmailSent: false,
+          invitePreserved: true,
+          error: `${delivery.reason} Your invitation remains active — please retry once email delivery is available.`,
+        });
+      }
+      const { data: finOrg, error: finOrgErr } = await service.rpc('finalize_org_invite', {
+        p_invitation_id: reservedOrgInvite.id,
+        p_claim_token: reservedOrgInvite.claim_token,
+        p_user_id: createdUserId,
+        p_contact_email: email,
+      });
+      if (finOrgErr || !finOrg?.ok) {
+        try { await service.auth.admin.deleteUser(createdUserId); } catch { /* best-effort */ }
+        try {
+          await service.rpc('release_org_invite', {
+            p_invitation_id: reservedOrgInvite.id,
+            p_claim_token: reservedOrgInvite.claim_token,
+          });
+        } catch { /* lease expires */ }
+        throw new Error(finOrgErr?.message || finOrg?.code || 'Unable to finalize organization invitation.');
+      }
+      return sendJson(res, 201, {
+        ok: true,
+        mode: 'supabase',
+        requiresConfirmation: true,
+        confirmationEmailSent: true,
+        message: 'Check your email to confirm your account before signing in.',
+        user: {
+          id: createdUserId,
+          email,
+          full_name: data.fullName || '',
+          role: finOrg.role,
+          org_id: finOrg.org_id,
+          org_role: finOrg.role,
+        },
+      });
+    }
 
     if (reserved?.org_id) {
       const { data: orgRow, error: orgLookupErr } = await service
@@ -486,6 +593,7 @@ async function handleSupabaseSignup(data, req, res) {
           user_id: createdUserId,
           role: assignedOrgRole,
           status: 'active',
+          contact_email: email,
         })
         .select('id')
         .single();
@@ -689,6 +797,67 @@ export default async function handler(req, res) {
     const ua = req.headers['user-agent'] || 'Browser';
     const ip = getClientIp(req);
 
+    if (data.action === 'accept_org_invite') {
+      const actor = await resolveActor(req, res);
+      if (!actor) return sendJson(res, 401, { error: 'Sign in required.' });
+      if (actor.mode === 'local') {
+        const localDb = actor.db;
+        enforceLocalRateLimit(localDb, `org_invite:${actor.user.id}`, { maxRequests: 10, windowMs: 900_000 });
+        const tokenHash = hashSecret(data.orgInviteToken);
+        const now = new Date().toISOString();
+        localDb.exec('BEGIN IMMEDIATE');
+        try {
+          const inv = localDb.prepare('SELECT * FROM invitations WHERE token_hash = ?').get(tokenHash);
+          if (!inv || inv.status !== 'pending') { localDb.exec('ROLLBACK'); return sendJson(res, 400, { error: 'Invite link is invalid, expired, or already used.' }); }
+          if (new Date(inv.expires_at).getTime() <= Date.now()) {
+            localDb.prepare("UPDATE invitations SET status = 'expired' WHERE id = ?").run(inv.id);
+            localDb.exec('COMMIT');
+            return sendJson(res, 400, { error: 'Invite link has expired.' });
+          }
+          if (String(inv.email || '').trim().toLowerCase() !== String(actor.user.email || '').trim().toLowerCase()) {
+            localDb.exec('ROLLBACK');
+            return sendJson(res, 403, { error: 'This invitation was issued for a different email address.' });
+          }
+          const existingMem = localDb.prepare("SELECT org_id FROM memberships WHERE user_id = ? AND status = 'active'").get(actor.user.id);
+          if (existingMem) {
+            localDb.exec('ROLLBACK');
+            return sendJson(res, 409, { error: 'Your account already belongs to an active organization.' });
+          }
+          localDb.prepare("INSERT INTO memberships (id, org_id, user_id, role, status, contact_email, created_at) VALUES (?, ?, ?, ?, 'active', ?, ?)").run(crypto.randomUUID(), inv.org_id, actor.user.id, inv.role, actor.user.email.toLowerCase(), now);
+          if (inv.roster_id) {
+            localDb.prepare("UPDATE org_roster_members SET user_id = ?, status = 'active', updated_at = ? WHERE id = ? AND org_id = ?").run(actor.user.id, now, inv.roster_id, inv.org_id);
+          } else {
+            localDb.prepare("UPDATE org_roster_members SET user_id = ?, status = 'active', updated_at = ? WHERE org_id = ? AND lower(trim(email)) = ? AND status <> 'archived' AND user_id IS NULL").run(actor.user.id, now, inv.org_id, inv.email.toLowerCase());
+          }
+          localDb.prepare("UPDATE invitations SET status = 'accepted', token_hash = NULL, accepted_by = ?, accepted_at = ? WHERE id = ?").run(actor.user.id, now, inv.id);
+          writeLocalAudit(localDb, { actorId: actor.user.id, orgId: inv.org_id, area: 'team', type: 'org_invite_accepted', objectRef: inv.id, result: 'ok', metadata: { role: inv.role } });
+          localDb.exec('COMMIT');
+          return sendJson(res, 200, { ok: true, org_id: inv.org_id, role: inv.role });
+        } catch (err) {
+          try { localDb.exec('ROLLBACK'); } catch { /* ignore */ }
+          throw err;
+        }
+      }
+      if (!actor.user.email_confirmed_at) {
+        return sendJson(res, 403, { error: 'Verify your email address before accepting an invitation.' });
+      }
+      await enforceRateLimit(actor.supabase, `org_invite:${actor.user.id}`, { maxRequests: 10, windowMs: 900_000 });
+      const { data: accRes, error: accErr } = await actor.supabase.rpc('accept_org_invite_for_user', {
+        p_token_hash: hashSecret(data.orgInviteToken),
+        p_user_id: actor.user.id,
+        p_email: actor.user.email,
+      });
+      if (accErr) throw new Error(accErr.message);
+      if (!accRes?.ok) {
+        if (accRes?.code === 'email_mismatch') return sendJson(res, 403, { error: 'This invitation was issued for a different email address.' });
+        if (accRes?.code === 'already_in_other_org') return sendJson(res, 409, { error: 'Your account already belongs to an active organization.' });
+        if (accRes?.code === 'expired') return sendJson(res, 400, { error: 'Invite link has expired.' });
+        if (accRes?.code === 'in_progress') return sendJson(res, 409, { error: 'This invitation is currently being processed. Please retry shortly.' });
+        return sendJson(res, 400, { error: 'Invite link is invalid, expired, or already used.' });
+      }
+      return sendJson(res, 200, { ok: true, org_id: accRes.org_id, role: accRes.role });
+    }
+
     if (data.action === 'signout') {
       // Sign-out is idempotent. resolveActor throws 503 when the identity
       // provider itself is unreachable (leaving cookies intact so the caller
@@ -793,12 +962,15 @@ export default async function handler(req, res) {
     }
 
     if (data.action === 'signup') {
+      if (data.inviteToken && data.orgInviteToken) {
+        return sendJson(res, 400, { error: 'Provide only one invitation token.' });
+      }
       if (BREACHED_PASSWORDS.has(data.password.toLowerCase())) {
         return sendJson(res, 400, { error: 'This password appears in known breaches. Choose a stronger passphrase.' });
       }
       const email = data.email.toLowerCase();
-      enforceLocalRateLimit(db, data.inviteToken ? `signup:invite:ip:${ip}` : `signup:public:ip:${ip}`, {
-        maxRequests: data.inviteToken ? 10 : 5,
+      enforceLocalRateLimit(db, (data.inviteToken || data.orgInviteToken) ? `signup:invite:ip:${ip}` : `signup:public:ip:${ip}`, {
+        maxRequests: (data.inviteToken || data.orgInviteToken) ? 10 : 5,
         windowMs: 3600_000,
       });
       enforceLocalRateLimit(db, `signup:email:${hashKey(email)}`, { maxRequests: 5, windowMs: 3600_000 });
@@ -806,6 +978,8 @@ export default async function handler(req, res) {
       const now = new Date().toISOString();
       let assignedRole = 'interpreter';
       let assignedOrgId = null;
+      let assignedMembershipRole = null;
+      let matchedOrgInvite = null;
 
       db.exec('BEGIN IMMEDIATE');
       try {
@@ -815,7 +989,27 @@ export default async function handler(req, res) {
           return sendJson(res, 409, { error: 'An account with that email already exists.' });
         }
 
-        if (data.inviteToken) {
+        if (data.orgInviteToken) {
+          const tokenHash = hashSecret(data.orgInviteToken);
+          const inv = db.prepare('SELECT * FROM invitations WHERE token_hash = ?').get(tokenHash);
+          if (!inv || inv.status !== 'pending') {
+            db.exec('ROLLBACK');
+            return sendJson(res, 400, { error: 'Invite link is invalid, expired, or already used.' });
+          }
+          if (new Date(inv.expires_at).getTime() <= Date.now()) {
+            db.prepare("UPDATE invitations SET status = 'expired' WHERE id = ?").run(inv.id);
+            db.exec('COMMIT');
+            return sendJson(res, 400, { error: 'Invite link has expired.' });
+          }
+          if (String(inv.email || '').trim().toLowerCase() !== email) {
+            db.exec('ROLLBACK');
+            return sendJson(res, 403, { error: 'This invitation was issued for a different email address.' });
+          }
+          matchedOrgInvite = inv;
+          assignedOrgId = inv.org_id;
+          assignedMembershipRole = inv.role;
+          assignedRole = inv.role === 'admin' ? 'org_admin' : 'interpreter';
+        } else if (data.inviteToken) {
           const tokenHash = hashSecret(data.inviteToken);
           const invite = db
             .prepare(
@@ -857,7 +1051,12 @@ export default async function handler(req, res) {
               "SELECT id FROM access_requests WHERE lower(work_email) = ? AND status IN ('approved', 'reserved') LIMIT 1"
             )
             .get(email);
-          if (activeInvite) {
+          const activeOrgInvite = db
+            .prepare(
+              "SELECT id FROM invitations WHERE lower(trim(email)) = ? AND status IN ('pending', 'reserved') AND expires_at > ? LIMIT 1"
+            )
+            .get(email, now);
+          if (activeInvite || activeOrgInvite) {
             db.exec('ROLLBACK');
             return sendJson(res, 409, { error: 'Unable to complete signup with this email address.' });
           }
@@ -868,7 +1067,18 @@ export default async function handler(req, res) {
            VALUES (?, ?, ?, ?, ?, ?, 'en', ?)`
         ).run(id, email, data.fullName || '', assignedRole, assignedOrgId, hashPassword(data.password), now);
 
-        if (assignedOrgId) db.prepare("INSERT INTO memberships (id,org_id,user_id,role,status,created_at) VALUES (?,?,?,?, 'active',?)").run(crypto.randomUUID(), assignedOrgId, id, assignedRole === 'org_admin' ? 'admin' : 'interpreter', now);
+        if (assignedOrgId) {
+          const memRole = assignedMembershipRole || (assignedRole === 'org_admin' ? 'admin' : 'interpreter');
+          db.prepare("INSERT INTO memberships (id,org_id,user_id,role,status,contact_email,created_at) VALUES (?,?,?,?, 'active',?,?)").run(crypto.randomUUID(), assignedOrgId, id, memRole, email, now);
+          if (matchedOrgInvite) {
+            if (matchedOrgInvite.roster_id) {
+              db.prepare("UPDATE org_roster_members SET user_id = ?, status = 'active', updated_at = ? WHERE id = ? AND org_id = ?").run(id, now, matchedOrgInvite.roster_id, assignedOrgId);
+            } else {
+              db.prepare("UPDATE org_roster_members SET user_id = ?, status = 'active', updated_at = ? WHERE org_id = ? AND lower(trim(email)) = ? AND status <> 'archived' AND user_id IS NULL").run(id, now, assignedOrgId, email);
+            }
+            db.prepare("UPDATE invitations SET status = 'accepted', token_hash = NULL, accepted_by = ?, accepted_at = ? WHERE id = ?").run(id, now, matchedOrgInvite.id);
+          }
+        }
 
         writeLocalAudit(db, {
           actorId: id,

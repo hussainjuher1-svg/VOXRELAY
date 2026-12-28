@@ -62,6 +62,7 @@ export const assignmentPatchSchema = z.object({
   action: z.enum([
     'accept',
     'decline',
+    'acknowledge_briefing',
     'start_preparation',
     'update_preparation',
     'mark_ready',
@@ -263,6 +264,22 @@ export const notesAiRequestSchema = z.object({
     .default([]),
   locale: z.enum(['en', 'bn', 'ar']).optional().default('en'),
 });
+
+// Strictly linear-time PHI/PII detector (zero nested quantifiers, no ReDoS).
+const POTENTIAL_IDENTIFIER_PATTERNS = [
+  /\b\d{3}-\d{2}-\d{4}\b/,
+  /\b(?:\+?\d{1,3}[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/,
+  /\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/,
+  /\b[A-Z]{0,3}\d{5,}\b/i,
+  /[\u0660-\u0669\u09E6-\u09EF]{5,}/,
+  /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i,
+  /\b(?:Mr|Mrs|Ms|Mx|Dr|Prof)\.?\s+\p{Lu}\p{L}+/u,
+];
+
+export function hasPotentialIdentifier(text) {
+  const s = String(text ?? '').slice(0, 2000);
+  return POTENTIAL_IDENTIFIER_PATTERNS.some((re) => re.test(s));
+}
 
 export const notesAudioRequestSchema = z.object({
   audio_base64: z

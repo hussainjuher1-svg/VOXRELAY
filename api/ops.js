@@ -516,6 +516,7 @@ export default async function handler(req, res) {
     }
 
     if (resource === 'quality' && req.method === 'GET') {
+      await enforceRateLimit(ctx.supabase, `quality:user:${ctx.userId}`, { maxRequests: 60, windowMs: 900_000 });
       // Administrators retain the org overview; all other users get their own
       // metrics. An explicit org request is always capability-checked.
       const requestedScope = req.query?.scope || url.searchParams.get('scope');
@@ -540,6 +541,7 @@ export default async function handler(req, res) {
     }
 
     if (resource === 'reports' && req.method === 'GET') {
+      await enforceRateLimit(ctx.supabase, `reports:user:${ctx.userId}`, { maxRequests: 60, windowMs: 900_000 });
       const orgView = ctx.membership && can(ctx.membership.role, 'ops.org.view');
       const { data: snapshot, error } = await ctx.supabase.rpc('reporting_snapshot', {
         p_actor: ctx.userId, p_org: orgView ? ctx.membership.org_id : null, p_kind: 'reports',
@@ -564,7 +566,8 @@ export default async function handler(req, res) {
         const parsed = billingRecordCreateSchema.safeParse(body);
         if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0]?.message || 'Invalid billing entry' });
         const d = parsed.data;
-        const { data: settings } = await ctx.supabase.from('billing_settings').select('*').eq('user_id', ctx.userId).maybeSingle();
+        const { data: settings, error: settingsErr } = await ctx.supabase.from('billing_settings').select('*').eq('user_id', ctx.userId).maybeSingle();
+        if (settingsErr) throw new Error(settingsErr.message);
         const isLockedRate = Boolean(settings?.rules?.locked && typeof settings?.rate_cents === 'number');
         const rateCents = isLockedRate ? settings.rate_cents : (d.rate_cents ?? settings?.rate_cents ?? 0);
         const currency = isLockedRate && settings?.currency ? settings.currency : (d.currency || settings?.currency || 'USD');
@@ -589,14 +592,17 @@ export default async function handler(req, res) {
         return sendJson(res, 201, { data: rec });
       }
       if (req.method === 'PATCH') {
+        await enforceRateLimit(ctx.supabase, `billing:patch:${ctx.userId}`, { maxRequests: 60, windowMs: 900_000 });
         const body = await readJsonBody(req);
         const parsed = billingMarkPaidSchema.safeParse(body);
         if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0]?.message || 'Billing record ID required.' });
+        if (!isUuid(parsed.data.id)) return sendJson(res, 400, { error: 'Invalid billing record ID.' });
         const { data: rec, error } = await ctx.supabase
           .from('billing_records')
           .update({ status: 'paid', paid_at: new Date().toISOString() })
           .eq('id', parsed.data.id)
           .eq('user_id', ctx.userId)
+          .eq('status', 'invoiced')
           .select('*')
           .maybeSingle();
         if (error) throw new Error(error.message);
@@ -704,6 +710,10 @@ export default async function handler(req, res) {
     }
 
     if (resource === 'gdpr_export' && req.method === 'GET') {
+      await enforceRateLimit(ctx.supabase, `gdpr:user:${ctx.userId}`, { maxRequests: 5, windowMs: 3600_000 });
+      const assignmentsQuery = ctx.membership?.org_id
+        ? ctx.supabase.from('assignments').select('*').eq('owner_id', ctx.userId).or(`org_id.is.null,org_id.eq.${ctx.membership.org_id}`)
+        : ctx.supabase.from('assignments').select('*').eq('owner_id', ctx.userId).is('org_id', null);
       const [
         profileR,
         assignmentsR,
@@ -718,7 +728,7 @@ export default async function handler(req, res) {
         auditR,
       ] = await Promise.all([
         ctx.supabase.from('profiles').select('*').eq('user_id', ctx.userId).maybeSingle(),
-        ctx.supabase.from('assignments').select('*').eq('owner_id', ctx.userId),
+        assignmentsQuery,
         ctx.supabase.from('terms').select('*').eq('owner_id', ctx.userId),
         ctx.supabase.from('device_checks').select('*').eq('user_id', ctx.userId),
         ctx.supabase.from('billing_records').select('*').eq('user_id', ctx.userId),
@@ -727,7 +737,7 @@ export default async function handler(req, res) {
         ctx.supabase.from('support_requests').select('*').eq('requester_id', ctx.userId),
         ctx.supabase.from('session_docs').select('*').eq('author_id', ctx.userId),
         ctx.supabase.from('followups').select('*').or(`proposer_id.eq.${ctx.userId},assignee_id.eq.${ctx.userId}`),
-        ctx.supabase.from('audit_events').select('*').eq('actor_id', ctx.userId).order('id', { ascending: false }).limit(200),
+        ctx.supabase.from('audit_events').select('*').eq('actor_id', ctx.userId).is('org_id', null).order('id', { ascending: false }).limit(200),
       ]);
       // A privacy export is a statement about everything the service holds.
       // If any table cannot be read, fail loudly instead of returning a
@@ -854,6 +864,7 @@ export default async function handler(req, res) {
           .upsert(
             {
               user_id: ctx.userId,
+              org_id: ctx.membership?.org_id || null,
               date: parsed.data.date,
               kind: parsed.data.kind,
               hours: { window_label: parsed.data.window_label },
@@ -949,13 +960,14 @@ export default async function handler(req, res) {
     }
 
     if (resource === 'audit' && req.method === 'GET') {
+      await enforceRateLimit(ctx.supabase, `audit:user:${ctx.userId}`, { maxRequests: 60, windowMs: 900_000 });
       let query = ctx.supabase.from('audit_events').select('*').order('id', { ascending: false }).limit(100);
       if (isPlatformAdminActor(ctx)) {
         // Platform administrators may inspect global audit logs
       } else if (ctx.membership && can(ctx.membership.role, 'org.audit.view')) {
         query = query.eq('org_id', ctx.membership.org_id);
       } else {
-        query = query.eq('actor_id', ctx.userId);
+        query = query.eq('actor_id', ctx.userId).is('org_id', null);
       }
       const { data, error } = await query;
       if (error) throw new Error(error.message);
@@ -963,21 +975,23 @@ export default async function handler(req, res) {
     }
 
     if (resource === 'documentation' && req.method === 'POST') {
+      await enforceRateLimit(ctx.supabase, `doc:user:${ctx.userId}`, { maxRequests: 60, windowMs: 900_000 });
       const body = await readJsonBody(req);
       const parsed = sessionDocSchema.safeParse(body);
       if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0].message });
       const d = parsed.data;
 
       // RT-01: Verify target assignment exists and belongs to the actor (or actor's org for review)
-      const { data: assignment } = await ctx.supabase
+      const { data: assignment, error: assignmentErr } = await ctx.supabase
         .from('assignments')
         .select('id, owner_id, org_id')
         .eq('id', d.assignment_id)
         .maybeSingle();
+      if (assignmentErr) throw new Error(assignmentErr.message);
       if (!assignment) {
         return sendJson(res, 404, { error: 'Documentation not found.' });
       }
-      const isAssignmentOwner = assignment.owner_id === ctx.userId;
+      const isAssignmentOwner = assignment.owner_id === ctx.userId && (!assignment.org_id || ctx.membership?.org_id === assignment.org_id);
       const isSameOrgStaff = Boolean(
         assignment.org_id &&
         ctx.membership?.org_id === assignment.org_id &&
@@ -987,11 +1001,12 @@ export default async function handler(req, res) {
         return sendJson(res, 404, { error: 'Documentation not found.' });
       }
 
-      const { data: existing } = await ctx.supabase
+      const { data: existing, error: existingErr } = await ctx.supabase
         .from('session_docs')
         .select('*')
         .eq('assignment_id', d.assignment_id)
         .maybeSingle();
+      if (existingErr) throw new Error(existingErr.message);
 
       if (d.action === 'approve') {
         if (!existing) return sendJson(res, 404, { error: 'Documentation not found.' });
@@ -1008,9 +1023,11 @@ export default async function handler(req, res) {
             updated_at: new Date().toISOString(),
           })
           .eq('id', existing.id)
+          .eq('status', 'submitted')
           .select('*')
-          .single();
+          .maybeSingle();
         if (error) throw new Error(error.message);
+        if (!updated) return sendJson(res, 409, { error: 'Documentation status changed. Refresh and try again.' });
         return sendJson(res, 200, { data: updated });
       }
 
@@ -1074,7 +1091,7 @@ export default async function handler(req, res) {
 
     if (resource === 'notes_audio' && req.method === 'POST') {
       await enforceRateLimit(ctx.supabase, `notes_ai:user:${ctx.userId}`, { maxRequests: 60, windowMs: 900_000 });
-      const body = await readJsonBody(req, 2 * 1024 * 1024);
+      const body = await readJsonBody(req, 2_400_000);
       const parsed = notesAudioRequestSchema.safeParse(body);
       if (!parsed.success) return sendJson(res, 400, { error: parsed.error.issues[0]?.message || 'Invalid audio clip.' });
       let result;

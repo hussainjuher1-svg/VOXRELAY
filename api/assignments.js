@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { enforceSameOrigin, resolveActor } from './_lib/auth-session.js';
 import { HttpError, requireCapability, serializeAssignment } from './_lib/authz.js';
-import { enforceLocalRateLimit, enforceRateLimit, isUuid, readJsonBody, sendJson } from './_lib/core.js';
+import { enforceLocalRateLimit, enforceRateLimit, isUuid, logApiError, readJsonBody, sendJson } from './_lib/core.js';
 import { getLocalDb, writeLocalAudit } from './_lib/local-db.js';
 import { computeReadiness } from './_lib/readiness.js';
 import { authenticateRequest } from './_lib/supabase.js';
@@ -10,6 +10,7 @@ import { assignmentCreateSchema, assignmentPatchSchema } from './_lib/validate.j
 const TRANSITIONS = {
   accept: { from: ['offered'], to: 'scheduled', event: 'offer_accepted', offerState: 'accepted' },
   decline: { from: ['offered'], to: 'cancelled', event: 'offer_declined', offerState: 'declined' },
+  acknowledge_briefing: { from: ['offered', 'scheduled', 'preparation_required', 'ready', 'rescheduled'], event: 'briefing_acknowledged' },
   start_preparation: { from: ['scheduled', 'rescheduled'], to: 'preparation_required', event: 'preparation_started' },
   update_preparation: { from: ['scheduled', 'rescheduled', 'preparation_required', 'ready'], event: 'preparation_updated' },
   mark_ready: { from: ['preparation_required', 'scheduled', 'rescheduled'], event: 'marked_ready' },
@@ -65,9 +66,9 @@ const ISO_CURSOR_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d
 const LOCAL_CURSOR_ID_RE = /^[A-Za-z0-9._:-]{1,80}$/;
 
 const BASE_ASSIGNMENT_COLUMNS = [
-  'id', 'ref', 'owner_id', 'org_id', 'start_at', 'duration_minutes',
+  'id', 'ref', 'owner_id', 'org_id', 'roster_id', 'start_at', 'duration_minutes',
   'time_zone', 'language_pair', 'modality', 'category', 'status',
-  'offer_state', 'personal_note', 'exception_category',
+  'offer_state', 'briefing', 'briefing_acknowledged_at', 'personal_note', 'exception_category',
   'started_at', 'ended_at', 'created_at', 'updated_at',
 ];
 const HOSTED_ASSIGNMENT_LIST_COLUMNS = [...BASE_ASSIGNMENT_COLUMNS, 'checklist'].join(', ');
@@ -150,19 +151,41 @@ async function handleLocal(req, res, actor) {
     const { limit, cursor } = parseListOptions(req, url, { requireUuidCursor: false });
     const scope = req.query?.scope || url.searchParams.get('scope');
     const orgView = scope === 'org' && localStaff(actor, actor.membership?.org_id);
-    const scopeCol = orgView ? 'org_id' : 'owner_id';
-    const scopeVal = orgView ? actor.membership.org_id : actor.user.id;
-    const rows = cursor
-      ? db.prepare(
-          `SELECT ${LOCAL_ASSIGNMENT_LIST_COLUMNS} FROM assignments
-           WHERE ${scopeCol} = ? AND (start_at > ? OR (start_at = ? AND id > ?))
-           ORDER BY start_at ASC, id ASC LIMIT ?`
-        ).all(scopeVal, cursor.s, cursor.s, cursor.i, limit + 1)
-      : db.prepare(
-          `SELECT ${LOCAL_ASSIGNMENT_LIST_COLUMNS} FROM assignments
-           WHERE ${scopeCol} = ?
-           ORDER BY start_at ASC, id ASC LIMIT ?`
-        ).all(scopeVal, limit + 1);
+    const rows = orgView
+      ? (cursor
+          ? db.prepare(
+              `SELECT ${LOCAL_ASSIGNMENT_LIST_COLUMNS} FROM assignments
+               WHERE org_id = ? AND (start_at > ? OR (start_at = ? AND id > ?))
+               ORDER BY start_at ASC, id ASC LIMIT ?`
+            ).all(actor.membership.org_id, cursor.s, cursor.s, cursor.i, limit + 1)
+          : db.prepare(
+              `SELECT ${LOCAL_ASSIGNMENT_LIST_COLUMNS} FROM assignments
+               WHERE org_id = ?
+               ORDER BY start_at ASC, id ASC LIMIT ?`
+            ).all(actor.membership.org_id, limit + 1))
+      : (cursor
+          ? (actor.membership?.org_id
+              ? db.prepare(
+                  `SELECT ${LOCAL_ASSIGNMENT_LIST_COLUMNS} FROM assignments
+                   WHERE owner_id = ? AND (org_id IS NULL OR org_id = ?) AND (start_at > ? OR (start_at = ? AND id > ?))
+                   ORDER BY start_at ASC, id ASC LIMIT ?`
+                ).all(actor.user.id, actor.membership.org_id, cursor.s, cursor.s, cursor.i, limit + 1)
+              : db.prepare(
+                  `SELECT ${LOCAL_ASSIGNMENT_LIST_COLUMNS} FROM assignments
+                   WHERE owner_id = ? AND org_id IS NULL AND (start_at > ? OR (start_at = ? AND id > ?))
+                   ORDER BY start_at ASC, id ASC LIMIT ?`
+                ).all(actor.user.id, cursor.s, cursor.s, cursor.i, limit + 1))
+          : (actor.membership?.org_id
+              ? db.prepare(
+                  `SELECT ${LOCAL_ASSIGNMENT_LIST_COLUMNS} FROM assignments
+                   WHERE owner_id = ? AND (org_id IS NULL OR org_id = ?)
+                   ORDER BY start_at ASC, id ASC LIMIT ?`
+                ).all(actor.user.id, actor.membership.org_id, limit + 1)
+              : db.prepare(
+                  `SELECT ${LOCAL_ASSIGNMENT_LIST_COLUMNS} FROM assignments
+                   WHERE owner_id = ? AND org_id IS NULL
+                   ORDER BY start_at ASC, id ASC LIMIT ?`
+                ).all(actor.user.id, limit + 1)));
     const { page, pagination } = paginateRows(rows, limit);
     return sendJson(res, 200, { data: page.map((row) => localAssignment(row, actor.user.id)), pagination });
   }
@@ -280,6 +303,13 @@ async function handleLocal(req, res, actor) {
     const nextException = d.action === 'close_out' ? d.exception_category : row.exception_category;
     const nextStarted = d.action === 'start_session' ? now : row.started_at;
     const nextEnded = d.action === 'close_out' ? now : row.ended_at;
+    const nextAck = d.action === 'acknowledge_briefing' ? now : row.briefing_acknowledged_at;
+    if (row.org_id && d.action === 'start_session' && String(row.briefing || '').trim()) {
+      const ruleRow = db.prepare('SELECT require_briefing_ack FROM org_governance_rules WHERE org_id = ?').get(row.org_id);
+      if ((ruleRow ? Boolean(ruleRow.require_briefing_ack) : true) && !nextAck) {
+        return sendJson(res, 409, { error: 'Please acknowledge the briefing before starting this session.' });
+      }
+    }
     let nextStatus = rule.to || row.status;
     const checks = localReadinessChecks(db, actor.user.id, row.id, nextStart);
     if (d.action === 'mark_ready' || (d.action === 'update_preparation' && row.status === 'ready')) {
@@ -299,9 +329,9 @@ async function handleLocal(req, res, actor) {
     try {
       change = db.prepare(
       `UPDATE assignments
-       SET status = ?, start_at = ?, duration_minutes = ?, exception_category = ?, started_at = ?, ended_at = ?, checklist_json = ?, personal_note = ?, updated_at = ?, offer_state = ?
+       SET status = ?, start_at = ?, duration_minutes = ?, exception_category = ?, started_at = ?, ended_at = ?, briefing_acknowledged_at = ?, checklist_json = ?, personal_note = ?, updated_at = ?, offer_state = ?
        WHERE id = ? AND owner_id = ? AND updated_at = ?`
-    ).run(nextStatus, nextStart, nextDuration, nextException, nextStarted, nextEnded, nextChecklist, nextNote, now, rule.offerState || row.offer_state, id, actor.user.id, row.updated_at);
+    ).run(nextStatus, nextStart, nextDuration, nextException, nextStarted, nextEnded, nextAck, nextChecklist, nextNote, now, rule.offerState || row.offer_state, id, actor.user.id, row.updated_at);
       if (change.changes) {
         db.prepare('INSERT INTO assignment_events (assignment_id,actor_id,type,created_at) VALUES (?,?,?,?)').run(id, actor.user.id, rule.event, now);
         writeLocalAudit(db, { actorId: actor.user.id, area: 'assignments', type: rule.event, objectRef: row.ref, result: 'ok' });
@@ -328,7 +358,7 @@ async function handleLocal(req, res, actor) {
     if (!row || (row.owner_id !== actor.user.id && !localStaff(actor, row.org_id))) return sendJson(res, 404, { error: 'Assignment not found.' });
     if (row.owner_id !== actor.user.id) return sendJson(res, 403, { error: 'Only the assigned interpreter can delete this assignment.' });
     const body = await readJsonBody(req);
-    if (typeof body.expected_updated_at !== 'string' || !body.expected_updated_at || body.expected_updated_at.length > 80) return sendJson(res, 400, { error: 'Assignment version is required.' });
+    if (!body || typeof body !== 'object' || typeof body.expected_updated_at !== 'string' || !body.expected_updated_at || body.expected_updated_at.length > 80) return sendJson(res, 400, { error: 'Assignment version is required.' });
     db.exec('BEGIN IMMEDIATE');
     try {
       const change = db.prepare('DELETE FROM assignments WHERE id = ? AND owner_id = ? AND updated_at = ?').run(id, actor.user.id, body.expected_updated_at);
@@ -373,6 +403,11 @@ export default async function handler(req, res) {
         query = query.eq('org_id', ctx.membership.org_id);
       } else {
         query = query.eq('owner_id', ctx.userId);
+        if (ctx.membership?.org_id) {
+          query = query.or(`org_id.is.null,org_id.eq.${ctx.membership.org_id}`);
+        } else {
+          query = query.is('org_id', null);
+        }
       }
       if (cursor) {
         const iso = new Date(cursor.s).toISOString();
@@ -430,6 +465,7 @@ export default async function handler(req, res) {
       if (error) throw new Error(error.message);
       if (result?.code === 'conflict') return sendJson(res, 409, { error: 'Idempotency key already used with different input.' });
       if (result?.code === 'deleted') return sendJson(res, 410, { error: 'Assignment previously created with this key was deleted.' });
+      if (result?.code === 'unverified_interpreter') return sendJson(res, 409, { error: 'Verified interpreters only rule is active. Verify this interpreter first.' });
       if (result?.code === 'not_found') return sendJson(res, 404, { error: 'Member or organization not found.' });
       if (!result?.ok || !result.assignment) throw new Error('Invalid assignment creation response.');
       const created = result.assignment;
@@ -444,7 +480,7 @@ export default async function handler(req, res) {
     if (assignmentError) throw new Error(assignmentError.message);
     if (!assignment) return sendJson(res, 404, { error: 'Assignment not found.' });
 
-    const isOwner = assignment.owner_id === ctx.userId;
+    const isOwner = assignment.owner_id === ctx.userId && (!assignment.org_id || ctx.membership?.org_id === assignment.org_id);
     const isOrgStaff = Boolean(
       assignment.org_id &&
         ctx.membership?.org_id === assignment.org_id &&
@@ -469,21 +505,29 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'DELETE') {
+      await enforceRateLimit(ctx.supabase, `assignments:del:${ctx.userId}`, { maxRequests: 60, windowMs: 900_000 });
       if (!isOwner) return sendJson(res, 403, { error: 'Only the assigned interpreter can delete this assignment.' });
       const body = await readJsonBody(req);
-      if (typeof body.expected_updated_at !== 'string' || !body.expected_updated_at || body.expected_updated_at.length > 80) return sendJson(res, 400, { error: 'Assignment version is required.' });
-      if (body.expected_updated_at !== assignment.updated_at) return sendJson(res, 409, { error: 'Assignment changed. Refresh and try again.' });
+      if (!body || typeof body !== 'object' || typeof body.expected_updated_at !== 'string' || !body.expected_updated_at || body.expected_updated_at.length > 80) return sendJson(res, 400, { error: 'Assignment version is required.' });
+      const expectedMs = Date.parse(body.expected_updated_at);
+      const actualMs = Date.parse(assignment.updated_at);
+      if (!Number.isFinite(expectedMs) || !Number.isFinite(actualMs) || Math.trunc(expectedMs) !== Math.trunc(actualMs)) {
+        return sendJson(res, 409, { error: 'Assignment changed. Refresh and try again.' });
+      }
       const { data: result, error } = await ctx.supabase.rpc('delete_assignment_with_audit', {
         p_id: id, p_actor: ctx.userId, p_expected_updated_at: assignment.updated_at,
       });
       if (error) throw new Error(error.message);
       if (result?.code === 'conflict') return sendJson(res, 409, { error: 'Assignment changed. Refresh and try again.' });
+      if (result?.code === 'briefing_ack_required') return sendJson(res, 409, { error: 'Please acknowledge the briefing before starting this session.' });
+      if (result?.code === 'not_found') return sendJson(res, 404, { error: 'Assignment not found.' });
       if (result?.code === 'not_found') return sendJson(res, 404, { error: 'Assignment not found.' });
       if (!result?.ok) throw new Error('Invalid assignment deletion response.');
       return sendJson(res, 200, { ok: true });
     }
 
     if (req.method === 'PATCH') {
+      await enforceRateLimit(ctx.supabase, `assignments:patch:${ctx.userId}`, { maxRequests: 120, windowMs: 900_000 });
       if (!isOwner) return sendJson(res, 403, { error: 'Only the assigned interpreter can update this stage.' });
 
       const body = await readJsonBody(req);
@@ -492,7 +536,8 @@ export default async function handler(req, res) {
       const d = parsed.data;
       const rule = TRANSITIONS[d.action];
 
-      if (d.expected_updated_at !== assignment.updated_at) {
+      if (!Number.isFinite(Date.parse(d.expected_updated_at)) || !Number.isFinite(Date.parse(assignment.updated_at)) ||
+          Math.trunc(Date.parse(d.expected_updated_at)) !== Math.trunc(Date.parse(assignment.updated_at))) {
         return sendJson(res, 409, { error: 'Assignment changed. Refresh and try again.' });
       }
       if (!rule.from.includes(assignment.status)) {
@@ -502,6 +547,7 @@ export default async function handler(req, res) {
       const patch = { updated_at: nextUpdatedAt(assignment.updated_at) };
       if (rule.to) patch.status = rule.to;
       if (rule.offerState) patch.offer_state = rule.offerState;
+      if (d.action === 'acknowledge_briefing') patch.briefing_acknowledged_at = new Date().toISOString();
       if (d.action === 'start_session') patch.started_at = new Date().toISOString();
       if (d.action === 'close_out') {
         if (!d.exception_category) return sendJson(res, 400, { error: 'Close-out requires an exception category.' });
@@ -534,6 +580,8 @@ export default async function handler(req, res) {
       });
       if (error) throw new Error(error.message);
       if (result?.code === 'conflict') return sendJson(res, 409, { error: 'Assignment changed. Refresh and try again.' });
+      if (result?.code === 'briefing_ack_required') return sendJson(res, 409, { error: 'Please acknowledge the briefing before starting this session.' });
+      if (result?.code === 'not_found') return sendJson(res, 404, { error: 'Assignment not found.' });
       if (!result?.ok || !result.assignment) throw new Error('Invalid assignment transition response.');
       const updated = result.assignment;
 
@@ -549,6 +597,7 @@ export default async function handler(req, res) {
     return sendJson(res, 405, { error: 'Method not allowed.' });
   } catch (err) {
     if (err instanceof HttpError) return sendJson(res, err.status, { error: err.message });
+    logApiError('assignments', req, err);
     return sendJson(res, 500, { error: 'Unable to process assignment request.' });
   }
 }

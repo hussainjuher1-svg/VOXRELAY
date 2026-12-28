@@ -50,7 +50,7 @@ export function getLocalDb() {
   fs.mkdirSync(dataDir, { recursive: true });
   const db = new DatabaseSync(dbPath);
   dbInstancePath = dbPath;
-  db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+  db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
 
   db.exec(`
     CREATE TABLE IF NOT EXISTS access_requests (
@@ -119,9 +119,69 @@ export function getLocalDb() {
       user_id TEXT NOT NULL REFERENCES local_users(id) ON DELETE CASCADE,
       role TEXT NOT NULL CHECK(role IN ('owner','admin','coordinator','interpreter')),
       status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','removed')),
+      contact_email TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL, UNIQUE(org_id,user_id)
     );
     CREATE UNIQUE INDEX IF NOT EXISTS idx_local_memberships_one_active ON memberships(user_id) WHERE status = 'active';
+
+    CREATE TABLE IF NOT EXISTS invitations (
+      id TEXT PRIMARY KEY,
+      org_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+      email TEXT NOT NULL,
+      role TEXT NOT NULL CHECK(role IN ('admin','coordinator','interpreter')),
+      token_hash TEXT UNIQUE,
+      status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','reserved','accepted','expired','revoked')),
+      claim_token TEXT,
+      claim_expires_at TEXT,
+      accepted_by TEXT,
+      accepted_at TEXT,
+      roster_id TEXT,
+      expires_at TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS org_roster_members (
+      id TEXT PRIMARY KEY,
+      org_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+      user_id TEXT,
+      display_name TEXT NOT NULL,
+      initials TEXT NOT NULL DEFAULT '',
+      email TEXT NOT NULL DEFAULT '',
+      language_pairs_json TEXT NOT NULL DEFAULT '[]',
+      availability_status TEXT NOT NULL DEFAULT 'available' CHECK(availability_status IN ('available','on_assignment','off_today')),
+      credentials_status TEXT NOT NULL DEFAULT 'pending' CHECK(credentials_status IN ('verified','pending','unverified')),
+      status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','invited','archived')),
+      created_by TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS org_availability_slots (
+      id TEXT PRIMARY KEY,
+      org_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+      roster_id TEXT NOT NULL REFERENCES org_roster_members(id) ON DELETE CASCADE,
+      day_of_week INTEGER NOT NULL CHECK(day_of_week BETWEEN 1 AND 7),
+      status TEXT NOT NULL DEFAULT 'available' CHECK(status IN ('available','off','gap')),
+      window_label TEXT NOT NULL DEFAULT '',
+      updated_by TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      UNIQUE(org_id, roster_id, day_of_week)
+    );
+
+    CREATE TABLE IF NOT EXISTS org_governance_rules (
+      id TEXT PRIMARY KEY,
+      org_id TEXT NOT NULL UNIQUE REFERENCES organizations(id) ON DELETE CASCADE,
+      version INTEGER NOT NULL DEFAULT 1,
+      ai_note_taker INTEGER NOT NULL DEFAULT 0,
+      recording_allowed INTEGER NOT NULL DEFAULT 0,
+      require_briefing_ack INTEGER NOT NULL DEFAULT 1,
+      identifier_check INTEGER NOT NULL DEFAULT 1,
+      verified_only INTEGER NOT NULL DEFAULT 1,
+      updated_by TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
 
     CREATE TABLE IF NOT EXISTS assignments (
       id TEXT PRIMARY KEY,
@@ -281,6 +341,24 @@ export function getLocalDb() {
   tryExec('ALTER TABLE assignments ADD COLUMN exception_category TEXT');
   tryExec('ALTER TABLE assignments ADD COLUMN started_at TEXT');
   tryExec('ALTER TABLE assignments ADD COLUMN ended_at TEXT');
+  tryExec("ALTER TABLE assignments ADD COLUMN briefing TEXT NOT NULL DEFAULT ''");
+  tryExec('ALTER TABLE assignments ADD COLUMN roster_id TEXT');
+  tryExec('ALTER TABLE assignments ADD COLUMN briefing_acknowledged_at TEXT');
+  tryExec('ALTER TABLE audit_events ADD COLUMN org_id TEXT');
+  tryExec('ALTER TABLE audit_events ADD COLUMN policy_version INTEGER');
+  tryExec("ALTER TABLE audit_events ADD COLUMN metadata_json TEXT NOT NULL DEFAULT '{}'");
+  tryExec('ALTER TABLE availability_overrides ADD COLUMN org_id TEXT');
+  tryExec("ALTER TABLE memberships ADD COLUMN contact_email TEXT NOT NULL DEFAULT ''");
+  tryExec('ALTER TABLE invitations ADD COLUMN claim_token TEXT');
+  tryExec('ALTER TABLE invitations ADD COLUMN claim_expires_at TEXT');
+  tryExec('ALTER TABLE invitations ADD COLUMN accepted_by TEXT');
+  tryExec('ALTER TABLE invitations ADD COLUMN accepted_at TEXT');
+  tryExec('ALTER TABLE invitations ADD COLUMN roster_id TEXT');
+  tryExec('CREATE INDEX IF NOT EXISTS idx_local_audit_org ON audit_events(org_id, id DESC)');
+  tryExec("CREATE UNIQUE INDEX IF NOT EXISTS idx_local_invitations_org_email_pending ON invitations(org_id, lower(trim(email))) WHERE status IN ('pending','reserved')");
+  tryExec("CREATE UNIQUE INDEX IF NOT EXISTS idx_local_org_roster_org_email ON org_roster_members(org_id, lower(trim(email))) WHERE email <> '' AND status <> 'archived'");
+  tryExec(`CREATE TRIGGER IF NOT EXISTS trg_local_audit_no_update BEFORE UPDATE ON audit_events BEGIN SELECT RAISE(ABORT, 'audit_events is append-only'); END`);
+  tryExec(`CREATE TRIGGER IF NOT EXISTS trg_local_audit_no_delete BEFORE DELETE ON audit_events BEGIN SELECT RAISE(ABORT, 'audit_events is append-only'); END`);
   tryExec('CREATE INDEX IF NOT EXISTS idx_local_assignments_owner_start_id ON assignments(owner_id, start_at ASC, id ASC)');
   tryExec('CREATE INDEX IF NOT EXISTS idx_local_assignments_org_start_id ON assignments(org_id, start_at ASC, id ASC) WHERE org_id IS NOT NULL');
   tryExec('ALTER TABLE device_checks ADD COLUMN assignment_id TEXT');
@@ -368,10 +446,10 @@ export function enqueueOutboxEmail(db, { toEmail, locale = 'en', kind = 'notific
   return { id, toEmail, locale, kind, subject, createdAt };
 }
 
-export function writeLocalAudit(db, { actorId = null, area, type, objectRef = null, result = 'ok' }) {
+export function writeLocalAudit(db, { actorId = null, orgId = null, area, type, objectRef = null, result = 'ok', policyVersion = null, metadata = {} }) {
   if (!db) throw new Error('Audit storage unavailable.');
   db.prepare(
-    `INSERT INTO audit_events (actor_id, area, type, object_ref, result, created_at)
-     VALUES (?, ?, ?, ?, ?, ?)`
-  ).run(actorId, area, type, objectRef, result, new Date().toISOString());
+    `INSERT INTO audit_events (actor_id, org_id, area, type, object_ref, result, policy_version, metadata_json, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run(actorId, orgId, area, type, objectRef, result, policyVersion, JSON.stringify(metadata || {}), new Date().toISOString());
 }

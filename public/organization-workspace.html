@@ -219,6 +219,24 @@ html[data-vx-theme="light"] .side,html[data-vx-theme="light"] .dr{scrollbar-colo
 html[data-vx-theme="light"] .side::-webkit-scrollbar-thumb,html[data-vx-theme="light"] .dr::-webkit-scrollbar-thumb{background:#c9c0a4}
 html[data-vx-theme="light"] .me button{background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(253,252,245,.5));border-color:var(--line);color:#4a463c;box-shadow:none}
 html[data-vx-theme="light"] .me button:hover{border-color:var(--ink)}
+.toast{position:fixed;bottom:24px;right:24px;z-index:85;max-width:min(420px,calc(100vw - 32px));padding:13px 18px;border-radius:var(--r1);background:#1c1c1c;border:1px solid rgba(255,255,255,.16);color:var(--ink);font-size:var(--sm);box-shadow:var(--e2);opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .22s,transform .28s var(--ease)}
+.toast.on{opacity:1;transform:none;pointer-events:auto}.toast.err{border-color:var(--red);color:#f9cbc0;background:#2a1916}
+html[data-vx-theme="light"] .toast{background:#2d2a24;color:#f4f1ea;border-color:rgba(255,255,255,.12)}
+html[data-vx-theme="light"] .toast.err{background:#7d2618;color:#fff;border-color:#5a190f}
+.empty{color:var(--mut);font-size:var(--sm);line-height:1.55;padding:var(--s5) 0;margin:0}
+.errb{padding:var(--s5);border-radius:var(--r2);border:1px solid rgba(224,101,74,.45);background:rgba(224,101,74,.08);color:var(--ink)}
+.rw.cl{cursor:pointer;border-radius:var(--r1);padding-left:var(--s2);padding-right:var(--s2);margin:0 calc(var(--s2) * -1);transition:background .2s}.rw.cl:hover{background:rgba(255,255,255,.04)}
+html[data-vx-theme="light"] .rw.cl:hover{background:rgba(26,24,20,.04)}
+button.sl{font:inherit;font-size:var(--sm);color:var(--ink);cursor:pointer;width:100%;appearance:none;-webkit-appearance:none}
+button.sl.off{color:#6f6f6a}button.sl.gp{color:#f4ab92}
+html[data-vx-theme="light"] button.sl.off{color:#9a9689}html[data-vx-theme="light"] button.sl.gp{color:var(--red)}
+.invbox{margin-top:var(--s4);padding:var(--s4);border-radius:var(--r1);border:1px solid var(--line);background:rgba(255,255,255,.03);word-break:break-all;font-family:var(--mono);font-size:var(--xs)}
+html[data-vx-theme="light"] .invbox{background:rgba(26,24,20,.03)}
+.subhead{font-family:var(--mono);font-size:var(--xs);letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:var(--s6) 0 var(--s2)}
+.ic2 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.dr-err{margin:0 0 var(--s4);color:var(--red);font-size:var(--sm)}
+.bt[disabled]{opacity:.55;cursor:not-allowed;transform:none}
+.tg input:disabled{cursor:not-allowed}.tg input:disabled+span{opacity:.55}
 </style>
 </head>
 <body>

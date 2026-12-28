@@ -39,6 +39,7 @@ const ALLOWED_API_ROUTES = new Set([
   'auth',
   'admin',
   'assignments',
+  'org',
   'terms',
   'support',
   'assistant',

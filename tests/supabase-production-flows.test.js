@@ -10,6 +10,7 @@ const state = {
     organizations: [],
     memberships: [],
     access_requests: [],
+    invitations: [],
     audit_events: [],
     rate_events: [],
     assignments: [],
@@ -114,12 +115,15 @@ function makeQuery(tableName) {
       if (op === 'in') return Array.isArray(val) && val.includes(row[col]);
       if (op === 'gte') return String(row[col]) >= String(val);
       if (op === 'lte') return String(row[col]) <= String(val);
+      if (op === 'gt') return String(row[col]) > String(val);
+      if (op === 'is') return val === null ? (row[col] === null || row[col] === undefined) : row[col] === val;
       if (op === 'or') {
         return String(val)
           .split(',')
           .some((part) => {
-            const [col, , expected] = part.split('.');
-            return col && expected !== undefined && String(row[col]) === expected;
+            const [c, operator, expected] = part.split('.');
+            if (operator === 'is' && expected === 'null') return row[c] === null || row[c] === undefined;
+            return c && expected !== undefined && String(row[c]) === expected;
           });
       }
       return true;
@@ -240,6 +244,14 @@ function makeQuery(tableName) {
     },
     lte(col, val) {
       filters.push(['lte', col, val]);
+      return builder;
+    },
+    gt(col, val) {
+      filters.push(['gt', col, val]);
+      return builder;
+    },
+    is(col, val) {
+      filters.push(['is', col, val]);
       return builder;
     },
     or(expr) {
