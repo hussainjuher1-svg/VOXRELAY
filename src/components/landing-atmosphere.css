@@ -62,6 +62,7 @@
 
 #landing-redesign-root.vox-landing-redesign .cn-capture {
   background-image:
+    linear-gradient(to bottom, #FAF9F6 0%, rgba(250, 249, 246, 0) 16%),
     radial-gradient(46% 42% at 10% 8%, rgba(var(--vr-atmo-rose), 0.19), transparent 70%),
     radial-gradient(44% 40% at 92% 10%, rgba(var(--vr-atmo-gold), 0.16), transparent 70%),
     radial-gradient(50% 44% at 8% 104%, rgba(var(--vr-atmo-sage), 0.15), transparent 70%);
