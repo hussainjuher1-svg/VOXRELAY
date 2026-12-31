@@ -129,6 +129,30 @@ h1.pt{font-family:var(--serif);font-weight:400;font-size:clamp(44px,5.6vw,80px);
 .side::-webkit-scrollbar-thumb,.dr::-webkit-scrollbar-thumb{background:#3d3d3d;border:2px solid transparent;background-clip:padding-box;border-radius:99px}
 .up>*:not(.gd),.up .gd>*{animation:up .65s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @media (max-width:1100px){.c7,.c5{grid-column:1/-1}.pv{position:static}}
+
+/* Collapsible sidebar */
+.app{transition:grid-template-columns .32s cubic-bezier(.22,1,.36,1)}
+.side-toggle{display:flex;align-items:center;gap:var(--s3);height:48px;width:100%;padding:0 var(--s4);border:0;border-radius:var(--r1);background:none;color:var(--mut);font-size:var(--sm);font-weight:500;text-align:left;cursor:pointer;transition:background .25s,color .25s}
+.side-toggle:hover{background:rgba(255,255,255,.06);color:var(--ink)}
+.side-toggle svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--spring)}
+@media(min-width:981px){
+html[data-vx-side="collapsed"] .app{grid-template-columns:76px minmax(0,1fr)}
+html[data-vx-side="collapsed"] .side{align-items:center;padding-left:10px;padding-right:10px}
+html[data-vx-side="collapsed"] .lg{font-size:0;line-height:1}
+html[data-vx-side="collapsed"] .lg::after{content:"“V";font-size:23px}
+html[data-vx-side="collapsed"] .org{justify-content:center;padding-left:7px;padding-right:7px}
+html[data-vx-side="collapsed"] .org>div{display:none}
+html[data-vx-side="collapsed"] .gl{display:none}
+html[data-vx-side="collapsed"] .nv{font-size:0;justify-content:center;gap:0;padding-left:0;padding-right:0}
+html[data-vx-side="collapsed"] .nv .ct{display:none}
+html[data-vx-side="collapsed"] .me{justify-content:center;padding-left:7px;padding-right:7px}
+html[data-vx-side="collapsed"] .me>div:last-child{display:none}
+html[data-vx-side="collapsed"] .side-toggle{justify-content:center;gap:0;padding-left:0;padding-right:0}
+html[data-vx-side="collapsed"] .side-toggle .nv-tx{display:none}
+html[data-vx-side="collapsed"] .side-toggle svg{transform:rotate(180deg)}
+}
+@media(max-width:980px){.side-toggle{display:none}}
+
 @media (max-width:980px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:var(--s3)}.side .lg,.side .org,.side .gl{display:none}.side .me{display:flex;margin:0 0 0 auto;padding:var(--s2)}.nv{height:40px}.nv[aria-current="page"]::after,.nv .ct{display:none}.gr3{grid-template-columns:1fr}.kb span{display:none}.top{position:static;margin-bottom:var(--s5)}.avg{grid-template-columns:104px repeat(5,minmax(0,1fr));font-size:var(--xs)}.sl{font-size:var(--xs);padding:var(--s2) 2px}.lg2{grid-template-columns:1fr;gap:var(--s1)}.cd{padding:var(--s5)}.rw{grid-template-columns:64px minmax(0,1fr)}.rw>.ch{grid-column:2;justify-self:start}}
 @media (max-width:600px){
   .top{flex-wrap:wrap;gap:12px}
@@ -237,6 +261,10 @@ html[data-vx-theme="light"] .invbox{background:rgba(26,24,20,.03)}
 .dr-err{margin:0 0 var(--s4);color:var(--red);font-size:var(--sm)}
 .bt[disabled]{opacity:.55;cursor:not-allowed;transform:none}
 .tg input:disabled{cursor:not-allowed}.tg input:disabled+span{opacity:.55}
+
+/* Sidebar toggle, light theme */
+html[data-vx-theme="light"] .side-toggle:hover{background:rgba(26,24,20,.06)}
+
 </style>
 </head>
 <body>

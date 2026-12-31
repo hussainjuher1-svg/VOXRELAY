@@ -10,6 +10,7 @@ var ROLE_LABELS={owner:'Owner',admin:'Admin',coordinator:'Coordinator',interpret
 var DEFAULT_RULES={version:0,ai_note_taker:false,recording_allowed:false,require_briefing_ack:true,identifier_check:true,verified_only:true};
 var $=function(x){return document.getElementById(x)};
 try{var vt=localStorage.getItem('vx-theme');if(vt==='light'||vt==='dark')document.documentElement.setAttribute('data-vx-theme',vt);}catch(e){}
+try{if(localStorage.getItem('vx-side')==='collapsed')document.documentElement.setAttribute('data-vx-side','collapsed')}catch(e){}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function safeUrl(v){
   var s=String(v||'').trim();
@@ -127,6 +128,9 @@ function toast(msg,isErr){
   if(toastTimer)clearTimeout(toastTimer);
   toastTimer=setTimeout(function(){toastEl.classList.remove('on')},4200);
 }
+function vxSideCollapsed(){return document.documentElement.getAttribute('data-vx-side')==='collapsed'}
+function vxSideSync(){var c=vxSideCollapsed(),b=$('vx-side-toggle');if(b){b.setAttribute('aria-expanded',c?'false':'true');b.setAttribute('aria-label',c?'Expand sidebar':'Collapse sidebar');var t=b.querySelector('.nv-tx');if(t)t.textContent=c?'Expand':'Collapse'}document.querySelectorAll('[data-r]').forEach(function(el){if(c)el.title=el.textContent.trim().replace(/\s*\d+$/,'');else el.removeAttribute('title')})}
+function vxToggleSide(){if(vxSideCollapsed()){document.documentElement.removeAttribute('data-vx-side');try{localStorage.setItem('vx-side','open')}catch(e){}}else{document.documentElement.setAttribute('data-vx-side','collapsed');try{localStorage.setItem('vx-side','collapsed')}catch(e){}}vxSideSync()}
 function renderSide(){
   var orgName=STATE.org&&STATE.org.name?STATE.org.name:'Organization';
   var orgInit=orgName.trim().charAt(0).toUpperCase()||'O';
@@ -146,7 +150,8 @@ function renderSide(){
       var ct=counts[n[0]];
       return '<a class="nv" href="#'+n[0]+'" data-r="'+n[0]+'"><svg viewBox="0 0 24 24">'+I[n[2]]+'</svg>'+esc(n[1])+(ct?'<span class="ct">'+esc(ct)+'</span>':'')+'</a>';
     }).join('')+
-    '<div class="me"><div class="av">'+esc(initialsOf(viewerName,viewerEmail))+'</div><div><b>'+esc(viewerName)+'</b><span id="who-email">'+esc(viewerEmail)+'</span>'+(window.parent!==window?'<button id="signout-btn" type="button">Sign out</button>':'')+'</div></div>';
+    '<button type="button" class="side-toggle" id="vx-side-toggle" aria-expanded="true" aria-label="Collapse sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6l-6 6 6 6M19 6l-6 6 6 6"/></svg><span class="nv-tx">Collapse</span></button>'+'<div class="me"><div class="av">'+esc(initialsOf(viewerName,viewerEmail))+'</div><div><b>'+esc(viewerName)+'</b><span id="who-email">'+esc(viewerEmail)+'</span>'+(window.parent!==window?'<button id="signout-btn" type="button">Sign out</button>':'')+'</div></div>';
+  vxSideSync();
   var b=$('signout-btn');
   if(b)b.addEventListener('click',function(){b.disabled=true;clearWorkspaceState('Signing out\u2026',0);route();if(window.parent!==window)window.parent.postMessage({type:'voxrelay-signout'},window.location.origin)});
 }
@@ -648,6 +653,7 @@ function openSlotDrawer(rosterId,dayNum){
 }
 
 document.addEventListener('click',function(e){
+  if(e.target.closest&&e.target.closest('.side-toggle')){vxToggleSide();return;}
   var tb=e.target.closest&&e.target.closest('#vx-theme-btn');
   if(tb){var cur=document.documentElement.getAttribute('data-vx-theme')==='light';var nx=cur?'dark':'light';document.documentElement.setAttribute('data-vx-theme',nx);try{localStorage.setItem('vx-theme',nx);}catch(err){}tb.setAttribute('aria-pressed',nx==='light'?'true':'false');tb.setAttribute('aria-label',nx==='light'?'Switch to dark theme':'Switch to light theme');return;}
   if(e.target.closest('[data-retry]')){loadWorkspace();return;}
