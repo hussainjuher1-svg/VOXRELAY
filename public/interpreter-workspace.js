@@ -71,7 +71,7 @@ function vxddOpen(wrap,sel,btn){
   var check='<span class="vxdd-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></span>';
   if(!sel.options.length){var er=document.createElement('div');er.className='vxdd-opt dis';er.textContent='No options available';pop.appendChild(er)}
   for(var i=0;i<sel.options.length;i++){(function(i){var o=sel.options[i];var r=document.createElement('div');r.className='vxdd-opt'+(o.selected?' sel':'')+(o.disabled?' dis':'');r.setAttribute('role','option');r.setAttribute('aria-selected',o.selected?'true':'false');var sp=document.createElement('span');sp.className='vxdd-olab';sp.textContent=o.textContent;r.appendChild(sp);r.innerHTML+=check;r.addEventListener('click',function(){if(vxddState&&vxddState.sel===sel){vxddState.act=i;vxddPick()}});r.addEventListener('mousemove',function(){if(vxddState&&vxddState.sel===sel)vxddSetAct(i)});pop.appendChild(r)})(i)}
-  wrap.appendChild(pop);
+  document.body.appendChild(pop);
   var rect=btn.getBoundingClientRect(),wdt=Math.max(rect.width,180),left=Math.max(8,Math.min(rect.left,window.innerWidth-wdt-8));pop.style.left=left+'px';pop.style.width=wdt+'px';pop.style.top=(rect.bottom+6)+'px';var ph=pop.offsetHeight;if(rect.bottom+6+ph>window.innerHeight-8)pop.style.top=Math.max(8,rect.top-ph-6)+'px';
   wrap.classList.add('open');btn.setAttribute('aria-expanded','true');
   vxddState={wrap:wrap,sel:sel,btn:btn,pop:pop,act:sel.selectedIndex>=0?sel.selectedIndex:0,typeBuf:'',typeTimer:0};
@@ -565,7 +565,7 @@ var T={
   settings:['Settings','Overview','overview']
 };
 
-function navigateTo(page){
+function navigateTo(page){vxddClose();
   if(pageGeneration > 0 && page !== currentPage && window.parent !== window) window.parent.postMessage({type:'voxrelay-loading-navigation', section:page}, location.origin);
   pageGeneration++;
   activeStreams.forEach(function(s){s.getTracks().forEach(function(t){t.stop()})});activeStreams=[];
@@ -1614,7 +1614,7 @@ function openDrawer(kind){
     '<div class="ni"><div><b>Notes</b><small>The shorthand pad is stored in this browser. Do not enter sensitive information. Dictation is unavailable; typed notes remain on this browser.</small></div></div>';
   DR.classList.add('on');OV.classList.add('on');
 }
-function closeAll(){DR.classList.remove('on');OV.classList.remove('on');pal(false)}
+function closeAll(){vxddClose();DR.classList.remove('on');OV.classList.remove('on');pal(false)}
 
 document.addEventListener('click',function(e){
   if(e.target.closest('.side-toggle')){vxToggleSide();return}
