@@ -103,21 +103,24 @@ function CodeExtractBlock({ code, language }: { code: string; language?: string 
 }
 
 function renderInline(text: string): ReactNode[] {
-  const parts = text.split(/(\[[^\]]+\]\(\/[^\s)]+\)|\*\*[^*]+\*\*|`[^`]+`)/g);
+  const parts = text.split(/(\[[^\]]+\]\(\/[^\s)]+\)|\*\*[^*]+\*\*|`[^`]+`|\*[^*\n]+\*)/g);
   return parts.map((part, idx) => {
     const linkMatch = part.match(/^\[([^\]]+)\]\((\/[^\s)]+)\)$/);
     if (linkMatch) {
       return (
         <Link key={idx} to={linkMatch[2]} className="vrluma-inline-link">
-          {linkMatch[1]}
+          {renderInline(linkMatch[1])}
         </Link>
       );
     }
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
-      return <strong key={idx}>{part.slice(2, -2)}</strong>;
+      return <strong key={idx}>{renderInline(part.slice(2, -2))}</strong>;
     }
     if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
       return <code key={idx}>{part.slice(1, -1)}</code>;
+    }
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+      return <em key={idx}>{renderInline(part.slice(1, -1))}</em>;
     }
     return part;
   });
