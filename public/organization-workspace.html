@@ -152,6 +152,28 @@ html[data-vx-side="collapsed"] .side-toggle .nv-tx{display:none}
 html[data-vx-side="collapsed"] .side-toggle svg{transform:rotate(180deg)}
 }
 @media(max-width:980px){.side-toggle{display:none}}
+/* Custom dropdowns (themed, like reference) */
+.vxdd-wrap{position:relative;width:100%}
+.vxdd-native{position:absolute!important;top:0;left:0;width:100%;height:100%;opacity:0;pointer-events:none;border:0;padding:0}
+.vxdd-btn{display:flex;align-items:center;gap:10px;width:100%;height:44px;padding:0 12px 0 16px;border-radius:var(--r1);border:1px solid rgba(255,255,255,.12);background:#1a1a1a;color:var(--ink);font:inherit;font-size:var(--sm);text-align:left;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 2px 5px rgba(0,0,0,.35);transition:border-color .2s,box-shadow .2s}
+.vxdd-btn:hover{border-color:rgba(255,255,255,.22)}
+.vxdd-btn:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
+.vxdd-btn:disabled{opacity:.5;cursor:default}
+.vxdd-lab{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vxdd-chev{flex:none;display:grid;place-items:center;color:var(--mut);transition:transform .25s var(--spring)}
+.vxdd-chev svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vxdd-wrap.open .vxdd-chev{transform:rotate(180deg)}
+.vxdd-pop{position:fixed;z-index:300;max-height:min(320px,calc(100vh - 24px));overflow-y:auto;overscroll-behavior:contain;background:#1c1c1c;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:6px;box-shadow:0 24px 60px -12px rgba(0,0,0,.65),0 4px 16px rgba(0,0,0,.4);animation:vxddIn .16s var(--ease) both;scrollbar-width:thin}
+@keyframes vxddIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.vxdd-opt{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;font-size:15px;line-height:1.35;color:#d8d8d2;cursor:pointer;white-space:nowrap}
+.vxdd-olab{flex:1;overflow:hidden;text-overflow:ellipsis}
+.vxdd-opt:hover,.vxdd-opt.act{background:rgba(255,255,255,.06)}
+.vxdd-opt.sel{background:rgba(255,255,255,.08);color:var(--ink);font-weight:550}
+.vxdd-opt.dis{opacity:.45;cursor:default}
+.vxdd-check{flex:none;width:18px;height:18px;color:var(--red);opacity:0}
+.vxdd-opt.sel .vxdd-check{opacity:1}
+.vxdd-check svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
 
 @media (max-width:980px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:var(--s3)}.side .lg,.side .org,.side .gl{display:none}.side .me{display:flex;margin:0 0 0 auto;padding:var(--s2)}.nv{height:40px}.nv[aria-current="page"]::after,.nv .ct{display:none}.gr3{grid-template-columns:1fr}.kb span{display:none}.top{position:static;margin-bottom:var(--s5)}.avg{grid-template-columns:104px repeat(5,minmax(0,1fr));font-size:var(--xs)}.sl{font-size:var(--xs);padding:var(--s2) 2px}.lg2{grid-template-columns:1fr;gap:var(--s1)}.cd{padding:var(--s5)}.rw{grid-template-columns:64px minmax(0,1fr)}.rw>.ch{grid-column:2;justify-self:start}}
 @media (max-width:600px){
@@ -265,6 +287,14 @@ html[data-vx-theme="light"] .invbox{background:rgba(26,24,20,.03)}
 /* Sidebar toggle, light theme */
 html[data-vx-theme="light"] .side-toggle:hover{background:rgba(26,24,20,.06)}
 
+
+/* Custom dropdowns, light theme */
+html[data-vx-theme="light"] .vxdd-btn{background:#fffef8;border-color:#cfc9b6;color:#1a1814;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 2px 5px rgba(74,60,35,.08)}
+html[data-vx-theme="light"] .vxdd-btn:hover{border-color:rgba(26,24,20,.3)}
+html[data-vx-theme="light"] .vxdd-pop{background:#fffdf8;border-color:#ddd7c6;box-shadow:0 24px 60px -18px rgba(74,60,35,.45),0 4px 16px rgba(74,60,35,.18)}
+html[data-vx-theme="light"] .vxdd-opt{color:#4a463c}
+html[data-vx-theme="light"] .vxdd-opt:hover,html[data-vx-theme="light"] .vxdd-opt.act{background:rgba(26,24,20,.05)}
+html[data-vx-theme="light"] .vxdd-opt.sel{background:rgba(26,24,20,.07);color:#1a1814}
 </style>
 </head>
 <body>
