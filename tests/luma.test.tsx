@@ -50,7 +50,7 @@ it('reflects a live request in Luma moods: idle → thinking → happy → idle'
 
 it('renders long answers with inline bullets as real list items and fenced code blocks with Copy button', async () => {
   const sample = [
-    'I’m built specifically for **VoxRelay**, so I can’t help with Google or general web searches — happy to help with anything inside your workspace though! 😊 - **Workspace & access:** Sign-in and setup - **Session prep:** Assignments and `.ics` import',
+    'I can’t reach into your browser storage myself 😊 — but tapping **New session** at the top of this panel wipes this tab’s memory of our chat instantly. - **Fresh start:** New session clears only this conversation - **Full clear:** Your browser’s Site data settings remove saved site data entirely',
     '',
     '```text',
     'GET /api/status',
@@ -70,7 +70,7 @@ it('renders long answers with inline bullets as real list items and fenced code 
   const dialog = screen.getByRole('dialog', { name: 'Luma conversation' });
   fireEvent.click(within(dialog).getByRole('button', { name: 'Run a silent mic check' }));
 
-  expect(await within(dialog).findByText('Workspace & access:')).toBeInTheDocument();
+  expect(await within(dialog).findByText('Fresh start:')).toBeInTheDocument();
   expect(dialog.querySelectorAll('.vrluma-list li').length).toBe(2);
   expect(dialog.querySelector('.vrluma-msg-heading')).toBeNull();
   expect(within(dialog).getByRole('button', { name: 'Copy code block' })).toBeInTheDocument();
