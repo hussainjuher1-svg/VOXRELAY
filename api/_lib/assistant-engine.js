@@ -15,6 +15,7 @@ const HUMAN_ESCALATE_RE = /\b(human|person|agent|staff|coordinator|escalate|tick
 const GREETING_RE = /^(?:(?:hi|hello|hey|yo|greetings|salam)\b(?:\s+(?:bro|mate|friend|there|team|everyone|assistant|bot))?|(?:bro|mate|friend|good\s+(?:morning|afternoon|evening)|assalamu\s+alaikum|hola|thanks|thank\s+you|ok|okay|cool|test|مرحبا|أهلا|السلام\s+عليكم|شكرا|হ্যালো|হাই|ধন্যবাদ))[\s!.,?]*$/i;
 const CASUAL_CHECKIN_RE = /^(?:(?:hi|hey|yo|bro)?\s*,?\s*)?(?:what'?s\s+up|whats\s+up|sup|how\s+are\s+you|how\s+r\s+u|how'?s\s+it\s+going)(?:\s+(?:bro|mate|friend|man))?[\s!.,?]*$/i;
 const IDENTITY_RE = /^(?:what\s+is\s+(?:your|ur)\s+name|who\s+(?:are|r)\s+(?:you|u)|what\s+(?:are|r)\s+(?:you|u)|what\s+can\s+(?:you|u)\s+do|about\s+(?:you|u)|introduce\s+yourself|ما\s+اسمك|من\s+أنت|তোমার\s+নাম\s+কি|তুমি\s+কে)[\s!.,?]*$/i;
+const MEMORY_WIPE_RE = /(?:\b(?:wipe|clear|erase|delete|forget|reset)\b[^?.!]*\b(?:memory|memories|chat|conversation|session|history)\b|\b(?:new|fresh|another)\s+(?:session|chat|conversation)\b|\bstart\s+(?:over|fresh)\b|^\s*(?:wipe|clear|erase|forget|delete|reset)\s+(?:it|this|that|all|everything)\b[\s!.?]*$|امسح\s+ذاكرتك|جلسة\s+جديدة|محادثة\s+جديدة|ابدأ\s+من\s+جديد|নতুন\s+সেশন|স্মৃতি\s+মুছুন|স্মৃতি\s+মুছে\s+ফেলুন)/i;
 
 const ALLOWED_NAV_PATHS = new Set([
   '/',
@@ -304,6 +305,20 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
           : "Hello! I'm the VOXRELAY Work Assistant. How can I help you today? Pick a quick topic below or ask about scheduling, privacy, device readiness, or billing.";
     emit({ type: 'meta', direct: true });
     emit({ type: 'delta', text: greetingText });
+    emit({ type: 'quick_chips', show: true });
+    return;
+  }
+
+  // Memory / fresh-start help: in-scope product guidance, always answered directly.
+  if (MEMORY_WIPE_RE.test(sanitized)) {
+    const wipeText =
+      lang === 'ar'
+        ? 'بكل سرور 😊 اضغط **جلسة جديدة** في أعلى هذه اللوحة، وستُمحى ذاكرة هذه المحادثة في هذا التبويب فورًا. لا أستطيع الوصول إلى تخزين المتصفح أو الجهاز بنفسي — فمسح بيانات الموقع بالكامل موجود في إعدادات بيانات الموقع بالمتصفح نفسه. صفحة جديدة تمامًا — ما الذي نجهّزه أولًا؟'
+        : lang === 'bn'
+          ? 'অবশ্যই 😊 এই প্যানেলের উপরিভাগে **নতুন সেশন**-এ ট্যাপ করুন, আর এই ট্যাবের কথোপকথনের স্মৃতি তৎক্ষণাৎ মুছে যাবে। আমি নিজে ব্রাউজার বা ডিভাইস স্টোরেজে পৌঁছাতে পারি না — পুরো সাইট-ডেটা মুছে ফেলা ব্রাউজারের নিজস্ব সাইট ডেটা সেটিংসে থাকে। একদম নতুন শুরু — প্রথমে কী প্রস্তুত করব?'
+          : "Happy to — you don't even need me for that one 😊 Tap **New session** at the top of this panel and this tab's memory of our chat is wiped instantly. I can't reach into your browser or device storage myself, so a full site-data clear lives in your browser's own Site data settings — but New session handles everything I remember here. Fresh slate — what are we prepping first?";
+    emit({ type: 'meta', direct: true });
+    emit({ type: 'delta', text: wipeText });
     emit({ type: 'quick_chips', show: true });
     return;
   }
