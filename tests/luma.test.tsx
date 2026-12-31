@@ -76,3 +76,27 @@ it('renders long answers with inline bullets as real list items and fenced code 
   expect(within(dialog).getByRole('button', { name: 'Copy code block' })).toBeInTheDocument();
   expect(within(dialog).getByText('GET /api/status')).toBeInTheDocument();
 });
+it('renders bold-wrapped markdown links as real links, never raw markdown', async () => {
+  const sample = [
+    'Appreciate it! Let’s keep your prep dialed in.',
+    '',
+    'What next?',
+    '- **[Assignments](/app/assignments):** Set up your schedule and timing-only `.ics` sync',
+    '- **[Device Check](/app/device-check):** Run your local audio and mic readiness check',
+  ].join('\n');
+  const encoded = new TextEncoder().encode(
+    `data: ${JSON.stringify({ type: 'meta', provider: 'gemini' })}\n\ndata: ${JSON.stringify({ type: 'delta', text: sample })}\n\ndata: {"type":"done"}\n\n`,
+  );
+  const read = vi.fn().mockResolvedValueOnce({ done: false, value: encoded }).mockResolvedValueOnce({ done: true });
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, body: { getReader: () => ({ read }) } }));
+  render(<ThemeProvider><LocaleProvider><AuthProvider><MemoryRouter initialEntries={['/']}><AppRoutes /></MemoryRouter></AuthProvider></LocaleProvider></ThemeProvider>);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Open Luma' }));
+  const dialog = screen.getByRole('dialog', { name: 'Luma conversation' });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Run a silent mic check' }));
+
+  expect(await within(dialog).findByRole('link', { name: 'Assignments' })).toHaveAttribute('href', '/app/assignments');
+  expect(within(dialog).getByRole('link', { name: 'Device Check' })).toHaveAttribute('href', '/app/device-check');
+  expect(dialog.textContent).not.toContain('[Assignments](');
+  expect(dialog.textContent).not.toContain('**');
+});
