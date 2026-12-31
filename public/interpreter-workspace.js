@@ -1,4 +1,5 @@
 try{if(localStorage.getItem('vx-theme')==='light')document.documentElement.setAttribute('data-vx-theme','light');}catch(e){}
+try{if(localStorage.getItem('vx-side')==='collapsed')document.documentElement.setAttribute('data-vx-side','collapsed');}catch(e){}
 var I={
   ov:'<path d="M4 11l8-7 8 7v9H4z"/>',
   se:'<rect x="5" y="4" width="14" height="16" rx="3"/><path d="M9 9h6M9 13h6"/>',
@@ -30,6 +31,7 @@ var $=function(x){return document.getElementById(x)};
 function ic(k,c,t){return '<span class="pc"><i style="background:var(--'+c+')"><svg viewBox="0 0 24 24">'+I[k]+'</svg></i>'+t+'</span>'}
 
 var currentPage='overview';
+var vxPrevPage='overview';
 var activeStreams=[]; var pageGeneration=0;
 var signedInEmail='Signed-in interpreter';
 var signedInRole='Signed in · interpreter';
@@ -44,9 +46,14 @@ function renderSidebar(){
       return '<button type="button" class="nv" data-r="'+n[0]+'"'+(n[0]===currentPage?' aria-current="page"':'')+'><svg viewBox="0 0 24 24">'+I[n[2]]+'</svg>'+n[1]+(cnt?'<span class="ct">'+cnt+'</span>':'')+'</button>';
     }).join('')+
     '<button type="button" class="nv" data-d="sup" style="margin-top:8px"><svg viewBox="0 0 24 24">'+I.hl+'</svg>Privacy &amp; help</button>'+
-    '<div class="me"><div class="av">I</div><div><b id="who-email"></b><span id="who-role"></span>'+(window.parent!==window?'<button id="signout-btn" type="button">Sign out</button>':'')+'</div></div>';
-  $('who-email').textContent=signedInEmail; $('who-role').textContent=signedInRole;
+    '<button type="button" class="side-toggle" id="vx-side-toggle" aria-expanded="true" aria-label="Collapse sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6l-6 6 6 6M19 6l-6 6 6 6"/></svg><span class="nv-tx">Collapse</span></button>'+'<div class="me"><div class="av">I</div><div><b id="who-email"></b><span id="who-role"></span>'+(window.parent!==window?'<button id="signout-btn" type="button">Sign out</button>':'')+'</div></div>';
+  $('who-email').textContent=signedInEmail; $('who-role').textContent=signedInRole;vxSideSync();
 }
+
+function vxSideCollapsed(){return document.documentElement.getAttribute('data-vx-side')==='collapsed'}
+function vxSideSync(){var c=vxSideCollapsed(),b=$('vx-side-toggle');if(b){b.setAttribute('aria-expanded',c?'false':'true');b.setAttribute('aria-label',c?'Expand sidebar':'Collapse sidebar');var t=b.querySelector('.nv-tx');if(t)t.textContent=c?'Expand':'Collapse'}document.querySelectorAll('.nv').forEach(function(el){if(c)el.title=el.textContent.trim().replace(/\s*\d+$/,'');else el.removeAttribute('title')})}
+function vxToggleSide(){if(vxSideCollapsed()){document.documentElement.removeAttribute('data-vx-side');try{localStorage.setItem('vx-side','open')}catch(e){}}else{document.documentElement.setAttribute('data-vx-side','collapsed');try{localStorage.setItem('vx-side','collapsed')}catch(e){}}vxSideSync()}
+function closeSettings(){if(currentPage==='settings')navigateTo(vxPrevPage||'overview');var b=document.querySelector('[data-r="settings"]');if(b&&b.focus)b.focus()}
 
 /* Independent Interpreter Data (Distinct from Organization Admin) */
 var SESSIONS=[];
@@ -361,15 +368,17 @@ var P={
     var curTz=st.tz||(function(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}catch(e){return 'UTC'}})();
     var tzOpts=zones.map(function(z){return '<option value="'+esc(z)+'"'+(z===curTz?' selected':'')+'>'+esc(z.replace(/_/g,' '))+'</option>'}).join('');
     var tg=function(id,label,desc,on){return '<div class="set-row"><div><b>'+label+'</b><small>'+desc+'</small></div><div class="set-ctl"><label class="tg"><input type="checkbox" id="'+id+'" aria-label="'+label+'"'+(on?' checked':'')+'><span></span></label></div></div>'};
-    return '<div class="st-root">'+
-    '<header class="ph"><h1 class="pt st-display">Workspace <em>settings.</em></h1><p class="ps" style="margin:0">Preferences for this practice, stored only on this device.</p></header>'+
-    '<div class="st-tabs" role="tablist" aria-label="Settings sections">'+
-      '<button type="button" class="st-tab" role="tab" id="tab-profile" data-tab="profile" aria-selected="true" aria-controls="panel-profile">Profile &amp; credentials</button>'+
-      '<button type="button" class="st-tab" role="tab" id="tab-audio" data-tab="audio" aria-selected="false" aria-controls="panel-audio" tabindex="-1">Audio &amp; note taker</button>'+
-      '<button type="button" class="st-tab" role="tab" id="tab-practice" data-tab="practice" aria-selected="false" aria-controls="panel-practice" tabindex="-1">Practice defaults</button>'+
-      '<button type="button" class="st-tab" role="tab" id="tab-privacy" data-tab="privacy" aria-selected="false" aria-controls="panel-privacy" tabindex="-1">Privacy &amp; data</button>'+
-      '<button type="button" class="st-tab" role="tab" id="tab-ergo" data-tab="ergonomics" aria-selected="false" aria-controls="panel-ergonomics" tabindex="-1">Notifications &amp; ergonomics</button>'+
-    '</div>'+
+    return '<div class="st-root vx-set-ov" id="vx-set-ov"><div class="vx-set" role="dialog" aria-modal="true" aria-labelledby="vx-set-title">'+
+    '<div class="vx-set-rail"><div class="vx-set-head"><div><h1 class="vx-set-title" id="vx-set-title">Workspace <em>settings.</em></h1><p>Preferences for this practice, stored only on this device.</p></div><button type="button" class="vx-set-x" id="vx-set-close" aria-label="Close settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>'+
+    '<div class="vx-set-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="vx-set-q" type="search" placeholder="Search settings" aria-label="Search settings sections" autocomplete="off"></div>'+
+    '<div class="st-tabs" role="tablist" aria-orientation="vertical" aria-label="Settings sections">'+
+      '<button type="button" class="st-tab" role="tab" id="tab-profile" data-tab="profile" aria-selected="true" aria-controls="panel-profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-5.5 7-5.5s7 1.9 7 5.5"/></svg>Profile &amp; credentials</button>'+
+      '<button type="button" class="st-tab" role="tab" id="tab-audio" data-tab="audio" aria-selected="false" aria-controls="panel-audio" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Audio &amp; note taker</button>'+
+      '<button type="button" class="st-tab" role="tab" id="tab-practice" data-tab="practice" aria-selected="false" aria-controls="panel-practice" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg>Practice defaults</button>'+
+      '<button type="button" class="st-tab" role="tab" id="tab-privacy" data-tab="privacy" aria-selected="false" aria-controls="panel-privacy" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg>Privacy &amp; data</button>'+
+      '<button type="button" class="st-tab" role="tab" id="tab-ergo" data-tab="ergonomics" aria-selected="false" aria-controls="panel-ergonomics" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg>Notifications &amp; ergonomics</button>'+
+    '<p class="vx-set-foot">Changes save automatically on this device.</p></div>'+
+    '<div class="vx-set-main">'+
     '<section class="st-panel" id="panel-profile" role="tabpanel" aria-labelledby="tab-profile"><div class="gd">'+
       '<section class="cd c7"><div class="ch2"><div><h2>Profile</h2><p class="sb">Shown on confirmations for direct client bookings.</p></div></div>'+
         '<div class="f"><label for="set-name">Display name</label><input id="set-name" maxlength="40" autocomplete="off" placeholder="interpreter" value="'+esc(st.name||'')+'"></div>'+
@@ -493,7 +502,7 @@ var P={
         tg('set-rm','Reduce motion','Stops animation across the workspace. Follows your system setting by default.',!!st.reduceMotion)+
       '</section>'+
     '</div></section>'+
-    '</div>';
+    '</div></div></div>';
   }
 
 };
@@ -516,7 +525,7 @@ function navigateTo(page){
   if(window.__vxFlowDebounce){clearTimeout(window.__vxFlowDebounce);window.__vxFlowDebounce=null}
   if(window.__vxStopAudioCapture){window.__vxStopAudioCapture();window.__vxStopAudioCapture=null}
   if(!P[page])page='overview';
-  currentPage=page;
+  currentPage=page;if(page!=='settings')vxPrevPage=page;
   try{if(location.hash.slice(1)!==page)history.replaceState(null,'','#'+page)}catch(e){}
   renderSidebar();
   var pg=$('pg');pg.className='up';pg.innerHTML=P[page]();
@@ -1208,12 +1217,9 @@ function initSettings(){
   function moveThumb(instant){
     if(!thumb||!tablistEl)return;
     var act=tablistEl.querySelector('.st-tab[aria-selected="true"]');if(!act)return;
-    var w=act.offsetWidth;if(!w)return;
-    var wrapped=tabs.length&&act.offsetTop!==tabs[0].offsetTop;
-    tablistEl.classList.toggle('st-tabs-wrap',wrapped);
-    if(wrapped){thumb.classList.remove('on');return}
+    var h=act.offsetHeight;if(!h)return;
     if(instant)thumb.style.transition='none';
-    thumb.style.width=w+'px';thumb.style.transform='translateX('+act.offsetLeft+'px)';thumb.classList.add('on');
+    thumb.style.height=h+'px';thumb.style.transform='translateY('+act.offsetTop+'px)';thumb.classList.add('on');
     if(instant){void thumb.offsetHeight;thumb.style.transition=''}
   }
   function activateTab(name){
@@ -1226,14 +1232,18 @@ function initSettings(){
     moveThumb(false);
   }
   tabs.forEach(function(t){t.addEventListener('click',function(){activateTab(t.dataset.tab)})});
+  var setQ=$('vx-set-q');if(setQ)setQ.addEventListener('input',function(){var q=setQ.value.toLowerCase();tabs.forEach(function(t){t.style.display=t.textContent.toLowerCase().indexOf(q)>-1?'':'none'})});
+  var setX=$('vx-set-close');if(setX)setX.addEventListener('click',function(){closeSettings()});
+  var setOv=$('vx-set-ov');if(setOv)setOv.addEventListener('click',function(e){if(e.target===setOv)closeSettings()});
   var tablist=document.querySelector('.st-tabs');
   if(tablist)tablist.addEventListener('keydown',function(e){
-    if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+    if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'&&e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
     var list=[].slice.call(tabs),i=list.indexOf(document.activeElement);if(i<0)return;
-    var n=(i+(e.key==='ArrowRight'?1:-1)+list.length)%list.length;
+    var n=(i+((e.key==='ArrowRight'||e.key==='ArrowDown')?1:-1)+list.length)%list.length;
     activateTab(list[n].dataset.tab);list[n].focus();e.preventDefault();
   });
   moveThumb(true);
+  var fq0=$('vx-set-q');if(fq0)fq0.focus();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){moveThumb(true)});
   if(!window.__vxTabResize){window.__vxTabResize=true;window.addEventListener('resize',function(){moveThumb(false)})}
 
@@ -1558,6 +1568,7 @@ function openDrawer(kind){
 function closeAll(){DR.classList.remove('on');OV.classList.remove('on');pal(false)}
 
 document.addEventListener('click',function(e){
+  if(e.target.closest('.side-toggle')){vxToggleSide();return}
   if(e.target.closest('.side-close')){document.body.classList.remove('open');return}
   if(e.target.closest('#signout-btn')){if(window.parent!==window)window.parent.postMessage({type:'voxrelay-signout'},location.origin);return}
   var navBtn=e.target.closest('.nv[data-r]');if(navBtn){e.preventDefault();navigateTo(navBtn.dataset.r);return}
@@ -1576,7 +1587,7 @@ function goPal(t){var v=t.dataset.p;pal(false);if(v.indexOf('drawer:')===0)openD
 $('pi').oninput=function(){pf(this.value)};
 $('pi').onkeydown=function(e){if(e.key==='Enter'){var a=$('pl').querySelector('a');if(a)goPal(a)}};
 $('pl').onclick=function(e){var a=e.target.closest('a');if(a)goPal(a)};
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeAll();document.body.classList.remove('open')}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pal(true)}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(document.querySelector('.vx-set-ov'))closeSettings();else{closeAll();document.body.classList.remove('open')}}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pal(true)}});
 if(window.self===window.top){window.location.replace('/login');}
 window.addEventListener('message',function(ev){if(ev.source!==window.parent||ev.origin!==window.location.origin||!ev.data||ev.data.type!=='voxrelay-user')return;signedInEmail=typeof ev.data.email==='string'?ev.data.email:signedInEmail;signedInRole=typeof ev.data.roleLabel==='string'?ev.data.roleLabel:signedInRole;renderSidebar()});
 function routeHash(){var h=location.hash.slice(1);return ({assignments:'sessions',availability:'rates','device-check':'device','ai-note-taker':'notes'})[h]||h||'overview'}
