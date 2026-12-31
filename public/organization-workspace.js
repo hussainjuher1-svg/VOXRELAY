@@ -413,7 +413,7 @@ var T={
   activity:['Activity']
 };
 var lastLoaderRoute=null;
-function route(opts){vxddClose();
+function route(opts){vxddClose();if(!vxBooted)return;
   var preserveView=Boolean(opts&&opts.preserveView);
   var h=location.hash.slice(1);
   if(!own(P,h))h='overview';
@@ -819,13 +819,18 @@ function loadWorkspace(opts){
   });
 }
 
+var vxBooted=false;
+function vxBoot(pass){
+  if(vxBooted)return;vxBooted=true;
+  if(pass){route();if(window.parent!==window)try{window.parent.postMessage({type:'voxrelay-ready'},window.location.origin)}catch(e){}loadWorkspace();return}
+  var pg0=$('pg');if(pg0)pg0.innerHTML='<div class="gd"><section class="cd c12"><h2>Sign-in required</h2><p class="sb">Please sign in to open your organization workspace.</p><p><a class="bt" href="/login?returnTo=%2Fapp">Sign in</a></p></section></div>';
+}
 window.addEventListener('hashchange',route);
 window.addEventListener('message',function(ev){
   if(ev.source!==window.parent||ev.origin!==window.location.origin||!ev.data)return;
-  if(ev.data.type==='voxrelay-user'&&typeof ev.data.email==='string'&&ev.data.email){hostEmail=ev.data.email;var e=$('who-email');if(e&&!STATE.viewer.email)e.textContent=ev.data.email;}
+  if(ev.data.type==='voxrelay-user'&&typeof ev.data.email==='string'&&ev.data.email){hostEmail=ev.data.email;var e=$('who-email');if(e&&!STATE.viewer.email)e.textContent=ev.data.email;vxBoot(true)}
   if(ev.data.type==='voxrelay-signout-failed'){toast('Sign-out failed. Please retry.',true);var sb=$('signout-btn');if(sb)sb.disabled=false;loadWorkspace();}
 });
-route();
-if(window.parent!==window)try{window.parent.postMessage({type:'voxrelay-ready'},window.location.origin)}catch(e){}
-loadWorkspace();
+if(typeof fetch==='function'){fetch('/api/auth',{credentials:'include'}).then(function(r){if(!r.ok){vxBoot(true);return null}return r.json()}).then(function(d){if(d&&(d.authenticated||d.user||d.viewer||d.org))vxBoot(true);else if(d&&d.authenticated===false)vxBoot(false);else if(d)vxBoot(true)}).catch(function(){vxBoot(true)})}
+setTimeout(function(){vxBoot(true)},1500);
 })();

@@ -565,7 +565,7 @@ var T={
   settings:['Settings','Overview','overview']
 };
 
-function navigateTo(page){vxddClose();
+function navigateTo(page){vxddClose();if(window.parent!==window&&!vxBooted)return;
   if(pageGeneration > 0 && page !== currentPage && window.parent !== window) window.parent.postMessage({type:'voxrelay-loading-navigation', section:page}, location.origin);
   pageGeneration++;
   activeStreams.forEach(function(s){s.getTracks().forEach(function(t){t.stop()})});activeStreams=[];
@@ -1638,9 +1638,16 @@ $('pi').onkeydown=function(e){if(e.key==='Enter'){var a=$('pl').querySelector('a
 $('pl').onclick=function(e){var a=e.target.closest('a');if(a)goPal(a)};
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(document.querySelector('.vx-set-ov'))closeSettings();else{closeAll();document.body.classList.remove('open')}}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pal(true)}});
 if(window.self===window.top){window.location.replace('/login');}
-window.addEventListener('message',function(ev){if(ev.source!==window.parent||ev.origin!==window.location.origin||!ev.data||ev.data.type!=='voxrelay-user')return;signedInEmail=typeof ev.data.email==='string'?ev.data.email:signedInEmail;signedInRole=typeof ev.data.roleLabel==='string'?ev.data.roleLabel:signedInRole;renderSidebar()});
+var vxBooted=false;
+function vxBoot(pass){
+  if(vxBooted)return;vxBooted=true;
+  if(pass){navigateTo(routeHash());maybeDevicePrompt();if(window.parent!==window)window.parent.postMessage({type:'voxrelay-ready'},window.location.origin);return}
+  var pg0=$('pg');if(pg0)pg0.innerHTML='<div class="gd"><section class="cd c12"><h2>Sign-in required</h2><p class="sb">Please sign in to open your interpreter workspace.</p><p><a class="bt" href="/login?returnTo=%2Fapp">Sign in</a></p></section></div>';
+}
+window.addEventListener('message',function(ev){if(ev.source!==window.parent||ev.origin!==window.location.origin||!ev.data||ev.data.type!=='voxrelay-user')return;signedInEmail=typeof ev.data.email==='string'?ev.data.email:signedInEmail;signedInRole=typeof ev.data.roleLabel==='string'?ev.data.roleLabel:signedInRole;renderSidebar();vxBoot(true)});
 function routeHash(){var h=location.hash.slice(1);return ({assignments:'sessions',availability:'rates','device-check':'device','ai-note-taker':'notes'})[h]||h||'overview'}
-window.addEventListener('hashchange',function(){var h=routeHash();if(P[h]&&h!==currentPage)navigateTo(h)});
-navigateTo(routeHash());
-maybeDevicePrompt();
-if(window.parent!==window)window.parent.postMessage({type:'voxrelay-ready'},window.location.origin);
+window.addEventListener('hashchange',function(){var h=routeHash();if(vxBooted&&P[h]&&h!==currentPage)navigateTo(h)});
+if(window.parent===window){vxBoot(true)}else{
+  if(typeof fetch==='function'){fetch('/api/auth',{credentials:'include'}).then(function(r){if(!r.ok){vxBoot(true);return null}return r.json()}).then(function(d){if(d&&(d.authenticated||d.user))vxBoot(true);else if(d&&d.authenticated===false)vxBoot(false);else if(d)vxBoot(true)}).catch(function(){vxBoot(true)})}
+  setTimeout(function(){vxBoot(true)},1500);
+}
