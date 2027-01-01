@@ -3706,15 +3706,15 @@ html[dir='rtl'] .public-shell .pub-nav-panel .dir-item:hover { transform: transl
 .public-shell .pub-nav-panel .dir-item.featured:hover,
 #landing-redesign-root.vox-landing-redesign .mega-panel .dir-item.featured:hover { background: #faf6ef; }
 .public-shell .pub-nav-panel .dir-icon,
-#landing-redesign-root.vox-landing-redesign .mega-panel .dir-icon { width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #5b8cff, #9d7bff); color: #ffffff; border: none; box-shadow: none; }
+#landing-redesign-root.vox-landing-redesign .mega-panel .dir-icon { width: 44px; height: 44px; border-radius: 14px; background: radial-gradient(115% 115% at 18% 12%, rgba(150, 210, 255, 0.85), transparent 55%), radial-gradient(115% 115% at 88% 88%, rgba(255, 171, 209, 0.6), transparent 58%), linear-gradient(135deg, #6ea8ff, #a78bfa); color: #ffffff; border: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -8px 16px rgba(30, 20, 60, 0.10); }
 .public-shell .pub-nav-panel .dir-icon.org,
 #landing-redesign-root.vox-landing-redesign .mega-panel .dir-icon.org { color: #211f1c; }
 .public-shell .pub-nav-panel .dir-list > .dir-item:nth-child(4n+2) .dir-icon,
-#landing-redesign-root.vox-landing-redesign .mega-panel .dir-list > .dir-item:nth-child(4n+2) .dir-icon { background: linear-gradient(135deg, #ffc48f, #ff9d7a); color: #211f1c; }
+#landing-redesign-root.vox-landing-redesign .mega-panel .dir-list > .dir-item:nth-child(4n+2) .dir-icon { background: radial-gradient(115% 115% at 20% 15%, rgba(255, 244, 214, 0.9), transparent 55%), radial-gradient(115% 115% at 88% 85%, rgba(255, 158, 181, 0.55), transparent 60%), linear-gradient(135deg, #ffd2a0, #ffa88f); color: #211f1c; }
 .public-shell .pub-nav-panel .dir-list > .dir-item:nth-child(4n+3) .dir-icon,
-#landing-redesign-root.vox-landing-redesign .mega-panel .dir-list > .dir-item:nth-child(4n+3) .dir-icon { background: linear-gradient(135deg, #7fe0b2, #6bb8ff); color: #211f1c; }
+#landing-redesign-root.vox-landing-redesign .mega-panel .dir-list > .dir-item:nth-child(4n+3) .dir-icon { background: radial-gradient(115% 115% at 18% 15%, rgba(190, 242, 208, 0.85), transparent 55%), radial-gradient(115% 115% at 88% 88%, rgba(178, 190, 255, 0.55), transparent 60%), linear-gradient(135deg, #9fe3c0, #84c2ff); color: #211f1c; }
 .public-shell .pub-nav-panel .dir-list > .dir-item:nth-child(4n) .dir-icon,
-#landing-redesign-root.vox-landing-redesign .mega-panel .dir-list > .dir-item:nth-child(4n) .dir-icon { background: linear-gradient(135deg, #ff9ec7, #ffb37a); color: #211f1c; }
+#landing-redesign-root.vox-landing-redesign .mega-panel .dir-list > .dir-item:nth-child(4n) .dir-icon { background: radial-gradient(115% 115% at 20% 12%, rgba(255, 209, 230, 0.85), transparent 55%), radial-gradient(115% 115% at 88% 88%, rgba(255, 196, 150, 0.6), transparent 60%), linear-gradient(135deg, #ffafd3, #ffb37a); color: #211f1c; }
 .public-shell .pub-nav-panel .mega-foot,
 #landing-redesign-root.vox-landing-redesign .mega-panel .mega-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px 20px 20px; border-top: 1px solid rgba(21, 20, 19, 0.06); background: #ffffff; }
 .public-shell .pub-nav-panel .foot-left,
