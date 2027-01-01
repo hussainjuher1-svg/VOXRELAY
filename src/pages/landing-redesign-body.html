@@ -519,6 +519,20 @@
 .pill .si::before{background:#2f9e44}
 .pill .si{display:inline-flex;align-items:center;gap:8px}
 .pill details>summary.l{display:inline-flex;align-items:center;gap:8px}
+/* Gradient band (Viktor-structure homage, VoxRelay twilight texture):
+   deep teal + amber glow + photo grain, proof strip. */
+.vox-landing-redesign .vr-band{position:relative;overflow:hidden;padding:66px 24px 60px;text-align:center;color:#fdf8ef;background:radial-gradient(70% 130% at 12% 0%,rgba(224,132,89,.34),transparent 62%),radial-gradient(65% 120% at 88% 100%,rgba(64,120,150,.38),transparent 62%),radial-gradient(50% 90% at 55% 112%,rgba(247,200,106,.16),transparent 65%),linear-gradient(180deg,#131e26,#0c171d 55%,#0e1a20)}
+.vox-landing-redesign .vr-band::before{content:"";position:absolute;inset:0;background:url(/images/before/prepare.webp) center 32%/cover no-repeat;opacity:.14;pointer-events:none}
+.vox-landing-redesign .vr-band>*{position:relative}
+.vox-landing-redesign .vr-band-pill{display:inline-block;padding:6px 16px;border-radius:999px;border:1px solid rgba(253,248,239,.35);background:rgba(253,248,239,.08);font-size:12.5px;letter-spacing:.04em;color:#f3e9d7}
+.vox-landing-redesign .vr-band-title{font-family:var(--serif,Georgia,serif);font-size:clamp(26px,3.4vw,38px);font-weight:400;letter-spacing:-.02em;line-height:1.12;margin:18px auto 34px;max-width:640px;color:#fffdf7}
+.vox-landing-redesign .vr-band-strip{display:flex;flex-wrap:wrap;justify-content:center;max-width:1060px;margin:0 auto}
+.vox-landing-redesign .vr-band-item{display:flex;flex-direction:column;gap:3px;padding:2px 26px;text-align:left}
+.vox-landing-redesign .vr-band-item+.vr-band-item{border-left:1px solid rgba(253,248,239,.16)}
+.vox-landing-redesign .vr-band-item b{font-family:var(--serif,Georgia,serif);font-size:19px;font-weight:500;color:#fffdf7;letter-spacing:-.01em;white-space:nowrap}
+.vox-landing-redesign .vr-band-item i{font-style:normal;font-size:12px;color:rgba(243,233,215,.72)}
+@media(max-width:860px){.vox-landing-redesign .vr-band-item{padding:6px 14px}.vox-landing-redesign .vr-band-item+.vr-band-item{border-left:none}}
+@media(prefers-reduced-motion:reduce){.vox-landing-redesign .vr-band::before{opacity:.1}}
 </style>
 <nav aria-label="Primary navigation"><div class="navw"><div class="pill">
  <a class="logo" href="/">“ Vox<b>Relay</b></a>
@@ -536,6 +550,17 @@
 
 <div id="home"><div data-vr-hero-slot="true"></div>
 
+
+<section class="vr-band" aria-label="Platform principles">
+<span class="vr-band-pill">Quiet by design</span>
+<h2 class="vr-band-title">Prepared in quiet. Trusted in the room.</h2>
+<div class="vr-band-strip">
+<span class="vr-band-item"><b>103 languages</b><i>terminology staged per pair</i></span>
+<span class="vr-band-item"><b>0 bytes recorded</b><i>audio never leaves your browser</i></span>
+<span class="vr-band-item"><b>Human-led</b><i>never AI-replaced</i></span>
+<span class="vr-band-item"><b>48 kHz check</b><i>local device test before dial-in</i></span>
+</div>
+</section>
 <section class="paper grain" id="purpose"><span id="how"></span><div class="in">
   <svg class="dawn-echo" viewBox="0 0 160 30" fill="none" aria-hidden="true" focusable="false"><defs><linearGradient id="dawn-echo-grad" gradientUnits="userSpaceOnUse" x1="4" y1="22" x2="156" y2="22"><stop offset="0" stop-color="#e9b558" stop-opacity="0"/><stop offset="0.28" stop-color="#e9b558" stop-opacity="0.85"/><stop offset="0.5" stop-color="#d9795a" stop-opacity="1"/><stop offset="0.72" stop-color="#e9b558" stop-opacity="0.85"/><stop offset="1" stop-color="#e9b558" stop-opacity="0"/></linearGradient></defs><line x1="4" y1="22" x2="156" y2="22" stroke="url(#dawn-echo-grad)" stroke-width="1.5" stroke-linecap="round"/><circle cx="80" cy="13.5" r="14" fill="#f0c470" fill-opacity="0.16"/><circle cx="80" cy="13.5" r="8.5" fill="#e9b558"/></svg>
   <div class="stg"><p class="lab">Our commitment</p>
