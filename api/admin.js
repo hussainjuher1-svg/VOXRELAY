@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { z } from 'zod';
 import { enforceSameOrigin, resolveActor } from './_lib/auth-session.js';
 import { HttpError, isPlatformAdminActor } from './_lib/authz.js';
-import { getCanonicalOrigin, logApiError, readJsonBody, sendJson } from './_lib/core.js';
+import { enforceLocalRateLimit, enforceRateLimit, getCanonicalOrigin, getClientIp, logApiError, readJsonBody, sendJson } from './_lib/core.js';
 import { sendTransactionalEmail } from './_lib/email.js';
 import { buildInviteEmail } from './_lib/email-templates.js';
 import { enqueueOutboxEmail, getLocalDb, hashSecret, writeLocalAudit } from './_lib/local-db.js';
@@ -19,6 +19,21 @@ export default async function handler(req, res) {
     if (!['GET', 'HEAD', 'OPTIONS'].includes(String(req.method || 'GET').toUpperCase())) enforceSameOrigin(req);
     const actor = await resolveActor(req, res);
     const db = actor?.mode === 'local' ? actor.db : (actor?.mode === 'supabase' || getServiceClient()) ? null : getLocalDb();
+    const rateService = actor?.mode === 'local' ? null : getServiceClient();
+    const rateBucket = `admin:${actor?.user?.id || actor?.id || getClientIp(req)}`;
+    try {
+      if (rateService) {
+        await enforceRateLimit(rateService, rateBucket, { maxRequests: 60, windowMs: 60_000 });
+      } else if (db) {
+        enforceLocalRateLimit(db, rateBucket, { maxRequests: 60, windowMs: 60_000 });
+      } else if (process.env.NODE_ENV === 'production') {
+        return sendJson(res, 503, { error: 'Admin rate limiting service is unavailable.' });
+      }
+    } catch (err) {
+      if (err instanceof HttpError) return sendJson(res, err.status, { error: err.message });
+      logApiError('admin', req, err);
+      return sendJson(res, 503, { error: 'Admin temporarily unavailable.' });
+    }
 
     if (db) {
       if (!actor) {
