@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Play } from 'lucide-react';
+import { BookOpen, CalendarDays, ClipboardList, Languages, Mic, Play, ShieldCheck } from 'lucide-react';
 import { WalkthroughModal } from './WalkthroughModal';
 import './hero-dawn.css';
 
@@ -17,6 +17,51 @@ const LIGHT_LABELS = [
   'Full light · Ready',
 ] as const;
 type SessionId = (typeof SESSIONS)[number]['id'];
+
+const HERO_CARDS = [
+  {
+    Icon: BookOpen,
+    title: 'Bilingual glossaries',
+    desc: 'Stage terminology in your language pair before every session.',
+    href: '/for-interpreters',
+    featured: false,
+  },
+  {
+    Icon: ClipboardList,
+    title: 'Session briefs',
+    desc: 'Names, citations, and context settled in quiet before dial-in.',
+    href: '/how-it-works',
+    featured: true,
+  },
+  {
+    Icon: Mic,
+    title: 'Device check',
+    desc: 'A local sound check — zero audio leaves your browser.',
+    href: '/login?returnTo=/app',
+    featured: false,
+  },
+  {
+    Icon: CalendarDays,
+    title: 'Availability',
+    desc: 'Share your windows; organizations coordinate around you.',
+    href: '/for-interpreters',
+    featured: false,
+  },
+  {
+    Icon: ShieldCheck,
+    title: 'Privacy charter',
+    desc: 'Plain-language boundaries for calls, notes, and recordings.',
+    href: '/privacy-charter',
+    featured: false,
+  },
+  {
+    Icon: Languages,
+    title: '103 languages',
+    desc: 'Preparation built for the way interpreters actually work.',
+    href: '/how-it-works',
+    featured: false,
+  },
+] as const;
 
 /**
  * Twilight Studio hero: full-bleed 35mm photograph with the 4-step
@@ -102,6 +147,7 @@ export default function HeroDawn() {
         <div className="hero-readability-scrim" />
       </div>
 
+      <div className="hero-split">
       <main className="hero-center">
         <div className="kicker-line">Infrastructure for human interpreters</div>
         <h1 className="hero-h1">
@@ -135,6 +181,20 @@ export default function HeroDawn() {
         </div>
         <p className="reassurance">Free for interpreters. Human-led. No calls, no recordings.</p>
       </main>
+        <ul className="hero-cards" aria-label="Workspace capabilities">
+          {HERO_CARDS.map((card) => (
+            <li key={card.title}>
+              <a className={`hero-card${card.featured ? ' is-featured' : ''}`} href={card.href}>
+                <span className="hero-card-icon" aria-hidden="true">
+                  <card.Icon size={18} strokeWidth={1.75} />
+                </span>
+                <span className="hero-card-title">{card.title}</span>
+                <span className="hero-card-desc">{card.desc}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
 
       <div className="dock-wrap">
         <div className="glass-dock prismatic-frame">
