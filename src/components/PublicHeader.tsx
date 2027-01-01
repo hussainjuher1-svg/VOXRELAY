@@ -7,7 +7,8 @@ type MenuKey = 'how' | 'interpreters' | 'organizations';
 type NavIcon = 'compass' | 'mic' | 'building' | 'shield' | 'book' | 'desk' | 'plusBox' | 'chat' | 'play';
 type MenuLink = { title: string; description: string; icon: NavIcon; tag?: string; featured?: boolean; tone?: 'org' } & ({ to: string; action?: never } | { action: 'walkthrough'; to?: never });
 type MenuFeature = { to: string; image: string; alt: string; title: string; description: string; cta: string };
-type MenuGroup = { key: MenuKey; label: string; kicker: string; links: MenuLink[]; feature: MenuFeature; footLeft: string; footRight: string };
+type MenuPillGroup = { label: string; pills: { label: string; to: string }[] };
+type MenuGroup = { key: MenuKey; label: string; kicker: string; links: MenuLink[]; feature: MenuFeature; pillGroups: MenuPillGroup[]; footLeft: string; footRight: string };
 
 const NAV_ICONS: Record<NavIcon, React.ReactNode> = {
   compass: (<><circle cx="12" cy="12" r="9" /><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" /></>),
@@ -59,19 +60,19 @@ export function PublicHeader() {
       { to: '/for-organizations', title: 'للمؤسسات', description: 'أدوات لتنسيق فرق اللغة.', icon: 'building', tone: 'org' },
       { to: '/privacy-charter', title: 'الخصوصية والثقة', description: 'تعرّف على حدود المنصة.', icon: 'shield', tone: 'org' },
       { action: 'walkthrough', title: 'شاهد جولة الفيديو', description: 'تعرّف على آلية عمل VOXRELAY في دقيقتين و54 ثانية.', icon: 'play', tag: '2:54' },
-    ], feature: { to: '/how-it-works', image: '/images/before/prepare.webp', alt: 'دفتر كتان مفتوح مع قلم حبر نحاسي في ضوء كهرماني دافئ', title: 'التحضير ممارسةٌ هادئة.', description: 'مصمم ليجلس بهدوء بجانب أي مكالمة فيديو أو هاتف — دون أي تسجيل أو استبدال للمترجم.', cta: 'دليل آلية العمل' }, footLeft: 'يقوده الإنسان، ولا يستبدله الذكاء الاصطناعي', footRight: 'مجانية للمترجمين المنفردين' },
+    ], feature: { to: '/how-it-works', image: '/images/before/prepare.webp', alt: 'دفتر كتان مفتوح مع قلم حبر نحاسي في ضوء كهرماني دافئ', title: 'التحضير ممارسةٌ هادئة.', description: 'مصمم ليجلس بهدوء بجانب أي مكالمة فيديو أو هاتف — دون أي تسجيل أو استبدال للمترجم.', cta: 'دليل آلية العمل' }, footLeft: 'يقوده الإنسان، ولا يستبدله الذكاء الاصطناعي', footRight: 'مجانية للمترجمين المنفردين', pillGroups: [{ label: 'استكشف', pills: [{ label: 'نظرة عامة', to: '/how-it-works' }, { label: 'الخصوصية', to: '/privacy-charter' }, { label: 'ملاحظات الممارسة', to: '/field-notes' }] }, { label: 'لمن', pills: [{ label: 'المترجمون', to: '/for-interpreters' }, { label: 'المؤسسات', to: '/for-organizations' }, { label: 'تواصل معنا', to: '/contact' }] }] },
     { key: 'interpreters', label: 'للمترجمين', kicker: 'مكتب المترجم الشخصي', links: [
       { to: '/login?returnTo=/app', title: 'فحص الجهاز', description: 'تحقق من الميكروفون ومكبر الصوت.', icon: 'mic' },
       { to: '/login?returnTo=/app', title: 'التحضير والمصطلحات', description: 'استكشف أدوات التحضير والمصطلحات.', icon: 'book' },
       { to: '/for-interpreters', title: 'مساحة المترجم', description: 'اكتشف أدوات المترجمين المحترفين.', icon: 'desk' },
       { to: '/login?mode=signup&returnTo=/app', title: 'أنشئ مساحة عملك', description: 'أنشئ حساباً لمساحة التحضير.', icon: 'plusBox', tag: 'مجاني', featured: true },
-    ], feature: { to: '/privacy-charter', image: '/images/before/check.webp', alt: 'ميكروفون استوديو وسماعات في ضوء كهرماني', title: 'تحقق قبل فتح الميكروفون.', description: 'أجرِ فحصاً صوتياً محلياً بدقة 48 كيلوهرتز ورتّب زوج لغتك قبل الاتصال — لا يغادر أي صوت متصفحك.', cta: 'الثقة والخصوصية' }, footLeft: 'مساحة شخصية مجانية · التحضير وفحص الجهاز', footRight: 'لا تُسجَّل أي بيانات' },
+    ], feature: { to: '/privacy-charter', image: '/images/before/check.webp', alt: 'ميكروفون استوديو وسماعات في ضوء كهرماني', title: 'تحقق قبل فتح الميكروفون.', description: 'أجرِ فحصاً صوتياً محلياً بدقة 48 كيلوهرتز ورتّب زوج لغتك قبل الاتصال — لا يغادر أي صوت متصفحك.', cta: 'الثقة والخصوصية' }, footLeft: 'مساحة شخصية مجانية · التحضير وفحص الجهاز', footRight: 'لا تُسجَّل أي بيانات', pillGroups: [{ label: 'تحضّر', pills: [{ label: 'فحص الجهاز', to: '/login?returnTo=/app' }, { label: 'المصطلحات', to: '/for-interpreters' }, { label: 'التوفر', to: '/for-interpreters' }] }, { label: 'ابدأ', pills: [{ label: 'مساحة مجانية', to: '/login?mode=signup&returnTo=/app' }, { label: 'تسجيل الدخول', to: '/login' }] }] },
     { key: 'organizations', label: 'للمؤسسات', kicker: 'فرق اللغة والمؤسسات', links: [
       { to: '/contact?audience=organization', title: 'طلب وصول للمؤسسة', description: 'تواصل معنا بشأن وصول فريقك.', icon: 'building', tag: 'مراجعة', featured: true, tone: 'org' },
       { to: '/privacy-charter', title: 'قواعد السرية', description: 'اطّلع على حدود المنصة والخصوصية.', icon: 'shield', tone: 'org' },
       { to: '/for-organizations', title: 'دليل التنسيق', description: 'تعرّف على أدوات تنسيق الفريق.', icon: 'compass', tone: 'org' },
       { to: '/contact', title: 'تحدث معنا', description: 'اطرح سؤالاً عن البدء.', icon: 'chat', tone: 'org' },
-    ], feature: { to: '/contact', image: '/images/before/coordinate.webp', alt: 'بطاقات شفافة متطبقة وبوصلة نحاسية في ضوء دافئ', title: 'تنسيق هادئ على نطاق واسع.', description: 'شارك حزم المصطلحات ونوافذ التوفر وحدوداً آمنة للبيانات عبر دعوات أحادية الاستخدام بعد المراجعة.', cta: 'تواصل مع فريقنا' }, footLeft: 'وصول الفرق بعد المراجعة · دعوات أحادية الاستخدام', footRight: 'حدود واعية بقواعد HIPAA' },
+    ], feature: { to: '/contact', image: '/images/before/coordinate.webp', alt: 'بطاقات شفافة متطبقة وبوصلة نحاسية في ضوء دافئ', title: 'تنسيق هادئ على نطاق واسع.', description: 'شارك حزم المصطلحات ونوافذ التوفر وحدوداً آمنة للبيانات عبر دعوات أحادية الاستخدام بعد المراجعة.', cta: 'تواصل مع فريقنا' }, footLeft: 'وصول الفرق بعد المراجعة · دعوات أحادية الاستخدام', footRight: 'حدود واعية بقواعد HIPAA', pillGroups: [{ label: 'حسب الإعداد', pills: [{ label: 'العيادات', to: '/for-organizations' }, { label: 'المحاكم', to: '/for-organizations' }, { label: 'المدارس', to: '/for-organizations' }, { label: 'عن بُعد', to: '/contact' }] }, { label: 'حسب حجم الفريق', pills: [{ label: 'منفرد', to: '/contact?audience=organization' }, { label: 'فرق صغيرة', to: '/contact?audience=organization' }, { label: 'مؤسسات', to: '/contact?audience=organization' }] }] },
   ] : [
     { key: 'how', label: 'How it works', kicker: 'Platform overview', links: [
       { to: '/how-it-works', title: 'Explore how it works', description: 'See how preparation and coordination fit together.', icon: 'compass', featured: true },
@@ -79,19 +80,19 @@ export function PublicHeader() {
       { to: '/for-organizations', title: 'For organizations', description: 'Tools for coordinating language teams.', icon: 'building', tone: 'org' },
       { to: '/privacy-charter', title: 'Privacy & trust', description: 'Understand the platform’s boundaries.', icon: 'shield', tone: 'org' },
       { action: 'walkthrough', title: 'Watch walkthrough', description: 'See how VOXRELAY works in 2 minutes 54 seconds.', icon: 'play', tag: '2:54' },
-    ], feature: { to: '/how-it-works', image: '/images/before/prepare.webp', alt: 'Open linen notebook with brass fountain pen in warm amber light', title: 'Preparation is a practice.', description: 'Built to sit quietly beside any video or phone call—never recording, never replacing the interpreter.', cta: 'How it works guide' }, footLeft: 'Human-led, never AI-replaced', footRight: 'Free for solo interpreters' },
+    ], feature: { to: '/how-it-works', image: '/images/before/prepare.webp', alt: 'Open linen notebook with brass fountain pen in warm amber light', title: 'Preparation is a practice.', description: 'Built to sit quietly beside any video or phone call—never recording, never replacing the interpreter.', cta: 'How it works guide' }, footLeft: 'Human-led, never AI-replaced', footRight: 'Free for solo interpreters', pillGroups: [{ label: 'Explore', pills: [{ label: 'Overview', to: '/how-it-works' }, { label: 'Privacy charter', to: '/privacy-charter' }, { label: 'Field notes', to: '/field-notes' }, { label: 'FAQ', to: '/faq' }] }, { label: 'For', pills: [{ label: 'Interpreters', to: '/for-interpreters' }, { label: 'Organizations', to: '/for-organizations' }, { label: 'Contact', to: '/contact' }] }] },
     { key: 'interpreters', label: 'For interpreters', kicker: 'Personal interpreter desk', links: [
       { to: '/login?returnTo=/app', title: 'Try a device check', description: 'Check your microphone and speakers locally.', icon: 'mic' },
       { to: '/login?returnTo=/app', title: 'Prep & sample glossary', description: 'Read-only checklists and bilingual examples.', icon: 'book' },
       { to: '/for-interpreters', title: 'Your interpreting workspace', description: 'Glossaries, briefings, and device checks in one calm desk.', icon: 'desk' },
       { to: '/login?mode=signup&returnTo=/app', title: 'Create your workspace', description: 'Create an account for your preparation workspace.', icon: 'plusBox', tag: 'Free', featured: true },
-    ], feature: { to: '/privacy-charter', image: '/images/before/check.webp', alt: 'Studio condenser microphone and headphones in warm amber-teal light', title: 'Verify before you unmute.', description: 'Run a 48 kHz local acoustic check and stage your language pair before dial-in—zero audio leaves your browser.', cta: 'Trust & privacy' }, footLeft: 'Free personal workspace · Prep & device check', footRight: '0 bytes recorded' },
+    ], feature: { to: '/privacy-charter', image: '/images/before/check.webp', alt: 'Studio condenser microphone and headphones in warm amber-teal light', title: 'Verify before you unmute.', description: 'Run a 48 kHz local acoustic check and stage your language pair before dial-in—zero audio leaves your browser.', cta: 'Trust & privacy' }, footLeft: 'Free personal workspace · Prep & device check', footRight: '0 bytes recorded', pillGroups: [{ label: 'Prepare', pills: [{ label: 'Device check', to: '/login?returnTo=/app' }, { label: 'Glossaries', to: '/for-interpreters' }, { label: 'Availability', to: '/for-interpreters' }] }, { label: 'Start', pills: [{ label: 'Free workspace', to: '/login?mode=signup&returnTo=/app' }, { label: 'Sign in', to: '/login' }] }] },
     { key: 'organizations', label: 'For organizations', kicker: 'Language teams & clinics', links: [
       { to: '/contact?audience=organization', title: 'Request organization access', description: 'Talk to us about access for your team.', icon: 'building', tag: 'Reviewed', featured: true, tone: 'org' },
       { to: '/privacy-charter', title: 'Confidentiality rules', description: 'Read about privacy and platform boundaries.', icon: 'shield', tone: 'org' },
       { to: '/for-organizations', title: 'Coordination guide', description: 'Learn about tools for coordinating your team.', icon: 'compass', tone: 'org' },
       { to: '/contact', title: 'Talk to us', description: 'Ask a question about getting started.', icon: 'chat', tone: 'org' },
-    ], feature: { to: '/contact', image: '/images/before/coordinate.webp', alt: 'Layered translucent vellum cards and brass compass in amber-teal light', title: 'Quiet coordination at scale.', description: 'Share terminology packs, availability windows, and PHI-safe boundaries with reviewed single-use invites.', cta: 'Contact our team' }, footLeft: 'Reviewed team access · Single-use invites', footRight: 'HIPAA-conscious boundaries' },
+    ], feature: { to: '/contact', image: '/images/before/coordinate.webp', alt: 'Layered translucent vellum cards and brass compass in amber-teal light', title: 'Quiet coordination at scale.', description: 'Share terminology packs, availability windows, and PHI-safe boundaries with reviewed single-use invites.', cta: 'Contact our team' }, footLeft: 'Reviewed team access · Single-use invites', footRight: 'HIPAA-conscious boundaries', pillGroups: [{ label: 'By setting', pills: [{ label: 'Clinics', to: '/for-organizations' }, { label: 'Courts', to: '/for-organizations' }, { label: 'Schools', to: '/for-organizations' }, { label: 'Remote', to: '/contact' }] }, { label: 'By team size', pills: [{ label: 'Solo', to: '/contact?audience=organization' }, { label: 'Small teams', to: '/contact?audience=organization' }, { label: 'Enterprise', to: '/contact?audience=organization' }] }] },
   ];
   const closeAll = () => { cancelClose(); setOpenMenu(null); setMobileOpen(false); hoverOpened.current = null; };
   const onLeave = (event: React.PointerEvent) => {
@@ -169,6 +170,16 @@ export function PublicHeader() {
                         <Link className={`feature-link${group.key === 'organizations' ? ' org' : ''}`} to={group.feature.to} onClick={closeAll}><span>{group.feature.cta}</span><span aria-hidden="true">→</span></Link>
                       </div>
                     </div>
+                  </div>
+                  <div className="mega-pills">
+                    {group.pillGroups.map((pillGroup) => (
+                      <div className="mega-pill-group" key={pillGroup.label}>
+                        <div className="mega-pill-label">{pillGroup.label}</div>
+                        <div className="mega-pill-row">
+                          {pillGroup.pills.map((pill) => <Link key={pill.label} to={pill.to} onClick={closeAll} className="mega-pill">{pill.label}</Link>)}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                   <div className="mega-foot">
                     <span className="foot-left"><span className="foot-dot" aria-hidden="true" />{group.footLeft}</span>
