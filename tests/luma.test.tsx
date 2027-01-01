@@ -100,3 +100,21 @@ it('renders bold-wrapped markdown links as real links, never raw markdown', asyn
   expect(dialog.textContent).not.toContain('[Assignments](');
   expect(dialog.textContent).not.toContain('**');
 });
+it('renders absolute same-origin markdown links as internal links, never raw URLs', async () => {
+  const sample = 'Reach us anytime — **[Contact support](https://voxrelay-ten.vercel.app/contact)** — or open [Terminology](/app/terminology) to save terms.';
+  const encoded = new TextEncoder().encode(
+    `data: ${JSON.stringify({ type: 'meta', provider: 'gemini' })}\n\ndata: ${JSON.stringify({ type: 'delta', text: sample })}\n\ndata: {"type":"done"}\n\n`,
+  );
+  const read = vi.fn().mockResolvedValueOnce({ done: false, value: encoded }).mockResolvedValueOnce({ done: true });
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, body: { getReader: () => ({ read }) } }));
+  render(<ThemeProvider><LocaleProvider><AuthProvider><MemoryRouter initialEntries={['/']}><AppRoutes /></MemoryRouter></AuthProvider></LocaleProvider></ThemeProvider>);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Open Luma' }));
+  const dialog = screen.getByRole('dialog', { name: 'Luma conversation' });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Run a silent mic check' }));
+
+  expect(await within(dialog).findByRole('link', { name: 'Contact support' })).toHaveAttribute('href', '/contact');
+  expect(within(dialog).getByRole('link', { name: 'Terminology' })).toHaveAttribute('href', '/app/terminology');
+  expect(dialog.textContent).not.toContain('vercel.app');
+  expect(dialog.textContent).not.toContain('**');
+});

@@ -103,15 +103,31 @@ function CodeExtractBlock({ code, language }: { code: string; language?: string 
 }
 
 function renderInline(text: string): ReactNode[] {
-  const parts = text.split(/(\[[^\]]+\]\(\/[^\s)]+\)|\*\*[^*]+\*\*|`[^`]+`|\*[^*\n]+\*)/g);
+  const parts = text.split(/(\[[^\]]+\]\((?:https?:\/\/[^\s)]+|\/[^\s)]+)\)|\*\*[^*]+\*\*|`[^`]+`|\*[^*\n]+\*)/g);
   return parts.map((part, idx) => {
-    const linkMatch = part.match(/^\[([^\]]+)\]\((\/[^\s)]+)\)$/);
+    const linkMatch = part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[^\s)]+)\)$/);
     if (linkMatch) {
-      return (
-        <Link key={idx} to={linkMatch[2]} className="vrluma-inline-link">
-          {renderInline(linkMatch[1])}
-        </Link>
-      );
+      const href = linkMatch[2];
+      if (href.startsWith('/')) {
+        return (
+          <Link key={idx} to={href} className="vrluma-inline-link">
+            {renderInline(linkMatch[1])}
+          </Link>
+        );
+      }
+      try {
+        const u = new URL(href);
+        if (u.origin === window.location.origin || u.host.endsWith('vercel.app') || u.host.includes('voxrelay')) {
+          return (
+            <Link key={idx} to={`${u.pathname}${u.search}${u.hash}`} className="vrluma-inline-link">
+              {renderInline(linkMatch[1])}
+            </Link>
+          );
+        }
+      } catch {
+        /* fall through to the plain label below */
+      }
+      return <span key={idx}>{renderInline(linkMatch[1])}</span>;
     }
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return <strong key={idx}>{renderInline(part.slice(2, -2))}</strong>;
