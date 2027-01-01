@@ -425,7 +425,7 @@ var P={
       '<button type="button" class="st-tab" role="tab" id="tab-practice" data-tab="practice" aria-selected="false" aria-controls="panel-practice" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg>Practice defaults</button>'+
       '<button type="button" class="st-tab" role="tab" id="tab-privacy" data-tab="privacy" aria-selected="false" aria-controls="panel-privacy" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg>Privacy &amp; data</button>'+
       '<button type="button" class="st-tab" role="tab" id="tab-ergo" data-tab="ergonomics" aria-selected="false" aria-controls="panel-ergonomics" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg>Notifications &amp; ergonomics</button>'+
-    '<p class="vx-set-foot">Changes save automatically on this device.</p></div>'+
+    '</div><p class="vx-set-foot">Changes save automatically on this device.</p></div>'+
     '<div class="vx-set-main">'+
     '<section class="st-panel" id="panel-profile" role="tabpanel" aria-labelledby="tab-profile"><div class="gd">'+
       '<section class="cd c7"><div class="ch2"><div><h2>Profile</h2><p class="sb">Shown on confirmations for direct client bookings.</p></div></div>'+
