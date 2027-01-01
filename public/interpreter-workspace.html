@@ -56,7 +56,7 @@ button{font:inherit;color:inherit}
 /* Layout & Sidebar (Exact Organization Workspace Aesthetic) */
 .app{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100vh}
 .side{position:sticky;top:0;height:100vh;background:#121212;border-right:1px solid rgba(255,255,255,.1);box-shadow:inset -1px 0 0 rgba(255,255,255,.05),1px 0 2px rgba(0,0,0,.4);padding:var(--s5) var(--s4);display:flex;flex-direction:column;gap:var(--s1);z-index:40;overflow-y:auto}
-.lg{font-family:var(--sans);font-weight:700;font-size:19px;letter-spacing:-.03em;padding:2px var(--s3) var(--s5)}.lg b{color:var(--red);font-weight:400}
+.lg{font-family:var(--serif);font-size:32px;letter-spacing:-.018em;padding:2px var(--s3) var(--s5)}.lg b{color:var(--red);font-weight:400}
 .org{display:flex;gap:12px;align-items:center;padding:12px 14px;margin-bottom:var(--s3);border-radius:var(--r2);background:#1a1a1a;border:1px solid rgba(255,255,255,.09);box-shadow:none;transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s}
 .org:hover{transform:translateY(-1px);box-shadow:none}
 .org i{width:42px;height:42px;border-radius:13px;background:#232323;border:1px solid rgba(255,255,255,.14);color:#f5f5f5;display:grid;place-items:center;font-style:normal;font-family:var(--serif);font-size:22px;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 14px -6px rgba(0,0,0,.6)}
@@ -104,7 +104,7 @@ html[data-vx-theme="light"] .th .th-for-light{display:inline}
 .bt[aria-pressed="true"]{background:linear-gradient(180deg,#e08a68,var(--clay));border-color:#c46647;color:#fff}
 
 .ph{margin-bottom:var(--s7)}
-h1.pt{font-family:var(--sans);font-weight:650;font-size:clamp(30px,3.4vw,44px);line-height:1.05;letter-spacing:-.03em;margin:0 0 var(--s4)}
+h1.pt{font-family:var(--serif);font-weight:400;font-size:clamp(44px,5.2vw,74px);line-height:1.0;letter-spacing:-.022em;margin:0 0 var(--s4)}
 h1.pt em{font-style:normal;color:inherit}
 .ps{font-family:var(--serif);font-size:clamp(20px,1.9vw,24px);line-height:1.4;color:#bdb098;max-width:34em;margin:0 0 var(--s6)}
 .lead{font-family:var(--serif);font-size:clamp(24px,2.6vw,34px);line-height:1.45;color:#bdb098;max-width:25em;margin:0;text-wrap:balance}
@@ -117,7 +117,7 @@ h1.pt em{font-style:normal;color:inherit}
 .c7{grid-column:span 7}.c5{grid-column:span 5}.c6{grid-column:span 6}.c4{grid-column:span 4}.c8{grid-column:span 8}.c12{grid-column:1/-1}
 .cd{background:#161616;border:1px solid rgba(255,255,255,.1);border-radius:var(--r3);padding:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 1px 2px rgba(0,0,0,.35),0 16px 40px -20px rgba(0,0,0,.5)}
 .ch2{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s4);margin-bottom:var(--s3)}
-.cd h2{font-family:var(--sans);font-weight:600;font-size:24px;line-height:1.15;letter-spacing:-.02em;margin:0}
+.cd h2{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.08;letter-spacing:-.02em;margin:0}
 .sb{margin:var(--s1) 0 0;color:var(--mut);font-size:var(--sm);line-height:1.45}
 .mn{font-family:var(--mono);font-size:var(--xs);letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:0 0 var(--s4)}
 .t-lav,.t-bu{box-shadow:none;border-color:rgba(255,255,255,.10)}
@@ -228,7 +228,7 @@ details.g2 summary::after{content:"+";font-size:16px}details.g2[open] summary::a
 .radar-sec:first-of-type{padding-top:0;margin-top:0;border-top:0}
 .radar-lbl{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 8px}
 .flow-out{margin:14px 0;font-family:var(--sans);font-size:14.5px;line-height:1.6;color:var(--ink)}
-.flow-out h3{font-family:var(--sans);font-weight:600;font-size:16px;line-height:1.3;letter-spacing:-.01em;margin:14px 0 6px;color:var(--ink)}.flow-out h3:first-child{margin-top:0}
+.flow-out h3{font-family:var(--serif);font-weight:400;font-size:21px;line-height:1.25;margin:14px 0 6px;color:var(--ink)}.flow-out h3:first-child{margin-top:0}
 .flow-out ul,.flow-out ol{margin:6px 0 10px;padding-left:20px;display:grid;gap:6px}.flow-out li::marker{color:var(--red)}
 .flow-out p{margin:6px 0}.flow-out code{font-family:var(--mono);font-size:12.5px;padding:1px 6px;border-radius:6px;background:var(--oat)}
 .flow-thinking{display:grid;gap:8px;padding:10px 0}
@@ -268,7 +268,7 @@ body.vx-compact{--s4:12px;--s5:18px;--s6:24px;--s7:36px}
 /* Settings view — Newsreader + Plus Jakarta Sans, warm surfaces, no italics, no mono micro-labels */
 .st-root{font-family:'Plus Jakarta Sans',var(--sans)}
 h1.pt.st-display{font-family:'Newsreader',Georgia,serif}
-.st-root .cd h2{font-family:var(--sans);font-weight:600;letter-spacing:-.02em}
+.st-root .cd h2{font-family:'Newsreader',Georgia,serif}
 .st-tabs{position:relative;display:flex;gap:2px;flex-wrap:wrap;padding:5px;border:1px solid rgba(255,255,255,.13);border-radius:999px;background:#131313;box-shadow:none;margin:0 0 var(--s6)}
 .st-thumb{position:absolute;top:5px;left:0;height:calc(100% - 10px);border-radius:10px;background:linear-gradient(180deg,#f7f7f5,rgba(232,218,189,.92));backdrop-filter:blur(12px) saturate(1.5);-webkit-backdrop-filter:blur(12px) saturate(1.5);box-shadow:inset 0 1px 0 #fff8ea,inset 0 -6px 12px -8px rgba(217,121,90,.3),0 10px 22px -12px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:transform .5s var(--spring),width .5s var(--spring),opacity .3s}
 .st-thumb.on{opacity:1}
@@ -343,7 +343,7 @@ body.vx-pad-spacious .turn p{line-height:1.6}
 @keyframes vxSetRise{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}
 .vx-set-rail{width:240px;flex:none;border-right:1px solid rgba(255,255,255,.12);background:#101010;padding:20px 14px 16px;display:flex;flex-direction:column;gap:16px;overflow-y:auto}
 .vx-set-head{display:flex;align-items:flex-start;gap:10px;padding:0 4px}
-.vx-set-title{font-family:var(--sans);font-size:20px;font-weight:650;letter-spacing:-.02em;line-height:1.15;margin:0;color:var(--ink)}
+.vx-set-title{font-family:var(--serif);font-size:25px;font-weight:400;line-height:1.15;margin:0;color:var(--ink)}
 .vx-set-title em{font-style:normal;color:var(--clay)}
 .vx-set-head p{margin:6px 0 0;color:var(--mut);font-size:12.5px;line-height:1.5}
 .vx-set-x{margin-left:auto;flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:#1c1c1c;color:#e8e8e8;cursor:pointer;transition:border-color .25s,background .25s}
