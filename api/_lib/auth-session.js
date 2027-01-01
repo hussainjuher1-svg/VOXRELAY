@@ -70,12 +70,12 @@ export function setWorkspaceCookie(req, res, workspace, rememberMe) {
   if (!normalized) return;
   const secure = isSecureRequest(req) ? '; Secure' : '';
   const maxAge = rememberMe ? `; Max-Age=${SESSION_MAX_AGE_SECONDS}` : '';
-  appendSetCookie(res, `${WORKSPACE_COOKIE_NAME}=${normalized}; Path=/; SameSite=Lax${maxAge}${secure}`);
+  appendSetCookie(res, `${WORKSPACE_COOKIE_NAME}=${normalized}; Path=/; HttpOnly; SameSite=Lax${maxAge}${secure}`);
 }
 
 export function clearWorkspaceCookie(req, res) {
   const secure = isSecureRequest(req) ? '; Secure' : '';
-  appendSetCookie(res, `${WORKSPACE_COOKIE_NAME}=; Path=/; SameSite=Lax; Max-Age=0${secure}`);
+  appendSetCookie(res, `${WORKSPACE_COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`);
 }
 
 export function setRememberMeCookie(req, res, rememberMe) {
