@@ -15,6 +15,7 @@ const HUMAN_ESCALATE_RE = /\b(human|person|agent|staff|coordinator|escalate|tick
 const GREETING_RE = /^(?:(?:hi|hello|hey|yo|greetings|salam)\b(?:\s+(?:bro|mate|friend|there|team|everyone|assistant|bot))?|(?:bro|mate|friend|good\s+(?:morning|afternoon|evening)|assalamu\s+alaikum|hola|thanks|thank\s+you|ok|okay|cool|test|مرحبا|أهلا|السلام\s+عليكم|شكرا|হ্যালো|হাই|ধন্যবাদ))[\s!.,?]*$/i;
 const CASUAL_CHECKIN_RE = /^(?:(?:hi|hey|yo|bro)?\s*,?\s*)?(?:what'?s\s+up|whats\s+up|sup|how\s+are\s+you|how\s+r\s+u|how'?s\s+it\s+going)(?:\s+(?:bro|mate|friend|man))?[\s!.,?]*$/i;
 const IDENTITY_RE = /^(?:what\s+is\s+(?:your|ur)\s+name|who\s+(?:are|r)\s+(?:you|u)|what\s+(?:are|r)\s+(?:you|u)|what\s+can\s+(?:you|u)\s+do|about\s+(?:you|u)|introduce\s+yourself|ما\s+اسمك|من\s+أنت|তোমার\s+নাম\s+কি|তুমি\s+কে)[\s!.,?]*$/i;
+const DICTIONARY_ASK_RE = /\b(?:what\s+(?:is|does)|meaning\s+of|how\s+do\s+(?:you|i)\s+say|how\s+to\s+say|word\s+for|translate\s+(?:the\s+|this\s+)?(?:word|term))\b/i;
 const MEMORY_WIPE_RE = /(?:\b(?:wipe|clear|erase|delete|forget|reset)\b[^?.!]*\b(?:memory|memories|chat|conversation|session|history)\b|\b(?:new|fresh|another)\s+(?:session|chat|conversation)\b|\bstart\s+(?:over|fresh)\b|^\s*(?:wipe|clear|erase|forget|delete|reset)\s+(?:it|this|that|all|everything)\b[\s!.?]*$|امسح\s+ذاكرتك|جلسة\s+جديدة|محادثة\s+جديدة|ابدأ\s+من\s+جديد|নতুন\s+সেশন|স্মৃতি\s+মুছুন|স্মৃতি\s+মুছে\s+ফেলুন)/i;
 
 const ALLOWED_NAV_PATHS = new Set([
@@ -324,7 +325,8 @@ export async function runAssistantStream({ mode = 'ask', question, locale = 'en'
   }
 
   // Hard policy guardrail: never interpret, translate live speech, record, or give clinical/legal advice.
-  if (LIVE_INTERPRET_RE.test(sanitized)) {
+  const isDictionaryAsk = DICTIONARY_ASK_RE.test(sanitized) && sanitized.length <= 90 && !/\b(patient|doctor|session|live|call|visit)\b/i.test(sanitized);
+  if (LIVE_INTERPRET_RE.test(sanitized) && !isDictionaryAsk) {
     const refusalText =
       lang === 'ar'
         ? 'لا يقوم VOXRELAY بالترجمة الفورية أو التحريرية لمحتوى الجلسات، ولا بالتسجيل أو تقديم استشارات طبية أو قانونية. يمكنك استخدام وضع **البحث والتحضير** لإعداد قائمة مصطلحات قبل الجلسة، أو التصعيد لفريق الدعم البشري.'
