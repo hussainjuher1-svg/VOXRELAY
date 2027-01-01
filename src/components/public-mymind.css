@@ -3738,3 +3738,18 @@ html[dir='rtl'] .public-shell .pub-nav-panel .dir-item:hover { transform: transl
   .public-shell .pub-nav-panel .foot-left:hover,
   .public-shell .pub-nav-panel .foot-right:hover { transform: none; }
 }
+
+/* bulletproof-white-bar + mega tile alignment (image-2 style):
+   tiles align to the title line, text sits beside them. */
+#landing-redesign-root.vox-landing-redesign .pill {
+  background: #ffffff !important;
+  border: 1px solid rgba(20, 19, 17, 0.09) !important;
+  box-shadow: 0 1px 2px rgba(20, 20, 19, 0.05), 0 16px 40px -18px rgba(20, 20, 19, 0.18) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#landing-redesign-root.vox-landing-redesign .pill .nl { color: #26241f; }
+.public-shell .pub-nav-panel .dir-item,
+#landing-redesign-root.vox-landing-redesign .mega-panel .dir-item { align-items: start; }
+.public-shell .pub-nav-panel .dir-icon,
+#landing-redesign-root.vox-landing-redesign .mega-panel .dir-icon { margin-top: 1px; }
