@@ -3688,4 +3688,53 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
 
 }
 
+/* White mega-menu system: clean white panels, two-column icon tiles,
+   bottom feature cards, white header bars. Structure homage only —
+   VoxRelay content, palette and type throughout. */
+.public-shell .pub-nav-panel ,
+#landing-redesign-root.vox-landing-redesign .mega-panel  { border-radius: 20px; background: #ffffff; border: 1px solid rgba(21, 20, 19, 0.08); box-shadow: 0 28px 64px -26px rgba(24, 20, 16, 0.28), 0 4px 14px -6px rgba(24, 20, 16, 0.08); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.public-shell .pub-nav-panel { width: min(920px, calc(100vw - 32px)); animation: vrMenuReveal 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.public-shell .pub-nav-panel .dir-list,
+#landing-redesign-root.vox-landing-redesign .mega-panel .dir-list { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 6px; }
+.public-shell .pub-nav-panel .dir-item,
+#landing-redesign-root.vox-landing-redesign .mega-panel .dir-item { grid-template-columns: 34px 1fr 16px; gap: 12px; padding: 10px 12px; border-radius: 14px; }
+.public-shell .pub-nav-panel .dir-item:hover,
+#landing-redesign-root.vox-landing-redesign .mega-panel .dir-item:hover { background: #faf6ef; transform: translateY(-1px); }
+html[dir='rtl'] .public-shell .pub-nav-panel .dir-item:hover { transform: translateY(-1px); }
+.public-shell .pub-nav-panel .dir-item.featured,
+#landing-redesign-root.vox-landing-redesign .mega-panel .dir-item.featured { background: rgba(184, 84, 56, 0.06); }
+.public-shell .pub-nav-panel .dir-item.featured:hover,
+#landing-redesign-root.vox-landing-redesign .mega-panel .dir-item.featured:hover { background: rgba(184, 84, 56, 0.10); }
+.public-shell .pub-nav-panel .dir-icon,
+#landing-redesign-root.vox-landing-redesign .mega-panel .dir-icon { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #fdeee6, #f8e2d4); color: #b85438; border: 1px solid rgba(21, 20, 19, 0.05); box-shadow: none; }
+.public-shell .pub-nav-panel .dir-icon.org,
+#landing-redesign-root.vox-landing-redesign .mega-panel .dir-icon.org { background: linear-gradient(135deg, #eaf2f8, #dcebf5); color: #2d5a7b; }
+.public-shell .pub-nav-panel .dir-list > .dir-item:nth-child(4n+2) .dir-icon:not(.org),
+#landing-redesign-root.vox-landing-redesign .mega-panel .dir-list > .dir-item:nth-child(4n+2) .dir-icon:not(.org) { background: linear-gradient(135deg, #fdf3d8, #f8e7b8); color: #8a6d1d; }
+.public-shell .pub-nav-panel .dir-list > .dir-item:nth-child(4n+3) .dir-icon:not(.org),
+#landing-redesign-root.vox-landing-redesign .mega-panel .dir-list > .dir-item:nth-child(4n+3) .dir-icon:not(.org) { background: linear-gradient(135deg, #fbe9f0, #f5d2e0); color: #9c3a5f; }
+.public-shell .pub-nav-panel .dir-list > .dir-item:nth-child(4n) .dir-icon:not(.org),
+#landing-redesign-root.vox-landing-redesign .mega-panel .dir-list > .dir-item:nth-child(4n) .dir-icon:not(.org) { background: linear-gradient(135deg, #e6f3e4, #cfe8c8); color: #2f6b3c; }
+.public-shell .pub-nav-panel .mega-foot,
+#landing-redesign-root.vox-landing-redesign .mega-panel .mega-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px 20px 20px; border-top: 1px solid rgba(21, 20, 19, 0.06); background: #ffffff; }
+.public-shell .pub-nav-panel .foot-left,
+#landing-redesign-root.vox-landing-redesign .mega-panel .foot-left { border: 1px solid rgba(21, 20, 19, 0.08); border-radius: 14px; padding: 11px 14px; background: #fbfaf7; transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background 0.25s ease; }
+.public-shell .pub-nav-panel .foot-right,
+#landing-redesign-root.vox-landing-redesign .mega-panel .foot-right { border: 1px solid rgba(21, 20, 19, 0.08); border-radius: 14px; padding: 11px 14px; background: #fbfaf7; text-align: start; transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background 0.25s ease; }
+.public-shell .pub-nav-panel .foot-left:hover,
+#landing-redesign-root.vox-landing-redesign .mega-panel .foot-left:hover { transform: translateY(-2px); background: #ffffff; box-shadow: 0 12px 24px -14px rgba(24, 20, 16, 0.28); }
+.public-shell .pub-nav-panel .foot-right:hover,
+#landing-redesign-root.vox-landing-redesign .mega-panel .foot-right:hover { transform: translateY(-2px); background: #ffffff; box-shadow: 0 12px 24px -14px rgba(24, 20, 16, 0.28); }
 
+.public-shell header.pub-header { background: #ffffff; }
+#landing-redesign-root.vox-landing-redesign .pill {
+  background: #ffffff;
+  border: 1px solid rgba(20, 19, 17, 0.09);
+  box-shadow: 0 1px 2px rgba(20, 20, 19, 0.05), 0 16px 40px -18px rgba(20, 20, 19, 0.18);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-shell .pub-nav-panel .foot-left:hover,
+  .public-shell .pub-nav-panel .foot-right:hover { transform: none; }
+}
