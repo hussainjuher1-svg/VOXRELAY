@@ -59,7 +59,7 @@
   --vr-muted: #5d5b54;
   --vr-ink-inverse: #f8f4ec;
 
-  --vr-hairline: #d8cfb6;
+  --vr-hairline: #e0ded8;
   --vr-hairline-strong: #141413;
 
   --vr-accent-brand: #c5401c;
@@ -297,10 +297,10 @@ button {
 
 /* Public shell: scoped warm editorial palette (matches approved landing) */
 .public-shell {
-  --vr-paper: #F4F1EA;
-  --vr-card: #FFFDF7;
-  --vr-vellum: #F6F2E8;
-  --vr-oat: #FFFDF7;
+  --vr-paper: #ffffff;
+  --vr-card: #ffffff;
+  --vr-vellum: #fafaf8;
+  --vr-oat: #ffffff;
   --vr-forest: #1B4332;
   --vr-dark: #191A16;
   --vr-dark-elevated: #173A2B;
@@ -322,9 +322,9 @@ button {
   --vr-accent-soft: #FBF3D8;
   --vr-ok: #1B4332;
   --vr-ok-soft: #EDF2EA;
-  --paper: #F4F1EA;
-  --surface: #FFFDF7;
-  --surface-soft: #F6F2E8;
+  --paper: #ffffff;
+  --surface: #ffffff;
+  --surface-soft: #f7f7f5;
   --ink: #191A16;
   --ink-soft: #3f433b;
   --muted: #586052;
@@ -335,13 +335,13 @@ button {
   --orange-soft: #F7EFE8;
   --sage: #1B4332;
   --sage-soft: #EDF2EA;
-  background: #F4F1EA;
+  background: #ffffff;
   color: #191A16;
 }
 
 /* Editorial Public Header (Warm Paper, Forest, Terracotta) */
 .pub-header {
-  background: #F4F1EA;
+  background: #ffffff;
   border-bottom: 1px solid rgba(25, 26, 22, 0.14);
 }
 

@@ -70,6 +70,15 @@
       ]
     },
     {
+      "source": "/interpreter-workspace.(html|js)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
       "source": "/images/(.*)",
       "headers": [
         {
