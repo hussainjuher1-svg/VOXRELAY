@@ -577,7 +577,7 @@ function navigateTo(page){vxddClose();if(window.parent!==window&&!vxBooted)retur
   try{if(location.hash.slice(1)!==page)history.replaceState(null,'','#'+page)}catch(e){}
   renderSidebar();
   var pg=$('pg');pg.className='up';pg.innerHTML=P[page]();
-  pg.querySelectorAll('.up>*:not(.gd),.up .gd>*').forEach(function(c,i){c.style.setProperty('--i',i)});
+  pg.querySelectorAll('.up>*:not(.gd),.up .gd>*').forEach(function(c,i){if(c.closest('.vx-set-ov'))return;c.style.setProperty('--i',i)});
   $('bc').replaceChildren(document.createTextNode('Independent Practice / '), Object.assign(document.createElement('b'), { textContent: T[page][0] }));
   var ta=$('ta');ta.replaceChildren();
   var kb=document.createElement('button');kb.type='button';kb.className='kb';kb.id='kb';
