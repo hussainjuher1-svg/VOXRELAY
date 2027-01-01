@@ -3726,7 +3726,7 @@ html[dir='rtl'] .public-shell .pub-nav-panel .dir-item:hover { transform: transl
 .public-shell .pub-nav-panel .foot-right:hover,
 #landing-redesign-root.vox-landing-redesign .mega-panel .foot-right:hover { transform: translateY(-2px); background: #ffffff; box-shadow: 0 12px 24px -14px rgba(24, 20, 16, 0.28); }
 
-.public-shell header.pub-header { background: #ffffff; }
+.public-shell header.pub-header { background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.52)); -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%); }
 #landing-redesign-root.vox-landing-redesign .pill {
   background: #ffffff;
   border: 1px solid rgba(20, 19, 17, 0.09);
@@ -3742,11 +3742,11 @@ html[dir='rtl'] .public-shell .pub-nav-panel .dir-item:hover { transform: transl
 /* bulletproof-white-bar + mega tile alignment (image-2 style):
    tiles align to the title line, text sits beside them. */
 #landing-redesign-root.vox-landing-redesign .pill {
-  background: #ffffff !important;
-  border: 1px solid rgba(20, 19, 17, 0.09) !important;
-  box-shadow: 0 1px 2px rgba(20, 20, 19, 0.05), 0 16px 40px -18px rgba(20, 20, 19, 0.18) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.5)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.55) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 12px 32px -12px rgba(20, 20, 19, 0.22) !important;
+  backdrop-filter: blur(20px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(170%) !important;
 }
 #landing-redesign-root.vox-landing-redesign .pill .nl { color: #26241f; }
 .public-shell .pub-nav-panel .dir-item,
