@@ -3702,19 +3702,19 @@ html[data-vr-nav-tone='dark'] .public-shell .mobile-nav-sheet .pub-mobile-group 
 #landing-redesign-root.vox-landing-redesign .mega-panel .dir-item:hover { background: #faf6ef; transform: translateY(-1px); }
 html[dir='rtl'] .public-shell .pub-nav-panel .dir-item:hover { transform: translateY(-1px); }
 .public-shell .pub-nav-panel .dir-item.featured,
-#landing-redesign-root.vox-landing-redesign .mega-panel .dir-item.featured { background: rgba(184, 84, 56, 0.06); }
+#landing-redesign-root.vox-landing-redesign .mega-panel .dir-item.featured { background: transparent; }
 .public-shell .pub-nav-panel .dir-item.featured:hover,
-#landing-redesign-root.vox-landing-redesign .mega-panel .dir-item.featured:hover { background: rgba(184, 84, 56, 0.10); }
+#landing-redesign-root.vox-landing-redesign .mega-panel .dir-item.featured:hover { background: #faf6ef; }
 .public-shell .pub-nav-panel .dir-icon,
-#landing-redesign-root.vox-landing-redesign .mega-panel .dir-icon { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #fdeee6, #f8e2d4); color: #b85438; border: 1px solid rgba(21, 20, 19, 0.05); box-shadow: none; }
+#landing-redesign-root.vox-landing-redesign .mega-panel .dir-icon { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #7fb2ff, #a78bfa); color: #211f1c; border: none; box-shadow: none; }
 .public-shell .pub-nav-panel .dir-icon.org,
-#landing-redesign-root.vox-landing-redesign .mega-panel .dir-icon.org { background: linear-gradient(135deg, #eaf2f8, #dcebf5); color: #2d5a7b; }
-.public-shell .pub-nav-panel .dir-list > .dir-item:nth-child(4n+2) .dir-icon:not(.org),
-#landing-redesign-root.vox-landing-redesign .mega-panel .dir-list > .dir-item:nth-child(4n+2) .dir-icon:not(.org) { background: linear-gradient(135deg, #fdf3d8, #f8e7b8); color: #8a6d1d; }
-.public-shell .pub-nav-panel .dir-list > .dir-item:nth-child(4n+3) .dir-icon:not(.org),
-#landing-redesign-root.vox-landing-redesign .mega-panel .dir-list > .dir-item:nth-child(4n+3) .dir-icon:not(.org) { background: linear-gradient(135deg, #fbe9f0, #f5d2e0); color: #9c3a5f; }
-.public-shell .pub-nav-panel .dir-list > .dir-item:nth-child(4n) .dir-icon:not(.org),
-#landing-redesign-root.vox-landing-redesign .mega-panel .dir-list > .dir-item:nth-child(4n) .dir-icon:not(.org) { background: linear-gradient(135deg, #e6f3e4, #cfe8c8); color: #2f6b3c; }
+#landing-redesign-root.vox-landing-redesign .mega-panel .dir-icon.org { color: #211f1c; }
+.public-shell .pub-nav-panel .dir-list > .dir-item:nth-child(4n+2) .dir-icon,
+#landing-redesign-root.vox-landing-redesign .mega-panel .dir-list > .dir-item:nth-child(4n+2) .dir-icon { background: linear-gradient(135deg, #ffcf9e, #ffa88f); color: #211f1c; }
+.public-shell .pub-nav-panel .dir-list > .dir-item:nth-child(4n+3) .dir-icon,
+#landing-redesign-root.vox-landing-redesign .mega-panel .dir-list > .dir-item:nth-child(4n+3) .dir-icon { background: linear-gradient(135deg, #9fe8c0, #7cc7ff); color: #211f1c; }
+.public-shell .pub-nav-panel .dir-list > .dir-item:nth-child(4n) .dir-icon,
+#landing-redesign-root.vox-landing-redesign .mega-panel .dir-list > .dir-item:nth-child(4n) .dir-icon { background: linear-gradient(135deg, #ffb1d6, #ffc4a3); color: #211f1c; }
 .public-shell .pub-nav-panel .mega-foot,
 #landing-redesign-root.vox-landing-redesign .mega-panel .mega-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px 20px 20px; border-top: 1px solid rgba(21, 20, 19, 0.06); background: #ffffff; }
 .public-shell .pub-nav-panel .foot-left,
@@ -3753,3 +3753,24 @@ html[dir='rtl'] .public-shell .pub-nav-panel .dir-item:hover { transform: transl
 #landing-redesign-root.vox-landing-redesign .mega-panel .dir-item { align-items: start; }
 .public-shell .pub-nav-panel .dir-icon,
 #landing-redesign-root.vox-landing-redesign .mega-panel .dir-icon { margin-top: 1px; }
+/* Pill rows + landing bar text colors (forced dark on white pill). */
+#landing-redesign-root.vox-landing-redesign .pill { color: #26241f; }
+#landing-redesign-root.vox-landing-redesign .pill .nl,
+#landing-redesign-root.vox-landing-redesign .pill .mt,
+#landing-redesign-root.vox-landing-redesign .pill .si { color: #3d3a33 !important; }
+#landing-redesign-root.vox-landing-redesign .pill .logo { color: #26241f !important; }
+#landing-redesign-root.vox-landing-redesign .pill .logo b { color: #a23624; }
+.public-shell .pub-nav-panel .mega-pills,
+#landing-redesign-root.vox-landing-redesign .mega-panel .mega-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 32px; padding: 18px 26px 6px; border-top: 1px solid rgba(21, 20, 19, 0.06); }
+.public-shell .pub-nav-panel .mega-pill-label,
+#landing-redesign-root.vox-landing-redesign .mega-panel .mega-pill-label { font-size: 0.78rem; font-weight: 600; color: #847e73; margin-bottom: 9px; letter-spacing: -0.01em; }
+.public-shell .pub-nav-panel .mega-pill-row,
+#landing-redesign-root.vox-landing-redesign .mega-panel .mega-pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.public-shell .pub-nav-panel .mega-pill,
+#landing-redesign-root.vox-landing-redesign .mega-panel .mega-pill { border: 1px solid rgba(21, 20, 19, 0.15); border-radius: 999px; padding: 6px 13px; font-size: 0.83rem; font-weight: 500; color: #3d3a33; text-decoration: none; background: #ffffff; transition: background 0.22s ease, color 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease; }
+.public-shell .pub-nav-panel .mega-pill:hover,
+#landing-redesign-root.vox-landing-redesign .mega-panel .mega-pill:hover { background: #151413; color: #ffffff; border-color: #151413; transform: translateY(-1px); }
+@media (max-width: 820px) {
+.public-shell .pub-nav-panel .mega-pills,
+#landing-redesign-root.vox-landing-redesign .mega-panel .mega-pills { grid-template-columns: 1fr; }
+}
