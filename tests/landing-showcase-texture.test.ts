@@ -24,14 +24,14 @@ describe('landing workspace showcase texture', () => {
     expect(page.querySelectorAll('#showcase .workspace-panel')).toHaveLength(0);
   });
 
-  it('gives the boundaries stage its lucid glass material and keeps both lists', () => {
+  it('gives the boundaries stage one sheet surface (no inner panel card) and keeps both lists', () => {
     const stage = landingHtml.match(/\.vox-landing-redesign #clear \.bounds\{([^}]*)\}/)?.[1] ?? '';
-    expect(stage).toContain('border-radius:30px');
-    expect(stage).toContain('padding:50px 52px 54px');
-    expect(stage).toContain('background:rgba(252,250,246,.66)');
-    expect(stage).toContain('backdrop-filter:blur(28px) saturate(150%)');
-    expect(stage).toContain('border:1px solid rgba(255,255,255,.82)');
-    expect(stage).toContain('box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 28px 64px -34px rgba(21,20,19,.14)');
+    expect(stage).toContain('border-radius:0');
+    expect(stage).toContain('padding:0 52px 54px');
+    expect(stage).toContain('background:transparent');
+    expect(stage).not.toContain('backdrop-filter');
+    expect(stage).toContain('border:none');
+    expect(stage).toContain('box-shadow:none');
     expect(landingHtml).toContain('.vox-landing-redesign #clear .bounds__grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:48px;align-items:center}');
     expect(landingHtml).toContain('.vox-landing-redesign #clear .bounds__card--light{width:85%;position:relative;z-index:1;border-radius:22px;padding:32px 30px 64px;background:rgba(255,255,255,.72);backdrop-filter:blur(24px) saturate(160%)');
     expect(landingHtml).toContain('.vox-landing-redesign #clear .bounds__card--dark{width:83%;align-self:flex-end;margin-top:-38px;position:relative;z-index:2;border-radius:22px;padding:32px 30px 28px;background:rgba(20,19,18,.84);backdrop-filter:blur(28px) saturate(160%)');
@@ -66,7 +66,7 @@ describe('landing workspace showcase texture', () => {
     expect(tile).toContain('border-radius:14px');
     expect(tile).toContain('padding:14px 15px');
     expect(landingHtml).toContain('.vox-landing-redesign #clear .bounds__tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}');
-    expect(landingHtml).toContain('@media (max-width:600px){.vox-landing-redesign #clear{padding:88px 0 104px}.vox-landing-redesign #clear .bounds{padding:26px 18px 30px;border-radius:24px}.vox-landing-redesign #clear .bounds__card--light,.vox-landing-redesign #clear .bounds__card--dark{width:100%;padding:26px 20px}.vox-landing-redesign #clear .bounds__card--dark{margin-top:16px}');
+    expect(landingHtml).toContain('@media (max-width:600px){.vox-landing-redesign #clear{padding:88px 0 104px}.vox-landing-redesign #clear .bounds{padding:0 18px 30px;border-radius:0}.vox-landing-redesign #clear .bounds__card--light,.vox-landing-redesign #clear .bounds__card--dark{width:100%;padding:26px 20px}.vox-landing-redesign #clear .bounds__card--dark{margin-top:16px}');
     // Headline accent: terracotta type over a sand rule; Source Serif 4 upright 500.
     expect(landingHtml).toContain('#clear .bounds__accent{display:inline-block;color:#C2593A;padding-bottom:9px;border-bottom:2px solid #E0D2BE;margin-top:3px}');
     const title = landingHtml.match(/\.bounds__title\{([^}]*)\}/)?.[1] ?? '';
