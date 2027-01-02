@@ -132,26 +132,30 @@
 .vox-landing-redesign .wk{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.vox-landing-redesign .wk div{display:flex;flex-direction:column;gap:6px;font-size:13px}.vox-landing-redesign .wk span{color:var(--muted)}.vox-landing-redesign .wk i{font-style:normal;padding:10px 4px;text-align:center;border-radius:12px;background:#f6e9c4;font-size:13px}.vox-landing-redesign .wk i.x{background:#eeece2;color:#8a8b82}
 .vox-landing-redesign .lead2{margin:14px auto 0;max-width:46ch;font-size:18px;color:var(--muted)}
 /* 04 · Boundaries: layered cards inside a fine-grain panel. */
-.vox-landing-redesign #clear{background-color:#EEECE6;background-image:radial-gradient(circle at 18% 18%,rgba(255,255,255,.85) 0%,rgba(255,255,255,0) 46%),radial-gradient(circle at 82% 24%,rgba(226,214,196,.52) 0%,rgba(226,214,196,0) 48%),radial-gradient(circle at 30% 82%,rgba(209,222,214,.42) 0%,rgba(209,222,214,0) 44%);color:#151413;padding:110px 0 136px}
+.vox-landing-redesign #clear{background-color:#EEECE6;background-image:radial-gradient(circle at 18% 18%,rgba(255,255,255,.85) 0%,rgba(255,255,255,0) 46%),radial-gradient(circle at 82% 24%,rgba(226,214,196,.52) 0%,rgba(226,214,196,0) 48%),radial-gradient(circle at 30% 82%,rgba(209,222,214,.42) 0%,rgba(209,222,214,0) 44%);color:#151413;padding:64px 0 136px}
 .vox-landing-redesign #clear *,.vox-landing-redesign #clear *::before,.vox-landing-redesign #clear *::after{font-style:normal}
-.vox-landing-redesign #clear .bounds{position:relative;overflow:hidden;border-radius:30px;padding:36px 40px 40px;background:rgba(252,250,246,.66);backdrop-filter:blur(28px) saturate(150%);-webkit-backdrop-filter:blur(28px) saturate(150%);border:1px solid rgba(255,255,255,.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 28px 64px -34px rgba(21,20,19,.14);isolation:isolate}
+.vox-landing-redesign #clear .bounds{position:relative;overflow:hidden;border-radius:30px;padding:50px 52px 54px;background:rgba(252,250,246,.66);backdrop-filter:blur(28px) saturate(150%);-webkit-backdrop-filter:blur(28px) saturate(150%);border:1px solid rgba(255,255,255,.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 28px 64px -34px rgba(21,20,19,.14);isolation:isolate}
 .vox-landing-redesign #clear .bounds::before{content:"";position:absolute;width:420px;height:420px;left:8%;top:14%;border-radius:50%;background:radial-gradient(circle,rgba(30,82,63,.065) 0%,rgba(30,82,63,0) 68%);pointer-events:none;z-index:0}
 .vox-landing-redesign #clear .bounds::after{content:"";position:absolute;width:380px;height:380px;right:6%;bottom:8%;border-radius:50%;background:radial-gradient(circle,rgba(194,89,58,.06) 0%,rgba(194,89,58,0) 70%);pointer-events:none;z-index:0}
-.vox-landing-redesign #clear .bounds__grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:48px;align-items:start}
+.vox-landing-redesign #clear .bounds__grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:48px;align-items:center}
 .vox-landing-redesign #clear .bounds__stack{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
 .vox-landing-redesign #clear .bounds__card{font-family:"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-.vox-landing-redesign #clear .bounds__card--merged{width:100%;position:relative;z-index:1;border-radius:22px;padding:32px 30px 30px;background:rgba(255,255,255,.72);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border:1px solid rgba(255,255,255,.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(21,20,19,.055),0 18px 40px -24px rgba(21,20,19,.13)}
+.vox-landing-redesign #clear .bounds__card--light{width:85%;position:relative;z-index:1;border-radius:22px;padding:32px 30px 64px;background:rgba(255,255,255,.72);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border:1px solid rgba(255,255,255,.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(21,20,19,.055),0 18px 40px -24px rgba(21,20,19,.13)}
+.vox-landing-redesign #clear .bounds__card--dark{width:83%;align-self:flex-end;margin-top:-38px;position:relative;z-index:2;border-radius:22px;padding:32px 30px 28px;background:rgba(20,19,18,.84);backdrop-filter:blur(28px) saturate(160%);-webkit-backdrop-filter:blur(28px) saturate(160%);color:#F7F4EE;border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 30px 64px -20px rgba(14,13,12,.56);transition:transform 300ms cubic-bezier(.22,1,.36,1)}
+.vox-landing-redesign #clear .bounds__card--dark:hover{transform:translateY(-2px)}
 .vox-landing-redesign #clear .bounds__card-title{margin:0 0 20px;font-family:"Source Serif 4",Georgia,serif;font-size:1.78rem;font-weight:500;line-height:1.16;letter-spacing:-.026em;font-style:normal}
-.vox-landing-redesign #clear .bounds__card--merged .bounds__card-title{color:#151413}
-.vox-landing-redesign #clear .bounds__card-title--never{margin-top:26px;padding-top:22px;border-top:1px solid rgba(21,20,19,.09)}
+.vox-landing-redesign #clear .bounds__card--light .bounds__card-title{color:#151413}
+.vox-landing-redesign #clear .bounds__card--dark .bounds__card-title{color:#F7F4EE}
 .vox-landing-redesign #clear .bounds__list{list-style:none;margin:0;padding:0}
 .vox-landing-redesign #clear .bounds__row{display:grid;grid-template-columns:24px minmax(0,1fr);gap:14px;align-items:start;padding:15px 0;border-top:1px solid rgba(21,20,19,.075)}
+.vox-landing-redesign #clear .bounds__card--dark .bounds__row{border-top-color:rgba(247,244,238,.10)}
 .vox-landing-redesign #clear .bounds__row:last-child{padding-bottom:2px}
 .vox-landing-redesign #clear .bounds__icon{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin-top:2px;flex-shrink:0}
 .vox-landing-redesign #clear .bounds__icon--check{background:rgba(30,82,63,.10);border:1.5px solid rgba(30,82,63,.38);color:#1E523F;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
 .vox-landing-redesign #clear .bounds__icon--no{background:rgba(226,133,102,.14);border:1.5px solid rgba(226,133,102,.45);color:#E28566}
 .vox-landing-redesign #clear .bounds__row-text{margin:0;font-family:"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:1rem;font-weight:400;line-height:1.46;letter-spacing:-.008em;font-style:normal}
-.vox-landing-redesign #clear .bounds__card--merged .bounds__row-text{color:#151413}
+.vox-landing-redesign #clear .bounds__card--light .bounds__row-text{color:#151413}
+.vox-landing-redesign #clear .bounds__card--dark .bounds__row-text{color:#F7F4EE}
 .vox-landing-redesign #clear .bounds__copy{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
 .vox-landing-redesign #clear .bounds__title{margin:0;font-family:"Source Serif 4",Georgia,serif;font-size:clamp(2.75rem,4.4vw,4.05rem);font-weight:500;line-height:1.04;letter-spacing:-.034em;color:#151413;font-style:normal}
 .vox-landing-redesign #clear .bounds__accent{display:inline-block;color:#C2593A;padding-bottom:9px;border-bottom:2px solid #E0D2BE;margin-top:3px}
@@ -167,8 +171,8 @@
 .vox-landing-redesign #clear .bounds__tile:hover{background:rgba(255,255,255,.90);border-color:rgba(21,20,19,.14);transform:translateY(-1px)}
 .vox-landing-redesign #clear .bounds__tile svg{color:#1E523F;flex-shrink:0;transition:color 220ms cubic-bezier(.22,1,.36,1)}
 @media (prefers-reduced-motion:reduce){.vox-landing-redesign #clear *,.vox-landing-redesign #clear *::before,.vox-landing-redesign #clear *::after{transition:none!important}}
-@media (max-width:960px){.vox-landing-redesign #clear .bounds{padding:36px 28px 40px}.vox-landing-redesign #clear .bounds__grid{grid-template-columns:minmax(0,1fr);gap:36px}.vox-landing-redesign #clear .bounds__copy{order:-1}.vox-landing-redesign #clear .bounds__card--merged{width:100%}}
-@media (max-width:600px){.vox-landing-redesign #clear{padding:88px 0 104px}.vox-landing-redesign #clear .bounds{padding:26px 18px 30px;border-radius:24px}.vox-landing-redesign #clear .bounds__card--merged{width:100%;padding:26px 20px}.vox-landing-redesign #clear .bounds__tiles{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:960px){.vox-landing-redesign #clear .bounds{padding:36px 28px 40px}.vox-landing-redesign #clear .bounds__grid{grid-template-columns:minmax(0,1fr);gap:36px}.vox-landing-redesign #clear .bounds__copy{order:-1}.vox-landing-redesign #clear .bounds__card--light{width:90%}.vox-landing-redesign #clear .bounds__card--dark{width:88%;margin-top:-32px}}
+@media (max-width:600px){.vox-landing-redesign #clear{padding:88px 0 104px}.vox-landing-redesign #clear .bounds{padding:26px 18px 30px;border-radius:24px}.vox-landing-redesign #clear .bounds__card--light,.vox-landing-redesign #clear .bounds__card--dark{width:100%;padding:26px 20px}.vox-landing-redesign #clear .bounds__card--dark{margin-top:16px}.vox-landing-redesign #clear .bounds__tiles{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:860px){.vox-landing-redesign .sheet{padding:90px 0 100px;border-radius:40px 40px 0 0}.vox-landing-redesign .final{border-radius:40px 40px 0 0}.vox-landing-redesign .mm{grid-template-columns:80px 1fr}}
 
 .vox-landing-redesign{--clay:#d9795a;--ink2:#141413}
@@ -601,7 +605,7 @@
   <div class="bounds">
     <div class="bounds__grid">
       <div class="bounds__stack">
-        <article class="bounds__card bounds__card--merged">
+        <article class="bounds__card bounds__card--light">
           <h3 class="bounds__card-title">What VoxRelay does</h3>
           <ul class="bounds__list">
             <li class="bounds__row"><span class="bounds__icon bounds__icon--check" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.3L4.9 8.7L9.5 3.7" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span><p class="bounds__row-text">Builds private terminology by language pair</p></li>
@@ -609,7 +613,9 @@
             <li class="bounds__row"><span class="bounds__icon bounds__icon--check" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.3L4.9 8.7L9.5 3.7" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span><p class="bounds__row-text">Keeps assignments and availability in one place</p></li>
             <li class="bounds__row"><span class="bounds__icon bounds__icon--check" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.3L4.9 8.7L9.5 3.7" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span><p class="bounds__row-text">Offers an optional AI note taker you control</p></li>
           </ul>
-          <h3 class="bounds__card-title bounds__card-title--never">What it never does</h3>
+        </article>
+        <article class="bounds__card bounds__card--dark">
+          <h3 class="bounds__card-title">What it never does</h3>
           <ul class="bounds__list">
             <li class="bounds__row"><span class="bounds__icon bounds__icon--no" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M2.8 2.8L8.2 8.2M8.2 2.8L2.8 8.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><p class="bounds__row-text">Record, upload, or transcribe sessions</p></li>
             <li class="bounds__row"><span class="bounds__icon bounds__icon--no" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M2.8 2.8L8.2 8.2M8.2 2.8L2.8 8.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><p class="bounds__row-text">Host calls or hand out interpreting jobs</p></li>
