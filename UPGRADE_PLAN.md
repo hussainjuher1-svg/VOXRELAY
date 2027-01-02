@@ -19,6 +19,72 @@ The foundation is stronger than a prototype in the core assignment API: bounded 
 
 ## Baseline and audit
 
+### Approved gaps to verify
+
+The following gaps are part of the approved plan and must be treated as measured evidence, not assumptions:
+
+- **Permission and lifecycle coverage:** baseline branch/line coverage is reported locally as `api/org.js 42/25%`, `api/ops.js 34/26%`, `api/auth.js 66/61%`, `AppWorkspace.tsx 20/14%`, and `public/*-workspace.js 0%`. These figures must be reproduced with a coverage command before item completion.
+- **Measured coverage baseline (2027-01-02, Vitest V8):** `api/auth.js` 66.01% lines / 61.45% branches; `api/ops.js` 34.05% lines / 26.38% branches; `api/org.js` 41.79% lines / 24.58% branches; `AppWorkspace.tsx` 20.11% lines / 13.54% branches; the two public workspace scripts 0% lines / 0% branches. The all-files statement and function baseline was 15.52% / 9.36%.
+- **Plain JavaScript API surface:** `api/` is plain JavaScript and is not covered by `tsc -b`; it needs a file-by-file JavaScript check strategy.
+- **Plain public scripts:** `public/*.js` has no lint or type-check coverage.
+- **Large files:** `src/pages/AppWorkspace.tsx` is 3,954 lines; `api/auth.js` is 1,174 lines, `api/ops.js` is 1,148 lines, and `api/org.js` is 1,103 lines.
+- **Bundle:** the baseline build reports a 912.78 kB main JavaScript chunk (277.39 kB gzip) and 599.67 kB CSS (120.24 kB gzip).
+- **Missing CI acceptance:** CI currently has no `npm run e2e:api` step.
+
+## Short specs
+
+### 1. Safety net: permissions and local API acceptance *(complete)*
+
+- **Problem:** Organization, auth and operations authorization is not covered as a complete allowed/denied/cross-organization matrix, and the API smoke script is not run in CI.
+- **Design:** Add matrix tests for every permission-bearing `org`, `auth`, and `ops` resource/method, including anonymous, unlinked, wrong-organization, interpreter/coordinator/admin/owner, and platform-admin cases. Run `e2e:api` in CI against a disposable local Vite/API server on loopback. Keep production credentials and real databases out of the acceptance run.
+- **One alternative:** Add only route-specific regression tests without a reusable matrix.
+- **Done criteria:** Allowed and denied outcomes are explicit for each tested resource/action; cross-organization reads and writes return 404 or 403 according to the existing privacy contract; the local E2E status and unauthenticated assignment checks run in CI; failures stop the job; the baseline coverage gap is reproduced and recorded.
+
+- **Implementation update:** `tests/safety-net-permission-matrix.test.js` adds local organization role, cross-organization, auth signup-role, and operations isolation cases. CI now starts the real local Vite/API server and runs `e2e:api`; the acceptance script checks `/api/status`, `/api/health`, and unauthenticated `/api/assignments`. The live local server smoke passed with SQLite storage.
+- **Verification update:** typecheck, lint, audit, full build, and the permission matrix passed; the complete suite passed 68 files / 452 tests. A V8 coverage run after the new matrix passed and reported 31.76% statements, 30.98% branches, 25.99% functions, and 41.89% lines across the configured API/UI/public coverage scope. GitHub Actions run `53270781434` passed `verify` (including PostgreSQL, 452 tests, local API acceptance and build) and `security-scan` (Gitleaks and Semgrep). PR: `hussainjuher1-svg/VOXRELAY#104`.
+
+### 2. Readiness and reload-safe assignment creation
+
+- **Problem:** `start_session` is not server-gated by readiness, and assignment creation keys are only retained for the current page lifetime.
+- **Design:** Require server-computed readiness for `start_session` in local and hosted modes. Add an authorized override with a required reason and immutable audit event. Add actor-scoped operation lookup/recovery for idempotent assignment creation without storing payloads or assignment notes in browser storage.
+- **One alternative:** Display a warning and allow all start actions.
+- **Done criteria:** Passing readiness and authorized override transitions work and are audited; incomplete non-overridden starts fail in both storage modes; invalid override actors/reasons fail; retry collisions/deletion/reload recovery behave predictably; UI states cover success, conflict, failure and reload.
+
+### 3. Persistent organizations, members and invitations
+
+- **Problem:** Many workspace routes remain iframe/sample/browser-local paths, and local/hosted membership/invitation behavior is incomplete.
+- **Design:** Replace iframe workspaces one route at a time with React/API-backed routes, starting with organization member and invitation administration, then availability and assignment views. Keep local and hosted authorization semantics aligned and retain explicit unavailable states.
+- **One alternative:** Retain the iframes and synchronize only selected data through postMessage/API calls.
+- **Done criteria:** A route has no iframe dependency for the item in scope, uses persistent APIs in local and hosted modes, passes role/cross-org tests, and has desktop/mobile, EN/AR/BN, keyboard and loading/empty/error coverage where user-visible.
+
+### 4. Type-check API JavaScript file by file
+
+- **Problem:** Plain JavaScript API files receive no TypeScript build checking.
+- **Design:** Add focused `checkJs`/JSDoc or migration boundaries file by file, starting with the smallest stable helper modules and moving through handlers.
+- **One alternative:** Type-check only a future rewritten TypeScript API entrypoint and leave existing handlers unchecked.
+- **Done criteria:** The approved files compile under the JavaScript type checker with no blanket `@ts-nocheck`; known external/handler shapes are declared; CI runs the check; remaining untyped files are explicitly listed.
+
+### 5. Split large files after the safety net
+
+- **Problem:** Monolithic UI/API modules raise review and regression risk.
+- **Design:** Extract cohesive route/resource handlers and UI sections behind existing contracts, with tests moved or expanded first.
+- **One alternative:** Document boundaries without refactoring.
+- **Done criteria:** Target files are reduced, imports remain acyclic, behavior snapshots pass, and no API/UI contract changes occur outside the item’s spec.
+
+### 6. Shrink the bundle with measured before/after output
+
+- **Problem:** The main JS and CSS bundles are large.
+- **Design:** Measure baseline, replace or defer heavy imports, split route/vendor chunks, and preserve localization, RTL and device/media behavior.
+- **One alternative:** Increase the chunk-size threshold and do not reduce payload.
+- **Done criteria:** Before/after raw and gzip sizes are recorded for JS and CSS, the warning is resolved or individually justified, route tests pass, and UI is checked on mobile/desktop where changed.
+
+### 7. Measure reporting at realistic scale
+
+- **Problem:** Reporting aggregation is in memory and unbenchmarked.
+- **Design:** Establish synthetic privacy-safe volume profiles, capture baseline latency, memory and query plans, then move only proven bottlenecks.
+- **One alternative:** Start SQL aggregation immediately based on design review alone.
+- **Done criteria:** Reproducible baseline and post-change metrics use synthetic records, output parity is verified, query plans/limits are documented, and no sensitive fields enter logs or fixtures.
+
 Recorded before any application changes:
 
 | Check | Result |
@@ -105,4 +171,4 @@ Release readiness should be evidenced by a patched dependency tree, complete CI 
 
 ## Approval gate
 
-Phase 4 has not started. Please approve the priorities and the proposed `start_session` readiness rule (recommended: readiness required, with an explicit audited override only if needed), or request edits to this plan. No branch, application-code change, dependency update, credential operation, migration, deployment, merge, or history rewrite will occur before approval.
+The approved work order is: (1) safety net, (2) readiness and reload-safe creation, (3) persistent organizations/routes, (4) file-by-file API checking, (5) large-file splitting, (6) bundle reduction, and (7) reporting scale measurement. Readiness requires server-computed readiness for `start_session`, with an authorized reasoned override and immutable audit event in local and hosted modes.
