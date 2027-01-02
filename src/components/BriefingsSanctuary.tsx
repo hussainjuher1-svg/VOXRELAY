@@ -8,7 +8,7 @@ import './briefings-sanctuary.css';
  * Briefings — "From first thought to quiet close."
  * Replaces the old BriefingsStage portal in place. A translucent watercolor
  * sanctuary: editorial narrative (left) + gliding chapter tabs driving a
- * double-framed glass sheet (right). Chapters: Glossaries, Quick notes,
+ * single glass sheet (right). Chapters: Glossaries, Quick notes,
  * Quiet close, Quiet schedule. Only the active chapter's sheet mounts.
  */
 
