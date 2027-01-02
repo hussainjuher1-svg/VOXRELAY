@@ -328,6 +328,17 @@ function clearPendingCreateKey(): void {
   }
 }
 
+function readPendingCreateKey(): string | null {
+  try {
+    const raw = window.sessionStorage.getItem(CREATE_KEY_STORAGE);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { key?: string };
+    return typeof parsed.key === 'string' && parsed.key ? parsed.key : null;
+  } catch {
+    return null;
+  }
+}
+
 function readIcsKeyMap(): Record<string, string> {
   try {
     const raw = window.sessionStorage.getItem(ICS_KEYS_STORAGE);
@@ -426,6 +437,22 @@ export function AssignmentsPage() {
 
   useEffect(() => {
     let active = true;
+    const pendingKey = readPendingCreateKey();
+    if (pendingKey) {
+      fetch('/api/assignments', {
+        headers: { ...buildHeaders(session?.access_token), 'Idempotency-Key': pendingKey },
+        credentials: 'same-origin',
+      })
+        .then((r) => r.json().then((json) => ({ r, json })))
+        .then(({ r, json }) => {
+          if (!active) return;
+          if (r.ok && json.recovered) {
+            clearPendingCreateKey();
+            setFeedback({ kind: 'success', text: `Recovered created ${json.data?.ref || 'assignment'} after reload.` });
+          }
+        })
+        .catch(() => {});
+    }
     fetch('/api/assignments', {
       headers: buildHeaders(session?.access_token),
       credentials: 'same-origin',
@@ -506,6 +533,34 @@ export function AssignmentsPage() {
     });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
+      if (action === 'start_session' && res.status === 409 && String(json.error || '').includes('not ready') && typeof window.prompt === 'function') {
+        const reason = window.prompt('Assignment is not ready. Authorized staff may start with a reason (at least 10 characters):');
+        if (reason && reason.trim().length >= 10) {
+          const overrideRes = await fetch(`/api/assignments?id=${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            headers: buildHeaders(session?.access_token, true),
+            credentials: 'same-origin',
+            body: JSON.stringify({
+              action,
+              start_override_reason: reason.trim(),
+              expected_updated_at: updatedAt,
+            }),
+          });
+          const overrideJson = await overrideRes.json().catch(() => ({}));
+          if (overrideRes.ok) {
+            await refresh();
+            setFeedback({ kind: 'success', text: 'Session started with an audited readiness override.' });
+          } else {
+            setFeedback({ kind: 'error', text: overrideJson.error || 'Unable to start with an override.' });
+            if (overrideRes.status === 409) await refresh();
+          }
+          return;
+        }
+        if (reason !== null) {
+          setFeedback({ kind: 'error', text: 'Override reason must be at least 10 characters.' });
+          return;
+        }
+      }
       setFeedback({ kind: 'error', text: json.error || 'Unable to update assignment status.' });
       if (res.status === 409) await refresh();
       return;

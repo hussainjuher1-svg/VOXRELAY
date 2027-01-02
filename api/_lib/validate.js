@@ -71,6 +71,7 @@ export const assignmentPatchSchema = z.object({
     'close_out',
     'cancel',
   ]),
+  start_override_reason: z.string().trim().min(10, 'Start override reason must be at least 10 characters').max(500).optional(),
   start_at: isoDateTimeSchema.optional(),
   duration_minutes: z.number().int().positive().max(24 * 60).optional(),
   exception_category: z

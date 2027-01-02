@@ -10,10 +10,26 @@ const rootDir = process.cwd();
 const schemaSql = fs.readFileSync(path.join(rootDir, 'db/schema.sql'), 'utf8');
 const mig001Sql = fs.readFileSync(path.join(rootDir, 'db/migrations/001_access_requests_and_terms_notes.sql'), 'utf8');
 const mig002Sql = fs.readFileSync(path.join(rootDir, 'db/migrations/002_atomic_invites_and_rate_limits.sql'), 'utf8');
-const laterMigrations = ['003_support_request_subject.sql', '004_device_check_readiness_indexes.sql', '005_atomic_assignment_transition.sql', '006_atomic_assignment_create.sql'].map((name) => fs.readFileSync(path.join(rootDir, 'db/migrations', name), 'utf8'));
+const laterMigrations = [
+  '003_support_request_subject.sql',
+  '004_device_check_readiness_indexes.sql',
+  '005_atomic_assignment_transition.sql',
+  '006_atomic_assignment_create.sql',
+  '007_atomic_assignment_delete.sql',
+  '008_idempotent_assignment_create.sql',
+  '009_reporting_snapshot.sql',
+  '010_production_hardening.sql',
+  '011_assistant_feedback.sql',
+  '012_assignments_pagination_indexes.sql',
+  '013_org_workspace_multitenant.sql',
+  '014_org_workspace_hardening.sql',
+  '015_assignment_readiness_override.sql',
+].map((name) => fs.readFileSync(path.join(rootDir, 'db/migrations', name), 'utf8'));
 const lockdownSql = fs.readFileSync(path.join(rootDir, 'db/lockdown.sql'), 'utf8');
 
 const ROLE_PREAMBLE = `
+CREATE SCHEMA IF NOT EXISTS auth;
+CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT NULL::uuid $$;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN CREATE ROLE anon NOLOGIN; END IF;
@@ -465,6 +481,27 @@ describe('Real PostgreSQL schema, lockdown, migrations & PL/pgSQL RPCs', () => {
     const sql = 'SELECT voxrelay.apply_assignment_transition($1, $2, $3, $4::jsonb, $5, $6::jsonb) AS result';
     expect((await querySql(sql, args)).rows[0].result.ok).toBe(true);
     expect((await querySql(sql, args)).rows[0].result).toMatchObject({ ok: false, code: 'conflict' });
+
+    const current = (await querySql('SELECT updated_at FROM voxrelay.assignments WHERE id=$1', [created.assignment.id])).rows[0];
+    const startPatch = { status: 'in_progress', started_at: '2027-01-01T10:00:01Z', updated_at: '2030-01-01T00:00:00Z' };
+    const startArgs = [created.assignment.id, actor, current.updated_at, JSON.stringify(startPatch), 'session_started', '{}'];
+    expect((await querySql(sql, startArgs)).rows[0].result).toMatchObject({ ok: false, code: 'readiness_required' });
+
+    const shortArgs = [created.assignment.id, actor, current.updated_at, JSON.stringify(startPatch), 'session_started',
+      JSON.stringify({ readiness_override_reason: 'too short' })];
+    expect((await querySql(sql, shortArgs)).rows[0].result).toMatchObject({ ok: false, code: 'readiness_required' });
+
+    const overrideArgs = [created.assignment.id, actor, current.updated_at, JSON.stringify(startPatch), 'session_started',
+      JSON.stringify({ readiness_override_reason: 'Emergency operational continuity requires this start' })];
+    expect((await querySql(sql, overrideArgs)).rows[0].result).toMatchObject({ ok: true });
+    const audit = await querySql(
+      "SELECT metadata FROM voxrelay.audit_events WHERE actor_id=$1 AND type='readiness_override'",
+      [actor]
+    );
+    expect(audit.rows[0].metadata).toMatchObject({
+      reason: 'Emergency operational continuity requires this start',
+      readiness: 'not_ready',
+    });
   });
 
 });

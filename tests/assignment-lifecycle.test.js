@@ -149,6 +149,28 @@ describe('Local assignment lifecycle, readiness gating and device-check parity',
     expect(db.prepare('SELECT original_json FROM assignment_create_keys WHERE actor_id = ?').get(userId).original_json).toBeNull();
   });
 
+  it('recovers a matching idempotency key after an uncertain response', async () => {
+    const body = { start_at: '2027-04-01T10:00:00Z', duration_minutes: 30, language_pair: 'en-bn', modality: 'video_remote' };
+    const key = 'reload-recovery-1';
+    const created = createMockRes();
+    await assignmentsHandler(createMockReq({
+      method: 'POST',
+      url: '/api/assignments',
+      headers: { cookie, 'idempotency-key': key },
+      body,
+    }), created);
+    expect(created.statusCode).toBe(201);
+
+    const recovered = createMockRes();
+    await assignmentsHandler(createMockReq({
+      method: 'GET',
+      url: '/api/assignments',
+      headers: { cookie, 'idempotency-key': key },
+    }), recovered);
+    expect(recovered.statusCode).toBe(200);
+    expect(recovered.json()).toMatchObject({ recovered: true, data: { id: created.json().data.id } });
+  });
+
   it('rejects offers to organizations where the caller has no membership', async () => {
     const res = createMockRes();
     await assignmentsHandler(createMockReq({ method: 'POST', url: '/api/assignments', headers: { cookie }, body: {
@@ -297,6 +319,19 @@ describe('Local assignment lifecycle, readiness gating and device-check parity',
     expect(ready.statusCode).toBe(200);
     expect(ready.json().data.status).toBe('ready');
     expect(ready.json().readiness).toMatchObject({ ready: true, checklistDone: 1, checklistItems: 1, deviceCheckCounts: true });
+
+    const started = await patchAssignment(a.id, { action: 'start_session' });
+    expect(started.statusCode).toBe(200);
+    expect(started.json().data.status).toBe('in_progress');
+  });
+
+  it('rejects short readiness override reasons', async () => {
+    const a = await createAssignment();
+    const blocked = await patchAssignment(a.id, {
+      action: 'start_session',
+      start_override_reason: 'too short',
+    });
+    expect(blocked.statusCode).toBe(400);
   });
 
   it('rejects a device check linked to an assignment the caller does not own', async () => {
@@ -315,11 +350,25 @@ describe('Local assignment lifecycle, readiness gating and device-check parity',
 
   it('records started_at and ended_at across start_session and close_out, and requires an exception category', async () => {
     const a = await createAssignment();
-    const started = await patchAssignment(a.id, { action: 'start_session' });
+    const blocked = await patchAssignment(a.id, { action: 'start_session' });
+    expect(blocked.statusCode).toBe(409);
+    expect(blocked.json().error).toContain('not ready');
+
+    const started = await patchAssignment(a.id, {
+      action: 'start_session',
+      start_override_reason: 'Emergency operational continuity requires this start',
+    });
     expect(started.statusCode).toBe(200);
     expect(started.json().data.status).toBe('in_progress');
     expect(started.json().data.started_at).toBeTruthy();
     expect(started.json().data.ended_at).toBeNull();
+    const overrideAudit = getLocalDb().prepare(
+      "SELECT metadata_json FROM audit_events WHERE actor_id = ? AND type = 'readiness_override' ORDER BY id DESC LIMIT 1"
+    ).get(userId);
+    expect(JSON.parse(overrideAudit.metadata_json)).toMatchObject({
+      reason: 'Emergency operational continuity requires this start',
+      readiness: 'not_ready',
+    });
 
     const missing = await patchAssignment(a.id, { action: 'close_out' });
     expect(missing.statusCode).toBe(400);
@@ -439,7 +488,10 @@ describe('Local assignment lifecycle, readiness gating and device-check parity',
 
   it('derives local closeout quality from owned audit events and marks unsupported metrics unavailable', async () => {
     const a = await createAssignment({ checklist: [] });
-    expect((await patchAssignment(a.id, { action: 'start_session' })).statusCode).toBe(200);
+    expect((await patchAssignment(a.id, {
+      action: 'start_session',
+      start_override_reason: 'Synthetic closeout test requires session start',
+    })).statusCode).toBe(200);
     expect((await patchAssignment(a.id, { action: 'close_out', exception_category: 'none' })).statusCode).toBe(200);
     const quality = createMockRes();
     await opsHandler(createMockReq({ method: 'GET', url: '/api/ops?resource=quality', headers: { cookie } }), quality);

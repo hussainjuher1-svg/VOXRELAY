@@ -73,7 +73,7 @@ Release readiness should be evidenced by a patched dependency tree, complete CI 
 - **Effort:** Large; several independently reviewable slices.
 - **Verification:** Add lifecycle tests for invitation creation/claim/revocation, membership role changes, assignment visibility, and org/interpreter authorization in both local SQLite and hosted-style paths. Add browser coverage for the full team-to-assignment journey, reloads, empty/error states, keyboard use, and EN/AR/BN where supported.
 
-### P1 — Make assignment readiness and retries explicit lifecycle guarantees
+### P1 — Make assignment readiness and retries explicit lifecycle guarantees *(implementation in progress)*
 
 - **Problem:** Readiness can be displayed as incomplete while `start_session` remains allowed by design. Create idempotency works when callers retain the same key, but the README says attempts are not recoverable across reloads. These are meaningful reliability/product boundaries rather than frontend-only details.
 - **Evidence:** `api/assignments.js:13-21` permits `start_session` from scheduled/preparation-required/rescheduled states; `api/_lib/readiness.js` computes readiness; README documents no hard start gate and page-lifetime-only retry keys.
@@ -82,6 +82,8 @@ Release readiness should be evidenced by a patched dependency tree, complete CI 
 - **Risks:** A hard readiness gate can interrupt real workflows if a check cannot be completed; an override requires clear policy and permissions. Recovery endpoint responses must not disclose another actor's operation.
 - **Effort:** Medium.
 - **Verification:** Add tests for every status/action pair, concurrency conflicts, readiness pass/fail, policy override and audit semantics, key collision/mismatch/deleted assignment, and create recovery after simulated lost response/reload in both storage modes. Validate that hosted authorization is enforced inside the atomic RPC, not only in the UI.
+- **Implementation note:** Server-computed readiness is being enforced in local and hosted modes. Overrides require a 10-character reason and organization owner/admin/coordinator or personal-assignee authorization. Overrides create append-only audit events. Assignment creation key lookup now supports reload recovery. Migration `015_assignment_readiness_override.sql` enforces the hosted RPC rule and audit record.
+- **Verification update:** Local lifecycle tests pass 20/20, hosted PGlite migration tests pass 8/8, atomic assignment migration tests pass 4/4, assignment route UI tests pass 2/2, typecheck/lint/audit/build pass. GitHub Actions run `53276114389` passed both `verify` and `security-scan`. PR: `hussainjuher1-svg/VOXRELAY#105`.
 
 ### P1 — Close the production-verification and credential-incident gap
 
