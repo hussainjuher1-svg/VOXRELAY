@@ -33,7 +33,7 @@ The following gaps are part of the approved plan and must be treated as measured
 
 ## Short specs
 
-### 1. Safety net: permissions and local API acceptance *(complete; awaiting PR CI)*
+### 1. Safety net: permissions and local API acceptance *(complete)*
 
 - **Problem:** Organization, auth and operations authorization is not covered as a complete allowed/denied/cross-organization matrix, and the API smoke script is not run in CI.
 - **Design:** Add matrix tests for every permission-bearing `org`, `auth`, and `ops` resource/method, including anonymous, unlinked, wrong-organization, interpreter/coordinator/admin/owner, and platform-admin cases. Run `e2e:api` in CI against a disposable local Vite/API server on loopback. Keep production credentials and real databases out of the acceptance run.
@@ -41,7 +41,7 @@ The following gaps are part of the approved plan and must be treated as measured
 - **Done criteria:** Allowed and denied outcomes are explicit for each tested resource/action; cross-organization reads and writes return 404 or 403 according to the existing privacy contract; the local E2E status and unauthenticated assignment checks run in CI; failures stop the job; the baseline coverage gap is reproduced and recorded.
 
 - **Implementation update:** `tests/safety-net-permission-matrix.test.js` adds local organization role, cross-organization, auth signup-role, and operations isolation cases. CI now starts the real local Vite/API server and runs `e2e:api`; the acceptance script checks `/api/status`, `/api/health`, and unauthenticated `/api/assignments`. The live local server smoke passed with SQLite storage.
-- **Verification update:** typecheck, lint, audit, full build, and the permission matrix passed; the complete suite passed 68 files / 452 tests. A V8 coverage run after the new matrix passed and reported 31.76% statements, 30.98% branches, 25.99% functions, and 41.89% lines across the configured API/UI/public coverage scope.
+- **Verification update:** typecheck, lint, audit, full build, and the permission matrix passed; the complete suite passed 68 files / 452 tests. A V8 coverage run after the new matrix passed and reported 31.76% statements, 30.98% branches, 25.99% functions, and 41.89% lines across the configured API/UI/public coverage scope. GitHub Actions run `53270781434` passed `verify` (including PostgreSQL, 452 tests, local API acceptance and build) and `security-scan` (Gitleaks and Semgrep). PR: `hussainjuher1-svg/VOXRELAY#104`.
 
 ### 2. Readiness and reload-safe assignment creation
 
