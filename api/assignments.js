@@ -48,6 +48,28 @@ function nextUpdatedAt(previous) {
   return new Date(Math.max(Date.now(), Number.isFinite(previousTime) ? previousTime + 1 : 0)).toISOString();
 }
 
+function isAuthorizedStartOverride(actor, row) {
+  if (!row.org_id) return actor.user?.id === row.owner_id;
+  if (actor.membership?.org_id !== row.org_id) return false;
+  return ['owner', 'admin', 'coordinator'].includes(actor.membership.role);
+}
+
+function isAuthorizedHostedStartOverride(ctx, row) {
+  if (!row.org_id) return ctx.userId === row.owner_id;
+  if (ctx.membership?.org_id !== row.org_id) return false;
+  return ['owner', 'admin', 'coordinator'].includes(ctx.membership.role);
+}
+
+function readinessForStart(db, actor, row, startAt) {
+  const checks = localReadinessChecks(db, row.owner_id, row.id, startAt);
+  return computeReadiness({
+    checklist: JSON.parse(row.checklist_json || '[]'),
+    deviceChecks: checks,
+    assignmentId: row.id,
+    startAt,
+  });
+}
+
 // Idempotency is opt-in for backwards compatibility. Keys are scoped to the
 // authenticated actor. Hash only validated, defaulted input, never random refs.
 function creationKey(req, data) {
@@ -146,6 +168,19 @@ async function handleLocal(req, res, actor) {
   const db = actor.db;
   const url = new URL(req.url, 'http://localhost');
   const id = req.query?.id || url.searchParams.get('id');
+
+  if (req.method === 'GET' && !id) {
+    const rawKey = req.headers?.['idempotency-key'];
+    if (typeof rawKey === 'string' && /^[A-Za-z0-9._:-]{1,128}$/.test(rawKey)) {
+      const keyHash = crypto.createHash('sha256').update(rawKey).digest('hex');
+      const prior = db.prepare('SELECT payload_hash, original_json FROM assignment_create_keys WHERE actor_id = ? AND key_hash = ?')
+        .get(actor.user.id, keyHash);
+      if (prior) {
+        if (!prior.original_json) return sendJson(res, 410, { error: 'Assignment previously created with this key was deleted.' });
+        return sendJson(res, 200, { data: JSON.parse(prior.original_json), recovered: true });
+      }
+    }
+  }
 
   if (req.method === 'GET' && !id) {
     const { limit, cursor } = parseListOptions(req, url, { requireUuidCursor: false });
@@ -289,6 +324,19 @@ async function handleLocal(req, res, actor) {
     if (!rule.from.includes(row.status)) {
       return sendJson(res, 409, { error: `Cannot ${d.action.replace('_', ' ')} while status is "${row.status}".` });
     }
+    let startOverride = null;
+    if (d.action === 'start_session') {
+      const startReadiness = readinessForStart(db, actor, row, row.start_at);
+      if (!startReadiness.ready) {
+        if (!d.start_override_reason) {
+          return sendJson(res, 409, { error: 'Assignment is not ready. Complete preparation and provide an authorized override reason to start.' });
+        }
+        if (!isAuthorizedStartOverride(actor, row)) {
+          return sendJson(res, 403, { error: 'You are not authorized to override assignment readiness.' });
+        }
+        startOverride = d.start_override_reason;
+      }
+    }
     if (d.action === 'close_out' && !d.exception_category) {
       return sendJson(res, 400, { error: 'Close-out requires an exception category.' });
     }
@@ -335,6 +383,17 @@ async function handleLocal(req, res, actor) {
       if (change.changes) {
         db.prepare('INSERT INTO assignment_events (assignment_id,actor_id,type,created_at) VALUES (?,?,?,?)').run(id, actor.user.id, rule.event, now);
         writeLocalAudit(db, { actorId: actor.user.id, area: 'assignments', type: rule.event, objectRef: row.ref, result: 'ok' });
+        if (startOverride) {
+          writeLocalAudit(db, {
+            actorId: actor.user.id,
+            orgId: row.org_id || null,
+            area: 'assignments',
+            type: 'readiness_override',
+            objectRef: row.ref,
+            result: 'ok',
+            metadata: { reason: startOverride, readiness: 'not_ready' },
+          });
+        }
       }
       db.exec('COMMIT');
     } catch (error) {
@@ -389,6 +448,24 @@ export default async function handler(req, res) {
     const ctx = await authenticateRequest(req, res, actor);
     const url = new URL(req.url, 'http://localhost');
     const id = req.query?.id || url.searchParams.get('id');
+
+    if (req.method === 'GET' && !id) {
+      const rawKey = req.headers?.['idempotency-key'];
+      if (typeof rawKey === 'string' && /^[A-Za-z0-9._:-]{1,128}$/.test(rawKey)) {
+        const keyHash = crypto.createHash('sha256').update(rawKey).digest('hex');
+        const { data, error } = await ctx.supabase
+          .from('assignment_create_keys')
+          .select('payload_hash, original_json')
+          .eq('actor_id', ctx.userId)
+          .eq('key_hash', keyHash)
+          .maybeSingle();
+        if (error) throw new Error(error.message);
+        if (data) {
+          if (!data.original_json) return sendJson(res, 410, { error: 'Assignment previously created with this key was deleted.' });
+          return sendJson(res, 200, { data: serializeAssignment(data.original_json, ctx.userId), recovered: true });
+        }
+      }
+    }
 
     if (req.method === 'GET' && !id) {
       const { limit, cursor } = parseListOptions(req, url, { requireUuidCursor: true });
@@ -563,6 +640,24 @@ export default async function handler(req, res) {
       if (d.personal_note !== undefined) patch.personal_note = d.personal_note;
 
       const checks = await hostedReadinessChecks(ctx.supabase, assignment.owner_id, id, patch.start_at || assignment.start_at);
+      let startOverride = null;
+      if (d.action === 'start_session') {
+        const startReadiness = computeReadiness({
+          checklist: assignment.checklist,
+          deviceChecks: checks || [],
+          assignmentId: id,
+          startAt: assignment.start_at,
+        });
+        if (!startReadiness.ready) {
+          if (!d.start_override_reason) {
+            return sendJson(res, 409, { error: 'Assignment is not ready. Complete preparation and provide an authorized override reason to start.' });
+          }
+          if (!isAuthorizedHostedStartOverride(ctx, assignment)) {
+            return sendJson(res, 403, { error: 'You are not authorized to override assignment readiness.' });
+          }
+          startOverride = d.start_override_reason;
+        }
+      }
       if (d.action === 'mark_ready' || (d.action === 'update_preparation' && assignment.status === 'ready')) {
         const readiness = computeReadiness({
           checklist: patch.checklist ?? assignment.checklist,
@@ -576,10 +671,14 @@ export default async function handler(req, res) {
       const { data: result, error } = await ctx.supabase.rpc('apply_assignment_transition', {
         p_id: id, p_owner_id: ctx.userId, p_expected_updated_at: assignment.updated_at,
         p_patch: patch, p_event_type: rule.event,
-        p_metadata: d.exception_category ? { exception_category: d.exception_category } : {},
+        p_metadata: startOverride
+          ? { exception_category: d.exception_category || null, readiness_override_reason: startOverride }
+          : (d.exception_category ? { exception_category: d.exception_category } : {}),
       });
       if (error) throw new Error(error.message);
       if (result?.code === 'conflict') return sendJson(res, 409, { error: 'Assignment changed. Refresh and try again.' });
+      if (result?.code === 'readiness_required') return sendJson(res, 409, { error: 'Assignment is not ready. Complete preparation and provide an authorized override reason to start.' });
+      if (result?.code === 'override_forbidden') return sendJson(res, 403, { error: 'You are not authorized to override assignment readiness.' });
       if (result?.code === 'briefing_ack_required') return sendJson(res, 409, { error: 'Please acknowledge the briefing before starting this session.' });
       if (result?.code === 'not_found') return sendJson(res, 404, { error: 'Assignment not found.' });
       if (!result?.ok || !result.assignment) throw new Error('Invalid assignment transition response.');
