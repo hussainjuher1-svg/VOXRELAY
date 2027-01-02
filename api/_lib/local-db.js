@@ -317,6 +317,8 @@ export function getLocalDb() {
       key_hash TEXT NOT NULL,
       created_at TEXT NOT NULL
     );
+    CREATE INDEX IF NOT EXISTS idx_rate_events_key_created ON rate_events(key_hash, created_at);
+    CREATE INDEX IF NOT EXISTS idx_rate_events_created ON rate_events(created_at);
 
     CREATE TABLE IF NOT EXISTS assistant_feedback (
       id TEXT PRIMARY KEY,

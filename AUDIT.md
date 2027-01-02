@@ -18,3 +18,26 @@ Recorded against the live application (`/` , `/contact`, `/login`, `/app/*`) and
 ### P2 — Polish, Hardening & Completeness
 8. **Missing admin approval queue & email outbox inspector**: No UI to review access requests, issue one-time invite tokens, or inspect generated EN/AR transactional emails locally.
 9. **Missing FAQ route/section backed by the same KB**, custom 404 page, `robots.txt` / `sitemap.xml`, and structured `DECISIONS.md` / `QA.md`.
+
+## Backend hardening addendum — 2026-12-23
+
+Baseline verified before changes: `npm run typecheck` clean, `npm run lint`
+clean, full Vitest suite 442/442 passing (66 files). Deep review of
+`api/_lib` (core, auth-session, authz, validate, policy, local-db, supabase)
+and route handlers (auth, org, ops, assignments, terms, contact) found the
+core system sound — DB-backed rate limits, hashed tokens at rest, generic
+500 mapping, owner-scoped queries. Hardening/cleanup landed with this note:
+
+- `safeSecretEqual` (SHA-256 digest + `timingSafeEqual`) added to core;
+  invite claim-token comparison in `api/auth.js` no longer uses `===`.
+- Supabase client cache keys now embed a digest of the API key instead of
+  the raw key string; lock-probe cache key likewise.
+- Local rate-limit events are pruned globally (all keys) each call and
+  indexed on `(key_hash, created_at)` + `(created_at)` — previously the
+  table grew unboundedly and the count query full-scanned.
+- Diagnostics payloads are capped at 16 KB serialized in
+  `diagnosticsRunSchema`, so arbitrary-size JSON can no longer be stored
+  in `diagnostics_runs.payload_json` / `device_checks.figures`.
+- Removed dead `src/lib/helpSearch.ts` (zero references) and 8 unreferenced
+  root design-iteration screenshots (~4.8 MB).
+- Covered by new `tests/core-hardening.test.js`.

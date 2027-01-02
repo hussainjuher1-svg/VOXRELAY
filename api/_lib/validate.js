@@ -225,7 +225,17 @@ export const diagnosticsRunSchema = z.object({
   profile: z.enum(['voice', 'video', 'full']).default('video'),
   score: z.coerce.number().int().min(0).max(100).default(0),
   verdict: z.enum(['pass', 'warn', 'fail']).default('warn'),
-  payload: z.record(z.string(), z.unknown()).optional().default({}),
+  payload: z
+    .record(z.string(), z.unknown())
+    .optional()
+    .default({})
+    .refine((value) => {
+      try {
+        return JSON.stringify(value).length <= 16_384;
+      } catch {
+        return false;
+      }
+    }, 'Diagnostics payload is too large.'),
   assignment_id: z
     .union([z.string().uuid(), z.string().trim().min(1).max(80), z.literal(''), z.null()])
     .optional()
