@@ -77,7 +77,7 @@ export default function HeroDawn() {
   };
 
   const status =
-    done === 4 ? "You're ready." : done === 0 ? 'Preparing session…' : `${done} of 4 settled.`;
+    done === 4 ? "You're ready." : done === 0 ? 'Preparing session…' : done === 2 ? 'Settling booth details...' : `${done} of 4 settled.`;
 
   return (
     <section
