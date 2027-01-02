@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { HttpError } from './authz.js';
 import { withTimeout } from './core.js';
@@ -6,8 +7,12 @@ const MAX_CACHED_CLIENTS = 8;
 const clientCache = new Map();
 let lockProbeCache = null;
 
+function digestKey(key) {
+  return crypto.createHash('sha256').update(String(key)).digest('hex').slice(0, 16);
+}
+
 function getOrCreateClient(kind, url, key, schema) {
-  const cacheKey = `${kind}\0${url}\0${key}\0${schema || ''}`;
+  const cacheKey = `${kind}\0${url}\0${digestKey(key)}\0${schema || ''}`;
   const existing = clientCache.get(cacheKey);
   if (existing) return existing;
   if (clientCache.size >= MAX_CACHED_CLIENTS) {
@@ -66,7 +71,7 @@ export async function checkPublicAccessLock({ maxAgeMs = 0 } = {}) {
   const { url, anonKey } = getSupabaseConfig();
   if (!url || !anonKey) return { configured: false, locked: null };
 
-  const cacheKey = `${url}\0${anonKey}`;
+  const cacheKey = `${url}\0${digestKey(anonKey)}`;
   if (
     maxAgeMs > 0 &&
     lockProbeCache &&

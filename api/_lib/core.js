@@ -155,6 +155,13 @@ export function hashKey(raw) {
   return crypto.createHmac('sha256', secret).update(String(raw)).digest('hex');
 }
 
+export function safeSecretEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || !a || !b) return false;
+  const da = crypto.createHash('sha256').update(a).digest();
+  const db = crypto.createHash('sha256').update(b).digest();
+  return crypto.timingSafeEqual(da, db);
+}
+
 export async function enforceRateLimit(supabase, bucketKey, { maxRequests = 15, windowMs = 60_000 } = {}) {
   if (!supabase) {
     throw new HttpError(503, 'Rate limit verification unavailable.');
@@ -186,7 +193,7 @@ export function enforceLocalRateLimit(db, bucketKey, { maxRequests = 15, windowM
 
   db.exec('BEGIN IMMEDIATE');
   try {
-    db.prepare('DELETE FROM rate_events WHERE key_hash = ? AND created_at < ?').run(keyHash, since);
+    db.prepare('DELETE FROM rate_events WHERE created_at < ?').run(since);
     const row = db
       .prepare('SELECT COUNT(*) AS count FROM rate_events WHERE key_hash = ? AND created_at >= ?')
       .get(keyHash, since);

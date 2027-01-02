@@ -3,7 +3,7 @@ import { currentSupabaseSession, expireSupabaseCookies, revokeSupabaseSessions }
 import { z } from 'zod';
 import { clearSessionCookie, clearWorkspaceCookie, createLocalSession, createSupabaseCookieClient, effectiveAppRole, enforceSameOrigin, getRememberMeFromRequest, getWorkspaceFromRequest, resolveActor, setSessionCookie, setWorkspaceCookie } from './_lib/auth-session.js';
 import { HttpError } from './_lib/authz.js';
-import { enforceLocalRateLimit, enforceRateLimit, getCanonicalOrigin, getClientIp, hashKey, logApiError, readJsonBody, sendJson } from './_lib/core.js';
+import { enforceLocalRateLimit, enforceRateLimit, getCanonicalOrigin, getClientIp, hashKey, logApiError, readJsonBody, safeSecretEqual, sendJson } from './_lib/core.js';
 import { enqueueOutboxEmail, getLocalDb, hashPassword, hashSecret, verifyPassword, writeLocalAudit } from './_lib/local-db.js';
 import { getAnonClient, getServiceClient, getSupabaseConfig } from './_lib/supabase.js';
 import { emailAddressSchema } from './_lib/validate.js';
@@ -663,7 +663,7 @@ async function handleSupabaseSignup(data, req, res) {
         } else if (
           !reqStateErr
           && reqState?.status === 'reserved'
-          && reqState?.claim_token === reserved.claim_token
+          && safeSecretEqual(reqState?.claim_token, reserved.claim_token)
         ) {
           // DB confirms finalization did not commit and reservation is still owned by this operation.
           await cleanupProvisioning({
