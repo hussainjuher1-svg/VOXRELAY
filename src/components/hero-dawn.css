@@ -36,8 +36,9 @@
   justify-content: space-between;
   overflow: hidden;
   overflow-x: clip;
-  /* Clearance for the fixed frosted navbar (top 14px + ~58px pill). */
-  padding-top: 100px;
+  border-radius: 0 0 40px 40px;
+  /* Clearance for the fixed navbar (top 12px + 52px pill). */
+  padding: calc(52px + 28px) clamp(20px, 4vw, 48px) clamp(26px, 3.4vh, 38px);
   box-sizing: border-box;
   background: #0B1016;
   color: var(--ivory);
@@ -117,11 +118,11 @@
   transition: filter 950ms var(--light-ease);
 }
 
-.twilight-hero[data-light-level="0"] .hero-bg-layer img { filter: brightness(0.32) saturate(0.68) contrast(1.10); }
-.twilight-hero[data-light-level="1"] .hero-bg-layer img { filter: brightness(0.52) saturate(0.80) contrast(1.06); }
-.twilight-hero[data-light-level="2"] .hero-bg-layer img { filter: brightness(0.72) saturate(0.92) contrast(1.03); }
-.twilight-hero[data-light-level="3"] .hero-bg-layer img { filter: brightness(0.90) saturate(1.02) contrast(1.01); }
-.twilight-hero[data-light-level="4"] .hero-bg-layer img { filter: brightness(1.08) saturate(1.10) contrast(1.00); }
+.twilight-hero[data-light-level="0"] .hero-bg-layer img { filter: brightness(0.68) saturate(0.82) contrast(1.08); }
+.twilight-hero[data-light-level="1"] .hero-bg-layer img { filter: brightness(0.76) saturate(0.88) contrast(1.06); }
+.twilight-hero[data-light-level="2"] .hero-bg-layer img { filter: brightness(0.84) saturate(0.94) contrast(1.04); }
+.twilight-hero[data-light-level="3"] .hero-bg-layer img { filter: brightness(0.92) saturate(0.98) contrast(1.02); }
+.twilight-hero[data-light-level="4"] .hero-bg-layer img { filter: brightness(1.00) saturate(1.00) contrast(1.00); }
 
 .hero-dark-veil {
   position: absolute;
@@ -497,7 +498,7 @@
 @media (max-width: 760px) {
   /* The mobile pill wraps taller (~105px) — clear it so the kicker never
      slides beneath the navbar, and reclaim the height in the dock. */
-  .twilight-hero { padding-top: 118px; }
+  .twilight-hero { padding-top: calc(52px + 28px); }
   .hero-center { padding: 6px 20px 14px; }
   .kicker-line { font-size: 12.5px; margin-bottom: 10px; }
   .hero-h1 { font-size: clamp(36px, 10vw, 50px); margin-bottom: 12px; }
