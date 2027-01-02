@@ -83,7 +83,7 @@ Release readiness should be evidenced by a patched dependency tree, complete CI 
 - **Effort:** Medium.
 - **Verification:** Add tests for every status/action pair, concurrency conflicts, readiness pass/fail, policy override and audit semantics, key collision/mismatch/deleted assignment, and create recovery after simulated lost response/reload in both storage modes. Validate that hosted authorization is enforced inside the atomic RPC, not only in the UI.
 - **Implementation note:** Server-computed readiness is being enforced in local and hosted modes. Overrides require a 10-character reason and organization owner/admin/coordinator or personal-assignee authorization. Overrides create append-only audit events. Assignment creation key lookup now supports reload recovery. Migration `015_assignment_readiness_override.sql` enforces the hosted RPC rule and audit record.
-- **Verification update:** Local lifecycle tests pass 20/20, hosted PGlite migration tests pass 8/8, atomic assignment migration tests pass 4/4, assignment route UI tests pass 2/2, typecheck/lint/audit/build pass. Full-suite runs under default parallelism and bounded concurrency showed environment worker SIGKILL pressure; no assertion failure was reproduced in the directly affected files.
+- **Verification update:** Local lifecycle tests pass 20/20, hosted PGlite migration tests pass 8/8, atomic assignment migration tests pass 4/4, assignment route UI tests pass 2/2, typecheck/lint/audit/build pass. GitHub Actions run `53276114389` passed both `verify` and `security-scan`. PR: `hussainjuher1-svg/VOXRELAY#105`.
 
 ### P1 — Close the production-verification and credential-incident gap
 
