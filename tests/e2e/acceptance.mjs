@@ -13,6 +13,12 @@ async function run() {
   const status = await statusRes.json();
   console.log('status:', status);
 
+  const healthRes = await fetch(`${base}/api/health`);
+  if (!healthRes.ok) throw new Error(`/api/health returned ${healthRes.status}`);
+  const health = await healthRes.json();
+  if (health?.ok !== true) throw new Error('/api/health did not return ok=true');
+  console.log('health:', health);
+
   const unauthRes = await fetch(`${base}/api/assignments`);
   if (unauthRes.status !== 401 && unauthRes.status !== 503) {
     throw new Error(`Expected 401 or 503 for unauthenticated /api/assignments, got ${unauthRes.status}`);
