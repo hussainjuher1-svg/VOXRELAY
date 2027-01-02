@@ -1,6 +1,6 @@
 # VOXRELAY Core Workflow Upgrade Plan
 
-**Status:** Phase 4 in progress; the approved P0 dependency and CI fix is implemented locally and awaiting full CI verification.
+**Status:** Phase 4 in progress; the approved P0 dependency and CI fix is implemented and verified by the full GitHub Actions CI workflow.
 **Scope:** Improve the interpreter/organization assignment-to-session workflow and its release safety. No branch, application code, database, credential, deployment, or Git history changes are part of this phase.
 
 ## Current state
@@ -33,7 +33,7 @@ Recorded before any application changes:
 
 The latest checked GitHub Actions run `53246350641` fails at `Run npm audit --audit-level=high`; tests and build are skipped after that failure. Its `security-scan` job passed both Gitleaks and Semgrep. The separate real-service readiness workflow passed on the contemporaneous PR run, exercising a disposable stack; this does not certify the hosted production Supabase project. Local validation used Node `v26.13.1`; CI config uses Node 22. The checkout is shallow (only the current merge commit is in the local Git history), so recent commit history and remote branches were checked through GitHub rather than treating local history as complete.
 
-**P0 implementation update:** `npm audit fix` updates the lockfile's transitive `js-yaml` resolution from 4.3.2 to 4.4.1 without changing direct dependencies; the high-severity audit remains enabled. The `typecheck` script now runs `tsc -b` so the configured TypeScript projects are checked. After `npm ci`, local audit, typecheck, lint, all 448 tests, and the production build passed. Full GitHub Actions verification, including its PostgreSQL service, is pending on the proposed PR.
+**P0 implementation and verification:** `npm audit fix` updates the lockfile's transitive `js-yaml` resolution from 4.3.2 to 4.4.1 without changing direct dependencies; the high-severity audit remains enabled. The `typecheck` script now runs `tsc -b` so the configured TypeScript projects are checked. After `npm ci`, local audit, typecheck, lint, all 448 tests, and the production build passed. GitHub Actions run `53258422386` also passed both `verify` (including the PostgreSQL service, audit, tests, and build) and `security-scan` (Gitleaks and Semgrep). The runner emitted a Node.js 20 deprecation annotation for `actions/checkout@v4`; it did not fail CI.
 
 GitHub currently has no open issues and has two open pull requests (shown in the session). The open preparation-workspace PR reports a signup HTTP 403 in its browser acceptance notes, with cause and later browser steps unresolved; the separate green disposable-service workflow does not establish that the reported external/hosted signup path is fixed.
 
@@ -53,7 +53,7 @@ Release readiness should be evidenced by a patched dependency tree, complete CI 
 
 ## Prioritized work
 
-### P0 — Unblock CI and keep the dependency gate meaningful *(implemented; verification in progress)*
+### P0 — Unblock CI and keep the dependency gate meaningful *(complete)*
 
 - **Problem:** Every current CI verification run halts before tests/build because the audit threshold catches a high advisory.
 - **Evidence:** `.github/workflows/ci.yml` runs `npm audit --audit-level=high` before tests; run `53246350641` fails there. Local `npm audit` traces `js-yaml@4.3.2` through `eslint` and `@eslint/eslintrc`; npm reports a fix is available. Production-only audit is clean.
