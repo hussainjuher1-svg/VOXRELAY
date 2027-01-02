@@ -17,7 +17,7 @@
 .vox-landing-redesign .btn.alt{background:var(--card);color:var(--ink);border-color:#e2dece;box-shadow:0 8px 16px -12px rgba(23,58,50,.5)}
 .vox-landing-redesign .btn.lt{background:var(--paper);color:var(--night);border-color:transparent;box-shadow:none}
 /* nav */
-.vox-landing-redesign nav{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:0;right:0;z-index:20;display:flex;justify-content:center;padding:0 16px}
+.vox-landing-redesign nav{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:0;right:0;z-index:20;display:flex;justify-content:center;padding:0 16px}
 .vox-landing-redesign .pill{display:flex;align-items:center;gap:6px;width:100%;max-width:1040px;padding:8px 10px 8px 22px;border-radius:999px;background:var(--glass-light-bg);backdrop-filter:var(--glass-light-blur);-webkit-backdrop-filter:var(--glass-light-blur);border:var(--glass-light-border);box-shadow:var(--glass-light-shadow)}
 .vox-landing-redesign .logo{font-family:var(--serif);font-size:26px;text-decoration:none;margin-right:auto}.vox-landing-redesign .logo b{color:var(--red);font-weight:400}
 .vox-landing-redesign .pill a.l{font-size:15px;color:var(--muted);text-decoration:none;padding:8px 14px;border-radius:999px}.vox-landing-redesign .pill a.l:hover{color:var(--ink);background:rgba(23,58,50,.06)}
@@ -464,7 +464,7 @@
 
 
 /* Native navigation and showcase controls remain usable even if another script fails. */
-.vox-landing-redesign > nav{position:sticky;top:calc(14px + env(safe-area-inset-top,0px));left:auto;right:auto;height:0;overflow:visible;container:landing-nav / inline-size}
+.vox-landing-redesign > nav{position:sticky;top:calc(12px + env(safe-area-inset-top,0px));left:auto;right:auto;height:0;overflow:visible;container:landing-nav / inline-size}
 /* A visible, restrained hover cue on the desktop menu labels. */
 @media (prefers-reduced-motion:no-preference){
 }
@@ -516,7 +516,7 @@
 .pill details:nth-of-type(1)>summary.l::before{background:#e07b39}
 .pill details:nth-of-type(2)>summary.l::before{background:#e3b505}
 .pill details:nth-of-type(3)>summary.l::before{background:#d63384}
-.pill .si::before{background:#2f9e44}
+.pill .si::before{background:#E47456}
 .pill .si{display:inline-flex;align-items:center;gap:8px}
 .pill details>summary.l{display:inline-flex;align-items:center;gap:8px}
 /* Gradient band (Viktor-structure homage, VoxRelay twilight texture):
@@ -536,7 +536,8 @@
 
 /* Gradient stage: full-height smooth mesh, centered mark/headline/CTA,
    proof strip at base. Structure homage; VoxRelay twilight palette. */
-.vox-landing-redesign .vr-band{position:relative;overflow:hidden;margin:-36px 20px 28px;border-radius:40px;min-height:88svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:118px 24px 54px;color:#fdf8ef;background:radial-gradient(1px 1px at 25% 25%,rgba(255,255,255,.05),transparent 100%) 0 0/140px 140px,radial-gradient(1px 1px at 65% 70%,rgba(255,214,150,.045),transparent 100%) 70px 90px/170px 170px,radial-gradient(1.5px 1.5px at 6% 4%,rgba(255,240,205,.9),transparent 70%),radial-gradient(1px 1px at 14% 9%,rgba(255,240,205,.55),transparent 70%),radial-gradient(1px 1px at 23% 5%,rgba(255,240,205,.7),transparent 70%),radial-gradient(2px 2px at 31% 13%,rgba(255,240,205,.35),transparent 70%),radial-gradient(1px 1px at 44% 7%,rgba(255,240,205,.5),transparent 70%),radial-gradient(1.5px 1.5px at 58% 10%,rgba(255,240,205,.6),transparent 70%),radial-gradient(1px 1px at 67% 5%,rgba(255,240,205,.45),transparent 70%),radial-gradient(1px 1px at 76% 12%,rgba(255,240,205,.55),transparent 70%),radial-gradient(2px 2px at 85% 6%,rgba(255,240,205,.45),transparent 70%),radial-gradient(1px 1px at 92% 14%,rgba(255,240,205,.6),transparent 70%),radial-gradient(1.5px 1.5px at 97% 8%,rgba(255,240,205,.65),transparent 70%),radial-gradient(1px 1px at 18% 28%,rgba(255,240,205,.3),transparent 70%),radial-gradient(1px 1px at 73% 32%,rgba(255,240,205,.28),transparent 70%),radial-gradient(1.5px 1.5px at 88% 38%,rgba(255,240,205,.32),transparent 70%),radial-gradient(1px 1px at 38% 44%,rgba(255,240,205,.22),transparent 70%),radial-gradient(1px 1px at 62% 54%,rgba(255,240,205,.22),transparent 70%),radial-gradient(60% 42% at 50% -6%,rgba(255,222,150,.9),rgba(232,164,74,.45) 42%,transparent 72%),radial-gradient(95% 62% at 50% 6%,rgba(198,128,48,.34),transparent 66%),radial-gradient(55% 75% at 0% 102%,rgba(22,112,124,.38),transparent 62%),radial-gradient(55% 75% at 100% 102%,rgba(18,96,110,.38),transparent 62%),linear-gradient(180deg,#3d2b12 0%,#22321f 26%,#102f36 52%,#0a242e 78%,#071a23 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 40px 80px -40px rgba(10,25,32,.45)}
+.vox-landing-redesign .vr-band-shell{width:100%;background:#FAF8F3;padding:8px 0 72px}
+.vox-landing-redesign .vr-band{position:relative;overflow:hidden;width:100%;margin:0;border:none;box-shadow:none;border-radius:40px;min-height:min(760px,calc(100svh - 40px));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(52px + 56px) 24px 54px;color:#fdf8ef;background:radial-gradient(38% 36% at 50% -6%,rgba(255,212,128,0.9) 0%,rgba(232,158,62,0.58) 28%,rgba(154,92,26,0.24) 58%,rgba(10,24,32,0) 100%),radial-gradient(66% 48% at 50% 6%,rgba(196,124,40,0.42) 0%,rgba(110,64,18,0.18) 46%,rgba(4,16,24,0) 100%),radial-gradient(52% 44% at 64% 104%,rgba(18,92,114,0.46) 0%,rgba(10,52,68,0.22) 48%,rgba(3,14,22,0) 100%),radial-gradient(48% 42% at 24% 98%,rgba(12,62,78,0.34) 0%,rgba(3,14,22,0) 100%),linear-gradient(180deg,#2b1a09 0%,#161816 32%,#071b26 68%,#03111a 100%)}
 .vox-landing-redesign .vr-band-mark{width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-family:var(--serif,Georgia,serif);font-size:38px;line-height:1;color:#fffdf7;margin-bottom:32px;background:radial-gradient(115% 115% at 18% 12%,rgba(255,214,150,.9),transparent 55%),radial-gradient(115% 115% at 88% 88%,rgba(255,150,120,.65),transparent 58%),linear-gradient(135deg,#e8915f,#c65a3a);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -8px 16px rgba(60,25,10,.14),0 18px 40px -18px rgba(0,0,0,.55)}
 .vox-landing-redesign .vr-band-title{font-family:var(--serif,Georgia,serif);font-size:clamp(42px,6.4vw,84px);font-weight:500;letter-spacing:-.028em;line-height:1.0;margin:0 auto;max-width:940px;color:#ffffff}
 .vox-landing-redesign .vr-band-title .acc{color:#f0b27e}
@@ -552,7 +553,7 @@
 .vox-landing-redesign .vr-band-item+.vr-band-item{border-left:1px solid rgba(253,248,239,.16)}
 .vox-landing-redesign .vr-band-item b{font-family:var(--serif,Georgia,serif);font-size:20px;font-weight:500;color:#fffdf7;letter-spacing:-.01em;white-space:nowrap}
 .vox-landing-redesign .vr-band-item i{font-style:normal;font-size:12px;color:rgba(243,233,215,.72)}
-@media(max-width:860px){.vox-landing-redesign .vox-landing-redesign .dock-wrap{padding-bottom:32px}.vr-band{min-height:auto;padding-top:88px;margin:-32px 12px 18px;border-radius:32px}.vox-landing-redesign .vr-band-item{padding:6px 14px}.vox-landing-redesign .vr-band-item+.vr-band-item{border-left:none}.vox-landing-redesign .vr-band-strip{margin-top:48px}}
+@media(max-width:860px){.vr-band{min-height:auto;padding-top:calc(52px + 56px);margin:0;border-radius:40px}.vox-landing-redesign .vr-band-item{padding:6px 14px}.vox-landing-redesign .vr-band-item+.vr-band-item{border-left:none}.vox-landing-redesign .vr-band-strip{margin-top:48px}}
 @media(prefers-reduced-motion:reduce){.vox-landing-redesign .vr-band-cta,.vox-landing-redesign .vr-band-ghost{transition:none}.vox-landing-redesign .vr-band-cta:hover,.vox-landing-redesign .vr-band-ghost:hover{transform:none}}
 </style>
 <nav aria-label="Primary navigation"><div class="navw"><div class="pill">
@@ -572,9 +573,9 @@
 <div id="home"><div data-vr-hero-slot="true"></div>
 
 
-<section class="vr-band" aria-label="Platform principles">
+<div class="vr-band-shell"><section class="vr-band" aria-label="Platform principles">
 <span class="vr-band-mark" aria-hidden="true">“</span>
-<h2 class="vr-band-title">Interpreters prepare in quiet.<br><span class="acc">So the room can just listen.</span></h2>
+<h2 class="vr-band-title">The real work happens <span class="acc">off-mic.</span></h2>
 <p class="vr-band-sub">Terminology, briefs, and sound checks settled before dial-in — VoxRelay never records, never replaces the interpreter.</p>
 <div class="vr-band-ctas"><a class="vr-band-cta" href="/login?mode=signup&returnTo=/app">Create your workspace</a><a class="vr-band-ghost" href="/how-it-works">See how it works</a></div>
 <div class="vr-band-strip">
@@ -584,7 +585,7 @@
 <span class="vr-band-item"><b>Human-led</b><i>never AI-replaced</i></span>
 <span class="vr-band-item"><b>48 kHz check</b><i>local device test before dial-in</i></span>
 </div>
-</section>
+</section></div>
 <section class="paper grain" id="purpose"><span id="how"></span><div class="in">
   <svg class="dawn-echo" viewBox="0 0 160 30" fill="none" aria-hidden="true" focusable="false"><defs><linearGradient id="dawn-echo-grad" gradientUnits="userSpaceOnUse" x1="4" y1="22" x2="156" y2="22"><stop offset="0" stop-color="#e9b558" stop-opacity="0"/><stop offset="0.28" stop-color="#e9b558" stop-opacity="0.85"/><stop offset="0.5" stop-color="#d9795a" stop-opacity="1"/><stop offset="0.72" stop-color="#e9b558" stop-opacity="0.85"/><stop offset="1" stop-color="#e9b558" stop-opacity="0"/></linearGradient></defs><line x1="4" y1="22" x2="156" y2="22" stroke="url(#dawn-echo-grad)" stroke-width="1.5" stroke-linecap="round"/><circle cx="80" cy="13.5" r="14" fill="#f0c470" fill-opacity="0.16"/><circle cx="80" cy="13.5" r="8.5" fill="#e9b558"/></svg>
   <div class="stg"><p class="lab">Our commitment</p>
