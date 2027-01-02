@@ -528,7 +528,7 @@ describe('unified section background material (03 / Inside the workspace)', () =
 });
 
 describe('static landing sections share the reference material', () => {
-  it('paints #purpose with solid paper; #faq is owned by the story-stack stage; #clear keeps its lucid canvas', () => {
+  it('paints #purpose with solid paper; #faq is owned by the story-stack stage; #clear is one sheet surface', () => {
     const css = readFileSync(join(process.cwd(), 'src/components/public-mymind.css'), 'utf-8');
     const purposeBlock = css.slice(css.indexOf('#landing-redesign-root.vox-landing-redesign #purpose {'));
     expect(purposeBlock.slice(0, purposeBlock.indexOf('}') + 1)).toContain('background: #FAF9F6;');
@@ -536,13 +536,13 @@ describe('static landing sections share the reference material', () => {
     expect(css).not.toContain('#landing-redesign-root.vox-landing-redesign #faq {');
     expect(css).not.toContain('vr-arc-breathe');
     expect(css).not.toContain('rgba(242, 238, 230, 0.72)');
-    // Boundaries (#clear) no longer takes the paper material: the lucid-glass
-    // canvas lives in the landing base styles, and Public.tsx must not paint
-    // the solid paper over it inline.
+    // Boundaries (#clear) is one sheet surface: no inner panel card, and
+    // Public.tsx must not paint the solid paper over it inline.
     expect(css).not.toMatch(/#clear \{[^}]*background: #FAF9F6/);
     const html = readFileSync(join(process.cwd(), 'src/pages/landing-redesign-body.html'), 'utf-8');
     expect(html).toContain('#clear{background-color:#EEECE6;');
-    expect(html).toContain('backdrop-filter:blur(28px) saturate(150%)');
+    expect(html).toContain('#clear .bounds{position:relative;border-radius:0;padding:0 52px 54px;background:transparent;border:none;box-shadow:none');
+    expect(html).not.toContain('#clear .bounds{position:relative;overflow:hidden');
     const tsx = readFileSync(join(process.cwd(), 'src/pages/Public.tsx'), 'utf-8');
     expect(tsx).not.toContain("'#purpose, #showcase, #clear, #faq, .paper'");
     expect(tsx).not.toContain("'#clear .bounds'");
